@@ -1,6 +1,6 @@
 # cleartasks
 
-A plain to-do app for Android: tasks are entered quickly, kept in lists and checked off, on the device and without an account.
+A plain to-do app for Android: tasks are entered quickly, kept in lists and checked off, on the device and without a cleartasks account; lists can optionally be synced with the user's own CalDAV server.
 
 ## Tasks and lists
 
@@ -67,5 +67,21 @@ _Avoid_: Smart date, natural language date, parsed date
 ## Sync
 
 **Sync**:
-Keeping **Lists** and **Tasks** the same as on the user's own CalDAV server. Off unless the user turns it on.
-_Avoid_: Backup, cloud, account
+Keeping the **Lists** of a **Sync account** and their **Tasks** the same on the phone and on its CalDAV server. There is no Sync until the user adds a Sync account.
+_Avoid_: Backup, cloud
+
+**Sync account**:
+The user's access to one CalDAV server, such as the mailbox at their mail provider, set up in cleartasks with mail address and password. Its **Lists** are **Synced lists**; removing it removes them from the phone, not from the server.
+_Avoid_: Login, connection, server, profile
+
+**Local list**:
+A **List** that exists only on the phone and belongs to no **Sync account**.
+_Avoid_: Offline list, device list
+
+**Synced list**:
+A **List** that belongs to a **Sync account** and is kept the same as a task list on its server.
+_Avoid_: Remote list, online list, calendar
+
+**External list**:
+A **List** kept by another task app on the phone, such as OpenTasks or Tasks.org, which cleartasks shows and changes in place without copying it. This is how lists synced by DAVx⁵ reach cleartasks.
+_Avoid_: Imported list, foreign list, linked list
