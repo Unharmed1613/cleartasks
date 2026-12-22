@@ -4,6 +4,8 @@
     <string name="app_name" translatable="false">cleartasks</string>
 
     <string name="reminders_channel">Reminders</string>
+    <!-- Below the channel name, for the group of reminders. -->
+    <string name="reminders_summary">Due tasks</string>
     <!-- List and due date. -->
     <string name="reminder_text" translatable="false">%1$s · %2$s</string>
 

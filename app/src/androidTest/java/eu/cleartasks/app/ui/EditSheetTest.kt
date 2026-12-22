@@ -521,6 +521,88 @@ class EditFromOutsideTest {
         }
     }
 
+    /** What a tap on the collapsed group of reminders starts the app with. */
+    private fun todayIntent() = Intent(context, MainActivity::class.java).setAction("eu.cleartasks.app.OPEN_TODAY")
+
+    private fun tapSummary(scenario: ActivityScenario<MainActivity>) {
+        compose.waitForIdle()
+        scenario.onActivity {
+            InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, todayIntent())
+        }
+        compose.waitForIdle()
+    }
+
+    private fun todayTab() = compose.onNode(isSelectable() and hasText(context.getString(R.string.tab_today)))
+
+    private fun listTab() = compose.onNode(isSelectable() and hasText(name()))
+
+    /** The app with a list of the test open, so that Today is another tab. */
+    private fun openOnList(intent: Intent = Intent(context, MainActivity::class.java)): ActivityScenario<MainActivity> {
+        runBlocking { app.settings.setLastListId(list) }
+        return ActivityScenario.launch(intent)
+    }
+
+    @Test
+    fun theSummaryStartsTheAppOnTodayAndARotationStaysWhereTheUserWent() {
+        openOnList(todayIntent()).use { scenario ->
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(hasText(name())).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.waitForIdle()
+            todayTab().assertIsSelected()
+            listTab().performClick()
+            compose.waitForIdle()
+
+            scenario.recreate()
+            compose.waitForIdle()
+            Thread.sleep(500)
+
+            listTab().assertIsSelected()
+        }
+    }
+
+    @Test
+    fun theSummaryOpensTodayInTheRunningAppAndClosesAnUnchangedSheet() {
+        val id = addTask("Unberuehrt")
+        openOnList().use { scenario ->
+            waitFor("Unberuehrt")
+            compose.onNodeWithText("Unberuehrt").performClick()
+            waitFor(context.getString(R.string.edit_task))
+
+            tapSummary(scenario)
+
+            todayTab().assertIsSelected()
+            compose.onNodeWithText(context.getString(R.string.edit_task)).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun theSummaryAsksBeforeAChangedDraftGoes() {
+        openOnList().use { scenario ->
+            val add = context.getString(R.string.add_task)
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithContentDescription(add).performClick()
+            waitFor(add)
+            compose.onNode(hasSetTextAction()).performTextInput("Entwurf")
+
+            tapSummary(scenario)
+
+            waitFor(context.getString(R.string.discard_title))
+            compose.onNodeWithText(context.getString(R.string.cancel)).performClick()
+            compose.waitForIdle()
+            compose.onNodeWithText("Entwurf").assertExists()
+
+            tapSummary(scenario)
+            waitFor(context.getString(R.string.discard_title))
+            compose.onNodeWithText(context.getString(R.string.discard)).performClick()
+            compose.waitForIdle()
+            compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+            todayTab().assertIsSelected()
+        }
+    }
+
     @Test
     fun anUnknownTaskOpensOnlyTheApp() {
         showsNoSheet(launch(Long.MAX_VALUE))

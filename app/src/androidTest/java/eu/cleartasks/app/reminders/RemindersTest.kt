@@ -150,6 +150,26 @@ class RemindersTest {
         assertEquals(expected, showing().map { it.id }.toSet())
     }
 
+    private fun summaries() = manager.activeNotifications.filter { it.tag == "reminder-summary" }
+
+    private fun awaitSummary(there: Boolean) {
+        val deadline = SystemClock.uptimeMillis() + 5_000
+        while (summaries().isNotEmpty() != there && SystemClock.uptimeMillis() < deadline) {
+            SystemClock.sleep(50)
+        }
+        assertEquals(if (there) 1 else 0, summaries().size)
+    }
+
+    /** Two tasks whose reminders are on screen. */
+    private suspend fun twoShown(): Pair<Long, Long> {
+        val first = add(due("2026-12-22", "13:00"))
+        val second = add(due("2026-12-22", "13:00"), title = "Feed the cat")
+        now = at("2026-12-22T13:00")
+        reminders.refresh()
+        awaitShowing(first, second)
+        return first to second
+    }
+
     /** A task whose reminder is on screen. */
     private suspend fun shown(recurrence: Recurrence? = null): Long {
         val id = add(due("2026-12-22", "13:00"), recurrence = recurrence)
@@ -168,6 +188,79 @@ class RemindersTest {
         val text = notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
         assertTrue(text, text.startsWith("Home · ") && "22" in text)
         assertTrue(stored(id).reminded)
+    }
+
+    @Test
+    fun theRemindersAreAGroupWithASummaryThatStaysWhenTapped() = runBlocking {
+        shown()
+        awaitSummary(true)
+
+        val child = showing().single().notification
+        val summary = summaries().single().notification
+        assertEquals("reminders", child.group)
+        assertEquals("reminders", summary.group)
+        assertEquals(0, child.flags and Notification.FLAG_GROUP_SUMMARY)
+        assertTrue(summary.flags and Notification.FLAG_GROUP_SUMMARY != 0)
+        assertTrue(child.flags and Notification.FLAG_AUTO_CANCEL != 0)
+        assertEquals(0, summary.flags and Notification.FLAG_AUTO_CANCEL)
+        assertEquals(Notification.GROUP_ALERT_CHILDREN, summary.groupAlertBehavior)
+        assertEquals("reminders", summary.channelId)
+        assertEquals(
+            context.getString(R.string.reminders_channel),
+            summary.extras.getString(Notification.EXTRA_TITLE),
+        )
+        assertTrue(summary.contentIntent != null && summary.contentIntent != child.contentIntent)
+    }
+
+    /** Both alarms go off at once, so a second pass follows the showing one right away. */
+    @Test
+    fun aPassRightAfterShowingKeepsTheReminderAndItsSummary() = runBlocking {
+        val id = add(due("2026-12-22", "13:00"))
+        now = at("2026-12-22T13:00")
+
+        reminders.refresh()
+        reminders.refresh()
+
+        SystemClock.sleep(1_000)
+        awaitShowing(id)
+        awaitSummary(true)
+    }
+
+    @Test
+    fun theSummaryStaysAsLongAsAReminderDoes() = runBlocking {
+        val (first, second) = twoShown()
+
+        repository.checkOff(first, stored(first).due)
+        reminders.refresh()
+        awaitShowing(second)
+        awaitSummary(true)
+
+        repository.checkOff(second, stored(second).due)
+        reminders.refresh()
+        awaitShowing()
+        awaitSummary(false)
+    }
+
+    @Test
+    fun theSummaryGoesOnceTheLastReminderHasBeenDismissed() = runBlocking {
+        val id = shown()
+        awaitSummary(true)
+        manager.cancel("reminder", id.toInt())
+        awaitShowing()
+
+        reminders.refresh()
+
+        awaitSummary(false)
+    }
+
+    @Test
+    fun withoutAReminderThereIsNoSummary() = runBlocking {
+        add(due("2026-12-22", "18:00"))
+
+        reminders.refresh()
+
+        SystemClock.sleep(500)
+        awaitSummary(false)
     }
 
     @Test

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="reminders_channel">Erinnerungen</string>
+    <!-- Below the channel name, for the group of reminders. -->
+    <string name="reminders_summary">Fällige Aufgaben</string>
     <string name="first_list">Aufgaben</string>
     <string name="tab_today">Heute</string>
     <string name="add_task">Neue Aufgabe</string>

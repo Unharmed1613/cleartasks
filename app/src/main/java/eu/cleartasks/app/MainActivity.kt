@@ -8,14 +8,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import eu.cleartasks.app.reminders.ACTION_OPEN_TODAY
 import eu.cleartasks.app.reminders.EXTRA_TASK_ID
 import eu.cleartasks.app.ui.AppNavigation
+import eu.cleartasks.app.ui.OutsideRequest
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    /** The task a reminder asked for, until it has been opened. */
-    private var requestedTask by mutableStateOf<Long?>(null)
+    /** What a reminder asked for, until it has been done. */
+    private var request by mutableStateOf<OutsideRequest?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,7 +26,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) takeRequest(intent)
         setContent {
             ClearTasksTheme {
-                AppNavigation(requestedTask, onRequestHandled = { requestedTask = null })
+                AppNavigation(request, onRequestHandled = { request = null })
             }
         }
     }
@@ -37,7 +39,11 @@ class MainActivity : ComponentActivity() {
     private fun takeRequest(intent: Intent) {
         // Reopened from the list of recent apps, the old intent comes again.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        if (intent.hasExtra(EXTRA_TASK_ID)) requestedTask = intent.getLongExtra(EXTRA_TASK_ID, 0)
+        when {
+            intent.action == ACTION_OPEN_TODAY -> request = OutsideRequest.Today
+            intent.hasExtra(EXTRA_TASK_ID) ->
+                request = OutsideRequest.OpenTask(intent.getLongExtra(EXTRA_TASK_ID, 0))
+        }
     }
 
     // The process may live on for days, so its start alone is not every start of the app.

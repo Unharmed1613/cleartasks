@@ -30,12 +30,15 @@ import java.time.ZonedDateTime
 
 private enum class Screen { HOME, SETTINGS, INFO, APACHE_LICENSE, BSD_LICENSE }
 
-/**
- * The app's screens and the ways between them. [requestedTask] is one to open from outside, such
- * as from a reminder; [onRequestHandled] is called once that has happened.
- */
+/** What the app is asked for from outside, such as by a tap on a reminder. */
+sealed interface OutsideRequest {
+    data object Today : OutsideRequest
+    data class OpenTask(val id: Long) : OutsideRequest
+}
+
+/** The app's screens and the ways between them. [onRequestHandled] follows a [request] done. */
 @Composable
-fun AppNavigation(requestedTask: Long?, onRequestHandled: () -> Unit) {
+fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     val app = LocalContext.current.applicationContext as App
     val firstListName = stringResource(R.string.first_list)
     val home = viewModel {
@@ -56,18 +59,31 @@ fun AppNavigation(requestedTask: Long?, onRequestHandled: () -> Unit) {
         )
     }
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
-    LaunchedEffect(requestedTask) {
-        val id = requestedTask ?: return@LaunchedEffect
-        // A task that is done or gone leaves it at opening the app.
-        app.repository.task(id)?.takeIf { it.completedAt == null }?.let { task ->
-            screen = Screen.HOME
-            home.select(HomeTab.OfList(task.listId))
-            edit.open(task.id)
+    // Keeps what each screen has of its own, such as how far it is scrolled, while another shows.
+    val screens = rememberSaveableStateHolder()
+    fun showHome() {
+        // Opened again, the settings and what lies behind them start at the top.
+        (Screen.entries - Screen.HOME).forEach(screens::removeState)
+        screen = Screen.HOME
+    }
+    LaunchedEffect(request) {
+        when (request) {
+            null -> return@LaunchedEffect
+            OutsideRequest.Today -> {
+                showHome()
+                home.select(HomeTab.Today)
+                edit.leave()
+            }
+            // A task that is done or gone leaves it at opening the app.
+            is OutsideRequest.OpenTask ->
+                app.repository.task(request.id)?.takeIf { it.completedAt == null }?.let { task ->
+                    showHome()
+                    home.select(HomeTab.OfList(task.listId))
+                    edit.open(task.id)
+                }
         }
         onRequestHandled()
     }
-    // Keeps what each screen has of its own, such as how far it is scrolled, while another shows.
-    val screens = rememberSaveableStateHolder()
     screens.SaveableStateProvider(screen) {
         when (screen) {
             Screen.HOME -> HomeScreen(
@@ -78,11 +94,7 @@ fun AppNavigation(requestedTask: Long?, onRequestHandled: () -> Unit) {
             )
             Screen.SETTINGS -> SettingsScreen(
                 settings,
-                onBack = {
-                    // Opened again, the settings and what lies behind them start at the top.
-                    (Screen.entries - Screen.HOME).forEach(screens::removeState)
-                    screen = Screen.HOME
-                },
+                onBack = ::showHome,
                 onInfo = { screen = Screen.INFO },
             )
             Screen.INFO -> InfoScreen(

@@ -128,6 +128,13 @@ class EditViewModel(
         editor = editor?.let { if (it.changed) it.copy(askingDiscard = true) else null }
     }
 
+    /** Something else is wanted from outside: the sheet goes, but changes not without a yes. */
+    fun leave() {
+        editor = editor?.let {
+            if (it.changed) it.copy(askingDiscard = true, askingDelete = false, next = null) else null
+        }
+    }
+
     fun discard() {
         val next = editor?.next
         editor = null

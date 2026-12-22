@@ -33,9 +33,10 @@ class Reminders(
         if (plan.showNow.isNotEmpty()) {
             val listNames = repository.lists.first().associate { it.id to it.name }
             plan.showNow.forEach { notifier.show(it, listNames[it.listId].orEmpty()) }
+            notifier.showSummary()
             repository.markReminded(plan.showNow)
         }
         // Not remindable(): that leaves out the very tasks whose reminder is showing.
-        notifier.cancelExcept(repository.openWithDue.first())
+        notifier.cancelExcept(repository.openWithDue.first(), justShown = plan.showNow.isNotEmpty())
     }
 }
