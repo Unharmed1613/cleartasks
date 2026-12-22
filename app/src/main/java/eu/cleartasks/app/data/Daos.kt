@@ -57,8 +57,12 @@ interface TaskDao {
     @Update
     suspend fun update(task: TaskEntity)
 
-    @Query("UPDATE tasks SET reminded = 1 WHERE id IN (:ids)")
-    suspend fun markReminded(ids: List<Long>)
+    /** Only while the task is still the one that was to be reminded of. */
+    @Query(
+        "UPDATE tasks SET reminded = 1 WHERE id = :id AND dueDate IS :dueDate " +
+            "AND dueTime IS :dueTime AND remind = 1 AND completedAt IS NULL",
+    )
+    suspend fun markReminded(id: Long, dueDate: String?, dueTime: String?)
 
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun delete(id: Long): Int

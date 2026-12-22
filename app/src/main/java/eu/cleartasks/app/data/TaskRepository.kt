@@ -6,9 +6,11 @@ import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.reminderAt
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -20,7 +22,9 @@ class UndoToken internal constructor(internal val before: Task, internal val cop
 
 /**
  * The only way to the stored lists and tasks. [onChanged] is called after a change has been
- * committed, and not by calls that changed nothing.
+ * committed, and not by calls that changed nothing. A change that has been started is finished,
+ * [onChanged] included, even when the caller is cancelled: a screen that closes must not leave
+ * the reminders behind what is stored.
  */
 class TaskRepository(
     private val db: TasksDb,
@@ -42,31 +46,33 @@ class TaskRepository(
 
     suspend fun task(id: Long): Task? = taskDao.get(id)?.toTask()
 
-    suspend fun ensureFirstList(name: String) {
+    suspend fun ensureFirstList(name: String): Unit = withContext(NonCancellable) {
         val added = db.withTransaction {
             (listDao.count() == 0).also { if (it) insertList(name) }
         }
         if (added) onChanged()
     }
 
-    suspend fun addList(name: String): Long = insertList(name).also { onChanged() }
+    suspend fun addList(name: String): Long = withContext(NonCancellable) {
+        insertList(name).also { onChanged() }
+    }
 
-    suspend fun renameList(id: Long, name: String) {
+    suspend fun renameList(id: Long, name: String): Unit = withContext(NonCancellable) {
         if (listDao.rename(id, name) > 0) onChanged()
     }
 
-    suspend fun setSortOrder(id: Long, order: SortOrder) {
+    suspend fun setSortOrder(id: Long, order: SortOrder): Unit = withContext(NonCancellable) {
         if (listDao.setSortOrder(id, order.name) > 0) onChanged()
     }
 
     /** False for the last list, which stays. */
-    suspend fun deleteList(id: Long): Boolean {
+    suspend fun deleteList(id: Long): Boolean = withContext(NonCancellable) {
         var deleted = 0
         val allowed = db.withTransaction {
             (listDao.count() > 1).also { if (it) deleted = listDao.delete(id) }
         }
         if (deleted > 0) onChanged()
-        return allowed
+        allowed
     }
 
     /** Open and done. */
@@ -76,7 +82,7 @@ class TaskRepository(
      * Inserts a task with id 0, updates any other; returns the id. A task that has been deleted
      * meanwhile is not brought back.
      */
-    suspend fun save(task: Task): Long {
+    suspend fun save(task: Task): Long = withContext(NonCancellable) {
         val defaultTime = settings.defaultReminderTime.first()
         var changed = false
         val id = db.withTransaction {
@@ -101,15 +107,15 @@ class TaskRepository(
             }
         }
         if (changed) onChanged()
-        return id
+        id
     }
 
-    suspend fun delete(id: Long) {
+    suspend fun delete(id: Long): Unit = withContext(NonCancellable) {
         if (taskDao.delete(id) > 0) onChanged()
     }
 
     /** Null when the task is done or gone, or no longer due when the user saw it ([seenDue]). */
-    suspend fun checkOff(id: Long, seenDue: Due?): UndoToken? {
+    suspend fun checkOff(id: Long, seenDue: Due?): UndoToken? = withContext(NonCancellable) {
         val token = db.withTransaction {
             val task = taskDao.get(id)?.toTask()
             if (task == null || task.completedAt != null || task.due != seenDue) {
@@ -121,11 +127,11 @@ class TaskRepository(
             UndoToken(before = task, copyId = copyId)
         }
         if (token != null) onChanged()
-        return token
+        token
     }
 
     /** Does nothing once the task, or the list it was in, has been deleted. */
-    suspend fun undo(token: UndoToken) {
+    suspend fun undo(token: UndoToken): Unit = withContext(NonCancellable) {
         val changed = db.withTransaction {
             val current = taskDao.get(token.before.id)
             val before = token.before.toEntity()
@@ -137,7 +143,7 @@ class TaskRepository(
         if (changed) onChanged()
     }
 
-    suspend fun reopen(id: Long) {
+    suspend fun reopen(id: Long): Unit = withContext(NonCancellable) {
         val defaultTime = settings.defaultReminderTime.first()
         val changed = db.withTransaction {
             val task = taskDao.get(id)?.toTask()
@@ -148,7 +154,7 @@ class TaskRepository(
         if (changed) onChanged()
     }
 
-    suspend fun clearDone(listId: Long) {
+    suspend fun clearDone(listId: Long): Unit = withContext(NonCancellable) {
         if (taskDao.deleteDone(listId) > 0) onChanged()
     }
 
@@ -156,24 +162,23 @@ class TaskRepository(
     suspend fun remindable(): List<Task> = taskDao.remindable().map { it.toTask() }
 
     /** Does not call [onChanged]: it is the reminders themselves that call this. */
-    suspend fun markReminded(ids: List<Long>) {
-        // Old Android versions limit the number of values in one statement.
-        db.withTransaction { ids.chunked(900).forEach { taskDao.markReminded(it) } }
+    suspend fun markReminded(shown: List<Task>) {
+        db.withTransaction {
+            shown.map { it.toEntity() }.forEach { taskDao.markReminded(it.id, it.dueDate, it.dueTime) }
+        }
     }
 
     /** Tasks without a time whose reminder the new time puts in the past are not reminded of. */
-    suspend fun setDefaultReminderTime(time: LocalTime) {
-        val timeChanged = settings.defaultReminderTime.first() != time
+    suspend fun setDefaultReminderTime(time: LocalTime): Unit = withContext(NonCancellable) {
+        if (settings.defaultReminderTime.first() == time) return@withContext
         settings.setDefaultReminderTime(time)
-        val marked = db.withTransaction {
+        db.withTransaction {
             val now = clock()
             val passed = taskDao.remindable().map { it.toTask() }
                 .filter { it.due?.time == null && isHandled(it, time, now) }
-                .map { it.id }
             markReminded(passed)
-            passed.size
         }
-        if (timeChanged || marked > 0) onChanged()
+        onChanged()
     }
 
     private suspend fun insertList(name: String): Long =

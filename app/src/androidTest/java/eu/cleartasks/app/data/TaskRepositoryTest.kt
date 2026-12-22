@@ -14,7 +14,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,6 +43,7 @@ class TaskRepositoryTest {
 
     private var now = at("2026-12-22T12:00")
     private var changes = 0
+    private var whileChanged: () -> Unit = {}
 
     private lateinit var db: TasksDb
     private lateinit var settings: Settings
@@ -52,6 +55,9 @@ class TaskRepositoryTest {
         settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         repository = TaskRepository(db, settings, { now }) {
             assertFalse("onChanged ran inside a transaction", db.inTransaction())
+            whileChanged()
+            // Throws if the call runs in a cancelled scope.
+            yield()
             changes++
         }
     }
@@ -332,8 +338,67 @@ class TaskRepositoryTest {
         assertEquals(setOf(coming, silent, past), repository.openWithDue.first().map { it.id }.toSet())
         assertEquals(4, repository.taskCount(list))
 
-        assertEquals(0, changesBy { repository.markReminded(listOf(coming)) })
+        assertEquals(0, changesBy { repository.markReminded(listOf(stored(coming))) })
         assertEquals(emptyList<Task>(), repository.remindable())
+    }
+
+    @Test
+    fun markingLeavesATaskThatChangedSinceItWasRead() = runBlocking {
+        val list = repository.addList("Home")
+        val moved = repository.save(draft(list, due = due("2026-12-23")))
+        val timed = repository.save(draft(list, due = due("2026-12-23", "09:00")))
+        val silenced = repository.save(draft(list, due = due("2026-12-23")))
+        val done = repository.save(draft(list, due = due("2026-12-23")))
+        val renamed = repository.save(draft(list, due = due("2026-12-23")))
+        val read = repository.remindable()
+
+        repository.save(stored(moved).copy(due = due("2026-12-24")))
+        repository.save(stored(timed).copy(due = due("2026-12-23", "10:00")))
+        repository.save(stored(silenced).copy(remind = false))
+        repository.checkOff(done, due("2026-12-23"))
+        repository.save(stored(renamed).copy(title = "Other"))
+        repository.markReminded(read)
+
+        for (id in listOf(moved, timed, silenced, done)) assertFalse(stored(id).reminded)
+        assertTrue(stored(renamed).reminded)
+    }
+
+    @Test
+    fun anUnchangedDefaultTimeMarksNothing() = runBlocking {
+        val list = repository.addList("Home")
+        now = at("2026-12-22T08:00")
+        val id = repository.save(draft(list, due = due("2026-12-22")))
+        // Its moment has passed, but the reminders have not shown it yet.
+        now = at("2026-12-22T12:00")
+
+        val calls = changesBy { repository.setDefaultReminderTime(LocalTime.of(9, 0)) }
+
+        assertEquals(0, calls)
+        assertFalse(stored(id).reminded)
+    }
+
+    @Test
+    fun onChangedCompletesWhenTheCallerIsCancelledAfterTheCommit() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(draft(list))
+        val calls = listOf<suspend () -> Unit>(
+            { repository.save(draft(list)) },
+            { repository.renameList(list, "House") },
+            { repository.checkOff(id, null) },
+            { repository.reopen(id) },
+            { repository.delete(id) },
+            { repository.setDefaultReminderTime(LocalTime.of(8, 0)) },
+        )
+
+        for ((index, call) in calls.withIndex()) {
+            val count = changesBy {
+                val job = launch { call() }
+                whileChanged = { job.cancel() }
+                job.join()
+                whileChanged = {}
+            }
+            assertEquals("call $index", 1, count)
+        }
     }
 
     @Test
