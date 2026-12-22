@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.provider.Settings as SystemSettings
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
@@ -319,6 +320,40 @@ class SettingsNavigationTest {
 
             back(scenario)
             waitFor(SOURCE_URL)
+        }
+    }
+
+    @Test
+    fun theSettingsOpenedAgainStartAtTheTop() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            waitFor("Zeile 10")
+            fun openLicense() {
+                compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+                compose.onNodeWithText(text(R.string.settings)).performClick()
+                waitFor(text(R.string.reminder_time))
+                compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
+                waitFor(SOURCE_URL)
+                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text(R.string.license_apache)))
+                compose.onNodeWithText(text(R.string.license_apache)).performClick()
+                compose.waitUntil(5_000) {
+                    compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().size == 1 &&
+                        compose.onAllNodes(hasText(SOURCE_URL)).fetchSemanticsNodes().isEmpty()
+                }
+                compose.waitForIdle()
+            }
+            val first = hasText("Apache License", substring = true) and hasText("Version 2.0", substring = true)
+
+            openLicense()
+            compose.onNode(first).assertIsDisplayed()
+            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(20)
+            compose.onNode(first).assertIsNotDisplayed()
+            back(scenario)
+            back(scenario)
+            back(scenario)
+            waitFor("Zeile 10")
+            openLicense()
+
+            compose.onNode(first).assertIsDisplayed()
         }
     }
 

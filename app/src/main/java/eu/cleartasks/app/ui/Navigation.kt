@@ -79,8 +79,8 @@ fun AppNavigation(requestedTask: Long?, onRequestHandled: () -> Unit) {
             Screen.SETTINGS -> SettingsScreen(
                 settings,
                 onBack = {
-                    // Opened again, the settings start at the top.
-                    screens.removeState(Screen.INFO)
+                    // Opened again, the settings and what lies behind them start at the top.
+                    (Screen.entries - Screen.HOME).forEach(screens::removeState)
                     screen = Screen.HOME
                 },
                 onInfo = { screen = Screen.INFO },

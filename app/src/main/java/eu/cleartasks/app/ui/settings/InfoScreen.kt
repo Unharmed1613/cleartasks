@@ -79,16 +79,25 @@ fun InfoScreen(onBack: () -> Unit, onApacheLicense: () -> Unit, onBsdLicense: ()
     }
 }
 
+/**
+ * The file breaks its lines for a wide page; the screen breaks them anew. Only a bullet keeps the
+ * line to itself.
+ */
+fun licenseParagraphs(raw: String): List<String> = raw
+    .split(Regex("\\n\\s*\\n"))
+    .map {
+        it.trim()
+            .replace(Regex("\\s*\\n\\s*(?=\\* )"), "\n")
+            .replace(Regex("[ \\t\\r]*\\n(?!\\* )\\s*"), " ")
+    }
+    .filter { it.isNotEmpty() }
+
 /** A licence text that ships with the app, so that it can be read offline. */
 @Composable
 fun LicenseScreen(title: Int, text: Int, onBack: () -> Unit) {
     val resources = LocalResources.current
-    // The file breaks its lines for a wide page; the screen breaks them anew.
     val paragraphs = remember(text) {
-        resources.openRawResource(text).bufferedReader().use { it.readText() }
-            .split(Regex("\\n\\s*\\n"))
-            .map { it.trim().replace(Regex("\\s*\\n\\s*"), " ") }
-            .filter { it.isNotEmpty() }
+        licenseParagraphs(resources.openRawResource(text).bufferedReader().use { it.readText() })
     }
     Subscreen(title, onBack) { padding ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
