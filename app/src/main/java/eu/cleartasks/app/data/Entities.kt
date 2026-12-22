@@ -1,0 +1,86 @@
+package eu.cleartasks.app.data
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.SortOrder
+import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.core.parseRRule
+import eu.cleartasks.app.core.toRRule
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+
+@Entity(tableName = "lists", indices = [Index("uid", unique = true)])
+data class ListEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    val uid: String,
+    val name: String,
+    val sortOrder: String,
+    val createdAt: Long,
+)
+
+/** Dates and times are ISO texts, moments are milliseconds since the epoch. */
+@Entity(
+    tableName = "tasks",
+    indices = [Index("uid", unique = true), Index("listId")],
+    foreignKeys = [
+        ForeignKey(
+            entity = ListEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["listId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class TaskEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long,
+    val uid: String,
+    val listId: Long,
+    val title: String,
+    val dueDate: String?,
+    val dueTime: String?,
+    val rrule: String?,
+    val remind: Boolean,
+    val reminded: Boolean,
+    val createdAt: Long,
+    val modifiedAt: Long,
+    val completedAt: Long?,
+)
+
+fun TaskList.toEntity() = ListEntity(id, uid, name, sortOrder.name, createdAt.toEpochMilli())
+
+fun ListEntity.toTaskList() =
+    TaskList(id, uid, name, SortOrder.valueOf(sortOrder), Instant.ofEpochMilli(createdAt))
+
+fun Task.toEntity() = TaskEntity(
+    id = id,
+    uid = uid,
+    listId = listId,
+    title = title,
+    dueDate = due?.date?.toString(),
+    dueTime = due?.time?.toString(),
+    rrule = recurrence?.toRRule(),
+    remind = remind,
+    reminded = reminded,
+    createdAt = createdAt.toEpochMilli(),
+    modifiedAt = modifiedAt.toEpochMilli(),
+    completedAt = completedAt?.toEpochMilli(),
+)
+
+fun TaskEntity.toTask() = Task(
+    id = id,
+    uid = uid,
+    listId = listId,
+    title = title,
+    due = dueDate?.let { Due(LocalDate.parse(it), dueTime?.let(LocalTime::parse)) },
+    recurrence = rrule?.let(::parseRRule),
+    remind = remind,
+    reminded = reminded,
+    createdAt = Instant.ofEpochMilli(createdAt),
+    modifiedAt = Instant.ofEpochMilli(modifiedAt),
+    completedAt = completedAt?.let(Instant::ofEpochMilli),
+)

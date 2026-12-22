@@ -1,0 +1,68 @@
+package eu.cleartasks.app.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+/** Queries that change rows return how many they changed. */
+@Dao
+interface ListDao {
+    @Query("SELECT * FROM lists ORDER BY createdAt, id")
+    fun all(): Flow<List<ListEntity>>
+
+    @Query("SELECT COUNT(*) FROM lists")
+    suspend fun count(): Int
+
+    @Query("SELECT EXISTS(SELECT 1 FROM lists WHERE id = :id)")
+    suspend fun exists(id: Long): Boolean
+
+    @Insert
+    suspend fun insert(list: ListEntity): Long
+
+    @Query("UPDATE lists SET name = :name WHERE id = :id AND name != :name")
+    suspend fun rename(id: Long, name: String): Int
+
+    @Query("UPDATE lists SET sortOrder = :sortOrder WHERE id = :id AND sortOrder != :sortOrder")
+    suspend fun setSortOrder(id: Long, sortOrder: String): Int
+
+    @Query("DELETE FROM lists WHERE id = :id")
+    suspend fun delete(id: Long): Int
+}
+
+@Dao
+interface TaskDao {
+    @Query("SELECT * FROM tasks WHERE listId = :listId ORDER BY id")
+    fun inList(listId: Long): Flow<List<TaskEntity>>
+
+    @Query("SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL ORDER BY id")
+    fun openWithDue(): Flow<List<TaskEntity>>
+
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    suspend fun get(id: Long): TaskEntity?
+
+    @Query("SELECT COUNT(*) FROM tasks WHERE listId = :listId")
+    suspend fun count(listId: Long): Int
+
+    @Query(
+        "SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL " +
+            "AND remind = 1 AND reminded = 0 ORDER BY id",
+    )
+    suspend fun remindable(): List<TaskEntity>
+
+    @Insert
+    suspend fun insert(task: TaskEntity): Long
+
+    @Update
+    suspend fun update(task: TaskEntity)
+
+    @Query("UPDATE tasks SET reminded = 1 WHERE id IN (:ids)")
+    suspend fun markReminded(ids: List<Long>)
+
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun delete(id: Long): Int
+
+    @Query("DELETE FROM tasks WHERE listId = :listId AND completedAt IS NOT NULL")
+    suspend fun deleteDone(listId: Long): Int
+}

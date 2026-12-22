@@ -1,0 +1,42 @@
+package eu.cleartasks.app.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import java.time.LocalTime
+
+class Settings(private val store: DataStore<Preferences>) {
+    val defaultReminderTime: Flow<LocalTime> =
+        read { prefs -> prefs[DEFAULT_REMINDER_TIME]?.let(LocalTime::parse) ?: LocalTime.of(9, 0) }
+    val lastListId: Flow<Long?> = read { it[LAST_LIST_ID] }
+    val notificationsAsked: Flow<Boolean> = read { it[NOTIFICATIONS_ASKED] ?: false }
+    val exactAlarmsExplained: Flow<Boolean> = read { it[EXACT_ALARMS_EXPLAINED] ?: false }
+
+    suspend fun setDefaultReminderTime(time: LocalTime) = write(DEFAULT_REMINDER_TIME, time.toString())
+
+    suspend fun setLastListId(id: Long) = write(LAST_LIST_ID, id)
+
+    suspend fun setNotificationsAsked(asked: Boolean) = write(NOTIFICATIONS_ASKED, asked)
+
+    suspend fun setExactAlarmsExplained(explained: Boolean) = write(EXACT_ALARMS_EXPLAINED, explained)
+
+    private fun <T> read(value: (Preferences) -> T): Flow<T> =
+        store.data.map(value).distinctUntilChanged()
+
+    private suspend fun <T> write(key: Preferences.Key<T>, value: T) {
+        store.edit { it[key] = value }
+    }
+
+    private companion object {
+        val DEFAULT_REMINDER_TIME = stringPreferencesKey("default_reminder_time")
+        val LAST_LIST_ID = longPreferencesKey("last_list_id")
+        val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
+        val EXACT_ALARMS_EXPLAINED = booleanPreferencesKey("exact_alarms_explained")
+    }
+}
