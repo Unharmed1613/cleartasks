@@ -97,6 +97,28 @@ class RecurrenceTest {
         assertNext(leapDay, due = "2031-02-28", now = "2031-02-28", expected = "2032-02-29")
 
     @Test
+    fun `monthly every second month clamps and then returns to the original day`() {
+        val rule = monthly31.copy(interval = 2)
+
+        assertNext(rule, due = "2026-12-31", now = "2026-12-31", expected = "2027-02-28")
+        assertNext(rule, due = "2027-02-28", now = "2027-02-28", expected = "2027-04-30")
+    }
+
+    @Test
+    fun `missed months are skipped in steps of the interval`() = assertNext(
+        monthly31.copy(interval = 3), due = "2026-01-31", now = "2026-12-22", expected = "2027-01-31",
+    )
+
+    @Test
+    fun `a long overdue leap day moves to the next February`() =
+        assertNext(leapDay, due = "2024-02-29", now = "2026-12-22", expected = "2027-02-28")
+
+    @Test
+    fun `biweekly from a day that is not chosen starts two weeks later`() = assertNext(
+        weeklyMonday.copy(interval = 2), due = "2026-12-23", now = "2026-12-23", expected = "2027-01-04",
+    )
+
+    @Test
     fun `reanchored monthly takes the new day`() = assertEquals(
         Recurrence(Frequency.MONTHLY, monthDay = 15),
         monthly31.reanchored(date("2027-03-15")),
