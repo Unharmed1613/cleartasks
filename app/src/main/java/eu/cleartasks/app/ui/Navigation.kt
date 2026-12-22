@@ -58,13 +58,18 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
             refreshReminders = { app.scope.launch { app.reminders.refresh() } },
         )
     }
-    var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
+    // By name: saved state is read by later versions too, where R8 has named the classes anew.
+    var screenName by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    val screen = Screen.entries.firstOrNull { it.name == screenName } ?: Screen.HOME
+    fun show(next: Screen) {
+        screenName = next.name
+    }
     // Keeps what each screen has of its own, such as how far it is scrolled, while another shows.
     val screens = rememberSaveableStateHolder()
     fun showHome() {
         // Opened again, the settings and what lies behind them start at the top.
-        (Screen.entries - Screen.HOME).forEach(screens::removeState)
-        screen = Screen.HOME
+        (Screen.entries - Screen.HOME).forEach { screens.removeState(it.name) }
+        show(Screen.HOME)
     }
     LaunchedEffect(request) {
         when (request) {
@@ -84,33 +89,33 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
         }
         onRequestHandled()
     }
-    screens.SaveableStateProvider(screen) {
+    screens.SaveableStateProvider(screen.name) {
         when (screen) {
             Screen.HOME -> HomeScreen(
                 home,
                 onAddTask = { edit.add(home.state.value.tab) },
                 onOpenTask = edit::open,
-                onOpenSettings = { screen = Screen.SETTINGS },
+                onOpenSettings = { show(Screen.SETTINGS) },
             )
             Screen.SETTINGS -> SettingsScreen(
                 settings,
                 onBack = ::showHome,
-                onInfo = { screen = Screen.INFO },
+                onInfo = { show(Screen.INFO) },
             )
             Screen.INFO -> InfoScreen(
-                onBack = { screen = Screen.SETTINGS },
-                onApacheLicense = { screen = Screen.APACHE_LICENSE },
-                onBsdLicense = { screen = Screen.BSD_LICENSE },
+                onBack = { show(Screen.SETTINGS) },
+                onApacheLicense = { show(Screen.APACHE_LICENSE) },
+                onBsdLicense = { show(Screen.BSD_LICENSE) },
             )
             Screen.APACHE_LICENSE -> LicenseScreen(
                 title = R.string.license_apache,
                 text = R.raw.apache_license_2_0,
-                onBack = { screen = Screen.INFO },
+                onBack = { show(Screen.INFO) },
             )
             Screen.BSD_LICENSE -> LicenseScreen(
                 title = R.string.license_bsd,
                 text = R.raw.bsd_3_clause_protobuf,
-                onBack = { screen = Screen.INFO },
+                onBack = { show(Screen.INFO) },
             )
         }
     }

@@ -408,19 +408,31 @@ class EditSheetTest {
             repository,
             settings,
             { now },
-            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<java.io.Serializable>(it)!!) }),
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
         )
 
         assertEquals(written, restored.editor)
     }
 
-    private fun parcelled(value: java.io.Serializable): Any {
+    @Test
+    fun savedStateThisVersionCannotReadOpensNoSheet() {
+        add(HomeTab.Today)
+        titleField().performTextInput("Brief")
+        compose.runOnUiThread { model.change { it.withRecurrence(Frequency.DAILY, 1, emptySet(), today) } }
+        val state = parcelled(handle.get<Any>("editor")!!) as Bundle
+        state.getBundle("draft")!!.putString("frequency", "HOURLY")
+
+        val restored = EditViewModel(repository, settings, { now }, SavedStateHandle(mapOf("editor" to state)))
+
+        assertNull(restored.editor)
+    }
+
+    private fun parcelled(value: Any): Any {
         val parcel = Parcel.obtain()
-        parcel.writeBundle(Bundle().apply { putSerializable("value", value) })
+        parcel.writeValue(value)
         parcel.setDataPosition(0)
-        val bundle = parcel.readBundle(javaClass.classLoader)!!
         @Suppress("DEPRECATION")
-        val read = bundle.getSerializable("value")!!
+        val read = parcel.readValue(javaClass.classLoader)!!
         parcel.recycle()
         return read
     }

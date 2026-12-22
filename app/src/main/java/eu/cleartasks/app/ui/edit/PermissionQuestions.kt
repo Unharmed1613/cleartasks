@@ -46,7 +46,10 @@ class PermissionViewModel(
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     private var pendingState by mutableStateOf(saved[PENDING_KEY] ?: false)
-    private var questionState by mutableStateOf(saved.get<PermissionStep>(QUESTION_KEY))
+    // Saved by name, which every version can read.
+    private var questionState by mutableStateOf(
+        saved.get<String>(QUESTION_KEY)?.let { name -> PermissionStep.entries.firstOrNull { it.name == name } },
+    )
 
     /** There may be a question left to put. */
     var pending: Boolean
@@ -61,7 +64,7 @@ class PermissionViewModel(
         get() = questionState
         private set(value) {
             questionState = value
-            saved[QUESTION_KEY] = value
+            saved[QUESTION_KEY] = value?.name
         }
 
     fun start() {

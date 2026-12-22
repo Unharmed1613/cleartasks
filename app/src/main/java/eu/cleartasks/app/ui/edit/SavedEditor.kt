@@ -1,0 +1,69 @@
+package eu.cleartasks.app.ui.edit
+
+import android.os.Bundle
+import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.Recurrence
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+
+/*
+ * The open sheet as saved state. Only texts and numbers, so that a later version of the app, in
+ * which R8 has named the classes anew, can still read it.
+ */
+
+fun Editor.toBundle() = Bundle().also {
+    it.putBundle("draft", draft.toBundle())
+    it.putBundle("original", original.toBundle())
+    it.putBoolean("fromToday", fromToday)
+    it.putBoolean("askingDiscard", askingDiscard)
+    it.putBoolean("askingDelete", askingDelete)
+    next?.let { id -> it.putLong("next", id) }
+}
+
+/** Null for anything this version cannot read: better no sheet than half a task. */
+fun Bundle.toEditor(): Editor? = runCatching {
+    Editor(
+        draft = getBundle("draft")!!.toDraft(),
+        original = getBundle("original")!!.toDraft(),
+        fromToday = getBoolean("fromToday"),
+        askingDiscard = getBoolean("askingDiscard"),
+        askingDelete = getBoolean("askingDelete"),
+        next = if (containsKey("next")) getLong("next") else null,
+    )
+}.getOrNull()
+
+private fun EditDraft.toBundle() = Bundle().also {
+    it.putLong("taskId", taskId)
+    it.putString("title", title)
+    it.putLong("listId", listId)
+    it.putString("date", date?.toString())
+    it.putString("time", time?.toString())
+    it.putBoolean("remind", remind)
+    recurrence?.let { rule ->
+        it.putString("frequency", rule.frequency.name)
+        it.putInt("interval", rule.interval)
+        it.putStringArrayList("weekdays", ArrayList(rule.weekdays.map(DayOfWeek::name)))
+        // 0 stands for none: no month and no day of one has that number.
+        it.putInt("monthDay", rule.monthDay ?: 0)
+        it.putInt("month", rule.month ?: 0)
+    }
+}
+
+private fun Bundle.toDraft() = EditDraft(
+    taskId = getLong("taskId"),
+    title = getString("title")!!,
+    listId = getLong("listId"),
+    date = getString("date")?.let(LocalDate::parse),
+    time = getString("time")?.let(LocalTime::parse),
+    recurrence = getString("frequency")?.let { frequency ->
+        Recurrence(
+            frequency = Frequency.valueOf(frequency),
+            interval = getInt("interval"),
+            weekdays = getStringArrayList("weekdays")!!.map(DayOfWeek::valueOf).toSet(),
+            monthDay = getInt("monthDay").takeIf { it != 0 },
+            month = getInt("month").takeIf { it != 0 },
+        )
+    },
+    remind = getBoolean("remind"),
+)

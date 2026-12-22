@@ -9,7 +9,6 @@ import eu.cleartasks.app.core.firstMatchingDate
 import eu.cleartasks.app.core.reanchored
 import eu.cleartasks.app.core.recurrenceFrom
 import eu.cleartasks.app.ui.home.HomeTab
-import java.io.Serializable
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -25,7 +24,7 @@ data class EditDraft(
     val time: LocalTime? = null,
     val recurrence: Recurrence? = null,
     val remind: Boolean = true,
-) : Serializable {
+) {
     val canSave: Boolean get() = cleanTitle(title).isNotEmpty()
 
     /** Without a date there is no time and no recurrence. */

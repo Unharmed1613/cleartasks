@@ -97,7 +97,9 @@ fun EditSheet(viewModel: EditViewModel) {
 
     // Another task gets a sheet of its own.
     key(editor.draft.taskId) {
-        var picker by rememberSaveable { mutableStateOf<Picker?>(null) }
+        // By name, like all that is saved here.
+        var pickerName by rememberSaveable { mutableStateOf<String?>(null) }
+        val picker = Picker.entries.firstOrNull { it.name == pickerName }
         // A swipe and a tap beside the sheet ask here before it goes.
         val sheet = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
@@ -122,13 +124,13 @@ fun EditSheet(viewModel: EditViewModel) {
                 viewModel,
                 editor,
                 lists,
-                onPick = { picker = it },
+                onPick = { pickerName = it.name },
                 // Takes the place of the handle's space.
                 modifier = Modifier.padding(top = if (low) 8.dp else 0.dp),
             )
         }
 
-        val close = { picker = null }
+        val close = { pickerName = null }
         when (picker) {
             Picker.DATE -> DateDialog(viewModel, editor.draft, close)
             Picker.TIME -> TimeDialog(viewModel, editor.draft, close)

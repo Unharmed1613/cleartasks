@@ -83,6 +83,7 @@ import eu.cleartasks.app.ui.dueText
 import eu.cleartasks.app.ui.lists.DeleteListDialog
 import eu.cleartasks.app.ui.lists.ListAction
 import eu.cleartasks.app.ui.lists.ListDialog
+import eu.cleartasks.app.ui.lists.ListDialogSaver
 import eu.cleartasks.app.ui.lists.NameDialog
 import eu.cleartasks.app.ui.lists.SortDialog
 import eu.cleartasks.app.ui.theme.clearColors
@@ -121,7 +122,7 @@ fun HomeScreen(
     var clearing by rememberSaveable { mutableStateOf<Long?>(null) }
     ClearDoneQuestion(clearing, state, viewModel, onClose = { clearing = null })
 
-    var dialog by rememberSaveable { mutableStateOf<ListDialog?>(null) }
+    var dialog by rememberSaveable(stateSaver = ListDialogSaver) { mutableStateOf<ListDialog?>(null) }
     ListDialogs(dialog, state, viewModel, onClose = { dialog = null })
 
     Scaffold(

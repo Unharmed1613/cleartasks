@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -43,13 +44,20 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.cleanTitle
 import kotlinx.coroutines.flow.first
-import java.io.Serializable
 
 /** What the menu of the main screen offers to do with lists. */
 enum class ListAction { SORT, RENAME, DELETE, NEW }
 
 /** The open dialog. [listId] is the list it is about, null for a new one. */
-data class ListDialog(val action: ListAction, val listId: Long?) : Serializable
+data class ListDialog(val action: ListAction, val listId: Long?)
+
+/** Saved by name and number, which every version can read; an unknown action is no dialog. */
+val ListDialogSaver = Saver<ListDialog?, ArrayList<Any?>>(
+    save = { dialog -> dialog?.let { arrayListOf(it.action.name, it.listId) } },
+    restore = { (name, listId) ->
+        ListAction.entries.firstOrNull { it.name == name }?.let { ListDialog(it, listId as Long?) }
+    },
+)
 
 /** The dialog for a new list or another name of one; a name of nothing but spaces is not taken. */
 @Composable

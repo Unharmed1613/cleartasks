@@ -92,7 +92,8 @@ fun RecurrenceDialog(
     onConfirm: (frequency: Frequency?, interval: Int, weekdays: Set<DayOfWeek>) -> Unit,
     onCancel: () -> Unit,
 ) {
-    var frequency by rememberSaveable { mutableStateOf(current?.frequency) }
+    var frequencyName by rememberSaveable { mutableStateOf(current?.frequency?.name) }
+    val frequency = Frequency.entries.firstOrNull { it.name == frequencyName }
     var interval by rememberSaveable { mutableStateOf((current?.interval ?: 1).toString()) }
     // One bit per chosen weekday: a number survives a rotation without further ado.
     var days by rememberSaveable {
@@ -111,7 +112,7 @@ fun RecurrenceDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .selectable(selected = option == frequency, role = Role.RadioButton) {
-                                    frequency = option
+                                    frequencyName = option?.name
                                 }
                                 .heightIn(min = 48.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),

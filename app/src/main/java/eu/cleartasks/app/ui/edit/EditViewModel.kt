@@ -1,5 +1,6 @@
 package eu.cleartasks.app.ui.edit
 
+import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -37,7 +37,7 @@ data class Editor(
     val askingDiscard: Boolean = false,
     val askingDelete: Boolean = false,
     val next: Long? = null,
-) : Serializable {
+) {
     val isNew: Boolean get() = draft.taskId == 0L
     val changed: Boolean get() = draft.differsFrom(original)
 }
@@ -49,14 +49,14 @@ class EditViewModel(
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     // Compose state rather than a flow: a text field must see its own input at once.
-    private var state by mutableStateOf(saved.get<Editor>(KEY))
+    private var state by mutableStateOf(saved.get<Bundle>(KEY)?.toEditor())
 
     /** Null while no sheet is open. */
     var editor: Editor?
         get() = state
         private set(value) {
             state = value
-            saved[KEY] = value
+            saved[KEY] = value?.toBundle()
         }
 
     private var reminder by mutableStateOf(saved[REMINDER_KEY] ?: false)
