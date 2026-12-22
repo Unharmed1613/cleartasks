@@ -64,6 +64,20 @@ interface TaskDao {
     )
     suspend fun markReminded(id: Long, dueDate: String?, dueTime: String?)
 
+    /** As [markReminded], for a reminder that has been shown. */
+    @Query(
+        "UPDATE tasks SET reminded = 1, shown = 1 WHERE id = :id AND dueDate IS :dueDate " +
+            "AND dueTime IS :dueTime AND remind = 1 AND completedAt IS NULL",
+    )
+    suspend fun markShown(id: Long, dueDate: String?, dueTime: String?)
+
+    /** Open, without a time, to be reminded of, dealt with but never shown. */
+    @Query(
+        "SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL " +
+            "AND dueTime IS NULL AND remind = 1 AND reminded = 1 AND shown = 0 ORDER BY id",
+    )
+    suspend fun passedUnshown(): List<TaskEntity>
+
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun delete(id: Long): Int
 

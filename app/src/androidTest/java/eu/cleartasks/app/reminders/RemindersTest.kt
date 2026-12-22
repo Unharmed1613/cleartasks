@@ -73,6 +73,7 @@ class RemindersTest {
     private val notifier = CountingNotifier(context)
 
     private lateinit var db: TasksDb
+    private lateinit var settings: Settings
     private lateinit var repository: TaskRepository
     private lateinit var reminders: Reminders
     private var list = 0L
@@ -92,7 +93,7 @@ class RemindersTest {
         awaitShowing()
 
         db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
-        val settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
+        settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         repository = TaskRepository(db, settings, { now }) { changes++ }
         val setter = object : AlarmSetter {
             override fun set(at: Instant?) {
@@ -309,6 +310,74 @@ class RemindersTest {
         } finally {
             activity.finish()
         }
+    }
+
+    @Test
+    fun aReminderNeverShownComesAtALaterDefaultTime() = runBlocking {
+        now = at("2026-12-22T10:00")
+        // 9:00 has passed, so saving shows nothing.
+        val id = add(Due(LocalDate.parse("2026-12-22")))
+        reminders.refresh()
+        assertEquals(emptyList<Long>(), notifier.shown)
+
+        repository.setDefaultReminderTime(LocalTime.of(18, 0))
+        reminders.refresh()
+
+        assertEquals(at("2026-12-22T18:00").toInstant(), alarms.last())
+        now = at("2026-12-22T18:00")
+        reminders.refresh()
+        assertEquals(listOf(id), notifier.shown)
+        awaitShowing(id)
+    }
+
+    @Test
+    fun aReminderAlreadyShownDoesNotComeAgainAtALaterDefaultTime() = runBlocking {
+        val id = add(Due(LocalDate.parse("2026-12-23")))
+        now = at("2026-12-23T09:00")
+        reminders.refresh()
+        awaitShowing(id)
+        now = at("2026-12-23T10:00")
+
+        repository.setDefaultReminderTime(LocalTime.of(18, 0))
+        reminders.refresh()
+        now = at("2026-12-23T18:00")
+        reminders.refresh()
+
+        assertEquals(null, alarms.last())
+        assertEquals(listOf(id), notifier.shown)
+    }
+
+    /** Reminding switched off and on again, and done and reopened, keep what has been shown. */
+    @Test
+    fun aShownReminderStaysShownThroughTheSwitchAndReopening() = runBlocking {
+        val id = add(Due(LocalDate.parse("2026-12-23")))
+        now = at("2026-12-23T09:00")
+        reminders.refresh()
+        now = at("2026-12-23T10:00")
+        repository.setDefaultReminderTime(LocalTime.of(18, 0))
+
+        repository.save(stored(id).copy(remind = false))
+        repository.save(stored(id).copy(remind = true))
+        assertTrue(stored(id).reminded)
+        repository.checkOff(id, stored(id).due)
+        repository.reopen(id)
+
+        assertTrue(stored(id).reminded)
+    }
+
+    @Test
+    fun aNewDueDateIsRemindedOfAgain() = runBlocking {
+        val id = add(Due(LocalDate.parse("2026-12-23")))
+        now = at("2026-12-23T09:00")
+        reminders.refresh()
+        now = at("2026-12-23T10:00")
+        // Today 9:00 again has passed for the new date's twin: nothing is shown yet for it.
+        repository.save(stored(id).copy(due = due("2026-12-23", "08:00")))
+        repository.save(stored(id).copy(due = Due(LocalDate.parse("2026-12-23"))))
+
+        repository.setDefaultReminderTime(LocalTime.of(18, 0))
+
+        assertFalse(stored(id).reminded)
     }
 
     @Test

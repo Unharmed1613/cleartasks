@@ -27,6 +27,7 @@ class MappingTest {
             recurrence = Recurrence(Frequency.WEEKLY, interval = 2, weekdays = setOf(DayOfWeek.MONDAY)),
             remind = true,
             reminded = true,
+            shown = true,
             createdAt = created,
             modifiedAt = created.plusSeconds(1),
             completedAt = created.plusSeconds(2),

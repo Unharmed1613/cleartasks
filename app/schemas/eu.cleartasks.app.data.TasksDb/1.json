@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "094e8309200362acc306766e3999d205",
+    "identityHash": "b4a71f800d0d74706f5290b76f661ca5",
     "entities": [
       {
         "tableName": "lists",
@@ -59,7 +59,7 @@
       },
       {
         "tableName": "tasks",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uid` TEXT NOT NULL, `listId` INTEGER NOT NULL, `title` TEXT NOT NULL, `dueDate` TEXT, `dueTime` TEXT, `rrule` TEXT, `remind` INTEGER NOT NULL, `reminded` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `modifiedAt` INTEGER NOT NULL, `completedAt` INTEGER, FOREIGN KEY(`listId`) REFERENCES `lists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uid` TEXT NOT NULL, `listId` INTEGER NOT NULL, `title` TEXT NOT NULL, `dueDate` TEXT, `dueTime` TEXT, `rrule` TEXT, `remind` INTEGER NOT NULL, `reminded` INTEGER NOT NULL, `shown` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `modifiedAt` INTEGER NOT NULL, `completedAt` INTEGER, FOREIGN KEY(`listId`) REFERENCES `lists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -109,6 +109,12 @@
           {
             "fieldPath": "reminded",
             "columnName": "reminded",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "shown",
+            "columnName": "shown",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -173,7 +179,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '094e8309200362acc306766e3999d205')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b4a71f800d0d74706f5290b76f661ca5')"
     ]
   }
 }

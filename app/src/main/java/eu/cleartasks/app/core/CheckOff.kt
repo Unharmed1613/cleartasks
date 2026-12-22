@@ -26,15 +26,19 @@ fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResu
         task = task.copy(
             due = recurrence.nextDue(due, now.toLocalDateTime()),
             reminded = false,
+            shown = false,
             modifiedAt = instant,
         ),
         doneCopy = done.copy(id = 0, uid = newUid(), recurrence = null, createdAt = instant),
     )
 }
 
-/** A done task made open again. A reminder whose time has passed is not made up for. */
+/**
+ * A done task made open again. A reminder that has been shown does not come again, and one whose
+ * time has passed is not made up for.
+ */
 fun reopen(done: Task, now: ZonedDateTime, defaultTime: LocalTime): Task {
     val open = done.copy(completedAt = null, modifiedAt = now.toInstant())
     val reminder = reminderAt(open, defaultTime)
-    return open.copy(reminded = reminder != null && reminder <= now.toLocalDateTime())
+    return open.copy(reminded = open.shown || reminder != null && reminder <= now.toLocalDateTime())
 }

@@ -91,13 +91,14 @@ class TaskRepository(
             val stored = if (new) null else taskDao.get(task.id)?.toTask()
             if (!new && stored == null) return@withTransaction task.id
 
+            val shown = stored != null && stored.due == task.due && stored.shown
             val reminded =
                 if (stored != null && stored.due == task.due && stored.remind == task.remind) {
                     stored.reminded
                 } else {
-                    isHandled(task, defaultTime, now)
+                    shown || isHandled(task, defaultTime, now)
                 }
-            val row = task.copy(reminded = reminded, modifiedAt = now.toInstant()).toEntity()
+            val row = task.copy(reminded = reminded, shown = shown, modifiedAt = now.toInstant()).toEntity()
             changed = true
             if (new) {
                 taskDao.insert(row)
@@ -161,16 +162,20 @@ class TaskRepository(
     /** Open, with a due date, to be reminded of and not yet dealt with. */
     suspend fun remindable(): List<Task> = taskDao.remindable().map { it.toTask() }
 
-    /** Does not call [onChanged]: it is the reminders themselves that call this. */
+    /**
+     * The reminders for [shown] have been shown. Does not call [onChanged]: it is the reminders
+     * themselves that call this.
+     */
     suspend fun markReminded(shown: List<Task>) {
         db.withTransaction {
-            shown.map { it.toEntity() }.forEach { taskDao.markReminded(it.id, it.dueDate, it.dueTime) }
+            shown.map { it.toEntity() }.forEach { taskDao.markShown(it.id, it.dueDate, it.dueTime) }
         }
     }
 
     /**
      * Tasks without a time whose reminder the new time puts in the past are not reminded of. One
-     * that was due already under the old time, and has not been shown yet, still is.
+     * that was due already under the old time, and has not been shown yet, still is. One that was
+     * dealt with without being shown, and now lies ahead, is reminded of after all.
      */
     suspend fun setDefaultReminderTime(time: LocalTime): Unit = withContext(NonCancellable) {
         val old = settings.defaultReminderTime.first()
@@ -181,7 +186,11 @@ class TaskRepository(
             val passed = taskDao.remindable().map { it.toTask() }
                 .filter { it.due?.time == null }
                 .filter { !isHandled(it, old, now) && isHandled(it, time, now) }
-            markReminded(passed)
+                .map { it.toEntity() }
+            passed.forEach { taskDao.markReminded(it.id, it.dueDate, it.dueTime) }
+            taskDao.passedUnshown()
+                .filterNot { isHandled(it.toTask(), time, now) }
+                .forEach { taskDao.update(it.copy(reminded = false)) }
         }
         onChanged()
     }
