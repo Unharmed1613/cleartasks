@@ -6,4 +6,28 @@
     <string name="reminders_channel">Reminders</string>
     <!-- List and due date. -->
     <string name="reminder_text" translatable="false">%1$s · %2$s</string>
+
+    <!-- The list that exists from the first start on. -->
+    <string name="first_list">Tasks</string>
+    <string name="tab_today">Today</string>
+    <string name="add_task">New task</string>
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="overdue">Overdue</string>
+    <string name="repeats">repeats</string>
+    <string name="done_count">Done (%1$d)</string>
+    <string name="clear_done">Delete done tasks</string>
+    <string name="clear_done_title">Delete done tasks?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">%1$d done task will be deleted for good.</item>
+        <item quantity="other">%1$d done tasks will be deleted for good.</item>
+    </plurals>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="empty_list">Tap + to add a task.</string>
+    <string name="empty_today">Nothing is due today.</string>
+    <string name="checked_off">Done</string>
+    <!-- The new due date of a recurring task. -->
+    <string name="next_time">Next time: %1$s</string>
+    <string name="undo">Undo</string>
 </resources>

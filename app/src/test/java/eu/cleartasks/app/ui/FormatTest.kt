@@ -1,0 +1,43 @@
+package eu.cleartasks.app.ui
+
+import eu.cleartasks.app.core.Due
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
+import java.util.Locale
+
+class FormatTest {
+    private val today = LocalDate.of(2026, 12, 22)
+    private val patterns = DuePatterns(withoutYear = "EEE, dd.MM.", withYear = "EEE, dd.MM.yyyy", time = "HH:mm")
+    private val words = DueWords(today = "Heute", tomorrow = "Morgen")
+
+    private fun text(date: String, time: String? = null) = dueText(
+        Due(LocalDate.parse(date), time?.let(LocalTime::parse)),
+        today,
+        Locale.GERMANY,
+        patterns,
+        words,
+    )
+
+    @Test
+    fun todayIsAWord() = assertEquals("Heute", text("2026-12-22"))
+
+    @Test
+    fun tomorrowIsAWordAndKeepsItsTime() = assertEquals("Morgen, 18:00", text("2026-12-23", "18:00"))
+
+    @Test
+    fun anotherDayOfThisYearLeavesTheYearOut() = assertEquals("Do., 24.12.", text("2026-12-24"))
+
+    @Test
+    fun aDayOfAnotherYearNamesTheYear() = assertEquals("Mo., 04.01.2027", text("2027-01-04"))
+
+    @Test
+    fun aPastDayIsWrittenAsADate() = assertEquals("Mo., 21.12., 09:30", text("2026-12-21", "09:30"))
+
+    @Test
+    fun tomorrowWinsOverTheYear() = assertEquals(
+        "Morgen",
+        dueText(Due(LocalDate.of(2027, 1, 1)), LocalDate.of(2026, 12, 31), Locale.GERMANY, patterns, words),
+    )
+}

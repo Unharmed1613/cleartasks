@@ -4,11 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
+import eu.cleartasks.app.ui.AppNavigation
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
-import eu.cleartasks.app.ui.theme.clearColors
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -16,9 +13,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            ClearTasksTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = clearColors.page) {}
-            }
+            ClearTasksTheme { AppNavigation() }
         }
     }
 

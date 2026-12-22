@@ -75,12 +75,13 @@ fun ClearTasksTheme(
     val colors = if (darkTheme) DarkColors else LightColors
     val base = if (darkTheme) darkColorScheme() else lightColorScheme()
     CompositionLocalProvider(LocalClearColors provides colors) {
-        MaterialTheme(colorScheme = base.with(colors), content = content)
+        val scrim = if (darkTheme) colors.page else colors.heading
+        MaterialTheme(colorScheme = base.with(colors, scrim), content = content)
     }
 }
 
 /** Fills the Material roles from the table, so that no Material default colour shows. */
-private fun ColorScheme.with(c: ClearColors) = copy(
+private fun ColorScheme.with(c: ClearColors, scrim: Color) = copy(
     primary = c.action,
     onPrimary = c.onAction,
     primaryContainer = c.action,
@@ -116,4 +117,17 @@ private fun ColorScheme.with(c: ClearColors) = copy(
     onError = c.page,
     errorContainer = c.soft,
     onErrorContainer = c.error,
+    scrim = scrim,
+    primaryFixed = c.tint,
+    primaryFixedDim = c.soft,
+    onPrimaryFixed = c.heading,
+    onPrimaryFixedVariant = c.body,
+    secondaryFixed = c.tint,
+    secondaryFixedDim = c.soft,
+    onSecondaryFixed = c.heading,
+    onSecondaryFixedVariant = c.body,
+    tertiaryFixed = c.tint,
+    tertiaryFixedDim = c.soft,
+    onTertiaryFixed = c.heading,
+    onTertiaryFixedVariant = c.body,
 )

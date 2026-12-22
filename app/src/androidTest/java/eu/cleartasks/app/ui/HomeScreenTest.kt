@@ -1,0 +1,306 @@
+package eu.cleartasks.app.ui
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import eu.cleartasks.app.R
+import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.data.Settings
+import eu.cleartasks.app.data.TaskRepository
+import eu.cleartasks.app.data.TasksDb
+import eu.cleartasks.app.ui.home.HomeScreen
+import eu.cleartasks.app.ui.home.HomeViewModel
+import eu.cleartasks.app.ui.theme.ClearTasksTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.UUID
+
+@RunWith(AndroidJUnit4::class)
+class HomeScreenTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
+    private val now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T12:00"), ZoneId.of("Europe/Berlin"))
+
+    /** Stands still unless a test moves it, so "within 600 ms" does not depend on the machine. */
+    private var elapsed = 10_000L
+
+    private lateinit var db: TasksDb
+    private lateinit var settings: Settings
+    private lateinit var repository: TaskRepository
+    private var list = 0L
+
+    @Before
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
+        settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
+        repository = TaskRepository(db, settings, { now }, onChanged = {})
+        list = runBlocking { repository.addList("Privat") }
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+        scope.cancel()
+        file.delete()
+    }
+
+    private fun viewModel() = HomeViewModel(repository, settings, { now }, "Aufgaben") { elapsed }
+
+    private var shown by mutableStateOf<HomeViewModel?>(null)
+
+    private fun show() {
+        shown = viewModel()
+        compose.setContent {
+            ClearTasksTheme {
+                val current = shown!!
+                key(current) { HomeScreen(current, onAddTask = {}, onOpenTask = {}) }
+            }
+        }
+    }
+
+    private fun addTrash(): Long = runBlocking {
+        repository.save(
+            Task(
+                uid = "trash",
+                listId = list,
+                title = "Müll",
+                due = Due(LocalDate.parse("2026-12-28")),
+                recurrence = Recurrence(Frequency.WEEKLY, weekdays = setOf(DayOfWeek.MONDAY)),
+                createdAt = now.toInstant(),
+                modifiedAt = now.toInstant(),
+            ),
+        )
+    }
+
+    private fun add(title: String, due: String? = null): Long = runBlocking {
+        repository.save(
+            Task(
+                uid = title,
+                listId = list,
+                title = title,
+                due = due?.let { Due(LocalDate.parse(it)) },
+                createdAt = now.toInstant(),
+                modifiedAt = now.toInstant(),
+            ),
+        )
+    }
+
+    private fun tasks(): List<Task> = runBlocking { repository.tasks(list).first() }
+
+    private fun circle(title: String) = compose.onNode(isToggleable() and hasContentDescription(title))
+
+    /** Not just by its text: a row of a task due today says "Today" too. */
+    private fun todayTab() =
+        compose.onNode(isSelectable() and hasText(context.getString(R.string.tab_today)))
+
+    private fun waitFor(text: String) {
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun aSecondTapOnTheCircleChecksOffOnlyOnce() {
+        val id = addTrash()
+        show()
+        waitFor("Müll")
+
+        circle("Müll").performClick()
+        // The row already shows the next date, so only the time guard can stop the second tap.
+        waitFor("2027")
+        circle("Müll").performClick()
+        compose.waitForIdle()
+        Thread.sleep(500)
+
+        assertEquals(LocalDate.parse("2027-01-04"), runBlocking { repository.task(id) }!!.due!!.date)
+        assertEquals(1, tasks().count { it.completedAt != null })
+    }
+
+    @Test
+    fun aTapAfterTheGuardTimeChecksOffAgain() {
+        val id = addTrash()
+        show()
+        waitFor("Müll")
+        circle("Müll").performClick()
+        waitFor("2027")
+
+        elapsed += 600
+        circle("Müll").performClick()
+
+        compose.waitUntil(5_000) {
+            runBlocking { repository.task(id) }!!.due!!.date == LocalDate.parse("2027-01-11")
+        }
+    }
+
+    @Test
+    fun undoBringsTheTaskBackAsItWas() {
+        val id = addTrash()
+        val before = runBlocking { repository.task(id) }
+        show()
+        waitFor("Müll")
+
+        circle("Müll").performClick()
+        val undo = context.getString(R.string.undo)
+        waitFor(undo)
+        compose.onNodeWithText(undo).performClick()
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        assertEquals(before, runBlocking { repository.task(id) })
+    }
+
+    @Test
+    fun afterTodayTheAppStartsWithTheLastOpenedList() {
+        runBlocking { repository.addList("Arbeit") }
+        show()
+        waitFor("Arbeit")
+        compose.onNodeWithText("Arbeit").performClick()
+        compose.waitForIdle()
+        todayTab().performClick()
+        waitFor(context.getString(R.string.empty_today))
+
+        shown = viewModel()
+
+        waitFor(context.getString(R.string.empty_list))
+        compose.onNodeWithText("Arbeit").assertIsSelected()
+    }
+
+    @Test
+    fun aFirstStartShowsTheListForTasks() {
+        runBlocking { db.clearAllTables() }
+
+        show()
+
+        waitFor("Aufgaben")
+        compose.onNodeWithText("Aufgaben").assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.empty_list)).assertExists()
+        compose.onNodeWithContentDescription(context.getString(R.string.add_task)).assertExists()
+    }
+
+    @Test
+    fun doneTasksAreFoldedAwayAndDeletedOnlyAfterAsking() {
+        val id = addTrash()
+        runBlocking {
+            repository.save(repository.task(id)!!.copy(recurrence = null))
+            repository.checkOff(id, repository.task(id)!!.due)
+        }
+        show()
+        waitFor(context.getString(R.string.done_count, 1))
+        compose.onNodeWithText("Müll").assertDoesNotExist()
+
+        compose.onNodeWithText(context.getString(R.string.done_count, 1)).performClick()
+        compose.onNodeWithText("Müll").assertExists()
+        compose.onNodeWithText(context.getString(R.string.clear_done)).performClick()
+        assertEquals(1, tasks().size)
+        compose.onNodeWithText(context.getString(R.string.delete)).performClick()
+
+        compose.waitUntil(5_000) { tasks().isEmpty() }
+    }
+
+    @Test
+    fun theCircleOfADoneTaskOpensItAgain() {
+        val id = addTrash()
+        runBlocking {
+            repository.save(repository.task(id)!!.copy(recurrence = null))
+            repository.checkOff(id, repository.task(id)!!.due)
+        }
+        show()
+        waitFor(context.getString(R.string.done_count, 1))
+        compose.onNodeWithText(context.getString(R.string.done_count, 1)).performClick()
+
+        circle("Müll").performClick()
+
+        compose.waitUntil(5_000) { runBlocking { repository.task(id) }!!.completedAt == null }
+        assertNull(runBlocking { repository.task(id) }!!.completedAt)
+    }
+
+    @Test
+    fun undoBelongsToTheLastCheckOff() {
+        val first = add("Brief")
+        val second = add("Paket")
+        show()
+        waitFor("Paket")
+
+        circle("Brief").performClick()
+        waitFor(context.getString(R.string.done_count, 1))
+        circle("Paket").performClick()
+        waitFor(context.getString(R.string.done_count, 2))
+        val undo = context.getString(R.string.undo)
+        waitFor(undo)
+        compose.onAllNodes(hasText(undo)).assertCountEquals(1)
+        compose.onNodeWithText(undo).performClick()
+
+        compose.waitUntil(5_000) { runBlocking { repository.task(second) }!!.completedAt == null }
+        assertNotNull(runBlocking { repository.task(first) }!!.completedAt)
+    }
+
+    @Test
+    fun todayListsWhatIsOverdueAndWhatIsDueWithItsList() {
+        add("Gestern", due = "2026-12-21")
+        add("Nachher", due = "2026-12-22")
+        add("Morgen erst", due = "2026-12-23")
+        show()
+        waitFor("Nachher")
+
+        todayTab().performClick()
+
+        val overdue = context.getString(R.string.overdue)
+        waitFor(overdue)
+        // The section title, and the word in the row below it.
+        compose.onAllNodes(hasText(overdue, substring = true)).assertCountEquals(2)
+        compose.onNode(hasText("Gestern") and hasText("Privat", substring = true)).assertExists()
+        compose.onNode(hasText("Nachher") and hasText("Privat", substring = true)).assertExists()
+        compose.onNodeWithText("Morgen erst").assertDoesNotExist()
+    }
+
+    @Test
+    fun aRecurringTaskSaysThatItRepeats() {
+        addTrash()
+        show()
+        waitFor("Müll")
+
+        compose.onNode(hasText("Müll") and hasContentDescription(context.getString(R.string.repeats)))
+            .assertHasClickAction()
+    }
+}

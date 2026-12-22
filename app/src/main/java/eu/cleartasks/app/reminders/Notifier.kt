@@ -7,11 +7,11 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.text.format.DateFormat
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.ui.deviceDuePatterns
 import java.time.format.DateTimeFormatter
 
 /** The id of the task to open, as an extra of the intent that starts [MainActivity]. */
@@ -71,14 +71,11 @@ open class Notifier(private val context: Context) {
     /** Date and time the way the device writes them. */
     private fun format(due: Due): String {
         val locale = context.resources.configuration.locales[0]
-        fun formatter(skeleton: String) = DateTimeFormatter.ofPattern(
-            DateFormat.getBestDateTimePattern(locale, skeleton),
-            locale,
-        )
+        val patterns = deviceDuePatterns(context, locale)
+        fun formatter(pattern: String) = DateTimeFormatter.ofPattern(pattern, locale)
 
-        val date = formatter("EEEdMM").format(due.date)
+        val date = formatter(patterns.withoutYear).format(due.date)
         val time = due.time ?: return date
-        val clock = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
-        return "$date, ${formatter(clock).format(time)}"
+        return "$date, ${formatter(patterns.time).format(time)}"
     }
 }

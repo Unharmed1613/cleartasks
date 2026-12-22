@@ -1,0 +1,161 @@
+package eu.cleartasks.app.ui.home
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import eu.cleartasks.app.R
+import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.ui.theme.clearColors
+
+/**
+ * One task: the circle that checks it off or opens it again, and beside it the text that opens it.
+ * [due] is the due date as written, [listName] the list where rows of several lists are mixed.
+ */
+@Composable
+fun TaskRow(
+    task: Task,
+    due: String?,
+    overdue: Boolean,
+    listName: String?,
+    onToggle: () -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val done = task.completedAt != null
+    Surface(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = clearColors.raised,
+    ) {
+        Row {
+            CheckCircle(task.title, done, onToggle)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .clickable(role = Role.Button, onClick = onOpen)
+                    .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = task.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (done) clearColors.body else clearColors.heading,
+                    textDecoration = if (done) TextDecoration.LineThrough else null,
+                )
+                if (due != null || listName != null) {
+                    DueLine(due, overdue, listName, task.recurrence != null)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DueLine(due: String?, overdue: Boolean, listName: String?, repeats: Boolean) {
+    val style = MaterialTheme.typography.bodyMedium
+    val parts = listOfNotNull(stringResource(R.string.overdue).takeIf { overdue }, due, listName)
+    val part = @Composable { index: Int, modifier: Modifier ->
+        // The separator stays with the word before it, so that no line starts with one.
+        val separated = index < parts.lastIndex || repeats
+        Text(
+            text = if (separated) "${parts[index]} ·" else parts[index],
+            modifier = modifier,
+            style = style,
+            color = if (overdue && parts[index] != listName) clearColors.error else clearColors.body,
+        )
+    }
+    // Wraps as a whole, so that large text does not cut anything off.
+    FlowRow(
+        modifier = Modifier.padding(top = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(parts.size - 1) { part(it, Modifier) }
+        // The last part and the repeat sign wrap together, so that the sign never stands alone.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (parts.isNotEmpty()) part(parts.lastIndex, Modifier.weight(1f, fill = false))
+            if (repeats) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_repeat),
+                    contentDescription = stringResource(R.string.repeats),
+                    modifier = Modifier.size(with(LocalDensity.current) { style.lineHeight.toDp() }),
+                    tint = clearColors.body,
+                )
+            }
+        }
+    }
+}
+
+/** A circle that is a checkbox named after its task, on a target of 56 dp. */
+@Composable
+private fun CheckCircle(title: String, done: Boolean, onToggle: () -> Unit) {
+    val ring = clearColors.mark
+    val tick = clearColors.raised
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .toggleable(
+                value = done,
+                interactionSource = null,
+                indication = ripple(),
+                role = Role.Checkbox,
+                onValueChange = { onToggle() },
+            )
+            .semantics { contentDescription = title },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(24.dp)) {
+            val line = 2.dp.toPx()
+            if (!done) {
+                drawCircle(ring, radius = (size.minDimension - line) / 2, style = Stroke(line))
+            } else {
+                drawCircle(ring)
+                val path = Path().apply {
+                    val at = { x: Float, y: Float -> Offset(size.width * x, size.height * y) }
+                    at(0.28f, 0.52f).let { moveTo(it.x, it.y) }
+                    at(0.44f, 0.68f).let { lineTo(it.x, it.y) }
+                    at(0.73f, 0.36f).let { lineTo(it.x, it.y) }
+                }
+                drawPath(path, tick, style = Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
+    }
+}

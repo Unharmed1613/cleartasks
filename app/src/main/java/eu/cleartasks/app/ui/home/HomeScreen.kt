@@ -1,0 +1,337 @@
+package eu.cleartasks.app.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import eu.cleartasks.app.R
+import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.isOverdue
+import eu.cleartasks.app.ui.DueWords
+import eu.cleartasks.app.ui.deviceDuePatterns
+import eu.cleartasks.app.ui.dueText
+import eu.cleartasks.app.ui.theme.clearColors
+
+/** Room below the last row, so that it can be scrolled above the plus button. */
+private val BUTTON_SPACE = 88.dp
+
+@Composable
+fun HomeScreen(
+    viewModel: HomeViewModel,
+    onAddTask: () -> Unit,
+    onOpenTask: (taskId: Long) -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.keepTime() }
+    }
+
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val words = DueWords(stringResource(R.string.today), stringResource(R.string.tomorrow))
+    // With the time as a key, a changed 12 or 24 hour setting is picked up on the next return.
+    val patterns = remember(locale, state.now) { deviceDuePatterns(context, locale) }
+    val write = { due: Due -> dueText(due, state.now.toLocalDate(), locale, patterns, words) }
+
+    val snackbar = remember { SnackbarHostState() }
+    Announcement(viewModel, snackbar, write)
+
+    // Per list, and folded again for each list that is opened.
+    var unfolded by rememberSaveable(state.tab?.toString()) { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    if (asking) {
+        ClearDoneDialog(
+            count = state.done.size,
+            onConfirm = {
+                asking = false
+                viewModel.clearDone()
+            },
+            onCancel = { asking = false },
+        )
+    }
+
+    Scaffold(
+        topBar = { Header(state, viewModel::select) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddTask) {
+                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_task))
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+        containerColor = clearColors.page,
+        contentWindowInsets = WindowInsets.safeDrawing,
+    ) { padding ->
+        // Empty until the data is there, so that no hint flashes up at the start.
+        val tab = state.tab ?: return@Scaffold
+        val direction = LocalLayoutDirection.current
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = padding.calculateStartPadding(direction),
+                end = padding.calculateEndPadding(direction),
+                top = padding.calculateTopPadding() + 8.dp,
+                bottom = padding.calculateBottomPadding() + BUTTON_SPACE,
+            ),
+        ) {
+            val rows = Rows(state, write, viewModel, onOpenTask)
+            if (tab == HomeTab.Today) {
+                todayItems(rows)
+            } else {
+                listItems(rows, unfolded, onUnfold = { unfolded = it }, onClearDone = { asking = true })
+            }
+        }
+    }
+}
+
+/** The snackbar after a check-off. A newer one takes the place of the older. */
+@Composable
+private fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, write: (Due) -> String) {
+    val checkedOff by viewModel.checkedOff.collectAsStateWithLifecycle()
+    val shown = checkedOff ?: return
+    val message = shown.nextDue?.let { stringResource(R.string.next_time, write(it)) }
+        ?: stringResource(R.string.checked_off)
+    val undo = stringResource(R.string.undo)
+    LaunchedEffect(shown) {
+        val result = snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) viewModel.undo() else viewModel.dismiss(shown)
+    }
+}
+
+@Composable
+private fun Header(state: HomeState, onSelect: (HomeTab) -> Unit) {
+    // Opaque, because the rows scroll on behind it.
+    Column(
+        Modifier.background(clearColors.page).windowInsetsPadding(
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        ),
+    ) {
+        Text(
+            text = stringResource(R.string.app_name),
+            modifier = Modifier
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
+                .semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+            color = clearColors.heading,
+        )
+        val tab = state.tab ?: return@Column
+        val tabs = listOf<HomeTab>(HomeTab.Today) + state.lists.map { HomeTab.OfList(it.id) }
+        val names = listOf(stringResource(R.string.tab_today)) + state.lists.map { it.name }
+        val selected = tabs.indexOf(tab).coerceAtLeast(0)
+        PrimaryScrollableTabRow(
+            selectedTabIndex = selected,
+            containerColor = clearColors.page,
+            contentColor = clearColors.mark,
+            edgePadding = 8.dp,
+            indicator = {
+                TabRowDefaults.PrimaryIndicator(
+                    modifier = Modifier.tabIndicatorOffset(selected, matchContentSize = true),
+                    width = Dp.Unspecified,
+                    color = clearColors.mark,
+                )
+            },
+            divider = {},
+            minTabWidth = 48.dp,
+        ) {
+            tabs.forEachIndexed { index, item ->
+                Tab(
+                    selected = index == selected,
+                    onClick = { onSelect(item) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    selectedContentColor = clearColors.mark,
+                    unselectedContentColor = clearColors.body,
+                    text = { Text(names[index], maxLines = 1, style = MaterialTheme.typography.titleSmall) },
+                )
+            }
+        }
+    }
+}
+
+/** What every task row of the screen needs. */
+private class Rows(
+    val state: HomeState,
+    val write: (Due) -> String,
+    val viewModel: HomeViewModel,
+    val onOpenTask: (Long) -> Unit,
+)
+
+private fun LazyListScope.todayItems(rows: Rows) {
+    val (overdue, today) = rows.state.sections
+    if (overdue.isEmpty() && today.isEmpty()) {
+        item(key = "empty") { Hint(R.string.empty_today) }
+        return
+    }
+    val listNames = rows.state.lists.associate { it.id to it.name }
+    listOf(R.string.overdue to overdue, R.string.today to today)
+        .filter { (_, tasks) -> tasks.isNotEmpty() }
+        .forEach { (title, tasks) ->
+            item(key = "section $title") { SectionTitle(title) }
+            taskItems(tasks, rows) { listNames[it.listId] }
+        }
+}
+
+private fun LazyListScope.listItems(
+    rows: Rows,
+    unfolded: Boolean,
+    onUnfold: (Boolean) -> Unit,
+    onClearDone: () -> Unit,
+) {
+    val state = rows.state
+    if (state.open.isEmpty()) item(key = "empty") { Hint(R.string.empty_list) }
+    taskItems(state.open, rows)
+    if (state.done.isEmpty()) return
+
+    item(key = "done") { DoneHeader(state.done.size, unfolded, onUnfold) }
+    if (!unfolded) return
+    taskItems(state.done, rows)
+    item(key = "clear done") {
+        TextButton(onClick = onClearDone, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(stringResource(R.string.clear_done))
+        }
+    }
+}
+
+private fun LazyListScope.taskItems(
+    tasks: List<Task>,
+    rows: Rows,
+    listName: (Task) -> String? = { null },
+) {
+    items(tasks, key = { it.id }) { task ->
+        val done = task.completedAt != null
+        TaskRow(
+            task = task,
+            due = task.due?.let(rows.write),
+            overdue = !done && task.due?.isOverdue(rows.state.now) == true,
+            listName = listName(task),
+            onToggle = { if (done) rows.viewModel.reopen(task) else rows.viewModel.checkOff(task) },
+            onOpen = { rows.onOpenTask(task.id) },
+            modifier = Modifier.animateItem(),
+        )
+    }
+}
+
+@Composable
+private fun DoneHeader(count: Int, unfolded: Boolean, onUnfold: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .clickable { onUnfold(!unfolded) }
+            .semantics {
+                heading()
+                if (unfolded) {
+                    collapse { onUnfold(false); true }
+                } else {
+                    expand { onUnfold(true); true }
+                }
+            }
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_chevron),
+            contentDescription = null,
+            modifier = Modifier.rotate(if (unfolded) 90f else 0f),
+            tint = clearColors.body,
+        )
+        Text(
+            text = stringResource(R.string.done_count, count),
+            style = MaterialTheme.typography.titleSmall,
+            color = clearColors.body,
+        )
+    }
+}
+
+@Composable
+private fun ClearDoneDialog(count: Int, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.clear_done_title)) },
+        text = { Text(pluralStringResource(R.plurals.clear_done_text, count, count)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun SectionTitle(title: Int) {
+    Text(
+        text = stringResource(title),
+        modifier = Modifier
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
+            .semantics { heading() },
+        style = MaterialTheme.typography.titleSmall,
+        color = if (title == R.string.overdue) clearColors.error else clearColors.heading,
+    )
+}
+
+@Composable
+private fun Hint(text: Int) {
+    Text(
+        text = stringResource(text),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
+        style = MaterialTheme.typography.bodyLarge,
+        color = clearColors.body,
+        textAlign = TextAlign.Center,
+    )
+}
