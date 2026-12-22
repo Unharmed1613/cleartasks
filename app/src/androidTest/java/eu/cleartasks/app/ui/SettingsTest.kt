@@ -45,10 +45,11 @@ import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.reminders.ACTION_OPEN_TODAY
 import eu.cleartasks.app.reminders.openExactAlarmSettings
 import eu.cleartasks.app.reminders.openNotificationSettings
+import eu.cleartasks.app.ui.settings.PRIVACY_URL
 import eu.cleartasks.app.ui.settings.SOURCE_URL
 import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
-import eu.cleartasks.app.ui.settings.openSource
+import eu.cleartasks.app.ui.settings.openPage
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -218,7 +219,7 @@ class SettingsScreenTest {
     fun withoutABrowserTheLinkDoesNothing() {
         val device = BareDevice(context)
 
-        openSource(device)
+        openPage(device, SOURCE_URL)
 
         assertEquals(listOf<String?>(Intent.ACTION_VIEW), device.started)
     }
@@ -282,6 +283,8 @@ class SettingsNavigationTest {
             compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
             waitFor(SOURCE_URL)
             compose.onNodeWithText(text(R.string.version, "1.0")).assertIsDisplayed()
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(PRIVACY_URL, substring = true))
+            compose.onNodeWithText(text(R.string.privacy_policy), substring = true).assertIsDisplayed()
 
             back(scenario)
             waitFor(text(R.string.reminder_time))

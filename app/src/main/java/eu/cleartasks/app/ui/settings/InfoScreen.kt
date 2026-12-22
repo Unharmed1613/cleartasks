@@ -26,6 +26,9 @@ import eu.cleartasks.app.ui.theme.clearColors
 
 const val SOURCE_URL = "https://github.com/Unharmed1613/cleartasks"
 
+/** Google Play asks for this link in the app too. */
+const val PRIVACY_URL = "https://clearapps.eu/privacy-cleartasks.html"
+
 private const val APACHE = "Apache License 2.0"
 
 /** What the app is built with, as its release classpath has it, and under which licence. */
@@ -45,9 +48,9 @@ private val LIBRARIES = listOf(
 )
 
 /** Nothing happens without a browser; the address is there to read. */
-fun openSource(context: Context) {
+fun openPage(context: Context, url: String) {
     try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, SOURCE_URL.toUri()))
+        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
     } catch (_: ActivityNotFoundException) {
         // Not a fault of the app, and nothing it could put right.
     }
@@ -67,7 +70,12 @@ fun InfoScreen(onBack: () -> Unit, onApacheLicense: () -> Unit, onBsdLicense: ()
                     SettingRow(
                         title = stringResource(R.string.source_code),
                         value = SOURCE_URL,
-                        onClick = { openSource(context) },
+                        onClick = { openPage(context, SOURCE_URL) },
+                    )
+                    SettingRow(
+                        title = stringResource(R.string.privacy_policy),
+                        value = PRIVACY_URL,
+                        onClick = { openPage(context, PRIVACY_URL) },
                     )
                     SectionHeading(R.string.libraries)
                 }
