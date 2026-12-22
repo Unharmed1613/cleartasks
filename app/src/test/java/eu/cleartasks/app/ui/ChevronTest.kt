@@ -1,7 +1,6 @@
 package eu.cleartasks.app.ui
 
 import androidx.compose.ui.unit.LayoutDirection
-import eu.cleartasks.app.ui.home.chevronRotation
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

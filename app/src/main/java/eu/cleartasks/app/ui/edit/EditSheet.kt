@@ -78,9 +78,9 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.ui.DueWords
+import eu.cleartasks.app.ui.chevronRotation
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
-import eu.cleartasks.app.ui.home.chevronRotation
 import eu.cleartasks.app.ui.theme.clearColors
 import kotlinx.coroutines.flow.first
 import java.time.LocalTime

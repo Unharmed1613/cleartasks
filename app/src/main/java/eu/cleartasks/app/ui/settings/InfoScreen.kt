@@ -83,7 +83,7 @@ fun InfoScreen(onBack: () -> Unit, onApacheLicense: () -> Unit, onBsdLicense: ()
  * The file breaks its lines for a wide page; the screen breaks them anew. Only a bullet keeps the
  * line to itself.
  */
-fun licenseParagraphs(raw: String): List<String> = raw
+internal fun licenseParagraphs(raw: String): List<String> = raw
     .split(Regex("\\n\\s*\\n"))
     .map {
         it.trim()

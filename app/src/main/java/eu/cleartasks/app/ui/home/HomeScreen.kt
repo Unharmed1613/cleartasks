@@ -67,7 +67,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -78,6 +77,7 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.isOverdue
 import eu.cleartasks.app.ui.DueWords
+import eu.cleartasks.app.ui.chevronRotation
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
 import eu.cleartasks.app.ui.lists.DeleteListDialog
@@ -427,14 +427,6 @@ private fun LazyListScope.taskItems(
             modifier = Modifier.animateItem(),
         )
     }
-}
-
-/** How far the arrow of the done header is turned. */
-internal fun chevronRotation(unfolded: Boolean, direction: LayoutDirection): Float = when {
-    !unfolded -> 0f
-    direction == LayoutDirection.Ltr -> 90f
-    // The mirrored arrow points left, so it turns the other way to point down.
-    else -> -90f
 }
 
 @Composable
