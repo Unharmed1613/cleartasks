@@ -137,10 +137,8 @@ class HomeViewModel(
         viewModelScope.launch { repository.reopen(task.id) }
     }
 
-    /** Deletes the done tasks of the selected list. */
-    fun clearDone() {
-        val tab = state.value.tab as? HomeTab.OfList ?: return
-        viewModelScope.launch { repository.clearDone(tab.listId) }
+    fun clearDone(listId: Long) {
+        viewModelScope.launch { repository.clearDone(listId) }
     }
 
     /** Adds a list and opens it. */
@@ -154,16 +152,15 @@ class HomeViewModel(
         }
     }
 
-    /** Renames the open list. */
-    fun renameList(name: String) {
-        val id = openList() ?: return
+    // These take the list a dialog was opened for: by now another one may be open.
+
+    fun renameList(id: Long, name: String) {
         val clean = cleanTitle(name).ifEmpty { return }
         viewModelScope.launch { repository.renameList(id, clean) }
     }
 
-    /** Deletes the open list with its tasks and opens the first one left; the last list stays. */
-    fun deleteList() {
-        val id = openList() ?: return
+    /** Deletes the list with its tasks and opens the first one left; the last list stays. */
+    fun deleteList(id: Long) {
         val next = state.value.lists.firstOrNull { it.id != id } ?: return
         viewModelScope.launch {
             if (!repository.deleteList(id)) return@launch
@@ -173,13 +170,9 @@ class HomeViewModel(
         }
     }
 
-    /** Sorts the open list. */
-    fun setSortOrder(order: SortOrder) {
-        val id = openList() ?: return
+    fun setSortOrder(id: Long, order: SortOrder) {
         viewModelScope.launch { repository.setSortOrder(id, order) }
     }
-
-    private fun openList(): Long? = (state.value.tab as? HomeTab.OfList)?.listId
 
     /** The chosen tab, or the last opened list, or the first one if that list is gone. */
     private fun resolve(lists: List<TaskList>, chosen: HomeTab?, lastListId: Long?): Pair<List<TaskList>, HomeTab> {

@@ -361,4 +361,55 @@ class ListsTest {
         waitForSelected("Arbeit")
         compose.onAllNodes(hasText(text(R.string.delete))).assertCountEquals(0)
     }
+
+    @Test
+    fun theQuestionAboutDoneTasksGoesWhenAnotherListOpens() {
+        val work = addList("Arbeit")
+        val mine = add("Meins")
+        val theirs = add("Deins", work)
+        runBlocking {
+            repository.checkOff(mine, null)
+            repository.checkOff(theirs, null)
+        }
+        show()
+        waitFor(text(R.string.done_count, 1))
+        compose.onNodeWithText(text(R.string.done_count, 1)).performClick()
+        compose.onNodeWithText(text(R.string.clear_done)).performClick()
+
+        compose.runOnUiThread { model.select(HomeTab.OfList(work)) }
+
+        waitForSelected("Arbeit")
+        compose.onAllNodes(hasText(text(R.string.clear_done_title))).assertCountEquals(0)
+        compose.runOnUiThread { model.select(HomeTab.OfList(list)) }
+        waitForSelected("Privat")
+        compose.onAllNodes(hasText(text(R.string.clear_done_title))).assertCountEquals(0)
+    }
+
+    @Test
+    fun whatADialogDoesIsAboutItsOwnListNotTheOpenOne() {
+        val work = addList("Arbeit")
+        val spare = addList("Ablage")
+        val mine = add("Meins")
+        val theirs = add("Deins", work)
+        runBlocking {
+            repository.checkOff(mine, null)
+            repository.checkOff(theirs, null)
+        }
+        show()
+        waitForSelected("Privat")
+
+        compose.runOnUiThread {
+            model.clearDone(work)
+            model.renameList(work, "Buero")
+            model.setSortOrder(work, SortOrder.TITLE)
+            model.deleteList(spare)
+        }
+
+        compose.waitUntil(5_000) {
+            lists().map { it.name to it.sortOrder } ==
+                listOf("Privat" to SortOrder.DUE, "Buero" to SortOrder.TITLE)
+        }
+        compose.waitUntil(5_000) { runBlocking { repository.tasks(work).first() }.isEmpty() }
+        assertEquals(1, runBlocking { repository.tasks(list).first() }.size)
+    }
 }

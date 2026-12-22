@@ -116,18 +116,9 @@ fun HomeScreen(
 
     // What each tab has of its own: its scroll position and whether "Done" is unfolded.
     val tabStates = rememberSaveableStateHolder()
-    var asking by rememberSaveable { mutableStateOf(false) }
-    // Restored after the process was killed, it has to wait for the tasks it counts.
-    if (asking && state.done.isNotEmpty()) {
-        ClearDoneDialog(
-            count = state.done.size,
-            onConfirm = {
-                asking = false
-                viewModel.clearDone()
-            },
-            onCancel = { asking = false },
-        )
-    }
+    // The list whose done tasks are about to be deleted.
+    var clearing by rememberSaveable { mutableStateOf<Long?>(null) }
+    ClearDoneQuestion(clearing, state, viewModel, onClose = { clearing = null })
 
     var dialog by rememberSaveable { mutableStateOf<ListDialog?>(null) }
     ListDialogs(dialog, state, viewModel, onClose = { dialog = null })
@@ -175,12 +166,31 @@ fun HomeScreen(
                     if (tab == HomeTab.Today) {
                         todayItems(rows)
                     } else {
-                        listItems(rows, unfolded, onUnfold = { unfolded = it }, onClearDone = { asking = true })
+                        listItems(rows, unfolded, onUnfold = { unfolded = it }, onClearDone = { clearing = (tab as? HomeTab.OfList)?.listId })
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ClearDoneQuestion(listId: Long?, state: HomeState, viewModel: HomeViewModel, onClose: () -> Unit) {
+    // Restored after the process was killed, it has to wait for the tasks it counts.
+    if (listId == null || state.tab == null) return
+    if (state.tab != HomeTab.OfList(listId) || state.done.isEmpty()) {
+        // Another tab has opened, after a reminder for one, or there is nothing left to delete.
+        SideEffect(onClose)
+        return
+    }
+    ClearDoneDialog(
+        count = state.done.size,
+        onConfirm = {
+            onClose()
+            viewModel.clearDone(listId)
+        },
+        onCancel = onClose,
+    )
 }
 
 /** The dialog the menu has opened. */
@@ -211,7 +221,7 @@ private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeVi
             current = list.sortOrder,
             onChoose = {
                 onClose()
-                viewModel.setSortOrder(it)
+                viewModel.setSortOrder(list.id, it)
             },
             onCancel = onClose,
         )
@@ -220,7 +230,7 @@ private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeVi
             initial = list.name,
             onConfirm = {
                 onClose()
-                viewModel.renameList(it)
+                viewModel.renameList(list.id, it)
             },
             onCancel = onClose,
         )
@@ -229,7 +239,7 @@ private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeVi
             count = state.open.size + state.done.size,
             onConfirm = {
                 onClose()
-                viewModel.deleteList()
+                viewModel.deleteList(list.id)
             },
             onCancel = onClose,
         )
