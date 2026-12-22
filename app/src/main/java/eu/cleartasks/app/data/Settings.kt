@@ -1,15 +1,20 @@
 package eu.cleartasks.app.data
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import java.time.LocalTime
+
+/** A settings file that cannot be read starts over; without this the app would crash at every start. */
+val replaceDamagedSettings = ReplaceFileCorruptionHandler { emptyPreferences() }
 
 class Settings(private val store: DataStore<Preferences>) {
     val defaultReminderTime: Flow<LocalTime> =

@@ -7,6 +7,7 @@ import androidx.room.Room
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
+import eu.cleartasks.app.data.replaceDamagedSettings
 import eu.cleartasks.app.reminders.Notifier
 import eu.cleartasks.app.reminders.ReminderAlarms
 import eu.cleartasks.app.reminders.Reminders
@@ -16,7 +17,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
-private val Context.settingsStore by preferencesDataStore("settings")
+private val Context.settingsStore by preferencesDataStore(
+    "settings",
+    corruptionHandler = replaceDamagedSettings,
+)
 
 class App : Application() {
     /** For work that no screen and no receiver owns. */
