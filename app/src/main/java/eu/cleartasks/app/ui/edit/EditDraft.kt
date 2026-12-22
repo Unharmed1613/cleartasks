@@ -1,0 +1,114 @@
+package eu.cleartasks.app.ui.edit
+
+import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.cleanTitle
+import eu.cleartasks.app.core.firstMatchingDate
+import eu.cleartasks.app.core.reanchored
+import eu.cleartasks.app.core.recurrenceFrom
+import eu.cleartasks.app.ui.home.HomeTab
+import java.io.Serializable
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneOffset
+
+/** What the edit sheet holds. [taskId] 0 is a task that is not stored yet. */
+data class EditDraft(
+    val taskId: Long = 0,
+    val title: String = "",
+    val listId: Long,
+    val date: LocalDate? = null,
+    val time: LocalTime? = null,
+    val recurrence: Recurrence? = null,
+    val remind: Boolean = true,
+) : Serializable {
+    val canSave: Boolean get() = cleanTitle(title).isNotEmpty()
+
+    /** Without a date there is no time and no recurrence. */
+    fun withDate(date: LocalDate?): EditDraft = when (date) {
+        this.date -> this
+        null -> copy(date = null, time = null, recurrence = null)
+        else -> copy(date = date, recurrence = recurrence?.reanchored(date))
+    }
+
+    fun withTime(time: LocalTime?, today: LocalDate): EditDraft =
+        if (time == null) copy(time = null) else withDate(date ?: today).copy(time = time)
+
+    /** A null [frequency] stops the repeating. The day a rule counts from stays with the frequency. */
+    fun withRecurrence(
+        frequency: Frequency?,
+        interval: Int,
+        weekdays: Set<DayOfWeek>,
+        today: LocalDate,
+    ): EditDraft {
+        if (frequency == null) return copy(recurrence = null)
+        val date = date
+            ?: if (frequency == Frequency.WEEKLY && weekdays.isNotEmpty()) {
+                firstMatchingDate(weekdays, today)
+            } else {
+                today
+            }
+        val days = if (frequency == Frequency.WEEKLY) weekdays.ifEmpty { setOf(date.dayOfWeek) } else emptySet()
+        val count = interval.coerceIn(1, 99)
+        val rule = recurrence?.takeIf { it.frequency == frequency }?.copy(interval = count, weekdays = days)
+            ?: recurrenceFrom(frequency, count, days, date)
+        return copy(date = date, recurrence = rule)
+    }
+
+    /** Whether saving this would store something else than saving [other]. */
+    fun differsFrom(other: EditDraft): Boolean = asStored() != other.asStored()
+
+    private fun asStored() = copy(title = cleanTitle(title), remind = date != null && remind)
+
+    /**
+     * [stored], the task as it is now, with what this draft says. [original] is the draft the sheet
+     * opened with: a due date or time the user has left alone does not undo one that has moved on
+     * since, and a rule keeps its day as long as neither date nor frequency was changed.
+     */
+    fun applyTo(stored: Task, original: EditDraft): Task {
+        val date = if (date != original.date) date else stored.due?.date
+        val time = if (time != original.time) time else stored.due?.time
+        val rule = recurrence?.let { rule ->
+            val old = stored.recurrence
+            when {
+                date == null -> null
+                this.date != original.date -> rule
+                old?.frequency == rule.frequency -> rule.copy(monthDay = old.monthDay, month = old.month)
+                else -> rule.reanchored(date)
+            }
+        }
+        return stored.copy(
+            listId = listId,
+            title = cleanTitle(title),
+            due = date?.let { Due(it, time) },
+            recurrence = rule,
+            remind = date != null && remind,
+        )
+    }
+}
+
+/** A task without a date has no choice about reminding stored, so its switch starts on. */
+fun Task.toDraft() = EditDraft(
+    taskId = id,
+    title = title,
+    listId = listId,
+    date = due?.date,
+    time = due?.time,
+    recurrence = recurrence,
+    remind = due == null || remind,
+)
+
+/** The empty sheet for the open [tab]; from Today the task goes to the last list and is due today. */
+fun newDraft(tab: HomeTab, lastListId: Long, today: LocalDate): EditDraft = when (tab) {
+    HomeTab.Today -> EditDraft(listId = lastListId, date = today)
+    is HomeTab.OfList -> EditDraft(listId = tab.listId)
+}
+
+/** The date picker counts in the milliseconds of UTC midnight, whatever the device's time zone. */
+fun LocalDate.toPickerMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+fun pickerDate(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()

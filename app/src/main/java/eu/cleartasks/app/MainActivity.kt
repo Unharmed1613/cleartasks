@@ -1,20 +1,43 @@
 package eu.cleartasks.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import eu.cleartasks.app.reminders.EXTRA_TASK_ID
 import eu.cleartasks.app.ui.AppNavigation
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    /** The task a reminder asked for, until it has been opened. */
+    private var requestedTask by mutableStateOf<Long?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Recreated, after a rotation for one, the intent has been dealt with already.
+        if (savedInstanceState == null) takeRequest(intent)
         setContent {
-            ClearTasksTheme { AppNavigation() }
+            ClearTasksTheme {
+                AppNavigation(requestedTask, onRequestHandled = { requestedTask = null })
+            }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeRequest(intent)
+    }
+
+    private fun takeRequest(intent: Intent) {
+        // Reopened from the list of recent apps, the old intent comes again.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.hasExtra(EXTRA_TASK_ID)) requestedTask = intent.getLongExtra(EXTRA_TASK_ID, 0)
     }
 
     // The process may live on for days, so its start alone is not every start of the app.

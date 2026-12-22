@@ -24,4 +24,43 @@
     <string name="undo">Rückgängig</string>
     <string name="folded">Eingeklappt</string>
     <string name="unfolded">Ausgeklappt</string>
+
+    <string name="edit_task">Aufgabe ändern</string>
+    <string name="title_hint">Was ist zu tun?</string>
+    <string name="pick_date">Datum</string>
+    <string name="pick_time">Uhrzeit</string>
+    <string name="repeat">Wiederholen</string>
+    <string name="remind">Erinnern</string>
+    <string name="list_choice">Liste: %1$s</string>
+    <string name="save">Speichern</string>
+    <string name="ok">OK</string>
+    <string name="remove_date">Datum entfernen</string>
+    <string name="remove_time">Uhrzeit entfernen</string>
+    <string name="discard_title">Verwerfen?</string>
+    <string name="discard">Verwerfen</string>
+    <string name="delete_task_title">Aufgabe löschen?</string>
+    <string name="delete_task_text">„%1$s“ wird endgültig gelöscht.</string>
+    <string name="never">Nie</string>
+    <string name="daily">Täglich</string>
+    <string name="weekly">Wöchentlich</string>
+    <string name="monthly">Monatlich</string>
+    <string name="yearly">Jährlich</string>
+    <string name="interval">Abstand</string>
+    <string name="interval_range">Eine Zahl von 1 bis 99</string>
+    <plurals name="every_days">
+        <item quantity="one">Jeden %1$d. Tag</item>
+        <item quantity="other">Alle %1$d Tage</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Jede %1$d. Woche</item>
+        <item quantity="other">Alle %1$d Wochen</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Jeden %1$d. Monat</item>
+        <item quantity="other">Alle %1$d Monate</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Jedes %1$d. Jahr</item>
+        <item quantity="other">Alle %1$d Jahre</item>
+    </plurals>
 </resources>

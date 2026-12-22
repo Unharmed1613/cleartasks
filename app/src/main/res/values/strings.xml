@@ -33,4 +33,43 @@
     <!-- What a screen reader says about the done header. -->
     <string name="folded">Collapsed</string>
     <string name="unfolded">Expanded</string>
+
+    <string name="edit_task">Edit task</string>
+    <string name="title_hint">What needs doing?</string>
+    <string name="pick_date">Date</string>
+    <string name="pick_time">Time</string>
+    <string name="repeat">Repeat</string>
+    <string name="remind">Remind me</string>
+    <string name="list_choice">List: %1$s</string>
+    <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="remove_date">Remove date</string>
+    <string name="remove_time">Remove time</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard">Discard</string>
+    <string name="delete_task_title">Delete task?</string>
+    <string name="delete_task_text">“%1$s” will be deleted for good.</string>
+    <string name="never">Never</string>
+    <string name="daily">Daily</string>
+    <string name="weekly">Weekly</string>
+    <string name="monthly">Monthly</string>
+    <string name="yearly">Yearly</string>
+    <string name="interval">Interval</string>
+    <string name="interval_range">A number from 1 to 99</string>
+    <plurals name="every_days">
+        <item quantity="one">Every %1$d day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Every %1$d week</item>
+        <item quantity="other">Every %1$d weeks</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Every %1$d month</item>
+        <item quantity="other">Every %1$d months</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Every %1$d year</item>
+        <item quantity="other">Every %1$d years</item>
+    </plurals>
 </resources>

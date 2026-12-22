@@ -1,0 +1,497 @@
+package eu.cleartasks.app.ui
+
+import android.content.Intent
+import android.os.Bundle
+import android.os.Parcel
+import android.view.KeyEvent
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.SavedStateHandle
+import androidx.room.Room
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import eu.cleartasks.app.App
+import eu.cleartasks.app.MainActivity
+import eu.cleartasks.app.R
+import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.data.Settings
+import eu.cleartasks.app.data.TaskRepository
+import eu.cleartasks.app.data.TasksDb
+import eu.cleartasks.app.reminders.EXTRA_TASK_ID
+import eu.cleartasks.app.ui.edit.EditSheet
+import eu.cleartasks.app.ui.edit.EditViewModel
+import eu.cleartasks.app.ui.home.HomeTab
+import eu.cleartasks.app.ui.theme.ClearTasksTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.UUID
+
+/** The sheet on its own, over a database in memory and a clock that stands still. */
+@RunWith(AndroidJUnit4::class)
+class EditSheetTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
+    private val now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T12:00"), ZoneId.of("Europe/Berlin"))
+    private val today = now.toLocalDate()
+
+    private lateinit var db: TasksDb
+    private lateinit var settings: Settings
+    private lateinit var repository: TaskRepository
+    private lateinit var model: EditViewModel
+    private val handle = SavedStateHandle()
+    private var list = 0L
+
+    @Before
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
+        settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
+        repository = TaskRepository(db, settings, { now }, onChanged = {})
+        list = runBlocking { repository.addList("Privat") }
+        model = EditViewModel(repository, settings, { now }, handle)
+        compose.setContent { ClearTasksTheme(darkTheme = false) { EditSheet(model) } }
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+        scope.cancel()
+        file.delete()
+    }
+
+    private fun text(id: Int, vararg args: Any) = context.getString(id, *args)
+
+    private fun tasks(listId: Long = list): List<Task> = runBlocking { repository.tasks(listId).first() }
+
+    private fun titleField() = compose.onNode(hasSetTextAction())
+
+    private fun waitFor(text: String) = compose.waitUntil(5_000) {
+        compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun add(tab: HomeTab = HomeTab.OfList(list)) {
+        compose.runOnUiThread { model.add(tab) }
+        waitFor(text(R.string.add_task))
+    }
+
+    private fun open(id: Long) {
+        compose.runOnUiThread { model.open(id) }
+        waitFor(text(R.string.edit_task))
+        compose.waitForIdle()
+    }
+
+    private fun click(id: Int) {
+        compose.onNodeWithText(text(id)).performScrollTo().performClick()
+    }
+
+    private fun sheetIsGone() {
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty()
+        }
+        assertNull(model.editor)
+    }
+
+    private fun stored(
+        due: Due? = null,
+        recurrence: Recurrence? = null,
+        title: String = "Miete",
+    ): Task = runBlocking {
+        val id = repository.save(
+            Task(
+                uid = title,
+                listId = list,
+                title = title,
+                due = due,
+                recurrence = recurrence,
+                remind = due != null,
+                createdAt = now.toInstant().minusSeconds(1000),
+                modifiedAt = now.toInstant(),
+            ),
+        )
+        repository.task(id)!!
+    }
+
+    private fun monthly31() =
+        stored(Due(LocalDate.parse("2027-02-28")), Recurrence(Frequency.MONTHLY, monthDay = 31))
+
+    @Test
+    fun twoTasksInARowWithEnter() {
+        add()
+
+        titleField().performTextInput("Brief")
+        titleField().performImeAction()
+        titleField().performTextInput("Paket")
+        titleField().performImeAction()
+
+        compose.waitUntil(5_000) { tasks().size == 2 }
+        assertEquals(setOf("Brief", "Paket"), tasks().map { it.title }.toSet())
+        assertNull(tasks().first().due)
+        assertEquals(false, tasks().first().remind)
+        compose.onNodeWithText(text(R.string.add_task)).assertIsDisplayed()
+    }
+
+    @Test
+    fun enterWithoutATitleDoesNothingAndASecondEnterAddsNothing() {
+        add()
+        titleField().performImeAction()
+        titleField().performTextInput("Brief")
+
+        titleField().performImeAction()
+        titleField().performImeAction()
+        compose.waitForIdle()
+        Thread.sleep(500)
+
+        assertEquals(1, tasks().size)
+    }
+
+    @Test
+    fun fromTodayTheNextTaskIsDueTodayAgainAndRemindedOf() {
+        add(HomeTab.Today)
+        compose.onNode(isToggleable()).assertIsOn()
+
+        titleField().performTextInput("Brief")
+        titleField().performImeAction()
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        assertEquals(Due(today), tasks().single().due)
+        assertEquals(true, tasks().single().remind)
+        compose.onNode(isSelectable() and hasText(text(R.string.today))).assertIsSelected()
+    }
+
+    @Test
+    fun saveStoresAndCloses() {
+        add()
+        compose.onNodeWithText(text(R.string.save)).assertIsNotEnabled()
+        titleField().performTextInput("Brief")
+        click(R.string.tomorrow)
+
+        click(R.string.save)
+
+        sheetIsGone()
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        assertEquals(Due(today.plusDays(1)), tasks().single().due)
+    }
+
+    @Test
+    fun aChangeKeepsUidCreationAndTheMonthDay() {
+        val task = monthly31()
+        open(task.id)
+        // Picking the date it has is no change.
+        compose.onNode(isSelectable() and hasText("28", substring = true)).performClick()
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+
+        titleField().performTextReplacement("Neue Miete")
+        click(R.string.save)
+
+        sheetIsGone()
+        compose.waitUntil(5_000) { tasks().single().title == "Neue Miete" }
+        assertEquals(task.copy(title = "Neue Miete"), tasks().single())
+    }
+
+    @Test
+    fun aTaskCheckedOffMeanwhileIsNotWritten() {
+        val task = stored()
+        open(task.id)
+        titleField().performTextReplacement("Neu")
+        runBlocking { repository.checkOff(task.id, task.due) }
+
+        click(R.string.save)
+
+        sheetIsGone()
+        Thread.sleep(500)
+        assertEquals("Miete", tasks().single().title)
+    }
+
+    @Test
+    fun aTaskDeletedMeanwhileStaysDeleted() {
+        val task = stored()
+        open(task.id)
+        titleField().performTextReplacement("Neu")
+        runBlocking { repository.delete(task.id) }
+
+        click(R.string.save)
+
+        sheetIsGone()
+        Thread.sleep(500)
+        assertEquals(emptyList<Task>(), tasks())
+    }
+
+    @Test
+    fun aListThatIsGoneGivesTheTaskToTheFirstOne() {
+        val gone = runBlocking { repository.addList("Arbeit") }
+        add(HomeTab.OfList(gone))
+        titleField().performTextInput("Brief")
+        runBlocking { repository.deleteList(gone) }
+
+        click(R.string.save)
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+    }
+
+    @Test
+    fun withoutChangesBackClosesAtOnce() {
+        open(stored().id)
+
+        pressBack()
+
+        sheetIsGone()
+    }
+
+    @Test
+    fun withChangesBackAsksFirst() {
+        open(stored().id)
+        titleField().performTextReplacement("Neu")
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        hideKeyboard()
+
+        pressBack()
+
+        asksThenDiscards()
+    }
+
+    @Test
+    fun withChangesASwipeDownAsksFirst() {
+        open(stored().id)
+        titleField().performTextReplacement("Neu")
+        hideKeyboard()
+
+        compose.onNodeWithText(text(R.string.edit_task)).performTouchInput {
+            swipeDown(endY = 2000f, durationMillis = 100)
+        }
+
+        asksThenDiscards()
+    }
+
+    @Test
+    fun withChangesATapBesideTheSheetAsksFirst() {
+        open(stored().id)
+        titleField().performTextReplacement("Neu")
+        hideKeyboard()
+
+        compose.onAllNodes(isRoot()).onLast().performTouchInput { click(Offset(20f, 150f)) }
+
+        asksThenDiscards()
+    }
+
+    /** Cancelling keeps the sheet and what was typed; discarding drops both. */
+    private fun asksThenDiscards() {
+        waitFor(text(R.string.discard_title))
+        compose.onNodeWithText(text(R.string.cancel)).performClick()
+        titleField().assertIsDisplayed()
+        assertEquals("Neu", model.editor!!.draft.title)
+
+        compose.runOnUiThread { model.close() }
+        compose.onNodeWithText(text(R.string.discard)).performClick()
+
+        sheetIsGone()
+        assertEquals("Miete", tasks().single().title)
+    }
+
+    @Test
+    fun deletingAsksFirst() {
+        open(stored().id)
+
+        click(R.string.delete)
+        waitFor(text(R.string.delete_task_title))
+        assertEquals(1, tasks().size)
+        compose.onAllNodes(hasText(text(R.string.delete))).onLast().performClick()
+
+        sheetIsGone()
+        compose.waitUntil(5_000) { tasks().isEmpty() }
+    }
+
+    @Test
+    fun theDraftSurvivesBeingPacked() {
+        add(HomeTab.Today)
+        titleField().performTextInput("Brief")
+        compose.runOnUiThread {
+            model.change { it.withRecurrence(Frequency.WEEKLY, 2, setOf(today.dayOfWeek), today) }
+        }
+        val written = model.editor
+
+        val restored = EditViewModel(
+            repository,
+            settings,
+            { now },
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<java.io.Serializable>(it)!!) }),
+        )
+
+        assertEquals(written, restored.editor)
+    }
+
+    private fun parcelled(value: java.io.Serializable): Any {
+        val parcel = Parcel.obtain()
+        parcel.writeBundle(Bundle().apply { putSerializable("value", value) })
+        parcel.setDataPosition(0)
+        val bundle = parcel.readBundle(javaClass.classLoader)!!
+        @Suppress("DEPRECATION")
+        val read = bundle.getSerializable("value")!!
+        parcel.recycle()
+        return read
+    }
+
+    private fun pressBack() {
+        compose.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+    }
+
+    /** With the keyboard open, back and gestures would only close that. */
+    private fun hideKeyboard() {
+        compose.waitForIdle()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        compose.waitUntil(5_000) {
+            val shown = automation.executeShellCommand("dumpsys input_method")
+                .use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().readText() }
+                .contains("mInputShown=true")
+            if (shown) pressBack()
+            !shown
+        }
+        Thread.sleep(500)
+    }
+}
+
+/** The app as a whole, with its real storage; what a test adds it takes away again. */
+@RunWith(AndroidJUnit4::class)
+class EditFromOutsideTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val app = context.applicationContext as App
+    private var list = 0L
+
+    @Before
+    fun setUp() {
+        list = runBlocking {
+            // A list of its own beside the first one, so that it can be deleted again.
+            app.repository.ensureFirstList("Aufgaben")
+            app.repository.addList("Testliste ${UUID.randomUUID().toString().take(4)}")
+        }
+    }
+
+    @After
+    fun tearDown() {
+        runBlocking { app.repository.deleteList(list) }
+    }
+
+    private fun name() = runBlocking { app.repository.lists.first().first { it.id == list }.name }
+
+    private fun addTask(title: String): Long = runBlocking {
+        app.repository.save(
+            Task(uid = UUID.randomUUID().toString(), listId = list, title = title, createdAt = ZonedDateTime.now().toInstant(), modifiedAt = ZonedDateTime.now().toInstant()),
+        )
+    }
+
+    private fun launch(taskId: Long? = null): ActivityScenario<MainActivity> = ActivityScenario.launch(
+        Intent(context, MainActivity::class.java).apply { taskId?.let { putExtra(EXTRA_TASK_ID, it) } },
+    )
+
+    private fun waitFor(text: String) = compose.waitUntil(5_000) {
+        compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test
+    fun theDraftSurvivesRecreation() {
+        launch().use { scenario ->
+            val add = context.getString(R.string.add_task)
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithContentDescription(add).performClick()
+            waitFor(add)
+            compose.onNode(hasSetTextAction()).performTextInput("Halb fertig")
+
+            scenario.recreate()
+
+            waitFor("Halb fertig")
+        }
+    }
+
+    @Test
+    fun aKnownTaskOpensWithItsListOnceOnly() {
+        val id = addTask("Von aussen")
+        launch(id).use { scenario ->
+            waitFor(context.getString(R.string.edit_task))
+            compose.onNode(isSelectable() and hasText(name())).assertExists()
+            compose.onNode(isSelectable() and hasText(name())).assertIsSelected()
+            compose.onNodeWithText(context.getString(R.string.delete)).assertExists()
+
+            compose.onNodeWithText(context.getString(R.string.save)).performScrollTo().performClick()
+            compose.waitForIdle()
+            scenario.recreate()
+
+            waitFor("Von aussen")
+            Thread.sleep(500)
+            compose.onNodeWithText(context.getString(R.string.edit_task)).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun anUnknownTaskOpensOnlyTheApp() {
+        showsNoSheet(launch(Long.MAX_VALUE))
+    }
+
+    @Test
+    fun aDoneTaskOpensOnlyTheApp() {
+        val id = addTask("Fertig")
+        runBlocking { app.repository.checkOff(id, null) }
+        showsNoSheet(launch(id))
+    }
+
+    private fun showsNoSheet(scenario: ActivityScenario<MainActivity>) = scenario.use {
+        val add = context.getString(R.string.add_task)
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
+        }
+        Thread.sleep(1_000)
+        compose.waitForIdle()
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+    }
+}

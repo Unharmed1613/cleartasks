@@ -1,0 +1,420 @@
+package eu.cleartasks.app.ui.edit
+
+import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DisplayMode
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.cleartasks.app.R
+import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.ui.DueWords
+import eu.cleartasks.app.ui.deviceDuePatterns
+import eu.cleartasks.app.ui.dueText
+import eu.cleartasks.app.ui.theme.clearColors
+import kotlinx.coroutines.flow.first
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+private enum class Picker { DATE, TIME, RECURRENCE }
+
+/** The sheet for a new or a stored task, shown while the view model has one open. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EditSheet(viewModel: EditViewModel) {
+    val editor = viewModel.editor ?: return
+    val lists by viewModel.lists.collectAsStateWithLifecycle(emptyList())
+
+    // Another task gets a sheet of its own.
+    key(editor.draft.taskId) {
+        var picker by rememberSaveable { mutableStateOf<Picker?>(null) }
+        // A swipe and a tap beside the sheet ask here before it goes.
+        val sheet = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            confirmValueChange = { value ->
+                val keep = value == SheetValue.Hidden && viewModel.editor?.changed == true
+                if (keep) viewModel.close()
+                !keep
+            },
+        )
+        // Sideways, with the keyboard open, the handle would take most of what is left.
+        val low = isLowWindow()
+        ModalBottomSheet(
+            onDismissRequest = viewModel::close,
+            sheetState = sheet,
+            dragHandle = if (low) null else ({ BottomSheetDefaults.DragHandle() }),
+            // Its own handling of back would leave a changed sheet without the question.
+            properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
+        ) {
+            BackHandler(onBack = viewModel::close)
+            SheetContent(
+                viewModel,
+                editor,
+                lists,
+                onPick = { picker = it },
+                // Takes the place of the handle's space.
+                modifier = Modifier.padding(top = if (low) 8.dp else 0.dp),
+            )
+        }
+
+        val close = { picker = null }
+        when (picker) {
+            Picker.DATE -> DateDialog(viewModel, editor.draft, close)
+            Picker.TIME -> TimeDialog(viewModel, editor.draft, close)
+            Picker.RECURRENCE -> RecurrenceDialog(
+                current = editor.draft.recurrence,
+                defaultDay = (editor.draft.date ?: viewModel.today()).dayOfWeek,
+                onConfirm = { frequency, interval, weekdays ->
+                    viewModel.change { it.withRecurrence(frequency, interval, weekdays, viewModel.today()) }
+                    close()
+                },
+                onCancel = close,
+            )
+            null -> Unit
+        }
+        if (editor.askingDiscard) {
+            Question(
+                title = R.string.discard_title,
+                text = null,
+                confirm = R.string.discard,
+                onConfirm = viewModel::discard,
+                onCancel = viewModel::keepEditing,
+            )
+        }
+        if (editor.askingDelete) {
+            Question(
+                title = R.string.delete_task_title,
+                text = stringResource(R.string.delete_task_text, editor.original.title),
+                confirm = R.string.delete,
+                onConfirm = viewModel::delete,
+                onCancel = viewModel::keepEditing,
+            )
+        }
+    }
+}
+
+/** A window such as that of a phone held sideways. */
+@Composable
+private fun isLowWindow(): Boolean =
+    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 500.dp
+
+@Composable
+private fun SheetContent(
+    viewModel: EditViewModel,
+    editor: Editor,
+    lists: List<TaskList>,
+    onPick: (Picker) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val draft = editor.draft
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(if (editor.isNew) R.string.add_task else R.string.edit_task),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+            color = clearColors.heading,
+        )
+        TitleField(viewModel, editor)
+        DueChips(viewModel, draft, onPick)
+        if (draft.date != null) {
+            RemindSwitch(draft.remind) { on -> viewModel.change { it.copy(remind = on) } }
+        }
+        ListChoice(lists, draft.listId) { id -> viewModel.change { it.copy(listId = id) } }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (!editor.isNew) {
+                TextButton(onClick = viewModel::askDelete) {
+                    Text(stringResource(R.string.delete), color = clearColors.error)
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Button(onClick = viewModel::save, enabled = draft.canSave) {
+                Text(stringResource(R.string.save))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TitleField(viewModel: EditViewModel, editor: Editor) {
+    val title = editor.draft.title
+    // Holds the cursor; a stored title starts with it at the end.
+    var field by remember { mutableStateOf(TextFieldValue(title, TextRange(title.length))) }
+    val focus = remember { FocusRequester() }
+    // The window of the sheet: the keyboard only opens once that one has the focus.
+    val window = LocalWindowInfo.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    if (editor.isNew) {
+        LaunchedEffect(Unit) {
+            snapshotFlow { window.isWindowFocused }.first { it }
+            focus.requestFocus()
+            keyboard?.show()
+        }
+    }
+    OutlinedTextField(
+        value = field.copy(text = title),
+        onValueChange = { typed ->
+            field = typed
+            viewModel.change { it.copy(title = typed.text) }
+        },
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        placeholder = { Text(stringResource(R.string.title_hint)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Done,
+        ),
+        // Of its own, so that the keyboard stays for the next task.
+        keyboardActions = KeyboardActions(onDone = { viewModel.enter() }),
+    )
+}
+
+@Composable
+private fun DueChips(viewModel: EditViewModel, draft: EditDraft, onPick: (Picker) -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val patterns = remember(locale) { deviceDuePatterns(context, locale) }
+    val words = DueWords(stringResource(R.string.today), stringResource(R.string.tomorrow))
+    val today = viewModel.today()
+    val tomorrow = today.plusDays(1)
+    // Today and tomorrow have chips of their own.
+    val otherDate = draft.date?.takeIf { it != today && it != tomorrow }
+
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Choice(words.today, draft.date == today) { viewModel.change { it.withDate(today) } }
+        Choice(words.tomorrow, draft.date == tomorrow) { viewModel.change { it.withDate(tomorrow) } }
+        Choice(
+            text = otherDate?.let { dueText(Due(it), today, locale, patterns, words) }
+                ?: stringResource(R.string.pick_date),
+            selected = otherDate != null,
+        ) { onPick(Picker.DATE) }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Choice(
+            text = draft.time?.let { DateTimeFormatter.ofPattern(patterns.time, locale).format(it) }
+                ?: stringResource(R.string.pick_time),
+            selected = draft.time != null,
+        ) { onPick(Picker.TIME) }
+        Choice(
+            text = draft.recurrence?.let { recurrenceText(it) } ?: stringResource(R.string.repeat),
+            selected = draft.recurrence != null,
+        ) { onPick(Picker.RECURRENCE) }
+    }
+}
+
+@Composable
+private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(text) })
+}
+
+@Composable
+private fun RemindSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.remind),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Switch(checked = on, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (Long) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    // A list that is gone shows as the first one, which is where saving puts the task.
+    val list = lists.firstOrNull { it.id == selected } ?: lists.firstOrNull() ?: return
+    Box {
+        TextButton(onClick = { open = true }) {
+            Text(stringResource(R.string.list_choice, list.name), Modifier.weight(1f, fill = false))
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron),
+                contentDescription = null,
+                modifier = Modifier.padding(start = 4.dp).rotate(90f),
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            lists.forEach {
+                DropdownMenuItem(
+                    text = { Text(it.name) },
+                    onClick = {
+                        open = false
+                        onSelect(it.id)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -> Unit) {
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = (draft.date ?: viewModel.today()).toPickerMillis(),
+        // A low window shows hardly a week of the calendar.
+        initialDisplayMode = if (isLowWindow()) DisplayMode.Input else DisplayMode.Picker,
+    )
+    DatePickerDialog(
+        onDismissRequest = onClose,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    state.selectedDateMillis?.let { millis ->
+                        viewModel.change { it.withDate(pickerDate(millis)) }
+                    }
+                    onClose()
+                },
+            ) { Text(stringResource(R.string.ok)) }
+        },
+        dismissButton = {
+            // The slot stacks what it is given, and large text needs a second line.
+            FlowRow(horizontalArrangement = Arrangement.End) {
+                if (draft.date != null) {
+                    TextButton(
+                        onClick = {
+                            viewModel.change { it.withDate(null) }
+                            onClose()
+                        },
+                    ) { Text(stringResource(R.string.remove_date)) }
+                }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    ) {
+        DatePicker(state, Modifier.verticalScroll(rememberScrollState()))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimeDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -> Unit) {
+    val start = draft.time ?: viewModel.nextFullHour()
+    val state = rememberTimePickerState(
+        initialHour = start.hour,
+        initialMinute = start.minute,
+        is24Hour = DateFormat.is24HourFormat(LocalContext.current),
+    )
+    // The clock face fits neither into a low window, such as a phone held sideways, nor large text.
+    val typed = isLowWindow() || LocalDensity.current.fontScale > 1.3f
+    TimePickerDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.pick_time), Modifier.padding(bottom = 16.dp)) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val time = LocalTime.of(state.hour, state.minute)
+                    viewModel.change { it.withTime(time, viewModel.today()) }
+                    onClose()
+                },
+            ) { Text(stringResource(R.string.ok)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
+        },
+    ) {
+        // Wide enough for the buttons below the narrow fields of typed input.
+        Column(Modifier.widthIn(min = 280.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (typed) TimeInput(state) else TimePicker(state)
+            // Here, not with the buttons: those of this dialog share one line.
+            if (draft.time != null) {
+                TextButton(
+                    onClick = {
+                        viewModel.change { it.withTime(null, viewModel.today()) }
+                        onClose()
+                    },
+                ) { Text(stringResource(R.string.remove_time)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Question(title: Int, text: String?, confirm: Int, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(title)) },
+        text = text?.let { { Text(it) } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(confirm)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+    )
+}

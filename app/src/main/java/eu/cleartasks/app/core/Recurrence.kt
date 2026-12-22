@@ -1,5 +1,6 @@
 package eu.cleartasks.app.core
 
+import java.io.Serializable
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -15,7 +16,7 @@ data class Recurrence(
     val weekdays: Set<DayOfWeek> = emptySet(),
     val monthDay: Int? = null,
     val month: Int? = null,
-) {
+) : Serializable {
     init {
         require(interval in 1..99) { "interval must be in 1..99, was $interval" }
         require(frequency != Frequency.WEEKLY || weekdays.isNotEmpty()) { "WEEKLY needs weekdays" }
