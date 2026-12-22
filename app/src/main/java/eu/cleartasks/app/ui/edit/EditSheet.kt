@@ -60,6 +60,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -79,6 +80,7 @@ import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.ui.DueWords
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
+import eu.cleartasks.app.ui.home.chevronRotation
 import eu.cleartasks.app.ui.theme.clearColors
 import kotlinx.coroutines.flow.first
 import java.time.LocalTime
@@ -315,11 +317,7 @@ private fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (Long) -
             shape = MaterialTheme.shapes.extraSmall,
         ) {
             Text(stringResource(R.string.list_choice, list.name), Modifier.weight(1f, fill = false))
-            Icon(
-                painter = painterResource(R.drawable.ic_chevron),
-                contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp).rotate(90f),
-            )
+            ListChevron(Modifier.padding(start = 4.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             lists.forEach {
@@ -333,6 +331,16 @@ private fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (Long) -
             }
         }
     }
+}
+
+/** The arrow that says the list can be chosen. */
+@Composable
+internal fun ListChevron(modifier: Modifier = Modifier) {
+    Icon(
+        painter = painterResource(R.drawable.ic_chevron),
+        contentDescription = null,
+        modifier = modifier.rotate(chevronRotation(unfolded = true, LocalLayoutDirection.current)),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
