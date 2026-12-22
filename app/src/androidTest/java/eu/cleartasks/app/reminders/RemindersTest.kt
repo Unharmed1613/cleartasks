@@ -2,8 +2,10 @@ package eu.cleartasks.app.reminders
 
 import android.Manifest
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -11,6 +13,8 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.App
+import eu.cleartasks.app.MainActivity
+import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
@@ -23,6 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -81,7 +87,7 @@ class RemindersTest {
         }
         // The app plans its own reminders when the process starts; that must be over first, or it
         // removes what a test is showing.
-        (context.applicationContext as App).reminders.refresh()
+        (context.applicationContext as App).scope.coroutineContext.job.children.toList().joinAll()
         manager.cancelAll()
         awaitShowing()
 
@@ -100,7 +106,8 @@ class RemindersTest {
     @After
     fun tearDown() {
         manager.cancelAll()
-        db.close()
+        // Not there when setUp failed; its own error must stay the one that is reported.
+        if (::db.isInitialized) db.close()
         scope.cancel()
         file.delete()
     }
@@ -267,6 +274,41 @@ class RemindersTest {
         assertFalse(stored(id).reminded)
         assertEquals(at("2026-12-23T13:00").toInstant(), alarms.last())
         awaitShowing()
+    }
+
+    @Test
+    fun theAlarmIsSetEvenWhenShowingFails() = runBlocking {
+        add(due("2026-12-22", "13:00"))
+        add(due("2026-12-22", "18:00"))
+        now = at("2026-12-22T13:00")
+        notifier.beforeShowing = { error("cannot show") }
+
+        assertTrue(runCatching { reminders.refresh() }.isFailure)
+
+        assertEquals(listOf<Instant?>(at("2026-12-22T18:00").toInstant()), alarms)
+    }
+
+    @Test
+    fun comingToTheForegroundPlansAnew() {
+        // A reminder no stored task stands behind: the next planning removes it.
+        manager.createNotificationChannel(
+            NotificationChannel("reminders", "Reminders", NotificationManager.IMPORTANCE_HIGH),
+        )
+        val stale = Notification.Builder(context, "reminders")
+            .setSmallIcon(R.drawable.ic_notification)
+            .apply { extras.putString("eu.cleartasks.app.DUE", "2026-12-01") }
+            .build()
+        manager.notify("reminder", 999, stale)
+        awaitShowing(999)
+
+        val activity = instrumentation.startActivitySync(
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        try {
+            awaitShowing()
+        } finally {
+            activity.finish()
+        }
     }
 
     @Test

@@ -28,12 +28,13 @@ class Reminders(
             settings.defaultReminderTime.first(),
             now.toLocalDateTime(),
         )
+        // First, so that a failure further down does not leave the app without an alarm.
+        alarms.set(plan.nextAt?.let { alarmInstant(it, now) })
         if (plan.showNow.isNotEmpty()) {
             val listNames = repository.lists.first().associate { it.id to it.name }
             plan.showNow.forEach { notifier.show(it, listNames[it.listId].orEmpty()) }
             repository.markReminded(plan.showNow)
         }
-        alarms.set(plan.nextAt?.let { alarmInstant(it, now) })
         // Not remindable(): that leaves out the very tasks whose reminder is showing.
         notifier.cancelExcept(repository.openWithDue.first())
     }

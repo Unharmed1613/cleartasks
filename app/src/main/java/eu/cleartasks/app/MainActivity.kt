@@ -9,6 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import eu.cleartasks.app.ui.theme.clearColors
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,5 +20,12 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize(), color = clearColors.page) {}
             }
         }
+    }
+
+    // The process may live on for days, so its start alone is not every start of the app.
+    override fun onStart() {
+        super.onStart()
+        val app = application as App
+        app.scope.launch { app.reminders.refresh() }
     }
 }

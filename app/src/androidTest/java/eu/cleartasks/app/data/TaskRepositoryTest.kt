@@ -364,6 +364,19 @@ class TaskRepositoryTest {
     }
 
     @Test
+    fun aNewDefaultTimeKeepsAReminderThatWasAlreadyDue() = runBlocking {
+        val list = repository.addList("Home")
+        now = at("2026-12-22T08:00")
+        val id = repository.save(draft(list, due = due("2026-12-22")))
+        // 9:00 has passed, but the late alarm has not shown the reminder yet.
+        now = at("2026-12-22T09:20")
+
+        repository.setDefaultReminderTime(LocalTime.of(9, 15))
+
+        assertFalse(stored(id).reminded)
+    }
+
+    @Test
     fun anUnchangedDefaultTimeMarksNothing() = runBlocking {
         val list = repository.addList("Home")
         now = at("2026-12-22T08:00")

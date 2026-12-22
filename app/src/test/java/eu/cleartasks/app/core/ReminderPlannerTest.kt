@@ -107,11 +107,25 @@ class ReminderPlannerTest {
     }
 
     @Test
-    fun `a time the spring change skips comes an hour later`() {
+    fun `a time the spring change skips comes when the clocks jump`() {
         assertEquals(
-            Instant.parse("2027-03-28T01:30:00Z"),
+            Instant.parse("2027-03-28T01:00:00Z"),
             alarm("2027-03-28T02:30", "2027-03-27T12:00:00Z"),
         )
+    }
+
+    @Test
+    fun `a skipped time does not hold back the one after the gap`() {
+        val skipped = task("2027-03-28", "02:30", id = 1)
+        val after = task("2027-03-28", "03:10", id = 2)
+        val before = Instant.parse("2027-03-28T00:00:00Z").atZone(berlin)
+
+        val first = plan(skipped, after, at = before.toLocalDateTime()).nextAt!!
+        val wakeUp = alarmInstant(first, before)
+
+        assertEquals(Instant.parse("2027-03-28T01:00:00Z"), wakeUp)
+        val woken = plan(skipped, after, at = wakeUp.atZone(berlin).toLocalDateTime())
+        assertEquals(ReminderPlan(listOf(skipped), LocalDateTime.parse("2027-03-28T03:10")), woken)
     }
 
     @Test

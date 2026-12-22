@@ -168,14 +168,19 @@ class TaskRepository(
         }
     }
 
-    /** Tasks without a time whose reminder the new time puts in the past are not reminded of. */
+    /**
+     * Tasks without a time whose reminder the new time puts in the past are not reminded of. One
+     * that was due already under the old time, and has not been shown yet, still is.
+     */
     suspend fun setDefaultReminderTime(time: LocalTime): Unit = withContext(NonCancellable) {
-        if (settings.defaultReminderTime.first() == time) return@withContext
+        val old = settings.defaultReminderTime.first()
+        if (old == time) return@withContext
         settings.setDefaultReminderTime(time)
         db.withTransaction {
             val now = clock()
             val passed = taskDao.remindable().map { it.toTask() }
-                .filter { it.due?.time == null && isHandled(it, time, now) }
+                .filter { it.due?.time == null }
+                .filter { !isHandled(it, old, now) && isHandled(it, time, now) }
             markReminded(passed)
         }
         onChanged()
