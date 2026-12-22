@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Not translatable: a German copy would override the debug name "tasksdev". -->
+    <!-- Not translatable: a German copy would override the debug name "dev cleartasks". -->
     <string name="app_name" translatable="false">cleartasks</string>
 
     <string name="reminders_channel">Reminders</string>
