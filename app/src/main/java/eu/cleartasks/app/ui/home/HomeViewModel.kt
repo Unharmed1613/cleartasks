@@ -4,9 +4,11 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.TodaySections
+import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.doneNewestFirst
 import eu.cleartasks.app.core.sortedFor
 import eu.cleartasks.app.core.todaySections
@@ -21,9 +23,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.Collator
 import java.time.LocalDateTime
@@ -138,6 +142,44 @@ class HomeViewModel(
         val tab = state.value.tab as? HomeTab.OfList ?: return
         viewModelScope.launch { repository.clearDone(tab.listId) }
     }
+
+    /** Adds a list and opens it. */
+    fun addList(name: String) {
+        val clean = cleanTitle(name).ifEmpty { return }
+        viewModelScope.launch {
+            val id = repository.addList(clean)
+            // Selected before the screen knows the list, another one would flash up.
+            state.first { state -> state.lists.any { it.id == id } }
+            select(HomeTab.OfList(id))
+        }
+    }
+
+    /** Renames the open list. */
+    fun renameList(name: String) {
+        val id = openList() ?: return
+        val clean = cleanTitle(name).ifEmpty { return }
+        viewModelScope.launch { repository.renameList(id, clean) }
+    }
+
+    /** Deletes the open list with its tasks and opens the first one left; the last list stays. */
+    fun deleteList() {
+        val id = openList() ?: return
+        val next = state.value.lists.firstOrNull { it.id != id } ?: return
+        viewModelScope.launch {
+            if (!repository.deleteList(id)) return@launch
+            // There is nothing left to undo a check-off in.
+            lastCheckedOff.update { shown -> shown?.takeUnless { it.token.before.listId == id } }
+            select(HomeTab.OfList(next.id))
+        }
+    }
+
+    /** Sorts the open list. */
+    fun setSortOrder(order: SortOrder) {
+        val id = openList() ?: return
+        viewModelScope.launch { repository.setSortOrder(id, order) }
+    }
+
+    private fun openList(): Long? = (state.value.tab as? HomeTab.OfList)?.listId
 
     /** The chosen tab, or the last opened list, or the first one if that list is gone. */
     private fun resolve(lists: List<TaskList>, chosen: HomeTab?, lastListId: Long?): Pair<List<TaskList>, HomeTab> {

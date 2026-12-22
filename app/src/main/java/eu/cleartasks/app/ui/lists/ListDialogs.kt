@@ -1,0 +1,151 @@
+package eu.cleartasks.app.ui.lists
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import eu.cleartasks.app.R
+import eu.cleartasks.app.core.SortOrder
+import eu.cleartasks.app.core.cleanTitle
+import kotlinx.coroutines.flow.first
+import java.io.Serializable
+
+/** What the menu of the main screen offers to do with lists. */
+enum class ListAction { SORT, RENAME, DELETE, NEW }
+
+/** The open dialog. [listId] is the list it is about, null for a new one. */
+data class ListDialog(val action: ListAction, val listId: Long?) : Serializable
+
+/** The dialog for a new list or another name of one; a name of nothing but spaces is not taken. */
+@Composable
+fun NameDialog(title: Int, initial: String, onConfirm: (String) -> Unit, onCancel: () -> Unit) {
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
+    }
+    val valid = cleanTitle(field.text).isNotEmpty()
+    val confirm = { if (valid) onConfirm(field.text) }
+    val focus = remember { FocusRequester() }
+
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(title)) },
+        text = {
+            // The window of the dialog: the keyboard only opens once that one has the focus.
+            val window = LocalWindowInfo.current
+            val keyboard = LocalSoftwareKeyboardController.current
+            LaunchedEffect(Unit) {
+                snapshotFlow { window.isWindowFocused }.first { it }
+                focus.requestFocus()
+                keyboard?.show()
+            }
+            OutlinedTextField(
+                value = field,
+                onValueChange = { field = it },
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                label = { Text(stringResource(R.string.list_name)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { confirm() }),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = confirm, enabled = valid) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** The four orders, with [current] marked; choosing one closes the dialog. */
+@Composable
+fun SortDialog(current: SortOrder, onChoose: (SortOrder) -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.sort)) },
+        text = {
+            Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
+                SortOrder.entries.forEach { order ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(selected = order == current, role = Role.RadioButton) { onChoose(order) }
+                            .heightIn(min = 48.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = order == current, onClick = null)
+                        Text(stringResource(order.label), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+private val SortOrder.label: Int
+    get() = when (this) {
+        SortOrder.DUE -> R.string.sort_due
+        SortOrder.NEWEST -> R.string.sort_newest
+        SortOrder.OLDEST -> R.string.sort_oldest
+        SortOrder.TITLE -> R.string.sort_title
+    }
+
+/** Asks before the list [name] goes, with its [count] open and done tasks. */
+@Composable
+fun DeleteListDialog(name: String, count: Int, onConfirm: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        text = {
+            Text(
+                text = if (count == 0) {
+                    stringResource(R.string.delete_list_empty, name)
+                } else {
+                    pluralStringResource(R.plurals.delete_list_text, count, name, count)
+                },
+                // A long name must not push the buttons off the screen.
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+    )
+}

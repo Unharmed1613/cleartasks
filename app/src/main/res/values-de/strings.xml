@@ -25,6 +25,22 @@
     <string name="folded">Eingeklappt</string>
     <string name="unfolded">Ausgeklappt</string>
 
+    <string name="more_options">Weitere Optionen</string>
+    <string name="sort">Sortieren</string>
+    <string name="sort_due">Nach Fälligkeit</string>
+    <string name="sort_newest">Neueste zuerst</string>
+    <string name="sort_oldest">Älteste zuerst</string>
+    <string name="sort_title">Alphabetisch</string>
+    <string name="new_list">Neue Liste</string>
+    <string name="rename_list">Liste umbenennen</string>
+    <string name="delete_list">Liste löschen</string>
+    <string name="list_name">Name</string>
+    <string name="delete_list_empty">Liste ‚%1$s‘ löschen?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">Liste ‚%1$s‘ und %2$d Aufgabe löschen?</item>
+        <item quantity="other">Liste ‚%1$s‘ und %2$d Aufgaben löschen?</item>
+    </plurals>
+
     <string name="edit_task">Aufgabe ändern</string>
     <string name="title_hint">Was ist zu tun?</string>
     <string name="pick_date">Datum</string>

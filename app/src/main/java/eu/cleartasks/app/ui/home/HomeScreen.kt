@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -38,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +65,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -76,6 +80,11 @@ import eu.cleartasks.app.core.isOverdue
 import eu.cleartasks.app.ui.DueWords
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
+import eu.cleartasks.app.ui.lists.DeleteListDialog
+import eu.cleartasks.app.ui.lists.ListAction
+import eu.cleartasks.app.ui.lists.ListDialog
+import eu.cleartasks.app.ui.lists.NameDialog
+import eu.cleartasks.app.ui.lists.SortDialog
 import eu.cleartasks.app.ui.theme.clearColors
 
 /** Room below the last row, so that it can be scrolled above the plus button. */
@@ -120,8 +129,16 @@ fun HomeScreen(
         )
     }
 
+    var dialog by rememberSaveable { mutableStateOf<ListDialog?>(null) }
+    ListDialogs(dialog, state, viewModel, onClose = { dialog = null })
+
     Scaffold(
-        topBar = { Header(state, viewModel::select) },
+        topBar = {
+            Header(state, viewModel::select) { action ->
+                val listId = (state.tab as? HomeTab.OfList)?.listId
+                dialog = ListDialog(action, listId.takeIf { action != ListAction.NEW })
+            }
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddTask) {
                 Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_task))
@@ -166,22 +183,85 @@ fun HomeScreen(
     }
 }
 
+/** The dialog the menu has opened. */
+@Composable
+private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeViewModel, onClose: () -> Unit) {
+    // Restored after the process was killed, it has to wait for the lists.
+    if (dialog == null || state.tab == null) return
+    if (dialog.action == ListAction.NEW) {
+        NameDialog(
+            title = R.string.new_list,
+            initial = "",
+            onConfirm = {
+                onClose()
+                viewModel.addList(it)
+            },
+            onCancel = onClose,
+        )
+        return
+    }
+    val list = state.lists.firstOrNull { it.id == dialog.listId }
+    if (list == null || state.tab != HomeTab.OfList(list.id)) {
+        // Another tab has opened, after a reminder for one: the dialog was not about that.
+        SideEffect(onClose)
+        return
+    }
+    when (dialog.action) {
+        ListAction.SORT -> SortDialog(
+            current = list.sortOrder,
+            onChoose = {
+                onClose()
+                viewModel.setSortOrder(it)
+            },
+            onCancel = onClose,
+        )
+        ListAction.RENAME -> NameDialog(
+            title = R.string.rename_list,
+            initial = list.name,
+            onConfirm = {
+                onClose()
+                viewModel.renameList(it)
+            },
+            onCancel = onClose,
+        )
+        ListAction.DELETE -> DeleteListDialog(
+            name = list.name,
+            count = state.open.size + state.done.size,
+            onConfirm = {
+                onClose()
+                viewModel.deleteList()
+            },
+            onCancel = onClose,
+        )
+        ListAction.NEW -> Unit
+    }
+}
+
 /**
  * A lazy list follows its first visible row by key, so checking off the top one would take the
- * view along to where that task moves. Stays at the same position instead when the rows change.
+ * view along to where that task moves. Stays at the same position instead when the rows change,
+ * and goes to the top when the list is sorted anew.
  */
 @Composable
 private fun KeepPosition(listState: LazyListState, state: HomeState) {
     val order = listOf(state.open, state.sections.overdue, state.sections.today, state.done)
         .map { tasks -> tasks.map { it.id } }
+    val sortOrder = state.lists.firstOrNull { state.tab == HomeTab.OfList(it.id) }?.sortOrder
+    // Not state: it only tells the next change what was there before.
+    val shown = remember { arrayOf(sortOrder) }
     // In composition, so that it is done before the list measures the new rows.
-    remember(order) {
+    remember(order, sortOrder) {
         Snapshot.withoutReadObservation {
-            listState.requestScrollToItem(
-                listState.firstVisibleItemIndex,
-                listState.firstVisibleItemScrollOffset,
-            )
+            if (shown[0] != sortOrder) {
+                listState.requestScrollToItem(0)
+            } else {
+                listState.requestScrollToItem(
+                    listState.firstVisibleItemIndex,
+                    listState.firstVisibleItemScrollOffset,
+                )
+            }
         }
+        shown[0] = sortOrder
         order
     }
 }
@@ -201,21 +281,31 @@ private fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, 
 }
 
 @Composable
-private fun Header(state: HomeState, onSelect: (HomeTab) -> Unit) {
+private fun Header(state: HomeState, onSelect: (HomeTab) -> Unit, onAction: (ListAction) -> Unit) {
     // Opaque, because the rows scroll on behind it.
     Column(
         Modifier.background(clearColors.page).windowInsetsPadding(
             WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         ),
     ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            modifier = Modifier
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
-                .semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-            color = clearColors.heading,
-        )
+        Row(
+            modifier = Modifier.padding(start = 20.dp, end = 4.dp, top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.app_name),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).wrapContentHeight().semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+                color = clearColors.heading,
+            )
+            if (state.tab != null) {
+                HomeMenu(
+                    onList = state.tab is HomeTab.OfList,
+                    canDelete = state.lists.size > 1,
+                    onAction = onAction,
+                )
+            }
+        }
         val tab = state.tab ?: return@Column
         val tabs = listOf<HomeTab>(HomeTab.Today) + state.lists.map { HomeTab.OfList(it.id) }
         val names = listOf(stringResource(R.string.tab_today)) + state.lists.map { it.name }
@@ -242,7 +332,16 @@ private fun Header(state: HomeState, onSelect: (HomeTab) -> Unit) {
                     modifier = Modifier.heightIn(min = 48.dp),
                     selectedContentColor = clearColors.mark,
                     unselectedContentColor = clearColors.body,
-                    text = { Text(names[index], maxLines = 1, style = MaterialTheme.typography.titleSmall) },
+                    text = {
+                        Text(
+                            text = names[index],
+                            // A very long name leaves its neighbours in sight.
+                            modifier = Modifier.widthIn(max = 240.dp),
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    },
                 )
             }
         }
