@@ -12,6 +12,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -20,7 +22,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -404,6 +405,27 @@ class HomeScreenTest {
         compose.runOnUiThread { model.undo(newer) }
         compose.waitUntil(5_000) { !done(second) }
         assertTrue(done(first))
+    }
+
+    @Test
+    fun onlyTheTextOfAnOpenTaskOpensIt() {
+        val open = add("Offen")
+        val done = add("Fertig")
+        runBlocking { repository.checkOff(done, null) }
+        val opened = mutableListOf<Long>()
+        val model = viewModel()
+        compose.setContent {
+            ClearTasksTheme(darkTheme = false) {
+                HomeScreen(model, onAddTask = {}, onOpenTask = { opened += it })
+            }
+        }
+        waitFor("Offen")
+        compose.onNodeWithText(context.getString(R.string.done_count, 1)).performClick()
+
+        compose.onNodeWithText("Offen").assertHasClickAction().performClick()
+        compose.onNodeWithText("Fertig").assertHasNoClickAction()
+
+        assertEquals(listOf(open), opened)
     }
 
     @Test

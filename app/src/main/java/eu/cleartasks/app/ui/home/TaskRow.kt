@@ -41,7 +41,8 @@ import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.ui.theme.clearColors
 
 /**
- * One task: the circle that checks it off or opens it again, and beside it the text that opens it.
+ * One task: the circle that checks it off or opens it again, and beside it the text, which opens
+ * the task while it is not done.
  * [due] is the due date as written, [listName] the list where rows of several lists are mixed.
  */
 @Composable
@@ -66,7 +67,11 @@ fun TaskRow(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 56.dp)
-                    .clickable(role = Role.Button, onClick = onOpen)
+                    // A done task cannot be edited; its two lines are still read as one.
+                    .then(
+                        if (done) Modifier.semantics(mergeDescendants = true) {}
+                        else Modifier.clickable(role = Role.Button, onClick = onOpen),
+                    )
                     .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
