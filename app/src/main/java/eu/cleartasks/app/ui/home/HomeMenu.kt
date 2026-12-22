@@ -20,10 +20,16 @@ import eu.cleartasks.app.ui.theme.clearColors
 
 /**
  * The menu of the main screen. [onList] says whether a list is open, which the first three entries
- * are about, and [canDelete] whether that list may go.
+ * are about, and [canDelete] whether that list may go. The settings are always the last entry.
  */
 @Composable
-fun HomeMenu(onList: Boolean, canDelete: Boolean, onAction: (ListAction) -> Unit, modifier: Modifier = Modifier) {
+fun HomeMenu(
+    onList: Boolean,
+    canDelete: Boolean,
+    onAction: (ListAction) -> Unit,
+    onSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var open by remember { mutableStateOf(false) }
 
     @Composable
@@ -53,6 +59,13 @@ fun HomeMenu(onList: Boolean, canDelete: Boolean, onAction: (ListAction) -> Unit
                 Entry(ListAction.DELETE, R.string.delete_list, enabled = canDelete)
             }
             Entry(ListAction.NEW, R.string.new_list)
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings)) },
+                onClick = {
+                    open = false
+                    onSettings()
+                },
+            )
         }
     }
 }

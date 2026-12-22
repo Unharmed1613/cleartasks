@@ -24,6 +24,7 @@ import java.time.ZonedDateTime
 import java.util.UUID
 
 private const val KEY = "editor"
+private const val REMINDER_KEY = "reminderSaved"
 
 /**
  * The open sheet. [original] is what it opened with, [fromToday] whether it was opened from the
@@ -56,6 +57,16 @@ class EditViewModel(
         private set(value) {
             state = value
             saved[KEY] = value
+        }
+
+    private var reminder by mutableStateOf(saved[REMINDER_KEY] ?: false)
+
+    /** A task to be reminded of has been stored from the sheet: the permissions are due. */
+    var reminderSaved: Boolean
+        get() = reminder
+        private set(value) {
+            reminder = value
+            saved[REMINDER_KEY] = value
         }
 
     val lists: Flow<List<TaskList>> = repository.lists
@@ -137,15 +148,20 @@ class EditViewModel(
         viewModelScope.launch { repository.delete(id) }
     }
 
+    fun reminderHandled() {
+        reminderSaved = false
+    }
+
     private fun store(editor: Editor) {
         viewModelScope.launch {
             // The sheet is gone already, so what it held must get through.
-            withContext(NonCancellable) { write(editor.draft, editor.original) }
+            val stored = withContext(NonCancellable) { write(editor.draft, editor.original) }
+            if (stored && editor.draft.date != null && editor.draft.remind) reminderSaved = true
         }
     }
 
     /** Writes onto the task as it is now; a task that was deleted or checked off stays as it is. */
-    private suspend fun write(draft: EditDraft, original: EditDraft) {
+    private suspend fun write(draft: EditDraft, original: EditDraft): Boolean {
         val task = if (draft.taskId == 0L) {
             val now = clock().toInstant()
             val blank = Task(
@@ -158,12 +174,13 @@ class EditViewModel(
             draft.applyTo(blank, original = EditDraft(listId = draft.listId))
         } else {
             val stored = repository.task(draft.taskId)
-            if (stored == null || stored.completedAt != null) return
+            if (stored == null || stored.completedAt != null) return false
             draft.applyTo(stored, original)
         }
         val lists = repository.lists.first()
         // A restored draft may name a list that is gone by now.
         val listId = task.listId.takeIf { id -> lists.any { it.id == id } } ?: lists.first().id
         repository.save(task.copy(listId = listId))
+        return true
     }
 }

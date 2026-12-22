@@ -164,7 +164,7 @@ fun EditSheet(viewModel: EditViewModel) {
 
 /** A window such as that of a phone held sideways. */
 @Composable
-private fun isLowWindow(): Boolean =
+internal fun isLowWindow(): Boolean =
     with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 500.dp
 
 @Composable
@@ -374,10 +374,30 @@ private fun DateDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -> Unit) {
-    val start = draft.time ?: nextFullHour(viewModel.timeNow())
+    ClockDialog(
+        title = R.string.pick_time,
+        start = draft.time ?: nextFullHour(viewModel.timeNow()),
+        onConfirm = { time -> viewModel.change { it.withTime(time, viewModel.today()) } },
+        onClose = onClose,
+        onRemove = draft.time?.let { { viewModel.change { it.withTime(null, viewModel.today()) } } },
+    )
+}
+
+/**
+ * Picks a time of day, in the 12 or 24 hour form of the device. [onClose] is called after
+ * [onConfirm] and [onRemove] too; without [onRemove] the time cannot be taken away.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ClockDialog(
+    title: Int,
+    start: LocalTime,
+    onConfirm: (LocalTime) -> Unit,
+    onClose: () -> Unit,
+    onRemove: (() -> Unit)? = null,
+) {
     val state = rememberTimePickerState(
         initialHour = start.hour,
         initialMinute = start.minute,
@@ -387,12 +407,11 @@ private fun TimeDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -
     val typed = isLowWindow() || LocalDensity.current.fontScale > 1.3f
     TimePickerDialog(
         onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.pick_time), Modifier.padding(bottom = 16.dp)) },
+        title = { Text(stringResource(title), Modifier.padding(bottom = 16.dp)) },
         confirmButton = {
             TextButton(
                 onClick = {
-                    val time = LocalTime.of(state.hour, state.minute)
-                    viewModel.change { it.withTime(time, viewModel.today()) }
+                    onConfirm(LocalTime.of(state.hour, state.minute))
                     onClose()
                 },
             ) { Text(stringResource(R.string.ok)) }
@@ -405,10 +424,10 @@ private fun TimeDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -
         Column(Modifier.widthIn(min = 280.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (typed) TimeInput(state) else TimePicker(state)
             // Here, not with the buttons: those of this dialog share one line.
-            if (draft.time != null) {
+            if (onRemove != null) {
                 TextButton(
                     onClick = {
-                        viewModel.change { it.withTime(null, viewModel.today()) }
+                        onRemove()
                         onClose()
                     },
                 ) { Text(stringResource(R.string.remove_time)) }

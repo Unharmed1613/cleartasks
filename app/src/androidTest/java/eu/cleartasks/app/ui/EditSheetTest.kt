@@ -370,6 +370,32 @@ class EditSheetTest {
     }
 
     @Test
+    fun aSavedReminderCallsForThePermissions() {
+        add(HomeTab.Today)
+        titleField().performTextInput("Brief")
+        titleField().performImeAction()
+        titleField().performTextInput("Pak")
+
+        compose.waitUntil(5_000) { model.reminderSaved }
+        // The next task is being typed while the question comes.
+        assertEquals("Pak", model.editor!!.draft.title)
+        compose.runOnUiThread { model.reminderHandled() }
+        assertEquals(false, model.reminderSaved)
+    }
+
+    @Test
+    fun aTaskWithoutAReminderCallsForNothing() {
+        add()
+        titleField().performTextInput("Brief")
+
+        click(R.string.save)
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        compose.waitForIdle()
+        assertEquals(false, model.reminderSaved)
+    }
+
+    @Test
     fun theDraftSurvivesBeingPacked() {
         add(HomeTab.Today)
         titleField().performTextInput("Brief")

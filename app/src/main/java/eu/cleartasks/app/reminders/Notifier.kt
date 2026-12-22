@@ -17,7 +17,7 @@ import java.time.format.DateTimeFormatter
 /** The id of the task to open, as an extra of the intent that starts [MainActivity]. */
 const val EXTRA_TASK_ID = "eu.cleartasks.app.TASK_ID"
 
-private const val CHANNEL = "reminders"
+internal const val REMINDER_CHANNEL = "reminders"
 
 /** Sets the reminders apart from notifications Android adds itself, such as the group summary. */
 private const val TAG = "reminder"
@@ -35,7 +35,7 @@ open class Notifier(private val context: Context) {
         // Again each time, so that the name follows the language.
         manager.createNotificationChannel(
             NotificationChannel(
-                CHANNEL,
+                REMINDER_CHANNEL,
                 context.getString(R.string.reminders_channel),
                 NotificationManager.IMPORTANCE_HIGH,
             ),
@@ -48,7 +48,7 @@ open class Notifier(private val context: Context) {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = Notification.Builder(context, CHANNEL)
+        val notification = Notification.Builder(context, REMINDER_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(task.title)
             .setContentText(context.getString(R.string.reminder_text, listName, format(due)))

@@ -2,6 +2,11 @@ package eu.cleartasks.app.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.createSavedStateHandle
@@ -10,10 +15,20 @@ import eu.cleartasks.app.App
 import eu.cleartasks.app.R
 import eu.cleartasks.app.ui.edit.EditSheet
 import eu.cleartasks.app.ui.edit.EditViewModel
+import eu.cleartasks.app.reminders.SystemPermissions
+import eu.cleartasks.app.ui.edit.PermissionQuestions
+import eu.cleartasks.app.ui.edit.PermissionViewModel
+import eu.cleartasks.app.ui.settings.InfoScreen
+import eu.cleartasks.app.ui.settings.LicenseScreen
+import eu.cleartasks.app.ui.settings.SettingsScreen
+import eu.cleartasks.app.ui.settings.SettingsViewModel
 import eu.cleartasks.app.ui.home.HomeScreen
 import eu.cleartasks.app.ui.home.HomeTab
 import eu.cleartasks.app.ui.home.HomeViewModel
+import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
+
+private enum class Screen { HOME, SETTINGS, INFO, APACHE_LICENSE, BSD_LICENSE }
 
 /**
  * The app's screens and the ways between them. [requestedTask] is one to open from outside, such
@@ -29,15 +44,71 @@ fun AppNavigation(requestedTask: Long?, onRequestHandled: () -> Unit) {
     val edit = viewModel {
         EditViewModel(app.repository, app.settings, ZonedDateTime::now, createSavedStateHandle())
     }
+    val permissions = viewModel {
+        PermissionViewModel(app.settings, SystemPermissions(app), createSavedStateHandle())
+    }
+    val settings = viewModel {
+        SettingsViewModel(
+            app.repository,
+            app.settings,
+            SystemPermissions(app),
+            refreshReminders = { app.scope.launch { app.reminders.refresh() } },
+        )
+    }
+    var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     LaunchedEffect(requestedTask) {
         val id = requestedTask ?: return@LaunchedEffect
         // A task that is done or gone leaves it at opening the app.
         app.repository.task(id)?.takeIf { it.completedAt == null }?.let { task ->
+            screen = Screen.HOME
             home.select(HomeTab.OfList(task.listId))
             edit.open(task.id)
         }
         onRequestHandled()
     }
-    HomeScreen(home, onAddTask = { edit.add(home.state.value.tab) }, onOpenTask = edit::open)
+    // Keeps what each screen has of its own, such as how far it is scrolled, while another shows.
+    val screens = rememberSaveableStateHolder()
+    screens.SaveableStateProvider(screen) {
+        when (screen) {
+            Screen.HOME -> HomeScreen(
+                home,
+                onAddTask = { edit.add(home.state.value.tab) },
+                onOpenTask = edit::open,
+                onOpenSettings = { screen = Screen.SETTINGS },
+            )
+            Screen.SETTINGS -> SettingsScreen(
+                settings,
+                onBack = {
+                    // Opened again, the settings start at the top.
+                    screens.removeState(Screen.INFO)
+                    screen = Screen.HOME
+                },
+                onInfo = { screen = Screen.INFO },
+            )
+            Screen.INFO -> InfoScreen(
+                onBack = { screen = Screen.SETTINGS },
+                onApacheLicense = { screen = Screen.APACHE_LICENSE },
+                onBsdLicense = { screen = Screen.BSD_LICENSE },
+            )
+            Screen.APACHE_LICENSE -> LicenseScreen(
+                title = R.string.license_apache,
+                text = R.raw.apache_license_2_0,
+                onBack = { screen = Screen.INFO },
+            )
+            Screen.BSD_LICENSE -> LicenseScreen(
+                title = R.string.license_bsd,
+                text = R.raw.bsd_3_clause_protobuf,
+                onBack = { screen = Screen.INFO },
+            )
+        }
+    }
     EditSheet(edit)
+
+    LaunchedEffect(edit.reminderSaved) {
+        if (edit.reminderSaved) {
+            permissions.start()
+            edit.reminderHandled()
+        }
+    }
+    PermissionQuestions(permissions, onAnswered = { app.scope.launch { app.reminders.refresh() } })
 }

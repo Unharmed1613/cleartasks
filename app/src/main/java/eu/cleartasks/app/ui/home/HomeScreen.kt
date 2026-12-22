@@ -97,6 +97,7 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onAddTask: () -> Unit,
     onOpenTask: (taskId: Long) -> Unit,
+    onOpenSettings: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -125,7 +126,7 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            Header(state, viewModel::select) { action ->
+            Header(state, viewModel::select, onOpenSettings) { action ->
                 val listId = (state.tab as? HomeTab.OfList)?.listId
                 dialog = ListDialog(action, listId.takeIf { action != ListAction.NEW })
             }
@@ -291,7 +292,12 @@ private fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, 
 }
 
 @Composable
-private fun Header(state: HomeState, onSelect: (HomeTab) -> Unit, onAction: (ListAction) -> Unit) {
+private fun Header(
+    state: HomeState,
+    onSelect: (HomeTab) -> Unit,
+    onSettings: () -> Unit,
+    onAction: (ListAction) -> Unit,
+) {
     // Opaque, because the rows scroll on behind it.
     Column(
         Modifier.background(clearColors.page).windowInsetsPadding(
@@ -313,6 +319,7 @@ private fun Header(state: HomeState, onSelect: (HomeTab) -> Unit, onAction: (Lis
                     onList = state.tab is HomeTab.OfList,
                     canDelete = state.lists.size > 1,
                     onAction = onAction,
+                    onSettings = onSettings,
                 )
             }
         }
