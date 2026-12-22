@@ -1,0 +1,282 @@
+package eu.cleartasks.app.reminders
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+import android.os.SystemClock
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import eu.cleartasks.app.App
+import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.data.Settings
+import eu.cleartasks.app.data.TaskRepository
+import eu.cleartasks.app.data.TasksDb
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.UUID
+
+@RunWith(AndroidJUnit4::class)
+class RemindersTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
+
+    private var now = at("2026-12-22T12:00")
+    private var changes = 0
+
+    private class CountingNotifier(context: Context) : Notifier(context) {
+        val shown = mutableListOf<Long>()
+        var beforeShowing: (Task) -> Unit = {}
+
+        override fun show(task: Task, listName: String) {
+            beforeShowing(task)
+            synchronized(shown) { shown += task.id }
+            super.show(task, listName)
+        }
+    }
+
+    private val alarms = mutableListOf<Instant?>()
+    private val notifier = CountingNotifier(context)
+
+    private lateinit var db: TasksDb
+    private lateinit var repository: TaskRepository
+    private lateinit var reminders: Reminders
+    private var list = 0L
+
+    @Before
+    fun setUp() = runBlocking {
+        if (Build.VERSION.SDK_INT >= 33) {
+            instrumentation.uiAutomation.grantRuntimePermission(
+                context.packageName,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
+        // The app plans its own reminders when the process starts; that must be over first, or it
+        // removes what a test is showing.
+        (context.applicationContext as App).reminders.refresh()
+        manager.cancelAll()
+        awaitShowing()
+
+        db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
+        val settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
+        repository = TaskRepository(db, settings, { now }) { changes++ }
+        val setter = object : AlarmSetter {
+            override fun set(at: Instant?) {
+                alarms += at
+            }
+        }
+        reminders = Reminders(repository, settings, notifier, setter) { now }
+        list = repository.addList("Home")
+    }
+
+    @After
+    fun tearDown() {
+        manager.cancelAll()
+        db.close()
+        scope.cancel()
+        file.delete()
+    }
+
+    private fun at(text: String) =
+        ZonedDateTime.of(LocalDateTime.parse(text), ZoneId.of("Europe/Berlin"))
+
+    private fun due(date: String, time: String? = null) =
+        Due(LocalDate.parse(date), time?.let(LocalTime::parse))
+
+    private suspend fun add(
+        due: Due,
+        title: String = "Water the plants",
+        recurrence: Recurrence? = null,
+    ) = repository.save(
+        Task(
+            uid = UUID.randomUUID().toString(),
+            listId = list,
+            title = title,
+            due = due,
+            recurrence = recurrence,
+            remind = true,
+            createdAt = now.toInstant(),
+            modifiedAt = now.toInstant(),
+        ),
+    )
+
+    private suspend fun stored(id: Long) = repository.task(id)!!
+
+    private fun showing() = manager.activeNotifications.filter { it.tag == "reminder" }
+
+    /** Posting and removing take effect a moment after the call. */
+    private fun awaitShowing(vararg ids: Long) {
+        val expected = ids.map { it.toInt() }.toSet()
+        val deadline = SystemClock.uptimeMillis() + 5_000
+        while (showing().map { it.id }.toSet() != expected && SystemClock.uptimeMillis() < deadline) {
+            SystemClock.sleep(50)
+        }
+        assertEquals(expected, showing().map { it.id }.toSet())
+    }
+
+    /** A task whose reminder is on screen. */
+    private suspend fun shown(recurrence: Recurrence? = null): Long {
+        val id = add(due("2026-12-22", "13:00"), recurrence = recurrence)
+        now = at("2026-12-22T13:00")
+        reminders.refresh()
+        awaitShowing(id)
+        return id
+    }
+
+    @Test
+    fun aDueTaskIsShownWithItsListAndDueDate() = runBlocking {
+        val id = shown()
+
+        val notification = showing().single().notification
+        assertEquals("Water the plants", notification.extras.getString(Notification.EXTRA_TITLE))
+        val text = notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+        assertTrue(text, text.startsWith("Home · ") && "22" in text)
+        assertTrue(stored(id).reminded)
+    }
+
+    @Test
+    fun twoRefreshesAtOnceShowOneNotification() = runBlocking {
+        val id = add(due("2026-12-22", "13:00"))
+        now = at("2026-12-22T13:00")
+
+        coroutineScope { repeat(2) { launch(Dispatchers.Default) { reminders.refresh() } } }
+
+        assertEquals(listOf(id), notifier.shown)
+        awaitShowing(id)
+    }
+
+    @Test
+    fun refreshingAgainKeepsTheNotificationAndShowsNothingAnew() = runBlocking {
+        val id = shown()
+
+        repository.save(stored(id).copy(title = "Water the cactus"))
+        reminders.refresh()
+
+        assertEquals(listOf(id), notifier.shown)
+        awaitShowing(id)
+    }
+
+    @Test
+    fun checkingOffRemovesIt() = runBlocking {
+        val id = shown()
+
+        repository.checkOff(id, stored(id).due)
+        reminders.refresh()
+
+        awaitShowing()
+    }
+
+    @Test
+    fun checkingOffARecurringTaskRemovesIt() = runBlocking {
+        val id = shown(Recurrence(Frequency.DAILY))
+
+        repository.checkOff(id, stored(id).due)
+        reminders.refresh()
+
+        awaitShowing()
+    }
+
+    @Test
+    fun changingTheDueDateRemovesIt() = runBlocking {
+        val id = shown()
+
+        repository.save(stored(id).copy(due = due("2026-12-23", "13:00")))
+        reminders.refresh()
+
+        awaitShowing()
+    }
+
+    @Test
+    fun switchingRemindingOffRemovesIt() = runBlocking {
+        val id = shown()
+
+        repository.save(stored(id).copy(remind = false))
+        reminders.refresh()
+
+        awaitShowing()
+    }
+
+    @Test
+    fun deletingRemovesIt() = runBlocking {
+        val id = shown()
+
+        repository.delete(id)
+        reminders.refresh()
+
+        awaitShowing()
+    }
+
+    @Test
+    fun theAlarmIsSetForTheEarliestComingReminder() = runBlocking {
+        add(due("2026-12-23"))
+        add(due("2026-12-22", "18:00"))
+
+        reminders.refresh()
+
+        assertEquals(listOf<Instant?>(at("2026-12-22T18:00").toInstant()), alarms)
+        awaitShowing()
+    }
+
+    @Test
+    fun withNothingComingTheAlarmsAreCancelled() = runBlocking {
+        reminders.refresh()
+
+        assertEquals(listOf<Instant?>(null), alarms)
+    }
+
+    @Test
+    fun aDueDateChangedWhileItIsShownIsStillRemindedOf() = runBlocking {
+        val id = add(due("2026-12-22", "13:00"))
+        now = at("2026-12-22T13:00")
+        notifier.beforeShowing = { task ->
+            runBlocking { repository.save(task.copy(due = due("2026-12-23", "13:00"))) }
+        }
+
+        reminders.refresh()
+        notifier.beforeShowing = {}
+        reminders.refresh()
+
+        assertFalse(stored(id).reminded)
+        assertEquals(at("2026-12-23T13:00").toInstant(), alarms.last())
+        awaitShowing()
+    }
+
+    @Test
+    fun refreshingReportsNoChange() = runBlocking {
+        add(due("2026-12-22", "13:00"))
+        now = at("2026-12-22T13:00")
+        val before = changes
+
+        reminders.refresh()
+
+        assertEquals(before, changes)
+    }
+}

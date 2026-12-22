@@ -7,16 +7,37 @@ import androidx.room.Room
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
+import eu.cleartasks.app.reminders.Notifier
+import eu.cleartasks.app.reminders.ReminderAlarms
+import eu.cleartasks.app.reminders.Reminders
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
 private val Context.settingsStore by preferencesDataStore("settings")
 
 class App : Application() {
+    /** For work that no screen and no receiver owns. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     val settings by lazy { Settings(settingsStore) }
 
-    val repository by lazy {
+    val repository: TaskRepository by lazy {
         val db = Room.databaseBuilder(this, TasksDb::class.java, "tasks.db").build()
-        // The reminders will be planned anew here once they exist.
-        TaskRepository(db, settings, clock = { ZonedDateTime.now() }, onChanged = {})
+        TaskRepository(db, settings, ::now, onChanged = { reminders.refresh() })
     }
+
+    val reminders: Reminders by lazy {
+        Reminders(repository, settings, Notifier(this), ReminderAlarms(this), ::now)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch { reminders.refresh() }
+    }
+
+    // Read anew each time, so that a new time zone counts at once.
+    private fun now(): ZonedDateTime = ZonedDateTime.now()
 }

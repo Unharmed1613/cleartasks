@@ -2,4 +2,8 @@
 <resources>
     <!-- Not translatable: a German copy would override the debug name "tasksdev". -->
     <string name="app_name" translatable="false">cleartasks</string>
+
+    <string name="reminders_channel">Reminders</string>
+    <!-- List and due date. -->
+    <string name="reminder_text" translatable="false">%1$s · %2$s</string>
 </resources>
