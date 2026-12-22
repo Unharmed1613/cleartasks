@@ -87,7 +87,8 @@ fun TaskRow(
 @Composable
 private fun DueLine(due: String?, overdue: Boolean, listName: String?, repeats: Boolean) {
     val style = MaterialTheme.typography.bodyMedium
-    val parts = listOfNotNull(stringResource(R.string.overdue).takeIf { overdue }, due, listName)
+    val dueParts = listOfNotNull(stringResource(R.string.overdue).takeIf { overdue }, due)
+    val parts = dueParts + listOfNotNull(listName)
     val part = @Composable { index: Int, modifier: Modifier ->
         // The separator stays with the word before it, so that no line starts with one.
         val separated = index < parts.lastIndex || repeats
@@ -95,7 +96,8 @@ private fun DueLine(due: String?, overdue: Boolean, listName: String?, repeats: 
             text = if (separated) "${parts[index]} ·" else parts[index],
             modifier = modifier,
             style = style,
-            color = if (overdue && parts[index] != listName) clearColors.error else clearColors.body,
+            // By position: a list may be named like a part of the due date.
+            color = if (overdue && index < dueParts.size) clearColors.error else clearColors.body,
         )
     }
     // Wraps as a whole, so that large text does not cut anything off.

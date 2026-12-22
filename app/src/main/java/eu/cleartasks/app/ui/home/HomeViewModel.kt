@@ -117,12 +117,11 @@ class HomeViewModel(
         }
     }
 
-    /** Takes the last check-off back. */
-    fun undo() {
-        val last = lastCheckedOff.value ?: return
-        lastCheckedOff.value = null
+    /** Takes [shown] back, unless a newer check-off has taken its place. */
+    fun undo(shown: CheckedOff) {
+        if (!lastCheckedOff.compareAndSet(shown, null)) return
         tappedAt.clear()
-        viewModelScope.launch { repository.undo(last.token) }
+        viewModelScope.launch { repository.undo(shown.token) }
     }
 
     /** The screen is done announcing [shown]; a newer check-off stays. */

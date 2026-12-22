@@ -5,6 +5,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsSelected
@@ -93,7 +107,7 @@ class HomeScreenTest {
     private fun show() {
         shown = viewModel()
         compose.setContent {
-            ClearTasksTheme {
+            ClearTasksTheme(darkTheme = false) {
                 val current = shown!!
                 key(current) { HomeScreen(current, onAddTask = {}, onOpenTask = {}) }
             }
@@ -303,4 +317,175 @@ class HomeScreenTest {
         compose.onNode(hasText("Müll") and hasContentDescription(context.getString(R.string.repeats)))
             .assertHasClickAction()
     }
+
+    /** Enough rows to scroll, in this order from the top: none has a date, the newest is first. */
+    private fun fill(listId: Long, name: String) = runBlocking {
+        repeat(30) {
+            repository.save(
+                Task(
+                    uid = "$name$it",
+                    listId = listId,
+                    title = "$name $it",
+                    createdAt = now.toInstant().minusSeconds(it.toLong()),
+                    modifiedAt = now.toInstant(),
+                ),
+            )
+        }
+    }
+
+    private fun scrollTo(index: Int) = compose.onNode(hasScrollToIndexAction()).performScrollToIndex(index)
+
+    @Test
+    fun anotherTabStartsAtItsFirstRow() {
+        val work = runBlocking { repository.addList("Arbeit") }
+        fill(list, "Privat")
+        fill(work, "Buero")
+        show()
+        waitFor("Privat 0")
+        scrollTo(20)
+
+        compose.onNodeWithText("Arbeit").performClick()
+
+        waitFor("Buero")
+        compose.onNodeWithText("Buero 0").assertIsDisplayed()
+    }
+
+    @Test
+    fun aTaskThatMovesDownDoesNotTakeTheViewAlong() {
+        runBlocking {
+            repeat(30) {
+                repository.save(
+                    Task(
+                        uid = "later$it",
+                        listId = list,
+                        title = "Later $it",
+                        due = Due(LocalDate.parse("2026-12-24")),
+                        createdAt = now.toInstant(),
+                        modifiedAt = now.toInstant(),
+                    ),
+                )
+            }
+        }
+        val id = addTrash()
+        runBlocking {
+            repository.save(repository.task(id)!!.copy(due = Due(LocalDate.parse("2026-12-21"))))
+        }
+        show()
+        waitFor("Müll")
+
+        circle("Müll").performClick()
+
+        compose.waitUntil(5_000) {
+            runBlocking { repository.task(id) }!!.due!!.date == LocalDate.parse("2026-12-28")
+        }
+        waitFor(context.getString(R.string.undo))
+        compose.onNodeWithText("Later 0").assertIsDisplayed()
+    }
+
+    @Test
+    fun theUndoOfAnOlderCheckOffDoesNothing() {
+        val first = add("Brief")
+        val second = add("Paket")
+        val model = viewModel()
+        fun done(id: Long) = runBlocking { repository.task(id) }!!.completedAt != null
+
+        compose.runOnUiThread { model.checkOff(runBlocking { repository.task(first) }!!) }
+        compose.waitUntil(5_000) { model.checkedOff.value != null }
+        val older = model.checkedOff.value!!
+        compose.runOnUiThread { model.checkOff(runBlocking { repository.task(second) }!!) }
+        compose.waitUntil(5_000) { model.checkedOff.value != older }
+        val newer = model.checkedOff.value!!
+
+        compose.runOnUiThread { model.undo(older) }
+        Thread.sleep(500)
+        assertTrue(done(first))
+        assertTrue(done(second))
+
+        compose.runOnUiThread { model.undo(newer) }
+        compose.waitUntil(5_000) { !done(second) }
+        assertTrue(done(first))
+    }
+
+    @Test
+    fun theDoneHeaderIsAButtonThatSaysWhetherItIsUnfolded() {
+        checkOffOnce()
+        show()
+        val title = context.getString(R.string.done_count, 1)
+        waitFor(title)
+
+        fun header() = compose.onNodeWithText(title)
+        fun state(text: Int) = SemanticsMatcher.expectValue(
+            SemanticsProperties.StateDescription,
+            context.getString(text),
+        )
+        header().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        header().assert(state(R.string.folded))
+        header().performClick()
+        header().assert(state(R.string.unfolded))
+    }
+
+    @Test
+    fun aListNamedLikeTheOverdueWordLeavesThatWordRed() {
+        val overdue = context.getString(R.string.overdue)
+        runBlocking { repository.renameList(list, overdue) }
+        add("Gestern", due = "2026-12-21")
+        show()
+        waitFor("Gestern")
+        todayTab().performClick()
+        waitFor("Gestern")
+
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNode(hasText("$overdue ·"), useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+
+        // The error colour of the light theme.
+        assertEquals(Color(0xFFA4161A), layouts.single().layoutInput.style.color)
+    }
+
+    @Test
+    fun afterTheProcessWasKilledDoneStaysUnfoldedAndTheDialogCounts() {
+        checkOffOnce()
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            ClearTasksTheme {
+                // Not saved, so restoring makes a new one that has yet to read the data.
+                val model = remember { viewModel() }
+                HomeScreen(model, onAddTask = {}, onOpenTask = {})
+            }
+        }
+        val title = context.getString(R.string.done_count, 1)
+        waitFor(title)
+        compose.onNodeWithText(title).performClick()
+        compose.onNodeWithText(context.getString(R.string.clear_done)).performClick()
+        val question = context.resources.getQuantityString(R.plurals.clear_done_text, 1, 1)
+        compose.onNodeWithText(question).assertExists()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        waitFor(question)
+        compose.onNodeWithText("Müll").assertExists()
+    }
+
+    @Test
+    fun aMissingLastListGivesTheFirstOne() {
+        runBlocking {
+            repository.addList("Arbeit")
+            settings.setLastListId(999)
+        }
+
+        show()
+
+        waitFor("Arbeit")
+        compose.onNodeWithText("Privat").assertIsSelected()
+    }
+
+    /** "Müll" without its recurrence, checked off. */
+    private fun checkOffOnce() {
+        val id = addTrash()
+        runBlocking {
+            repository.save(repository.task(id)!!.copy(recurrence = null))
+            repository.checkOff(id, repository.task(id)!!.due)
+        }
+    }
 }
+

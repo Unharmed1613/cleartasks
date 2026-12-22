@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -37,10 +39,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -50,12 +55,15 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -72,6 +80,8 @@ import eu.cleartasks.app.ui.theme.clearColors
 
 /** Room below the last row, so that it can be scrolled above the plus button. */
 private val BUTTON_SPACE = 88.dp
+
+private const val TODAY_KEY = "today"
 
 @Composable
 fun HomeScreen(
@@ -95,10 +105,11 @@ fun HomeScreen(
     val snackbar = remember { SnackbarHostState() }
     Announcement(viewModel, snackbar, write)
 
-    // Per list, and folded again for each list that is opened.
-    var unfolded by rememberSaveable(state.tab?.toString()) { mutableStateOf(false) }
+    // What each tab has of its own: its scroll position and whether "Done" is unfolded.
+    val tabStates = rememberSaveableStateHolder()
     var asking by rememberSaveable { mutableStateOf(false) }
-    if (asking) {
+    // Restored after the process was killed, it has to wait for the tasks it counts.
+    if (asking && state.done.isNotEmpty()) {
         ClearDoneDialog(
             count = state.done.size,
             onConfirm = {
@@ -122,23 +133,56 @@ fun HomeScreen(
     ) { padding ->
         // Empty until the data is there, so that no hint flashes up at the start.
         val tab = state.tab ?: return@Scaffold
-        val direction = LocalLayoutDirection.current
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = padding.calculateStartPadding(direction),
-                end = padding.calculateEndPadding(direction),
-                top = padding.calculateTopPadding() + 8.dp,
-                bottom = padding.calculateBottomPadding() + BUTTON_SPACE,
-            ),
-        ) {
-            val rows = Rows(state, write, viewModel, onOpenTask)
-            if (tab == HomeTab.Today) {
-                todayItems(rows)
-            } else {
-                listItems(rows, unfolded, onUnfold = { unfolded = it }, onClearDone = { asking = true })
+        // A saved state can only be kept under a key that fits in a Bundle.
+        val key = (tab as? HomeTab.OfList)?.listId ?: TODAY_KEY
+        tabStates.SaveableStateProvider(key) {
+            key(key) {
+                val listState = rememberLazyListState()
+                // Read here, not inside the list: the list must not see new rows before
+                // KeepPosition has.
+                val current = state
+                KeepPosition(listState, current)
+                var unfolded by rememberSaveable { mutableStateOf(false) }
+                val direction = LocalLayoutDirection.current
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    state = listState,
+                    contentPadding = PaddingValues(
+                        start = padding.calculateStartPadding(direction),
+                        end = padding.calculateEndPadding(direction),
+                        top = padding.calculateTopPadding() + 8.dp,
+                        bottom = padding.calculateBottomPadding() + BUTTON_SPACE,
+                    ),
+                ) {
+                    val rows = Rows(current, write, viewModel, onOpenTask)
+                    if (tab == HomeTab.Today) {
+                        todayItems(rows)
+                    } else {
+                        listItems(rows, unfolded, onUnfold = { unfolded = it }, onClearDone = { asking = true })
+                    }
+                }
             }
         }
+    }
+}
+
+/**
+ * A lazy list follows its first visible row by key, so checking off the top one would take the
+ * view along to where that task moves. Stays at the same position instead when the rows change.
+ */
+@Composable
+private fun KeepPosition(listState: LazyListState, state: HomeState) {
+    val order = listOf(state.open, state.sections.overdue, state.sections.today, state.done)
+        .map { tasks -> tasks.map { it.id } }
+    // In composition, so that it is done before the list measures the new rows.
+    remember(order) {
+        Snapshot.withoutReadObservation {
+            listState.requestScrollToItem(
+                listState.firstVisibleItemIndex,
+                listState.firstVisibleItemScrollOffset,
+            )
+        }
+        order
     }
 }
 
@@ -152,7 +196,7 @@ private fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, 
     val undo = stringResource(R.string.undo)
     LaunchedEffect(shown) {
         val result = snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Long)
-        if (result == SnackbarResult.ActionPerformed) viewModel.undo() else viewModel.dismiss(shown)
+        if (result == SnackbarResult.ActionPerformed) viewModel.undo(shown) else viewModel.dismiss(shown)
     }
 }
 
@@ -268,15 +312,25 @@ private fun LazyListScope.taskItems(
     }
 }
 
+/** How far the arrow of the done header is turned. */
+internal fun chevronRotation(unfolded: Boolean, direction: LayoutDirection): Float = when {
+    !unfolded -> 0f
+    direction == LayoutDirection.Ltr -> 90f
+    // The mirrored arrow points left, so it turns the other way to point down.
+    else -> -90f
+}
+
 @Composable
 private fun DoneHeader(count: Int, unfolded: Boolean, onUnfold: (Boolean) -> Unit) {
+    val folding = stringResource(if (unfolded) R.string.unfolded else R.string.folded)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .clickable { onUnfold(!unfolded) }
+            .clickable(role = Role.Button) { onUnfold(!unfolded) }
             .semantics {
                 heading()
+                stateDescription = folding
                 if (unfolded) {
                     collapse { onUnfold(false); true }
                 } else {
@@ -291,7 +345,7 @@ private fun DoneHeader(count: Int, unfolded: Boolean, onUnfold: (Boolean) -> Uni
         Icon(
             painter = painterResource(R.drawable.ic_chevron),
             contentDescription = null,
-            modifier = Modifier.rotate(if (unfolded) 90f else 0f),
+            modifier = Modifier.rotate(chevronRotation(unfolded, LocalLayoutDirection.current)),
             tint = clearColors.body,
         )
         Text(

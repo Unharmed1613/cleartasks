@@ -30,4 +30,7 @@
     <!-- The new due date of a recurring task. -->
     <string name="next_time">Next time: %1$s</string>
     <string name="undo">Undo</string>
+    <!-- What a screen reader says about the done header. -->
+    <string name="folded">Collapsed</string>
+    <string name="unfolded">Expanded</string>
 </resources>
