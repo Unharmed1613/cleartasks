@@ -7,6 +7,7 @@ import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
@@ -29,6 +30,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
@@ -332,6 +334,26 @@ class EditSheetTest {
 
         sheetIsGone()
         assertEquals("Miete", tasks().single().title)
+    }
+
+    @Test
+    fun theTitleFieldKeepsItsNameOnceTextIsTyped() {
+        add()
+
+        titleField().performTextInput("Brief")
+
+        compose.onNode(hasSetTextAction() and hasText(text(R.string.title_hint))).assertExists()
+    }
+
+    @Test
+    fun theListChoiceStartsWhereTheOtherRowsDo() {
+        open(stored(Due(today)).id)
+        fun left(label: String) =
+            compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.x
+
+        assertEquals(left(text(R.string.remind)), left(text(R.string.list_choice, "Privat")), 1f)
+        compose.onNodeWithText(text(R.string.list_choice, "Privat"))
+            .assertHeightIsAtLeast(48.dp)
     }
 
     @Test

@@ -150,6 +150,27 @@ class EditDraftTest {
     }
 
     @Test
+    fun aDateChangedAndChangedBackIsNoChange() {
+        val original = monthly31().toDraft()
+
+        val back = original.withDate(today).withDate(original.date)
+
+        assertFalse(back.differsFrom(original))
+        assertTrue(back.copy(title = "New").differsFrom(original))
+        assertTrue(original.withDate(today).differsFrom(original))
+        assertTrue(back.withRecurrence(Frequency.MONTHLY, 2, emptySet(), today).differsFrom(original))
+    }
+
+    @Test
+    fun theTimePickerStartsAtTheNextFullHourOfTheSameDay() {
+        assertEquals(LocalTime.of(13, 0), nextFullHour(LocalTime.of(12, 59)))
+        assertEquals(LocalTime.of(23, 0), nextFullHour(LocalTime.of(22, 0)))
+        // 00:00 with today's date would be overdue at once.
+        assertEquals(LocalTime.of(23, 59), nextFullHour(LocalTime.of(23, 0)))
+        assertEquals(LocalTime.of(23, 59), nextFullHour(LocalTime.of(23, 30)))
+    }
+
+    @Test
     fun aDueDateThatMovedOnElsewhereStays() {
         val original = monthly31().toDraft()
         val moved = monthly31(due = "2027-03-31")

@@ -62,8 +62,7 @@ class EditViewModel(
 
     fun today(): LocalDate = clock().toLocalDate()
 
-    /** What the time picker starts with for a task that has no time yet. */
-    fun nextFullHour(): LocalTime = LocalTime.of((clock().hour + 1) % 24, 0)
+    fun timeNow(): LocalTime = clock().toLocalTime()
 
     /** The empty sheet for [tab], which is null while the main screen is still loading. */
     fun add(tab: HomeTab?) {

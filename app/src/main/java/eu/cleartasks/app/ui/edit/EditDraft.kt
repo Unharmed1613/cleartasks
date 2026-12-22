@@ -60,7 +60,18 @@ data class EditDraft(
     }
 
     /** Whether saving this would store something else than saving [other]. */
-    fun differsFrom(other: EditDraft): Boolean = asStored() != other.asStored()
+    fun differsFrom(other: EditDraft): Boolean = keepingDayOf(other).asStored() != other.asStored()
+
+    /**
+     * With date and frequency as in [other], saving keeps the day the stored rule counts from (see
+     * [applyTo]), whatever a date changed and changed back has left in this draft.
+     */
+    private fun keepingDayOf(other: EditDraft): EditDraft {
+        val rule = recurrence ?: return this
+        val old = other.recurrence?.takeIf { date == other.date && it.frequency == rule.frequency }
+            ?: return this
+        return copy(recurrence = rule.copy(monthDay = old.monthDay, month = old.month))
+    }
 
     private fun asStored() = copy(title = cleanTitle(title), remind = date != null && remind)
 
@@ -101,6 +112,11 @@ fun Task.toDraft() = EditDraft(
     recurrence = recurrence,
     remind = due == null || remind,
 )
+
+/** What the time picker starts with for a task that has no time yet, seen at [now]. */
+fun nextFullHour(now: LocalTime): LocalTime =
+    // After 23:00 that would be the start of the same day, overdue at once.
+    if (now.hour == 23) LocalTime.of(23, 59) else LocalTime.of(now.hour + 1, 0)
 
 /** The empty sheet for the open [tab]; from Today the task goes to the last list and is due today. */
 fun newDraft(tab: HomeTab, lastListId: Long, today: LocalDate): EditDraft = when (tab) {

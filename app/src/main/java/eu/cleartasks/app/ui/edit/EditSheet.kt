@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -231,7 +232,8 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
             viewModel.change { it.copy(title = typed.text) }
         },
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        placeholder = { Text(stringResource(R.string.title_hint)) },
+        // A label, not a placeholder: it still names the field to a screen reader once text is typed.
+        label = { Text(stringResource(R.string.title_hint)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
@@ -304,7 +306,14 @@ private fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (Long) -
     // A list that is gone shows as the first one, which is where saving puts the task.
     val list = lists.firstOrNull { it.id == selected } ?: lists.firstOrNull() ?: return
     Box {
-        TextButton(onClick = { open = true }) {
+        // Its text starts where that of the other rows does.
+        TextButton(
+            onClick = { open = true },
+            modifier = Modifier.heightIn(min = 48.dp),
+            contentPadding = PaddingValues(top = 8.dp, end = 12.dp, bottom = 8.dp),
+            // The round ends of the usual shape would cut into a name over two lines.
+            shape = MaterialTheme.shapes.extraSmall,
+        ) {
             Text(stringResource(R.string.list_choice, list.name), Modifier.weight(1f, fill = false))
             Icon(
                 painter = painterResource(R.drawable.ic_chevron),
@@ -368,7 +377,7 @@ private fun DateDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -> Unit) {
-    val start = draft.time ?: viewModel.nextFullHour()
+    val start = draft.time ?: nextFullHour(viewModel.timeNow())
     val state = rememberTimePickerState(
         initialHour = start.hour,
         initialMinute = start.minute,
