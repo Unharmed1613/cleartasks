@@ -18,7 +18,11 @@ import eu.cleartasks.app.core.checkOff as checkOffTask
 import eu.cleartasks.app.core.reopen as reopenTask
 
 /** What [TaskRepository.undo] needs to take a check-off back. */
-class UndoToken internal constructor(internal val before: Task, internal val copyId: Long?)
+class UndoToken internal constructor(
+    internal val before: Task,
+    internal val after: Task,
+    internal val copyId: Long?,
+)
 
 /**
  * The only way to the stored lists and tasks. [onChanged] is called after a change has been
@@ -125,23 +129,43 @@ class TaskRepository(
             val result = checkOffTask(task, clock(), ::newUid)
             taskDao.update(result.task.toEntity())
             val copyId = result.doneCopy?.let { taskDao.insert(it.toEntity()) }
-            UndoToken(before = task, copyId = copyId)
+            UndoToken(before = task, after = result.task, copyId = copyId)
         }
         if (token != null) onChanged()
         token
     }
 
-    /** Does nothing once the task, or the list it was in, has been deleted. */
+    /**
+     * Takes back what checking off changed; what was edited since stays. Does nothing once the
+     * task, or the list it was in, has been deleted.
+     */
     suspend fun undo(token: UndoToken): Unit = withContext(NonCancellable) {
+        val defaultTime = settings.defaultReminderTime.first()
         val changed = db.withTransaction {
-            val current = taskDao.get(token.before.id)
-            val before = token.before.toEntity()
-            if (current == null || !listDao.exists(before.listId)) return@withTransaction false
-            taskDao.update(before)
+            val current = taskDao.get(token.before.id)?.toTask()
+            if (current == null || !listDao.exists(token.before.listId)) return@withTransaction false
+            val restored = undone(current, token, defaultTime)
+            taskDao.update(restored.toEntity())
             val copyDeleted = token.copyId != null && taskDao.delete(token.copyId) > 0
-            copyDeleted || current != before
+            copyDeleted || restored != current
         }
         if (changed) onChanged()
+    }
+
+    private fun undone(current: Task, token: UndoToken, defaultTime: LocalTime): Task {
+        val before = token.before
+        var task = current.copy(
+            completedAt = before.completedAt,
+            // An edit since the check-off is the last change, and stays that.
+            modifiedAt = if (current.modifiedAt == token.after.modifiedAt) before.modifiedAt else current.modifiedAt,
+        )
+        // A due date set since then has its own state of reminding.
+        if (current.due != token.after.due) return task
+        task = task.copy(due = before.due, shown = before.shown)
+        val reminded =
+            if (current.remind == before.remind) before.reminded
+            else before.shown || isHandled(task, defaultTime, clock())
+        return task.copy(reminded = reminded)
     }
 
     suspend fun reopen(id: Long): Unit = withContext(NonCancellable) {

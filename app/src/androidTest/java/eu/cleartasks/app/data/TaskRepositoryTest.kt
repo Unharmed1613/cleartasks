@@ -248,6 +248,68 @@ class TaskRepositoryTest {
     }
 
     @Test
+    fun undoKeepsATitleChangedSinceTheCheckOff() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(draft(list, due = due("2026-12-22", "18:00"), recurrence = weekly))
+        val before = stored(id)
+        val token = repository.checkOff(id, before.due)!!
+        now = at("2026-12-22T12:05")
+        repository.save(stored(id).copy(title = "Water the cactus"))
+
+        repository.undo(token)
+
+        assertEquals(
+            listOf(before.copy(title = "Water the cactus", modifiedAt = now.toInstant())),
+            tasksOf(list),
+        )
+    }
+
+    @Test
+    fun undoLeavesADueDateChangedSinceTheCheckOff() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(draft(list, due = due("2026-12-22", "18:00"), recurrence = weekly))
+        val token = repository.checkOff(id, due("2026-12-22", "18:00"))!!
+        repository.save(stored(id).copy(due = due("2026-12-31", "08:00")))
+        val edited = stored(id)
+
+        val calls = changesBy { repository.undo(token) }
+
+        assertEquals(1, calls)
+        assertEquals(listOf(edited), tasksOf(list))
+    }
+
+    /** Switched on after the check-off, the reminder of the restored past date must not be posted late. */
+    @Test
+    fun undoAfterRemindingWasSwitchedOnMarksAPassedReminderHandled() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(
+            draft(list, due = due("2026-12-22", "09:00"), recurrence = weekly, remind = false),
+        )
+        val token = repository.checkOff(id, due("2026-12-22", "09:00"))!!
+        repository.save(stored(id).copy(remind = true))
+
+        repository.undo(token)
+
+        assertEquals(due("2026-12-22", "09:00"), stored(id).due)
+        assertTrue(stored(id).remind)
+        assertTrue(stored(id).reminded)
+    }
+
+    @Test
+    fun undoRestoresThatTheReminderHadBeenShown() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(draft(list, due = due("2026-12-22", "18:00"), recurrence = weekly))
+        now = at("2026-12-22T18:00")
+        repository.markReminded(listOf(stored(id)))
+        val before = stored(id)
+        assertTrue(before.shown)
+
+        repository.undo(repository.checkOff(id, before.due)!!)
+
+        assertEquals(listOf(before), tasksOf(list))
+    }
+
+    @Test
     fun checkingOffWithAStaleDueDoesNothing() = runBlocking {
         val list = repository.addList("Home")
         val id = repository.save(draft(list, due = due("2026-12-22"), recurrence = weekly))
