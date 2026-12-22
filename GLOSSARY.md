@@ -16,6 +16,10 @@ _Avoid_: Project, category, folder
 The state of a **Task** that has been checked off. A Done Task stays at the end of its **List** until it is deleted.
 _Avoid_: Completed, finished, archived
 
+**Done copy**:
+What stays among the **Done** Tasks when a **Task** with a **Recurrence** is checked off: a Task of its own with the title, the previous **Due date** and no Recurrence. The recurring Task itself moves on and stays open. Undoing the check-off removes the copy; opening the copy again later makes it a one-off Task.
+_Avoid_: Instance, occurrence, history entry
+
 **Important**:
 A yes/no mark on a **Task** that puts it at the top of its **List**. There are no other priority levels.
 _Avoid_: Priority, star, flag
@@ -45,7 +49,7 @@ Moving a **Reminder** to later, for example by one hour, without changing the **
 _Avoid_: Postpone, later
 
 **Recurrence**:
-The rule that gives a **Task** its next **Due date** when it is checked off, for example every Monday. The next Due date is always counted from the previous Due date, never from the day it was checked off.
+The rule that gives a **Task** its next **Due date** when it is checked off, for example every Monday. The next Due date is always counted from the previous Due date, never from the day it was checked off. Missed dates are skipped: the next Due date lies after the previous one and in the future, so one check-off is enough however long the Task was left.
 _Avoid_: Repeat, repetition, series
 
 ## Views
