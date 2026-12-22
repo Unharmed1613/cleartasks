@@ -1,0 +1,31 @@
+package eu.cleartasks.app.core
+
+import java.time.Instant
+
+data class Task(
+    val id: Long = 0,
+    val uid: String,
+    val listId: Long,
+    val title: String,
+    val due: Due? = null,
+    val recurrence: Recurrence? = null,
+    val remind: Boolean = false,
+    /** This due date is dealt with: it has been reminded of, or must not be any more. */
+    val reminded: Boolean = false,
+    val createdAt: Instant,
+    val modifiedAt: Instant,
+    val completedAt: Instant? = null,
+)
+
+enum class SortOrder { DUE, NEWEST, OLDEST, TITLE }
+
+data class TaskList(
+    val id: Long = 0,
+    val uid: String,
+    val name: String,
+    val sortOrder: SortOrder = SortOrder.DUE,
+    val createdAt: Instant,
+)
+
+/** A title as it is stored: on one line and without outer spaces. */
+fun cleanTitle(raw: String): String = raw.lines().joinToString(" ").trim()

@@ -1,0 +1,40 @@
+package eu.cleartasks.app.core
+
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZonedDateTime
+
+/** When [task] is to be reminded of; null without a due date, with reminding off or once done. */
+fun reminderAt(task: Task, defaultTime: LocalTime): LocalDateTime? {
+    val due = task.due
+    if (due == null || !task.remind || task.completedAt != null) return null
+    return due.date.atTime(due.time ?: defaultTime)
+}
+
+/** [task] is what the checked-off task has become, [doneCopy] the record a recurring one leaves. */
+data class CheckOffResult(val task: Task, val doneCopy: Task?)
+
+/** A recurring task stays open and moves to its next date; any other task is done. */
+fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResult {
+    val instant = now.toInstant()
+    val done = task.copy(completedAt = instant, modifiedAt = instant)
+    val recurrence = task.recurrence
+    val due = task.due
+    if (recurrence == null || due == null) return CheckOffResult(done, doneCopy = null)
+
+    return CheckOffResult(
+        task = task.copy(
+            due = recurrence.nextDue(due, now.toLocalDateTime()),
+            reminded = false,
+            modifiedAt = instant,
+        ),
+        doneCopy = done.copy(id = 0, uid = newUid(), recurrence = null, createdAt = instant),
+    )
+}
+
+/** A done task made open again. A reminder whose time has passed is not made up for. */
+fun reopen(done: Task, now: ZonedDateTime, defaultTime: LocalTime): Task {
+    val open = done.copy(completedAt = null, modifiedAt = now.toInstant())
+    val reminder = reminderAt(open, defaultTime)
+    return open.copy(reminded = reminder != null && reminder <= now.toLocalDateTime())
+}
