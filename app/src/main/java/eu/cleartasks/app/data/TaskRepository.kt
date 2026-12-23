@@ -11,18 +11,22 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.UUID
 import eu.cleartasks.app.core.checkOff as checkOffTask
 import eu.cleartasks.app.core.reopen as reopenTask
 
-/** What [TaskRepository.undo] needs to take a check-off back. */
+/** What [TaskRepository.undo] needs to take a check-off or a snooze back. */
 class UndoToken internal constructor(
     internal val before: Task,
     internal val after: Task,
     internal val copyId: Long?,
 )
+
+/** What [TaskRepository.undoDelete] needs to bring a task back. */
+class DeletedTask internal constructor(internal val task: Task)
 
 /**
  * The only way to the stored lists and tasks. [onChanged] is called after a change has been
@@ -102,7 +106,14 @@ class TaskRepository(
                 } else {
                     shown || isHandled(task, defaultTime, now)
                 }
-            val row = task.copy(reminded = reminded, shown = shown, modifiedAt = now.toInstant()).toEntity()
+            // A snooze is about the due date it was tapped for.
+            val snoozedUntil = stored?.takeIf { it.due == task.due && it.remind && task.remind }?.snoozedUntil
+            val row = task.copy(
+                reminded = reminded,
+                shown = shown,
+                snoozedUntil = snoozedUntil,
+                modifiedAt = now.toInstant(),
+            ).toEntity()
             changed = true
             if (new) {
                 taskDao.insert(row)
@@ -115,8 +126,41 @@ class TaskRepository(
         id
     }
 
-    suspend fun delete(id: Long): Unit = withContext(NonCancellable) {
-        if (taskDao.delete(id) > 0) onChanged()
+    /** Null when the task was gone already. */
+    suspend fun delete(id: Long): DeletedTask? = withContext(NonCancellable) {
+        val deleted = db.withTransaction {
+            taskDao.get(id)?.also { taskDao.delete(id) }?.let { DeletedTask(it.toTask()) }
+        }
+        if (deleted != null) onChanged()
+        deleted
+    }
+
+    /** Brings the very task back, unless it is there already or its list is gone. */
+    suspend fun undoDelete(deleted: DeletedTask): Unit = withContext(NonCancellable) {
+        val task = deleted.task
+        val restored = db.withTransaction {
+            (listDao.exists(task.listId) && taskDao.get(task.id) == null)
+                .also { if (it) taskDao.insert(task.toEntity()) }
+        }
+        if (restored) onChanged()
+    }
+
+    /**
+     * The reminder comes back at [until]; the due date stays. Null when the task is done, gone or
+     * silent, or no longer due when the reminder said ([seenDue]).
+     */
+    suspend fun snooze(id: Long, seenDue: Due?, until: Instant): UndoToken? = withContext(NonCancellable) {
+        val token = db.withTransaction {
+            val task = taskDao.get(id)?.toTask()
+            if (task == null || task.completedAt != null || !task.remind || task.due != seenDue) {
+                return@withTransaction null
+            }
+            val snoozed = task.copy(snoozedUntil = until, reminded = false).toEntity()
+            taskDao.update(snoozed)
+            UndoToken(before = task, after = snoozed.toTask(), copyId = null)
+        }
+        if (token != null) onChanged()
+        token
     }
 
     /** Null when the task is done or gone, or no longer due when the user saw it ([seenDue]). */
@@ -136,15 +180,17 @@ class TaskRepository(
     }
 
     /**
-     * Takes back what checking off changed; what was edited since stays. Does nothing once the
-     * task, or the list it was in, has been deleted.
+     * Takes back what checking off or snoozing changed; what was edited since stays. Does nothing
+     * once the task, or the list it was in, has been deleted.
      */
     suspend fun undo(token: UndoToken): Unit = withContext(NonCancellable) {
         val defaultTime = settings.defaultReminderTime.first()
         val changed = db.withTransaction {
             val current = taskDao.get(token.before.id)?.toTask()
             if (current == null || !listDao.exists(token.before.listId)) return@withTransaction false
-            val restored = undone(current, token, defaultTime)
+            val restored =
+                if (token.after.snoozedUntil != null) unsnoozed(current, token)
+                else undone(current, token, defaultTime)
             taskDao.update(restored.toEntity())
             val copyDeleted = token.copyId != null && taskDao.delete(token.copyId) > 0
             copyDeleted || restored != current
@@ -152,16 +198,28 @@ class TaskRepository(
         if (changed) onChanged()
     }
 
+    /** Only while the snooze still stands: checking off, for one, has ended it. */
+    private fun unsnoozed(current: Task, token: UndoToken): Task {
+        if (current.due != token.after.due || current.snoozedUntil != token.after.snoozedUntil) return current
+        return current.copy(snoozedUntil = token.before.snoozedUntil, reminded = token.before.reminded)
+    }
+
     private fun undone(current: Task, token: UndoToken, defaultTime: LocalTime): Task {
         val before = token.before
         var task = current.copy(
             completedAt = before.completedAt,
-            // An edit since the check-off is the last change, and stays that.
-            modifiedAt = if (current.modifiedAt == token.after.modifiedAt) before.modifiedAt else current.modifiedAt,
+            // An edit since the check-off is the last change, and stays that. Stored are milliseconds.
+            modifiedAt =
+                if (current.modifiedAt.toEpochMilli() == token.after.modifiedAt.toEpochMilli()) before.modifiedAt
+                else current.modifiedAt,
         )
         // A due date set since then has its own state of reminding.
         if (current.due != token.after.due) return task
-        task = task.copy(due = before.due, shown = before.shown)
+        task = task.copy(
+            due = before.due,
+            shown = before.shown,
+            snoozedUntil = before.snoozedUntil.takeIf { current.remind },
+        )
         val reminded =
             if (current.remind == before.remind) before.reminded
             else before.shown || isHandled(task, defaultTime, clock())
@@ -192,11 +250,14 @@ class TaskRepository(
      */
     suspend fun markReminded(shown: List<Task>) {
         db.withTransaction {
-            shown.map { it.toEntity() }.forEach { taskDao.markShown(it.id, it.dueDate, it.dueTime) }
+            shown.map { it.toEntity() }
+                .forEach { taskDao.markShown(it.id, it.dueDate, it.dueTime, it.snoozedUntil) }
         }
     }
 
     /**
+     * Leaves snoozed reminders alone.
+     *
      * Tasks without a time whose reminder the new time puts in the past are not reminded of. One
      * that was due already under the old time, and has not been shown yet, still is. One that was
      * dealt with without being shown, and now lies ahead, is reminded of after all.
@@ -208,7 +269,7 @@ class TaskRepository(
         db.withTransaction {
             val now = clock()
             val passed = taskDao.remindable().map { it.toTask() }
-                .filter { it.due?.time == null }
+                .filter { it.due?.time == null && it.snoozedUntil == null }
                 .filter { !isHandled(it, old, now) && isHandled(it, time, now) }
                 .map { it.toEntity() }
             passed.forEach { taskDao.markReminded(it.id, it.dueDate, it.dueTime) }

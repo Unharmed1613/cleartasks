@@ -83,6 +83,18 @@ class CheckOffTest {
         assertEquals("a\nb", cleanNote("  a\nb \n"))
     }
 
+    @Test
+    fun `checking off ends a snooze`() {
+        val task = task(due("2026-12-21"), Recurrence(Frequency.WEEKLY, weekdays = setOf(MONDAY)))
+            .copy(snoozedUntil = now.toInstant().plusSeconds(60))
+
+        val result = checkOff(task, now) { "new" }
+
+        assertNull(result.task.snoozedUntil)
+        assertNull(result.doneCopy!!.snoozedUntil)
+        assertNull(checkOff(task.copy(recurrence = null), now) { "new" }.task.snoozedUntil)
+    }
+
     private fun reopened(due: Due?, remind: Boolean = true): Task {
         val done = task(due, remind = remind).copy(completedAt = created, reminded = true)
 

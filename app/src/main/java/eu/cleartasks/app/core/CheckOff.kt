@@ -17,7 +17,7 @@ data class CheckOffResult(val task: Task, val doneCopy: Task?)
 /** A recurring task stays open and moves to its next date; any other task is done. */
 fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResult {
     val instant = now.toInstant()
-    val done = task.copy(completedAt = instant, modifiedAt = instant)
+    val done = task.copy(completedAt = instant, modifiedAt = instant, snoozedUntil = null)
     val recurrence = task.recurrence
     val due = task.due
     if (recurrence == null || due == null) return CheckOffResult(done, doneCopy = null)
@@ -28,6 +28,7 @@ fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResu
             reminded = false,
             shown = false,
             modifiedAt = instant,
+            snoozedUntil = null,
         ),
         doneCopy = done.copy(id = 0, uid = newUid(), recurrence = null, createdAt = instant),
     )

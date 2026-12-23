@@ -507,7 +507,9 @@ class TaskRepositoryTest {
         repository.checkOff(id, null)
         assertEquals(1, changesBy { repository.clearDone(list) })
         id = repository.save(draft(list))
-        assertEquals(1, changesBy { repository.delete(id) })
+        lateinit var deleted: DeletedTask
+        assertEquals(1, changesBy { deleted = repository.delete(id)!! })
+        assertEquals(1, changesBy { repository.undoDelete(deleted) })
         assertEquals(1, changesBy { repository.deleteList(list) })
         assertEquals(1, changesBy { repository.setDefaultReminderTime(LocalTime.of(8, 0)) })
         assertEquals(SortOrder.DUE, allLists().single().sortOrder)
@@ -532,6 +534,185 @@ class TaskRepositoryTest {
         }
 
         assertEquals(0, calls)
+    }
+
+    @Test
+    fun undoingADeletionBringsBackTheVeryTask() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(
+            draft(list, due = due("2026-12-22", "18:00"), recurrence = weekly)
+                .copy(important = true, note = "Not the\ncactus"),
+        )
+        repository.save(draft(list, title = "Other"))
+        val before = tasksOf(list)
+        now = at("2026-12-22T13:00")
+
+        val deleted = repository.delete(id)!!
+        assertNull(repository.task(id))
+        repository.undoDelete(deleted)
+
+        assertEquals(before, tasksOf(list))
+        assertEquals(0, changesBy { repository.undoDelete(deleted) })
+        assertEquals(before, tasksOf(list))
+        assertNull(repository.delete(id + 100))
+    }
+
+    @Test
+    fun aDeletedTaskDoesNotComeBackWithoutItsList() = runBlocking {
+        repository.addList("Keep")
+        val list = repository.addList("Home")
+        val deleted = repository.delete(repository.save(draft(list)))!!
+        repository.deleteList(list)
+
+        assertEquals(0, changesBy { repository.undoDelete(deleted) })
+        assertEquals(emptyList<Task>(), tasksOf(list))
+    }
+
+    /** A task whose reminder has been shown at noon. */
+    private suspend fun shownAtNoon(list: Long, recurrence: Recurrence? = null): Long {
+        now = at("2026-12-22T11:00")
+        val id = repository.save(draft(list, due = due("2026-12-22", "12:00"), recurrence = recurrence))
+        now = at("2026-12-22T12:00")
+        repository.markReminded(listOf(stored(id)))
+        return id
+    }
+
+    private val one = at("2026-12-22T13:00").toInstant()
+
+    @Test
+    fun snoozingBringsTheReminderBackAndNothingElse() = runBlocking {
+        val list = repository.addList("Home")
+        val id = shownAtNoon(list)
+        val before = stored(id)
+
+        assertEquals(1, changesBy { assertNotNull(repository.snooze(id, before.due, one)) })
+
+        assertEquals(before.copy(snoozedUntil = one, reminded = false), stored(id))
+    }
+
+    @Test
+    fun aTaskThatIsNoLongerWhatWasSeenIsNotSnoozed() = runBlocking {
+        val list = repository.addList("Home")
+        val id = shownAtNoon(list)
+
+        assertEquals(0, changesBy {
+            assertNull(repository.snooze(id, due("2026-12-21", "12:00"), one))
+            assertNull(repository.snooze(id + 100, due("2026-12-22", "12:00"), one))
+        })
+        repository.checkOff(id, due("2026-12-22", "12:00"))
+        assertNull(repository.snooze(id, due("2026-12-22", "12:00"), one))
+        assertNull(stored(id).snoozedUntil)
+    }
+
+    @Test
+    fun undoingASnoozeRestoresTheTask() = runBlocking {
+        val list = repository.addList("Home")
+        val id = shownAtNoon(list)
+        val before = stored(id)
+
+        repository.undo(repository.snooze(id, before.due, one)!!)
+
+        assertEquals(before, stored(id))
+    }
+
+    @Test
+    fun undoingASnoozeLeavesATaskCheckedOffSince() = runBlocking {
+        val list = repository.addList("Home")
+        val id = shownAtNoon(list)
+        val token = repository.snooze(id, stored(id).due, one)!!
+        repository.checkOff(id, stored(id).due)
+        val done = stored(id)
+
+        assertEquals(0, changesBy { repository.undo(token) })
+
+        assertEquals(done, stored(id))
+    }
+
+    @Test
+    fun undoingACheckOffRestoresTheSnooze() = runBlocking {
+        val list = repository.addList("Home")
+        for (recurrence in listOf(null, weekly)) {
+            val id = shownAtNoon(list, recurrence)
+            repository.snooze(id, stored(id).due, one)
+            val before = stored(id)
+
+            val token = repository.checkOff(id, before.due)!!
+            assertNull(stored(id).snoozedUntil)
+            repository.undo(token)
+
+            assertEquals(before, stored(id))
+        }
+    }
+
+    @Test
+    fun aSnoozeOutlivesANewTitleButNotANewDueDateOrSilence() = runBlocking {
+        val list = repository.addList("Home")
+        val id = shownAtNoon(list)
+        val due = stored(id).due
+
+        repository.snooze(id, due, one)
+        repository.save(stored(id).copy(title = "Other"))
+        assertEquals(one, stored(id).snoozedUntil)
+        assertFalse(stored(id).reminded)
+
+        repository.save(stored(id).copy(due = due("2026-12-24")))
+        assertNull(stored(id).snoozedUntil)
+        repository.save(stored(id).copy(due = due))
+        assertTrue(stored(id).reminded)
+
+        repository.snooze(id, due, one)
+        repository.save(stored(id).copy(remind = false))
+        assertNull(stored(id).snoozedUntil)
+        repository.save(stored(id).copy(remind = true))
+        assertTrue(stored(id).reminded)
+    }
+
+    @Test
+    fun aNewDefaultTimeLeavesASnoozedReminder() = runBlocking {
+        val list = repository.addList("Home")
+        now = at("2026-12-22T08:00")
+        val id = repository.save(draft(list, due = due("2026-12-22")))
+        now = at("2026-12-22T09:00")
+        repository.markReminded(listOf(stored(id)))
+        val tomorrow = at("2026-12-23T09:00").toInstant()
+        repository.snooze(id, stored(id).due, tomorrow)
+        val before = stored(id)
+
+        for (time in listOf(LocalTime.of(8, 0), LocalTime.of(20, 0), LocalTime.of(7, 0))) {
+            repository.setDefaultReminderTime(time)
+            assertEquals(before, stored(id))
+        }
+    }
+
+    @Test
+    fun aShownSnoozedReminderIsDealtWith() = runBlocking {
+        val list = repository.addList("Home")
+        val id = shownAtNoon(list)
+        repository.snooze(id, stored(id).due, one)
+        val read = repository.remindable().single()
+        // Snoozed again while the reminder was being shown.
+        val later = one.plusSeconds(3600)
+        repository.snooze(id, stored(id).due, later)
+
+        repository.markReminded(listOf(read))
+        assertEquals(later, stored(id).snoozedUntil)
+        assertFalse(stored(id).reminded)
+
+        repository.markReminded(repository.remindable())
+        assertNull(stored(id).snoozedUntil)
+        assertTrue(stored(id).reminded)
+    }
+
+    @Test
+    fun undoRestoresTheTimeOfTheLastChangeWithAFineClock() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(draft(list))
+        val before = stored(id)
+        now = at("2026-12-22T13:00").plusNanos(123_456_789)
+
+        repository.undo(repository.checkOff(id, null)!!)
+
+        assertEquals(before, stored(id))
     }
 
     @Test

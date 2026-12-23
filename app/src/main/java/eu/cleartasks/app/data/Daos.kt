@@ -64,12 +64,13 @@ interface TaskDao {
     )
     suspend fun markReminded(id: Long, dueDate: String?, dueTime: String?)
 
-    /** As [markReminded], for a reminder that has been shown. */
+    /** As [markReminded], for a reminder that has been shown, unless it was snoozed meanwhile. */
     @Query(
-        "UPDATE tasks SET reminded = 1, shown = 1 WHERE id = :id AND dueDate IS :dueDate " +
-            "AND dueTime IS :dueTime AND remind = 1 AND completedAt IS NULL",
+        "UPDATE tasks SET reminded = 1, shown = 1, snoozedUntil = NULL WHERE id = :id " +
+            "AND dueDate IS :dueDate AND dueTime IS :dueTime AND snoozedUntil IS :snoozedUntil " +
+            "AND remind = 1 AND completedAt IS NULL",
     )
-    suspend fun markShown(id: Long, dueDate: String?, dueTime: String?)
+    suspend fun markShown(id: Long, dueDate: String?, dueTime: String?, snoozedUntil: Long?)
 
     /** Open, without a time, to be reminded of, dealt with but never shown. */
     @Query(

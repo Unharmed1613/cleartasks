@@ -1,6 +1,5 @@
 package eu.cleartasks.app.reminders
 
-import eu.cleartasks.app.core.alarmInstant
 import eu.cleartasks.app.core.planReminders
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
@@ -26,10 +25,10 @@ class Reminders(
         val plan = planReminders(
             repository.remindable(),
             settings.defaultReminderTime.first(),
-            now.toLocalDateTime(),
+            now,
         )
         // First, so that a failure further down does not leave the app without an alarm.
-        alarms.set(plan.nextAt?.let { alarmInstant(it, now) })
+        alarms.set(plan.nextAt)
         if (plan.showNow.isNotEmpty()) {
             val listNames = repository.lists.first().associate { it.id to it.name }
             plan.showNow.forEach { notifier.show(it, listNames[it.listId].orEmpty()) }

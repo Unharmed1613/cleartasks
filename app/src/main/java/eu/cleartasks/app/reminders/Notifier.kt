@@ -73,11 +73,11 @@ open class Notifier(private val context: Context) {
     }
 
     /**
-     * Removes the reminders that no longer fit one of [openTasks], and the summary once none is
-     * left. [justShown] says that reminders have been posted just now.
+     * Removes the reminders that no longer fit one of [openTasks], which a snoozed one does not,
+     * and the summary once none is left. [justShown] says that reminders have been posted just now.
      */
     fun cancelExcept(openTasks: List<Task>, justShown: Boolean) {
-        val due = openTasks.filter { it.remind }.associate { it.id.toInt() to it.due.toString() }
+        val due = openTasks.filter { it.remind && it.snoozedUntil == null }.associate { it.id.toInt() to it.due.toString() }
         val active = manager.activeNotifications
         val (fitting, stale) = active.filter { it.tag == TAG }
             .partition { it.notification.extras.getString(EXTRA_DUE) == due[it.id] }

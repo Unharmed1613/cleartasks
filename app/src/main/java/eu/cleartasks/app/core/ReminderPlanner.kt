@@ -6,15 +6,24 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 
 /** The reminders to show now, the earliest first, and when the next one is due. */
-data class ReminderPlan(val showNow: List<Task>, val nextAt: LocalDateTime?)
+data class ReminderPlan(val showNow: List<Task>, val nextAt: Instant?)
 
-fun planReminders(tasks: List<Task>, defaultTime: LocalTime, now: LocalDateTime): ReminderPlan {
+/**
+ * A due date is local time and compared as such. A snoozed reminder comes at a fixed moment
+ * instead, so that an hour stays an hour when the clocks change.
+ */
+fun planReminders(tasks: List<Task>, defaultTime: LocalTime, now: ZonedDateTime): ReminderPlan {
+    val localNow = now.toLocalDateTime()
     val pending = tasks.filterNot { it.reminded }
         .mapNotNull { task -> reminderAt(task, defaultTime)?.let { task to it } }
-    val (passed, coming) = pending.partition { (_, at) -> at <= now }
+    val (passed, coming) = pending.partition { (task, at) ->
+        task.snoozedUntil?.let { it <= now.toInstant() } ?: (at <= localNow)
+    }
     return ReminderPlan(
-        showNow = passed.sortedBy { (_, at) -> at }.map { (task, _) -> task },
-        nextAt = coming.minOfOrNull { (_, at) -> at },
+        showNow = passed
+            .sortedBy { (task, at) -> task.snoozedUntil?.atZone(now.zone)?.toLocalDateTime() ?: at }
+            .map { (task, _) -> task },
+        nextAt = coming.minOfOrNull { (task, at) -> task.snoozedUntil ?: alarmInstant(at, now) },
     )
 }
 

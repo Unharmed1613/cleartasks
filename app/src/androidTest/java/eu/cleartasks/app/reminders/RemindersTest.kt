@@ -306,6 +306,26 @@ class RemindersTest {
     }
 
     @Test
+    fun snoozingRemovesItUntilItsNewMoment() = runBlocking {
+        val id = shown()
+        val until = at("2026-12-22T14:00")
+
+        repository.snooze(id, stored(id).due, until.toInstant())
+        reminders.refresh()
+        awaitShowing()
+        awaitSummary(false)
+        assertEquals(until.toInstant(), alarms.last())
+
+        now = until
+        reminders.refresh()
+        reminders.refresh()
+        awaitShowing(id)
+        SystemClock.sleep(500)
+        awaitShowing(id)
+        assertEquals(listOf(id, id), notifier.shown)
+    }
+
+    @Test
     fun changingTheDueDateRemovesIt() = runBlocking {
         val id = shown()
 

@@ -12,7 +12,10 @@ import java.time.ZonedDateTime
 
 class ReminderPlannerTest {
     private val defaultTime = LocalTime.of(9, 0)
-    private val now = LocalDateTime.parse("2026-12-22T12:00")
+    private val berlin = ZoneId.of("Europe/Berlin")
+    private val now = local("2026-12-22T12:00")
+
+    private fun local(text: String) = LocalDateTime.parse(text).atZone(berlin)
 
     private fun task(
         date: String,
@@ -21,6 +24,7 @@ class ReminderPlannerTest {
         reminded: Boolean = false,
         completedAt: Instant? = null,
         id: Long = 1,
+        snoozedUntil: Instant? = null,
     ) = Task(
         id = id,
         uid = "uid-$id",
@@ -32,9 +36,10 @@ class ReminderPlannerTest {
         createdAt = Instant.EPOCH,
         modifiedAt = Instant.EPOCH,
         completedAt = completedAt,
+        snoozedUntil = snoozedUntil,
     )
 
-    private fun plan(vararg tasks: Task, at: LocalDateTime = now) =
+    private fun plan(vararg tasks: Task, at: ZonedDateTime = now) =
         planReminders(tasks.toList(), defaultTime, at)
 
     @Test
@@ -56,13 +61,13 @@ class ReminderPlannerTest {
         val tomorrow = task("2026-12-23", id = 1)
         val evening = task("2026-12-22", "18:00", id = 2)
 
-        val expected = LocalDateTime.parse("2026-12-22T18:00")
+        val expected = local("2026-12-22T18:00").toInstant()
         assertEquals(ReminderPlan(emptyList(), expected), plan(tomorrow, evening))
     }
 
     @Test
     fun `a date without a time comes at the default time`() {
-        val expected = LocalDateTime.parse("2026-12-23T09:00")
+        val expected = local("2026-12-23T09:00").toInstant()
 
         assertEquals(ReminderPlan(emptyList(), expected), plan(task("2026-12-23")))
     }
@@ -89,19 +94,17 @@ class ReminderPlannerTest {
     fun `a clock set back does not remind again`() {
         val nine = task("2026-12-22", "09:00", reminded = true)
 
-        val plan = plan(nine, at = LocalDateTime.parse("2026-12-22T08:00"))
+        val plan = plan(nine, at = local("2026-12-22T08:00"))
 
         assertEquals(ReminderPlan(emptyList(), null), plan)
     }
-
-    private val berlin = ZoneId.of("Europe/Berlin")
 
     private fun alarm(at: String, now: String) =
         alarmInstant(LocalDateTime.parse(at), Instant.parse(now).atZone(berlin))
 
     @Test
     fun `an alarm is set in the current zone`() {
-        val now = ZonedDateTime.of(this.now, berlin).toInstant().toString()
+        val now = this.now.toInstant().toString()
 
         assertEquals(Instant.parse("2026-12-22T17:00:00Z"), alarm("2026-12-22T18:00", now))
     }
@@ -120,12 +123,11 @@ class ReminderPlannerTest {
         val after = task("2027-03-28", "03:10", id = 2)
         val before = Instant.parse("2027-03-28T00:00:00Z").atZone(berlin)
 
-        val first = plan(skipped, after, at = before.toLocalDateTime()).nextAt!!
-        val wakeUp = alarmInstant(first, before)
+        val wakeUp = plan(skipped, after, at = before).nextAt!!
 
         assertEquals(Instant.parse("2027-03-28T01:00:00Z"), wakeUp)
-        val woken = plan(skipped, after, at = wakeUp.atZone(berlin).toLocalDateTime())
-        assertEquals(ReminderPlan(listOf(skipped), LocalDateTime.parse("2027-03-28T03:10")), woken)
+        val woken = plan(skipped, after, at = wakeUp.atZone(berlin))
+        assertEquals(ReminderPlan(listOf(skipped), local("2027-03-28T03:10").toInstant()), woken)
     }
 
     @Test
@@ -143,5 +145,31 @@ class ReminderPlannerTest {
             Instant.parse("2027-10-31T01:30:00Z"),
             alarm("2027-10-31T02:30", "2027-10-31T01:10:00Z"),
         )
+    }
+
+    @Test
+    fun `a snoozed reminder waits for its new moment`() {
+        val snoozed = task("2026-12-22", "09:00", snoozedUntil = local("2026-12-22T13:00").toInstant())
+
+        assertEquals(ReminderPlan(emptyList(), local("2026-12-22T13:00").toInstant()), plan(snoozed))
+        assertEquals(ReminderPlan(listOf(snoozed), null), plan(snoozed, at = local("2026-12-22T13:00")))
+    }
+
+    @Test
+    fun `an earlier reminder comes before a snoozed one`() {
+        val snoozed = task("2026-12-22", "09:00", snoozedUntil = local("2026-12-22T13:00").toInstant(), id = 1)
+        val other = task("2026-12-22", "12:30", id = 2)
+
+        assertEquals(local("2026-12-22T12:30").toInstant(), plan(snoozed, other).nextAt)
+    }
+
+    @Test
+    fun `an hour stays an hour when the clocks go back`() {
+        // 02:30 for the first time.
+        val tapped = Instant.parse("2026-10-25T00:30:00Z")
+        val until = tapped.plusSeconds(3600)
+        val snoozed = task("2026-10-24", snoozedUntil = until)
+
+        assertEquals(ReminderPlan(emptyList(), until), plan(snoozed, at = tapped.atZone(berlin)))
     }
 }
