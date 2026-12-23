@@ -45,7 +45,7 @@ _Avoid_: Alarm, alert, notification
 The time of day at which **Reminders** fire for **Tasks** whose **Due date** has no time. 9:00 unless the user changes it.
 
 **Snooze**:
-Moving a **Reminder** to later, for example by one hour, without changing the **Due date**.
+Moving a **Reminder** to later, with "In 1 hour" or "Tomorrow" in its notification, without changing the **Due date**.
 _Avoid_: Postpone, later
 
 **Recurrence**:

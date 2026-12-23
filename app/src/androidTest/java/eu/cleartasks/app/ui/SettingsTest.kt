@@ -340,7 +340,7 @@ class SettingsNavigationTest {
             waitFor(text(R.string.reminder_time))
             compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
             waitFor(SOURCE_URL)
-            compose.onNodeWithText(text(R.string.version, "1.0")).assertIsDisplayed()
+            compose.onNodeWithText(text(R.string.version, "1.1")).assertIsDisplayed()
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(PRIVACY_URL, substring = true))
             compose.onNodeWithText(text(R.string.privacy_policy), substring = true).assertIsDisplayed()
 
