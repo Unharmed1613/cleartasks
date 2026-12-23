@@ -62,10 +62,10 @@ class RemindersTest {
         val shown = mutableListOf<Long>()
         var beforeShowing: (Task) -> Unit = {}
 
-        override fun show(task: Task, listName: String) {
+        override fun show(task: Task, listName: String, silent: Boolean) {
             beforeShowing(task)
             synchronized(shown) { shown += task.id }
-            super.show(task, listName)
+            super.show(task, listName, silent)
         }
     }
 
@@ -210,6 +210,19 @@ class RemindersTest {
             summary.extras.getString(Notification.EXTRA_TITLE),
         )
         assertTrue(summary.contentIntent != null && summary.contentIntent != child.contentIntent)
+    }
+
+    @Test
+    fun everyReminderHasButtonsOfItsOwn() = runBlocking {
+        twoShown()
+
+        val buttons = showing().map { it.notification.actions.toList() }
+
+        val labels = listOf(R.string.checked_off, R.string.in_an_hour, R.string.tomorrow).map(context::getString)
+        buttons.forEach { actions -> assertEquals(labels, actions.map { it.title.toString() }) }
+        assertEquals(6, buttons.flatten().map { it.actionIntent }.toSet().size)
+        // They sound, other than those that undo brings back.
+        showing().forEach { assertEquals(Notification.GROUP_ALERT_ALL, it.notification.groupAlertBehavior) }
     }
 
     /** Both alarms go off at once, so a second pass follows the showing one right away. */

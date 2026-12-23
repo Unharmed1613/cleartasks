@@ -34,6 +34,10 @@
     <!-- Behind a done task that is being swiped. -->
     <string name="reopen">Reopen</string>
     <string name="deleted">Deleted</string>
+    <!-- Buttons of a reminder, beside "Done" and "Tomorrow". -->
+    <string name="in_an_hour">In 1 hour</string>
+    <!-- After such a button: when the reminder comes back. -->
+    <string name="next_reminder">Next reminder: %1$s</string>
     <string name="undo">Undo</string>
     <!-- What a screen reader says about the done header. -->
     <string name="folded">Collapsed</string>

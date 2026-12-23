@@ -9,6 +9,7 @@ import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.data.replaceDamagedSettings
 import eu.cleartasks.app.reminders.Notifier
+import eu.cleartasks.app.reminders.ReminderActions
 import eu.cleartasks.app.reminders.ReminderAlarms
 import eu.cleartasks.app.reminders.Reminders
 import kotlinx.coroutines.CoroutineScope
@@ -33,8 +34,15 @@ class App : Application() {
         TaskRepository(db, settings, ::now, onChanged = { reminders.refresh() })
     }
 
+    private val notifier by lazy { Notifier(this) }
+
     val reminders: Reminders by lazy {
-        Reminders(repository, settings, Notifier(this), ReminderAlarms(this), ::now)
+        Reminders(repository, settings, notifier, ReminderAlarms(this), ::now)
+    }
+
+    /** One for the whole process, because it remembers what can be undone. */
+    val reminderActions: ReminderActions by lazy {
+        ReminderActions(repository, settings, notifier, ::now)
     }
 
     override fun onCreate() {

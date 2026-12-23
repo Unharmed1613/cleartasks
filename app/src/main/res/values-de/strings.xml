@@ -25,6 +25,8 @@
     <string name="next_time">Nächstes Mal: %1$s</string>
     <string name="reopen">Wieder öffnen</string>
     <string name="deleted">Gelöscht</string>
+    <string name="in_an_hour">In 1 Stunde</string>
+    <string name="next_reminder">Erinnert wieder: %1$s</string>
     <string name="undo">Rückgängig</string>
     <string name="folded">Eingeklappt</string>
     <string name="unfolded">Ausgeklappt</string>

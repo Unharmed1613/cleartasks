@@ -5,7 +5,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import eu.cleartasks.app.App
+import eu.cleartasks.app.core.Due
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalTime
 
 /** An alarm has gone off. */
 class ReminderReceiver : BroadcastReceiver() {
@@ -22,13 +25,43 @@ class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = refreshReminders(context)
 }
 
-/** Keeps the process alive until the reminders are planned. */
-private fun BroadcastReceiver.refreshReminders(context: Context) {
+internal const val ACTION_DONE = "eu.cleartasks.app.DONE"
+internal const val ACTION_IN_AN_HOUR = "eu.cleartasks.app.IN_AN_HOUR"
+internal const val ACTION_TOMORROW = "eu.cleartasks.app.TOMORROW"
+internal const val ACTION_UNDO = "eu.cleartasks.app.UNDO"
+
+/** The due date a reminder was about, as ISO texts; the time is missing if the task has none. */
+internal const val EXTRA_DUE_DATE = "eu.cleartasks.app.DUE_DATE"
+internal const val EXTRA_DUE_TIME = "eu.cleartasks.app.DUE_TIME"
+
+/** A button of a reminder, or of the message that follows it, has been tapped. */
+class ReminderActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val taskId = intent.getLongExtra(EXTRA_TASK_ID, 0)
+        val due = intent.getStringExtra(EXTRA_DUE_DATE)?.let { date ->
+            Due(LocalDate.parse(date), intent.getStringExtra(EXTRA_DUE_TIME)?.let(LocalTime::parse))
+        }
+        work(context) { app ->
+            val actions = app.reminderActions
+            when (intent.action) {
+                ACTION_UNDO -> actions.undo(taskId)
+                ACTION_DONE -> due?.let { actions.done(taskId, it) }
+                ACTION_IN_AN_HOUR -> due?.let { actions.inAnHour(taskId, it) }
+                ACTION_TOMORROW -> due?.let { actions.tomorrow(taskId, it) }
+            }
+        }
+    }
+}
+
+private fun BroadcastReceiver.refreshReminders(context: Context) = work(context) { it.reminders.refresh() }
+
+/** Keeps the process alive until [work] is done. */
+private fun BroadcastReceiver.work(context: Context, work: suspend (App) -> Unit) {
     val app = context.applicationContext as App
     val pending = goAsync()
     app.scope.launch {
         try {
-            app.reminders.refresh()
+            work(app)
         } finally {
             pending.finish()
         }

@@ -11,7 +11,10 @@ import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.ui.DueWords
 import eu.cleartasks.app.ui.deviceDuePatterns
+import eu.cleartasks.app.ui.dueText
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /** The id of the task to open, as an extra of the intent that starts [MainActivity]. */
@@ -28,32 +31,66 @@ private const val SUMMARY_TAG = "reminder-summary"
 private const val GROUP = "reminders"
 private const val EXTRA_DUE = "eu.cleartasks.app.DUE"
 
+/** The message after a button of a reminder; apart from the reminders, which it is none of. */
+private const val UNDO_TAG = "reminder-undo"
+private const val UNDO_GROUP = "reminder-undo"
+private const val UNDO_MILLIS = 10_000L
+
 open class Notifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
+    /** [silent] for a reminder that has sounded before. */
     // Lint does not know that areNotificationsEnabled() covers the permission.
     @SuppressLint("MissingPermission")
-    open fun show(task: Task, listName: String) {
+    open fun show(task: Task, listName: String, silent: Boolean = false) {
         val due = task.due ?: return
         if (!manager.areNotificationsEnabled()) return
 
-        // Again each time, so that the name follows the language.
-        manager.createNotificationChannel(
-            NotificationChannel(
-                REMINDER_CHANNEL,
-                context.getString(R.string.reminders_channel),
-                NotificationManager.IMPORTANCE_HIGH,
-            ),
-        )
+        createChannel()
         val notification = reminder()
             .setContentTitle(task.title)
             .setContentText(context.getString(R.string.reminder_text, listName, format(due)))
             .setContentIntent(open(task.id.toInt()) { putExtra(EXTRA_TASK_ID, task.id) })
             .setAutoCancel(true)
-            .apply { extras.putString(EXTRA_DUE, due.toString()) }
+            .addAction(button(R.string.checked_off, ACTION_DONE, task.id, due))
+            .addAction(button(R.string.in_an_hour, ACTION_IN_AN_HOUR, task.id, due))
+            .addAction(button(R.string.tomorrow, ACTION_TOMORROW, task.id, due))
+            .apply {
+                extras.putString(EXTRA_DUE, due.toString())
+                if (silent) mute()
+            }
             .build()
         manager.notify(TAG, task.id.toInt(), notification)
     }
+
+    /** Says for ten seconds, without a sound, what a button of the reminder has done. */
+    @SuppressLint("MissingPermission")
+    open fun showUndo(taskId: Long, title: String, text: String) {
+        if (!manager.areNotificationsEnabled()) return
+        createChannel()
+        val notification = Notification.Builder(context, REMINDER_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .addAction(button(R.string.undo, ACTION_UNDO, taskId))
+            .setGroup(UNDO_GROUP)
+            .mute()
+            .setTimeoutAfter(UNDO_MILLIS)
+            .build()
+        manager.notify(UNDO_TAG, taskId.toInt(), notification)
+    }
+
+    fun cancelReminder(taskId: Long) = manager.cancel(TAG, taskId.toInt())
+
+    fun cancelUndo(taskId: Long) = manager.cancel(UNDO_TAG, taskId.toInt())
+
+    /** [next] is the new due date of a recurring task. */
+    fun checkedOffText(next: Due?, today: LocalDate): String =
+        next?.let { context.getString(R.string.next_time, relative(it, today)) }
+            ?: context.getString(R.string.checked_off)
+
+    fun snoozedText(until: Due, today: LocalDate): String =
+        context.getString(R.string.next_reminder, relative(until, today))
 
     /**
      * What Android shows for the collapsed group of reminders; to be posted after them. A tap on a
@@ -89,6 +126,34 @@ open class Notifier(private val context: Context) {
         }
     }
 
+    /** Again each time, so that the name follows the language. */
+    private fun createChannel() = manager.createNotificationChannel(
+        NotificationChannel(
+            REMINDER_CHANNEL,
+            context.getString(R.string.reminders_channel),
+            NotificationManager.IMPORTANCE_HIGH,
+        ),
+    )
+
+    /** Android has no switch for this: a member whose group leaves the sound to its summary has none. */
+    private fun Notification.Builder.mute() = setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+
+    /** The action and the task together make each intent one of its own. */
+    private fun button(label: Int, action: String, taskId: Long, due: Due? = null): Notification.Action {
+        val intent = Intent(context, ReminderActionReceiver::class.java)
+            .setAction(action)
+            .putExtra(EXTRA_TASK_ID, taskId)
+            .putExtra(EXTRA_DUE_DATE, due?.date?.toString())
+            .putExtra(EXTRA_DUE_TIME, due?.time?.toString())
+        val pending = PendingIntent.getBroadcast(
+            context,
+            taskId.toInt(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return Notification.Action.Builder(null, context.getString(label), pending).build()
+    }
+
     private fun reminder() = Notification.Builder(context, REMINDER_CHANNEL)
         .setSmallIcon(R.drawable.ic_notification)
         .setCategory(Notification.CATEGORY_REMINDER)
@@ -102,6 +167,13 @@ open class Notifier(private val context: Context) {
             .apply(what),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
+
+    /** The same with "Today" and "Tomorrow", for what is read at once. */
+    private fun relative(due: Due, today: LocalDate): String {
+        val locale = context.resources.configuration.locales[0]
+        val words = DueWords(context.getString(R.string.today), context.getString(R.string.tomorrow))
+        return dueText(due, today, locale, deviceDuePatterns(context, locale), words)
+    }
 
     /** Date and time the way the device writes them. */
     private fun format(due: Due): String {
