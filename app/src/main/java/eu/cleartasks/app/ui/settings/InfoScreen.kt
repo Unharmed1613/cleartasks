@@ -27,7 +27,7 @@ import eu.cleartasks.app.ui.theme.clearColors
 const val SOURCE_URL = "https://github.com/Unharmed1613/cleartasks"
 
 /** Google Play asks for this link in the app too. */
-const val PRIVACY_URL = "https://clearapps.eu/privacy-cleartasks.html"
+const val PRIVACY_URL = "https://clearapps.eu/cleartasks/privacy.html"
 
 private const val APACHE = "Apache License 2.0"
 
