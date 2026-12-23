@@ -1,0 +1,153 @@
+package eu.cleartasks.app.core.phrases
+
+import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.firstMatchingDate
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+data class PhraseRepeat(
+    val frequency: Frequency,
+    val interval: Int = 1,
+    val weekdays: Set<DayOfWeek> = emptySet(),
+)
+
+/**
+ * The date phrase of a title. [parts] are the recognized places in the title, in order. [date] is
+ * final; a null [time] says nothing about a time.
+ */
+data class DatePhrase(
+    val parts: List<IntRange>,
+    val date: LocalDate,
+    val time: LocalTime?,
+    val repeat: PhraseRepeat?,
+)
+
+/**
+ * The date phrase in [title], if there is one and something is left without it. [language] is an
+ * ISO 639 code; English always counts too. [chosen] is a date the user has set. [ignored] holds
+ * texts from [phraseTexts] or [texts] that are to stay in the title.
+ */
+fun findDatePhrase(
+    title: String,
+    language: String,
+    now: LocalDateTime,
+    chosen: LocalDate? = null,
+    ignored: Set<String> = emptySet(),
+): DatePhrase? {
+    val found = matches(title, language, now.toLocalDate()).filterNot { it.text(title) in ignored }
+    // Of each kind the last mention counts; the others stay in the title.
+    val last = found.groupBy { it.kind }.map { (_, same) -> same.last() }.sortedBy { it.range.first }
+    if (last.isEmpty()) return null
+
+    val meanings = last.map { it.meaning }
+    val day = meanings.firstNotNullOfOrNull { it as? Meaning.Day }?.date
+    val time = meanings.firstNotNullOfOrNull { it as? Meaning.Time }?.time
+    val repeat = meanings.firstNotNullOfOrNull { it as? Meaning.Repeat }?.repeat
+    val date = day ?: chosen ?: firstDate(repeat?.weekdays.orEmpty(), time, now)
+    val phrase = DatePhrase(
+        parts = last.map { it.range },
+        date = date,
+        time = time,
+        repeat = repeat?.let {
+            if (it.frequency == Frequency.WEEKLY && it.weekdays.isEmpty()) it.copy(weekdays = setOf(date.dayOfWeek))
+            else it
+        },
+    )
+    // A title of nothing but a date phrase is a title.
+    return phrase.takeIf { SOMETHING.containsMatchIn(it.titleWithout(title)) }
+}
+
+/** The first day that is one of [weekdays], if there are any, and on which [time] is still to come. */
+private fun firstDate(weekdays: Set<DayOfWeek>, time: LocalTime?, now: LocalDateTime): LocalDate {
+    val today = now.toLocalDate()
+    val from = if (time != null && today.atTime(time) <= now) today.plusDays(1) else today
+    return if (weekdays.isEmpty()) from else firstMatchingDate(weekdays, from)
+}
+
+/** [title] without the date phrase and the spaces and separators that it leaves behind. */
+fun DatePhrase.titleWithout(title: String): String {
+    val rest = buildString {
+        var from = 0
+        for (part in parts) {
+            append(title, from, part.first).append(' ')
+            from = part.last + 1
+        }
+        append(title, from, title.length)
+    }
+    var clean = rest.replace(SPACES, " ")
+        .replace(EMPTY_BRACKETS, "")
+        .replace(DOUBLE_COMMA, ",")
+        .replace(SPACE_BEFORE_POINT, "$1")
+        .trim()
+    // Only at an edge where the phrase was: any other separator there is the user's own.
+    if (title.substring(0, parts.first().first).all(::isSeparator)) clean = clean.dropWhile(::isSeparator)
+    if (title.substring(parts.last().last + 1).all(::isSeparator)) clean = clean.dropLastWhile(::isSeparator)
+    return clean
+}
+
+/** The recognized parts of [title], lower case. */
+fun DatePhrase.texts(title: String): Set<String> = parts.map { title.substring(it).lower() }.toSet()
+
+/** Every text in [title] that names a day, a time or a recurrence, lower case. */
+fun phraseTexts(title: String, language: String, now: LocalDateTime): Set<String> =
+    matches(title, language, now.toLocalDate()).map { it.text(title) }.toSet()
+
+private val SOMETHING = Regex("[^\\s\\u00a0\\p{P}]")
+private val SPACES = Regex("[\\s\\u00a0]+")
+private val EMPTY_BRACKETS = Regex(" ?\\( ?\\)")
+private val DOUBLE_COMMA = Regex(", ?,")
+private val SPACE_BEFORE_POINT = Regex(" ([,.;:!?])(?= |$)")
+
+private fun isSeparator(char: Char) = char.isWhitespace() || char in "\u00a0,;-–—"
+
+/** A place in a title that matched a rule; without a [meaning] it only keeps others away. */
+private class Match(val range: IntRange, val kind: Kind, val meaning: Meaning?) {
+    val length get() = range.last - range.first + 1
+    fun text(title: String) = title.substring(range).lower()
+}
+
+/** What [title] says about dates, in order and without overlaps. */
+private fun matches(title: String, language: String, today: LocalDate): List<Match> {
+    val languages = rulesFor(language)
+    val found = languages.flatMap { it.rules }.flatMap { rule ->
+        rule.regex.findAll(title).map { match ->
+            Match(match.range, rule.kind, rule.read(match.groups.map { it?.value }, today))
+        }
+    }
+    val taken = mutableListOf<Match>()
+    // The longer match wins; between equals the one that says it is nothing.
+    for (match in (found + vetoes(title, languages, found))
+        .sortedWith(compareByDescending<Match> { it.length }.thenBy { it.meaning != null })) {
+        if (taken.none { it.range.first <= match.range.last && match.range.first <= it.range.last }) taken += match
+    }
+    return taken.filter { it.meaning != null }.sortedBy { it.range.first }
+}
+
+/** Spans of time and parts of a day around the matches in [found]: these are not understood. */
+private fun vetoes(title: String, languages: List<PhraseRules>, found: List<Match>): List<Match> {
+    val until = "(?: ?[-–—] ?| (?:${languages.joinToString("|") { it.until }}) )"
+    val joined = Regex(spaced(until), RegexOption.IGNORE_CASE)
+    val numberBefore = Regex("\\p{N}[\\p{N}.:]*${spaced(until)}$", RegexOption.IGNORE_CASE)
+    val daytime = Regex(spaced("^ (?:${languages.joinToString("|") { it.daytimes }})") + END, RegexOption.IGNORE_CASE)
+
+    return buildList {
+        for (match in found.filter { it.kind != Kind.NONE }) {
+            val (first, last) = match.range.first to match.range.last
+            val aDay = match.kind == Kind.DAY || (match.meaning as? Meaning.Repeat)?.repeat?.weekdays?.isNotEmpty() == true
+            if (aDay) {
+                daytime.find(title.substring(last + 1))?.let { add(veto(first..last + it.value.length)) }
+            }
+            // "10 to 12 pm": the first number is no time by itself.
+            if (title[first].isDigit()) {
+                numberBefore.find(title.substring(0, first))?.let { add(veto(it.range.first..last)) }
+            }
+            found.filter { it.kind == match.kind && it.range.first > last + 1 }
+                .filter { joined.matches(title.substring(last + 1, it.range.first)) }
+                .forEach { add(veto(first..it.range.last)) }
+        }
+    }
+}
+
+private fun veto(range: IntRange) = Match(range, Kind.NONE, null)

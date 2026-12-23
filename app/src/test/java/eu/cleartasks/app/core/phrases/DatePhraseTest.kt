@@ -1,0 +1,104 @@
+package eu.cleartasks.app.core.phrases
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
+
+class DatePhraseTest {
+    private fun find(
+        title: String,
+        language: String = "de",
+        chosen: String? = null,
+        ignored: Set<String> = emptySet(),
+    ) = findDatePhrase(title, language, now, chosen?.let(LocalDate::parse), ignored)
+
+    private fun date(text: String) = LocalDate.parse(text)
+
+    @Test
+    fun `English always counts, other languages only when set`() {
+        assertEquals(date("2026-12-24"), find("Müll tomorrow")?.date)
+        assertNull(find("Müll morgen", language = "en"))
+        assertNull(find("Müll morgen", language = "fr"))
+        assertEquals(date("2026-12-24"), find("Müll tomorrow", language = "fr")?.date)
+    }
+
+    @Test
+    fun `case does not matter`() = assertEquals(date("2026-12-24"), find("Müll MORGEN")?.date)
+
+    @Test
+    fun `a chosen date gives way only to a named one`() {
+        for (text in listOf("18 Uhr", "täglich", "jeden Montag")) {
+            assertEquals(text, date("2027-02-01"), find("Müll $text", chosen = "2027-02-01")?.date)
+        }
+        assertEquals(date("2026-12-24"), find("Müll morgen", chosen = "2027-02-01")?.date)
+    }
+
+    @Test
+    fun `weekly takes the weekday of the chosen date`() =
+        assertEquals(setOf(date("2027-02-01").dayOfWeek), find("Müll wöchentlich", chosen = "2027-02-01")?.repeat?.weekdays)
+
+    @Test
+    fun `day and time may stand apart`() {
+        val title = "Morgen Müll rausbringen 18 Uhr"
+        val phrase = find(title)!!
+
+        assertEquals("Müll rausbringen", phrase.titleWithout(title))
+        assertEquals(date("2026-12-24"), phrase.date)
+        assertEquals(LocalTime.of(18, 0), phrase.time)
+        assertEquals(listOf("Morgen", "18 Uhr"), phrase.parts.map { title.substring(it) })
+        assertEquals(setOf("morgen", "18 uhr"), phrase.texts(title))
+    }
+
+    @Test
+    fun `of each kind the last mention counts`() {
+        val title = "Montag Bericht für Dienstag"
+        val phrase = find(title)!!
+
+        assertEquals(date("2026-12-29"), phrase.date)
+        assertEquals("Montag Bericht für", phrase.titleWithout(title))
+    }
+
+    @Test
+    fun `what the phrase leaves is tidied up`() {
+        for ((title, left) in listOf(
+            "Müll, morgen" to "Müll",
+            "Müll – morgen" to "Müll",
+            "Müll - morgen" to "Müll",
+            "Morgen, Müll" to "Müll",
+            "Müll morgen rausbringen" to "Müll rausbringen",
+            "Müll (gelb) morgen" to "Müll (gelb)",
+        )) assertEquals(title, left, find(title)!!.titleWithout(title))
+    }
+
+    @Test
+    fun `an ignored text is not recognized, others are`() {
+        val phrase = find("Müll morgen 18 Uhr", ignored = setOf("morgen"))!!
+
+        assertEquals(date("2026-12-23"), phrase.date)
+        assertEquals(LocalTime.of(18, 0), phrase.time)
+        assertEquals(1, phrase.parts.size)
+        assertNull(find("Müll Morgen", ignored = setOf("morgen")))
+    }
+
+    @Test
+    fun `phraseTexts names every match`() {
+        assertEquals(setOf("montag", "dienstag"), phraseTexts("Montag Bericht Dienstag", "de", now))
+        assertEquals(setOf("morgen"), phraseTexts("Morgen", "de", now))
+        assertEquals(emptySet<String>(), phraseTexts("Bericht", "de", now))
+    }
+
+    @Test
+    fun `a title of nothing but phrases and punctuation stays`() {
+        assertNull(find("morgen 18 Uhr"))
+        assertNull(find("morgen, 18 Uhr"))
+        assertNull(find(" morgen "))
+    }
+
+    @Test
+    fun `two spaces and other spaces do not matter`() {
+        assertEquals(LocalTime.of(18, 0), find("Müll morgen 18\u00a0Uhr")?.time)
+        assertEquals(date("2026-12-26"), find("Müll in  3  Tagen")?.date)
+    }
+}
