@@ -46,6 +46,10 @@ internal val germanRules = PhraseRules(
             dayOf(day!!.toInt(), months.indexOf(month!!.lower()) + 1, year?.toInt(), today)
         },
         Rule(TIME, "(?:um )?(\\d{1,2})(?:[:.](\\d\\d))? ?uhr") { (_, hour, minute), _ -> timeOf(hour, minute) },
+        // Before a word the second number may count something: "18 Uhr 30 Personen".
+        Rule(TIME, "(?:um )?(\\d{1,2}) ?uhr (\\d\\d)(?! \\p{L})") { (_, hour, minute), _ -> timeOf(hour, minute) },
+        notADate("(?:um )?\\d{1,2} ?uhr \\d\\d(?= \\p{L})"),
+        notADate("(?:um )?(?:halb|dreiviertel|viertel(?: vor| nach)?) \\d{1,2} ?uhr"),
         Rule(TIME, "um (\\d{1,2}):(\\d\\d)") { (_, hour, minute), _ -> timeOf(hour, minute) },
         Rule(REPEAT, "täglich") { _, _ -> repeating(Frequency.DAILY) },
         Rule(REPEAT, "wöchentlich") { _, _ -> repeating(Frequency.WEEKLY) },
@@ -63,8 +67,8 @@ internal val germanRules = PhraseRules(
         // Here "morgen" is the morning.
         notADate("(?:guten|jeden|heute|am) morgen"),
         notADate("zwischen \\d[\\d:.]*(?: uhr)? und \\d[\\d:.]*(?: uhr)?"),
-        // "8 am Bahnhof" is no time in English.
-        notADate("\\d{1,2}(?::\\d\\d)? am(?= \\p{L})"),
+        // "8 am Bahnhof" and "3 am 24.12" are no times in English.
+        notADate("\\d{1,2}(?::\\d\\d)? am(?= [\\p{L}\\p{N}])"),
     ),
     daytimes = "früh|morgen|vormittag|mittag|nachmittag|abend|nacht",
     until = "bis",

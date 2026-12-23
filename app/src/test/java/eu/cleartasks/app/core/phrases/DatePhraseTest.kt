@@ -7,6 +7,15 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 class DatePhraseTest {
+    @Test
+    fun `a colon beside the phrase goes with it only at an edge`() {
+        fun left(title: String) = findDatePhrase(title, "de", now)!!.titleWithout(title)
+        assertEquals("Bad putzen", left("Heute: Bad putzen"))
+        assertEquals("Abgabe", left("Abgabe: morgen"))
+        assertEquals("Bad: putzen", left("Bad heute: putzen"))
+        assertEquals("Einkauf: Milch", left("Einkauf: Milch heute"))
+    }
+
     private fun find(
         title: String,
         language: String = "de",

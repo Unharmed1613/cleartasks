@@ -11,7 +11,7 @@ import java.time.ZonedDateTime
 
 /**
  * What the buttons of a reminder do. Each takes the due date the reminder was about; if the task
- * is done, gone or due at another time by now, only the reminder disappears.
+ * is done, gone, snoozed or due at another time by now, only the reminder disappears.
  */
 class ReminderActions(
     private val repository: TaskRepository,
@@ -64,6 +64,10 @@ class ReminderActions(
     private suspend fun act(taskId: Long, step: suspend () -> Pair<UndoToken, String>?): Unit = mutex.withLock {
         // First, so that the planning that follows a change sees whether any reminder is left.
         notifier.cancelReminder(taskId)
+        // Snoozed already: the tap was a second one on a reminder that was about to go. Acting on
+        // it would leave the first step without a way back.
+        val snoozedUntil = repository.task(taskId)?.snoozedUntil
+        if (snoozedUntil != null && snoozedUntil > clock().toInstant()) return
         val (token, text) = step() ?: return
         tokens[taskId] = token
         notifier.showUndo(taskId, token.before.title, text)

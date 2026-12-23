@@ -62,6 +62,25 @@ class GermanRulesTest {
     }
 
     @Test
+    fun `minutes after the word for the hour`() {
+        german.check("18 Uhr 30", "2026-12-23", "18:30")
+        german.check("morgen um 18 Uhr 05", "2026-12-24", "18:05")
+        // Minutes, or a number of people?
+        german.checkNone("18 Uhr 30 Personen", "Treffen 18 Uhr 90")
+    }
+
+    @Test
+    fun `spoken times are not read as the full hour`() {
+        german.checkNone(
+            "Arzt halb 8 Uhr", "Arzt um halb 8 Uhr", "Bus viertel vor 8 Uhr", "Bus Viertel nach 8 Uhr",
+            "Bus dreiviertel 8 Uhr",
+        )
+    }
+
+    @Test
+    fun `a number before am is no English time`() = german.checkNone("Raum 3 am 24.12 buchen", "Raum 3 am 2. Gang")
+
+    @Test
     fun `recurrences with one word`() {
         german.check("täglich", "2026-12-23", repeat = daily())
         german.check("jeden Tag", "2026-12-23", repeat = daily())

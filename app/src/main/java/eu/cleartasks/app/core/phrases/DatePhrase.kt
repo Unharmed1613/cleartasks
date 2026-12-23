@@ -100,7 +100,7 @@ private val EMPTY_BRACKETS = Regex(" ?\\( ?\\)")
 private val DOUBLE_COMMA = Regex(", ?,")
 private val SPACE_BEFORE_POINT = Regex(" ([,.;:!?])(?= |$)")
 
-private fun isSeparator(char: Char) = char.isWhitespace() || char in "\u00a0,;-–—"
+private fun isSeparator(char: Char) = char.isWhitespace() || char in "\u00a0,;:-–—"
 
 /** A place in a title that matched a rule; without a [meaning] it only keeps others away. */
 private class Match(val range: IntRange, val kind: Kind, val meaning: Meaning?) {

@@ -207,6 +207,22 @@ class ReminderActionsTest {
     }
 
     @Test
+    fun aSecondTapAfterASnoozeChangesNothing() = runBlocking {
+        val seconds = listOf(actions::inAnHour, actions::tomorrow, actions::done)
+        for (second in seconds) {
+            val before = shown()
+
+            actions.inAnHour(before.id, noon)
+            second(before.id, noon)
+
+            assertEquals(at("2026-12-22T13:00").toInstant(), repository.task(before.id)!!.snoozedUntil)
+            actions.undo(before.id)
+            assertEquals(before, repository.task(before.id))
+            repository.delete(before.id)
+        }
+    }
+
+    @Test
     fun tomorrowMeansTheSetTimeOfTheNextDay() = runBlocking {
         val task = shown()
         actions.tomorrow(task.id, noon)
@@ -225,6 +241,9 @@ class ReminderActionsTest {
         for (button in buttons) {
             val task = shown()
             change(task)
+            // Removing the summary takes its group along, so that must be over.
+            await("reminder", there = false)
+            await("reminder-summary", there = false)
             // As if the planning had not removed it yet.
             Notifier(context).show(task, "Home")
             await("reminder", there = true)
