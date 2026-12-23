@@ -55,6 +55,8 @@
 
     <string name="edit_task">Edit task</string>
     <string name="title_hint">What needs doing?</string>
+    <!-- For screen readers: takes back that a part of the title was read as a date. -->
+    <string name="undo_recognition">Undo recognition</string>
     <string name="pick_date">Date</string>
     <string name="pick_time">Time</string>
     <string name="repeat">Repeat</string>

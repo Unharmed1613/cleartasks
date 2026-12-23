@@ -45,6 +45,8 @@
 
     <string name="edit_task">Aufgabe ändern</string>
     <string name="title_hint">Was ist zu tun?</string>
+    <!-- For screen readers: takes back that a part of the title was read as a date. -->
+    <string name="undo_recognition">Erkennung aufheben</string>
     <string name="pick_date">Datum</string>
     <string name="pick_time">Uhrzeit</string>
     <string name="repeat">Wiederholen</string>

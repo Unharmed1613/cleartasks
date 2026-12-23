@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -29,6 +30,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -57,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -68,12 +71,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.TaskList
@@ -83,6 +95,7 @@ import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
 import eu.cleartasks.app.ui.theme.clearColors
 import kotlinx.coroutines.flow.first
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -93,6 +106,11 @@ private enum class Picker { DATE, TIME, RECURRENCE }
 @Composable
 fun EditSheet(viewModel: EditViewModel) {
     val editor = viewModel.editor ?: return
+    val result = viewModel.result ?: return
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.keepTime() }
+    }
     val lists by viewModel.lists.collectAsStateWithLifecycle(emptyList())
 
     // Another task gets a sheet of its own.
@@ -123,6 +141,7 @@ fun EditSheet(viewModel: EditViewModel) {
             SheetContent(
                 viewModel,
                 editor,
+                result,
                 lists,
                 onPick = { pickerName = it.name },
                 // Takes the place of the handle's space.
@@ -132,13 +151,13 @@ fun EditSheet(viewModel: EditViewModel) {
 
         val close = { pickerName = null }
         when (picker) {
-            Picker.DATE -> DateDialog(viewModel, editor.draft, close)
-            Picker.TIME -> TimeDialog(viewModel, editor.draft, close)
+            Picker.DATE -> DateDialog(viewModel, result, close)
+            Picker.TIME -> TimeDialog(viewModel, result, close)
             Picker.RECURRENCE -> RecurrenceDialog(
-                current = editor.draft.recurrence,
-                defaultDay = (editor.draft.date ?: viewModel.today()).dayOfWeek,
+                current = result.recurrence,
+                defaultDay = (result.date ?: viewModel.today()).dayOfWeek,
                 onConfirm = { frequency, interval, weekdays ->
-                    viewModel.change { it.withRecurrence(frequency, interval, weekdays, viewModel.today()) }
+                    viewModel.changeDue { it.withRecurrence(frequency, interval, weekdays, viewModel.today()) }
                     close()
                 },
                 onCancel = close,
@@ -175,11 +194,11 @@ internal fun isLowWindow(): Boolean =
 private fun SheetContent(
     viewModel: EditViewModel,
     editor: Editor,
+    draft: EditDraft,
     lists: List<TaskList>,
     onPick: (Picker) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val draft = editor.draft
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -194,6 +213,7 @@ private fun SheetContent(
             color = clearColors.heading,
         )
         TitleField(viewModel, editor)
+        PhraseChip(viewModel, draft)
         DueChips(viewModel, draft, onPick)
         if (draft.date != null) {
             RemindSwitch(draft.remind) { on -> viewModel.change { it.copy(remind = on) } }
@@ -211,6 +231,51 @@ private fun SheetContent(
             }
         }
     }
+}
+
+/** What has been recognized in the title; a tap takes that back. */
+@Composable
+private fun PhraseChip(viewModel: EditViewModel, result: EditDraft) {
+    val phrase = viewModel.phrase ?: return
+    val date = result.date ?: return
+    val due = rememberDueWriter(viewModel.today())(Due(date, result.time))
+    val rule = result.recurrence?.takeIf { phrase.repeat != null }?.let { recurrenceText(it) }
+    InputChip(
+        selected = false,
+        onClick = viewModel::rejectPhrase,
+        label = { Text(listOfNotNull(due, rule).joinToString(" · ")) },
+        trailingIcon = {
+            Icon(painterResource(R.drawable.ic_close), stringResource(R.string.undo_recognition), Modifier.size(18.dp))
+        },
+    )
+}
+
+/** Writes due dates as this device does. */
+@Composable
+private fun rememberDueWriter(today: LocalDate): (Due) -> String {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val patterns = remember(locale) { deviceDuePatterns(context, locale) }
+    val words = DueWords(stringResource(R.string.today), stringResource(R.string.tomorrow))
+    return { due -> dueText(due, today, locale, patterns, words) }
+}
+
+/** Puts [color] behind [parts] of the text. */
+// What replaces it only works with the text field that holds its own state.
+@Suppress("DEPRECATION")
+private class Highlight(val parts: List<IntRange>, val color: Color) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val marked = buildAnnotatedString {
+            append(text)
+            parts.filter { it.last < text.length }
+                .forEach { addStyle(SpanStyle(background = color), it.first, it.last + 1) }
+        }
+        return TransformedText(marked, OffsetMapping.Identity)
+    }
+
+    override fun equals(other: Any?) = other is Highlight && other.parts == parts && other.color == color
+
+    override fun hashCode() = 31 * parts.hashCode() + color.hashCode()
 }
 
 @Composable
@@ -239,6 +304,7 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
         // A label, not a placeholder: it still names the field to a screen reader once text is typed.
         label = { Text(stringResource(R.string.title_hint)) },
         singleLine = true,
+        visualTransformation = Highlight(viewModel.phrase?.parts.orEmpty(), clearColors.tint),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,
@@ -253,17 +319,17 @@ private fun DueChips(viewModel: EditViewModel, draft: EditDraft, onPick: (Picker
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val patterns = remember(locale) { deviceDuePatterns(context, locale) }
-    val words = DueWords(stringResource(R.string.today), stringResource(R.string.tomorrow))
     val today = viewModel.today()
+    val write = rememberDueWriter(today)
     val tomorrow = today.plusDays(1)
     // Today and tomorrow have chips of their own.
     val otherDate = draft.date?.takeIf { it != today && it != tomorrow }
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Choice(words.today, draft.date == today) { viewModel.change { it.withDate(today) } }
-        Choice(words.tomorrow, draft.date == tomorrow) { viewModel.change { it.withDate(tomorrow) } }
+        Choice(stringResource(R.string.today), draft.date == today) { viewModel.changeDue { it.withDate(today) } }
+        Choice(stringResource(R.string.tomorrow), draft.date == tomorrow) { viewModel.changeDue { it.withDate(tomorrow) } }
         Choice(
-            text = otherDate?.let { dueText(Due(it), today, locale, patterns, words) }
+            text = otherDate?.let { write(Due(it)) }
                 ?: stringResource(R.string.pick_date),
             selected = otherDate != null,
         ) { onPick(Picker.DATE) }
@@ -359,7 +425,7 @@ private fun DateDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -
             TextButton(
                 onClick = {
                     state.selectedDateMillis?.let { millis ->
-                        viewModel.change { it.withDate(pickerDate(millis)) }
+                        viewModel.changeDue { it.withDate(pickerDate(millis)) }
                     }
                     onClose()
                 },
@@ -371,7 +437,7 @@ private fun DateDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -
                 if (draft.date != null) {
                     TextButton(
                         onClick = {
-                            viewModel.change { it.withDate(null) }
+                            viewModel.changeDue { it.withDate(null) }
                             onClose()
                         },
                     ) { Text(stringResource(R.string.remove_date)) }
@@ -389,9 +455,9 @@ private fun TimeDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -
     ClockDialog(
         title = R.string.pick_time,
         start = draft.time ?: nextFullHour(viewModel.timeNow()),
-        onConfirm = { time -> viewModel.change { it.withTime(time, viewModel.today()) } },
+        onConfirm = { time -> viewModel.changeDue { it.withTime(time, viewModel.today()) } },
         onClose = onClose,
-        onRemove = draft.time?.let { { viewModel.change { it.withTime(null, viewModel.today()) } } },
+        onRemove = draft.time?.let { { viewModel.changeDue { it.withTime(null, viewModel.today()) } } },
     )
 }
 

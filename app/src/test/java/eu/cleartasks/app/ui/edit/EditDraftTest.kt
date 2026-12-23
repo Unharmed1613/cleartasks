@@ -4,6 +4,7 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.phrases.findDatePhrase
 import eu.cleartasks.app.ui.home.HomeTab
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -70,6 +71,49 @@ class EditDraftTest {
     }
 
     @Test
+    fun onlyTheTodayTabPresetsADateAndAnyChoiceEndsThat() {
+        val preset = newDraft(HomeTab.Today, lastListId = 1, today)
+
+        assertTrue(preset.datePreset)
+        assertFalse(newDraft(HomeTab.OfList(1), lastListId = 1, today).datePreset)
+        assertFalse(preset.withDate(today).datePreset)
+        assertFalse(preset.withDate(today.plusDays(1)).datePreset)
+        assertFalse(preset.withDate(null).datePreset)
+        assertFalse(preset.withRecurrence(Frequency.DAILY, 1, emptySet(), today).datePreset)
+        assertFalse(preset.withDate(today).differsFrom(preset))
+    }
+
+    private fun recognized(draft: EditDraft) =
+        draft.withPhrase(findDatePhrase(draft.title, "de", today.atTime(12, 0), draft.date)!!)
+
+    @Test
+    fun aPhraseSetsTitleDateAndRecurrence() {
+        val draft = recognized(empty.copy(title = "Müll jeden Montag"))
+
+        assertEquals("Müll", draft.title)
+        assertEquals(date("2026-12-28"), draft.date)
+        assertEquals(Recurrence(Frequency.WEEKLY, weekdays = setOf(DayOfWeek.MONDAY)), draft.recurrence)
+        assertNull(draft.time)
+    }
+
+    @Test
+    fun aPhraseWithoutATimeKeepsTheChosenOne() {
+        val chosen = empty.copy(title = "Müll morgen").withTime(LocalTime.of(18, 0), today)
+
+        val draft = recognized(chosen)
+
+        assertEquals(today.plusDays(1), draft.date)
+        assertEquals(LocalTime.of(18, 0), draft.time)
+    }
+
+    @Test
+    fun aPhraseWithADayMovesAMonthlyRule() {
+        val draft = recognized(empty.copy(title = "Miete jeden Monat 31.12."))
+
+        assertEquals(Recurrence(Frequency.MONTHLY, monthDay = 31), draft.recurrence)
+    }
+
+    @Test
     fun anotherDateMovesTheMonthDay() {
         val draft = empty.withDate(date("2026-12-31"))
             .withRecurrence(Frequency.MONTHLY, 1, emptySet(), today)
@@ -110,7 +154,7 @@ class EditDraftTest {
 
     @Test
     fun aDraftFromTodayGoesToTheLastListAndIsDueToday() {
-        assertEquals(EditDraft(listId = 3, date = today), newDraft(HomeTab.Today, 3, today))
+        assertEquals(EditDraft(listId = 3, date = today, datePreset = true), newDraft(HomeTab.Today, 3, today))
         assertEquals(EditDraft(listId = 2), newDraft(HomeTab.OfList(2), 3, today))
     }
 

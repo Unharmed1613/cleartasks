@@ -24,6 +24,10 @@ import eu.cleartasks.app.App
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.ui.edit.EditDraft
+import eu.cleartasks.app.ui.edit.Editor
+import eu.cleartasks.app.ui.edit.toBundle
+import eu.cleartasks.app.ui.edit.toEditor
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -181,6 +185,18 @@ class SavedStateTest {
         assertTrue(found.toString(), "java.lang.String" in found && "java.lang.Boolean" in found)
         val unstable = found.filterKeys { name -> STABLE.none { name.startsWith(it) } }
         assertEquals(emptyMap<String, String>(), unstable)
+    }
+
+    /** Version 1.0 saved neither what the user took back nor where the date came from. */
+    @Test
+    fun aSheetSavedByVersion1IsRead() {
+        val editor = Editor(EditDraft(title = "Entwurf", listId = 1, datePreset = true), ignored = setOf("morgen"))
+        val old = editor.toBundle()
+        old.remove("ignored")
+        for (key in listOf("draft", "original")) old.getBundle(key)!!.remove("datePreset")
+
+        assertEquals(Editor(EditDraft(title = "Entwurf", listId = 1)), old.toEditor())
+        assertEquals(editor, editor.toBundle().toEditor())
     }
 
     private fun tapText(label: String) {

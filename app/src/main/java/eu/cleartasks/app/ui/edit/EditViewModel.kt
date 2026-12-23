@@ -1,6 +1,7 @@
 package eu.cleartasks.app.ui.edit
 
 import android.os.Bundle
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,10 +11,15 @@ import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.cleanTitle
+import eu.cleartasks.app.core.phrases.DatePhrase
+import eu.cleartasks.app.core.phrases.findDatePhrase
+import eu.cleartasks.app.core.phrases.phraseTexts
+import eu.cleartasks.app.core.phrases.texts
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.ui.home.HomeTab
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -21,6 +27,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import java.util.Locale
 import java.util.UUID
 
 private const val KEY = "editor"
@@ -29,6 +36,8 @@ private const val REMINDER_KEY = "reminderSaved"
 /**
  * The open sheet. [original] is what it opened with, [fromToday] whether it was opened from the
  * Today tab, and [next] the task to open once the user has agreed to discard the changes.
+ * [ignored] holds date texts that stay in the title: those the user took back, and those that were
+ * in a stored title already.
  */
 data class Editor(
     val draft: EditDraft,
@@ -37,6 +46,7 @@ data class Editor(
     val askingDiscard: Boolean = false,
     val askingDelete: Boolean = false,
     val next: Long? = null,
+    val ignored: Set<String> = emptySet(),
 ) {
     val isNew: Boolean get() = draft.taskId == 0L
     val changed: Boolean get() = draft.differsFrom(original)
@@ -47,6 +57,7 @@ class EditViewModel(
     private val settings: Settings,
     private val clock: () -> ZonedDateTime,
     private val saved: SavedStateHandle,
+    private val language: () -> String = { Locale.getDefault().language },
 ) : ViewModel() {
     // Compose state rather than a flow: a text field must see its own input at once.
     private var state by mutableStateOf(saved.get<Bundle>(KEY)?.toEditor())
@@ -71,9 +82,37 @@ class EditViewModel(
 
     val lists: Flow<List<TaskList>> = repository.lists
 
-    fun today(): LocalDate = clock().toLocalDate()
+    /** One time for all that the sheet shows and saves, so that both agree over midnight. */
+    private var now by mutableStateOf(clock())
 
-    fun timeNow(): LocalTime = clock().toLocalTime()
+    /** The date phrase recognized in the open sheet right now. */
+    val phrase: DatePhrase? by derivedStateOf {
+        editor?.let { editor ->
+            findDatePhrase(
+                title = editor.draft.title,
+                language = language(),
+                now = now.toLocalDateTime(),
+                chosen = editor.draft.date.takeUnless { editor.draft.datePreset },
+                ignored = editor.ignored,
+            )
+        }
+    }
+
+    /** The draft with the date phrase applied: what the chips show and saving stores. */
+    val result: EditDraft?
+        get() = editor?.draft?.let { draft -> phrase?.let(draft::withPhrase) ?: draft }
+
+    fun today(): LocalDate = now.toLocalDate()
+
+    fun timeNow(): LocalTime = now.toLocalTime()
+
+    /** Keeps the time current, at once and then at each new minute, until cancelled. */
+    suspend fun keepTime() {
+        while (true) {
+            now = clock()
+            delay(60_000L - now.second * 1_000L - now.nano / 1_000_000)
+        }
+    }
 
     /** The empty sheet for [tab], which is null while the main screen is still loading. */
     fun add(tab: HomeTab?) {
@@ -83,6 +122,7 @@ class EditViewModel(
             val last = settings.lastListId.first()
             val lastListId = lists.firstOrNull { it.id == last }?.id ?: lists.firstOrNull()?.id
             if (editor != null || lastListId == null) return@launch
+            now = clock()
             editor = Editor(newDraft(tab, lastListId, today()), fromToday = tab == HomeTab.Today)
         }
     }
@@ -93,8 +133,10 @@ class EditViewModel(
             val task = repository.task(taskId)
             if (task == null || task.completedAt != null) return@launch
             val current = editor
+            now = clock()
             editor = when {
-                current == null || !current.changed -> Editor(task.toDraft())
+                current == null || !current.changed ->
+                    Editor(task.toDraft(), ignored = phraseTexts(task.title, language(), now.toLocalDateTime()))
                 current.draft.taskId == taskId -> current
                 else -> current.copy(askingDiscard = true, next = taskId)
             }
@@ -105,12 +147,30 @@ class EditViewModel(
         editor = editor?.let { it.copy(draft = change(it.draft)) }
     }
 
+    /**
+     * For date, time and recurrence: takes the date phrase over first. What is left of the title
+     * must not overrule the change, so nothing in it is recognized any more.
+     */
+    fun changeDue(change: (EditDraft) -> EditDraft) {
+        val draft = result ?: return
+        val left = if (phrase == null) emptySet() else phraseTexts(draft.title, language(), now.toLocalDateTime())
+        editor = editor?.let { it.copy(draft = change(draft), ignored = it.ignored + left) }
+    }
+
+    /** The recognized text stays in the title and is no date in this sheet. */
+    fun rejectPhrase() {
+        val texts = phrase?.texts(editor?.draft?.title ?: return) ?: return
+        editor = editor?.let { it.copy(ignored = it.ignored + texts) }
+    }
+
     /** Enter in the title: a new task is saved and makes way for the next one. */
     fun enter() {
-        val current = editor?.takeIf { it.draft.canSave } ?: return
+        val current = toStore() ?: return
         if (current.isNew) {
+            now = clock()
             val date = today().takeIf { current.fromToday }
-            editor = Editor(EditDraft(listId = current.draft.listId, date = date), fromToday = current.fromToday)
+            val next = EditDraft(listId = current.draft.listId, date = date, datePreset = date != null)
+            editor = Editor(next, fromToday = current.fromToday)
         } else {
             editor = null
         }
@@ -118,10 +178,13 @@ class EditViewModel(
     }
 
     fun save() {
-        val current = editor?.takeIf { it.draft.canSave } ?: return
+        val current = toStore() ?: return
         editor = null
         store(current)
     }
+
+    /** The open sheet with the date phrase applied; null while there is nothing to save. */
+    private fun toStore(): Editor? = result?.takeIf { it.canSave }?.let { editor?.copy(draft = it) }
 
     /** The user wants the sheet gone; with changes that needs their yes first. */
     fun close() {

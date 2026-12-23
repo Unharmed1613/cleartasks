@@ -68,6 +68,7 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -81,7 +82,7 @@ class EditSheetTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val scope = CoroutineScope(Dispatchers.IO + Job())
     private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
-    private val now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T12:00"), ZoneId.of("Europe/Berlin"))
+    private var now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T12:00"), ZoneId.of("Europe/Berlin"))
     private val today = now.toLocalDate()
 
     private lateinit var db: TasksDb
@@ -97,7 +98,7 @@ class EditSheetTest {
         settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         repository = TaskRepository(db, settings, { now }, onChanged = {})
         list = runBlocking { repository.addList("Privat") }
-        model = EditViewModel(repository, settings, { now }, handle)
+        model = EditViewModel(repository, settings, { now }, handle, language = { "de" })
         compose.setContent { ClearTasksTheme(darkTheme = false) { EditSheet(model) } }
     }
 
@@ -369,6 +370,121 @@ class EditSheetTest {
         compose.waitUntil(5_000) { tasks().isEmpty() }
     }
 
+    private fun phraseChip() = compose.onNodeWithContentDescription(text(R.string.undo_recognition))
+
+    private fun oneTask(): Task {
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        return tasks().single()
+    }
+
+    private fun chip(id: Int) = compose.onNode(isSelectable() and hasText(text(id)))
+
+    @Test
+    fun aDatePhraseIsStoredAndLeavesTheTitle() {
+        add()
+        titleField().performTextInput("Müll morgen 18 Uhr")
+        phraseChip().assertExists()
+        chip(R.string.tomorrow).assertIsSelected()
+
+        titleField().performImeAction()
+
+        val task = oneTask()
+        assertEquals("Müll", task.title)
+        assertEquals(Due(today.plusDays(1), LocalTime.of(18, 0)), task.due)
+        assertEquals(true, task.remind)
+        assertEquals("", model.editor!!.draft.title)
+        phraseChip().assertDoesNotExist()
+    }
+
+    @Test
+    fun tappingTheChipKeepsTheTextAndAnotherPhraseStillCounts() {
+        add()
+        titleField().performTextInput("Müll morgen 18 Uhr")
+
+        phraseChip().performClick()
+        phraseChip().assertDoesNotExist()
+        assertNull(model.result!!.date)
+        assertEquals("Müll morgen 18 Uhr", model.result!!.title)
+
+        titleField().performTextReplacement("Müll morgen 18 Uhr Freitag")
+        phraseChip().assertExists()
+        assertEquals(LocalDate.parse("2026-12-25"), model.result!!.date)
+        assertEquals("Müll morgen 18 Uhr", model.result!!.title)
+
+        phraseChip().performClick()
+        click(R.string.save)
+        assertEquals("Müll morgen 18 Uhr Freitag", oneTask().title)
+        assertNull(oneTask().due)
+    }
+
+    @Test
+    fun aChipOfTheSheetTakesThePhraseOver() {
+        add()
+        titleField().performTextInput("Müll morgen 18 Uhr")
+
+        click(R.string.today)
+
+        assertEquals("Müll", model.editor!!.draft.title)
+        assertEquals(today, model.editor!!.draft.date)
+        assertEquals(LocalTime.of(18, 0), model.editor!!.draft.time)
+        phraseChip().assertDoesNotExist()
+        chip(R.string.today).assertIsSelected()
+    }
+
+    @Test
+    fun whatIsLeftOfTheTitleDoesNotOverruleTheChip() {
+        add()
+        titleField().performTextInput("Montag Bericht Dienstag")
+
+        click(R.string.today)
+
+        assertEquals("Montag Bericht", model.result!!.title)
+        assertEquals(today, model.result!!.date)
+    }
+
+    @Test
+    fun aTimeThatHasPassedMeansTomorrowFromTheTodayTabToo() {
+        add(HomeTab.Today)
+        titleField().performTextInput("Müll 8 Uhr")
+
+        click(R.string.save)
+
+        assertEquals(Due(today.plusDays(1), LocalTime.of(8, 0)), oneTask().due)
+    }
+
+    @Test
+    fun aStoredTitleIsNotRecognizedAnew() {
+        open(stored(title = "Montag Bericht").id)
+
+        titleField().performTextReplacement("Montag Berichte")
+        phraseChip().assertDoesNotExist()
+        titleField().performTextReplacement("Montag Berichte morgen")
+        phraseChip().assertExists()
+        click(R.string.save)
+
+        sheetIsGone()
+        compose.waitUntil(5_000) { tasks().single().due != null }
+        assertEquals("Montag Berichte", tasks().single().title)
+        assertEquals(Due(today.plusDays(1)), tasks().single().due)
+    }
+
+    @Test
+    fun overMidnightTheDateOfTheChipIsStored() {
+        now = now.with(LocalTime.of(23, 59, 50))
+        add()
+        titleField().performTextInput("Müll Mittwoch")
+        now = now.plusSeconds(30)
+
+        val shown = model.result!!.date
+        click(R.string.save)
+        assertEquals(shown, oneTask().due!!.date)
+
+        // The next minute has come: the 23rd is a Wednesday, so another one is meant.
+        add()
+        titleField().performTextInput("Brief Mittwoch")
+        assertEquals(LocalDate.parse("2026-12-30"), model.result!!.date)
+    }
+
     @Test
     fun aSavedReminderCallsForThePermissions() {
         add(HomeTab.Today)
@@ -398,11 +514,13 @@ class EditSheetTest {
     @Test
     fun theDraftSurvivesBeingPacked() {
         add(HomeTab.Today)
-        titleField().performTextInput("Brief")
+        titleField().performTextInput("Brief morgen")
+        phraseChip().performClick()
         compose.runOnUiThread {
             model.change { it.withRecurrence(Frequency.WEEKLY, 2, setOf(today.dayOfWeek), today) }
         }
         val written = model.editor
+        assertEquals(setOf("morgen"), written!!.ignored)
 
         val restored = EditViewModel(
             repository,
@@ -511,6 +629,26 @@ class EditFromOutsideTest {
             scenario.recreate()
 
             waitFor("Halb fertig")
+        }
+    }
+
+    @Test
+    fun aPhraseTakenBackStaysThatThroughRecreation() {
+        launch().use { scenario ->
+            val add = context.getString(R.string.add_task)
+            val undo = context.getString(R.string.undo_recognition)
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithContentDescription(add).performClick()
+            waitFor(add)
+            compose.onNode(hasSetTextAction()).performTextInput("Trash tomorrow")
+            compose.onNodeWithContentDescription(undo).performClick()
+
+            scenario.recreate()
+
+            waitFor("Trash tomorrow")
+            compose.onNodeWithContentDescription(undo).assertDoesNotExist()
         }
     }
 

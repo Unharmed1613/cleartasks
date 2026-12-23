@@ -6,6 +6,8 @@ import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.firstMatchingDate
+import eu.cleartasks.app.core.phrases.DatePhrase
+import eu.cleartasks.app.core.phrases.titleWithout
 import eu.cleartasks.app.core.reanchored
 import eu.cleartasks.app.core.recurrenceFrom
 import eu.cleartasks.app.ui.home.HomeTab
@@ -24,14 +26,16 @@ data class EditDraft(
     val time: LocalTime? = null,
     val recurrence: Recurrence? = null,
     val remind: Boolean = true,
+    /** The date came with the Today tab, not from the user. */
+    val datePreset: Boolean = false,
 ) {
     val canSave: Boolean get() = cleanTitle(title).isNotEmpty()
 
     /** Without a date there is no time and no recurrence. */
     fun withDate(date: LocalDate?): EditDraft = when (date) {
-        this.date -> this
-        null -> copy(date = null, time = null, recurrence = null)
-        else -> copy(date = date, recurrence = recurrence?.reanchored(date))
+        this.date -> copy(datePreset = false)
+        null -> copy(date = null, time = null, recurrence = null, datePreset = false)
+        else -> copy(date = date, recurrence = recurrence?.reanchored(date), datePreset = false)
     }
 
     fun withTime(time: LocalTime?, today: LocalDate): EditDraft =
@@ -55,7 +59,15 @@ data class EditDraft(
         val count = interval.coerceIn(1, 99)
         val rule = recurrence?.takeIf { it.frequency == frequency }?.copy(interval = count, weekdays = days)
             ?: recurrenceFrom(frequency, count, days, date)
-        return copy(date = date, recurrence = rule)
+        return copy(date = date, recurrence = rule, datePreset = false)
+    }
+
+    /** What saving stores while [phrase] is recognized in the title. */
+    fun withPhrase(phrase: DatePhrase): EditDraft {
+        val dated = withDate(phrase.date)
+            .copy(title = phrase.titleWithout(title), time = phrase.time ?: time)
+        val repeat = phrase.repeat ?: return dated
+        return dated.withRecurrence(repeat.frequency, repeat.interval, repeat.weekdays, today = phrase.date)
     }
 
     /** Whether saving this would store something else than saving [other]. */
@@ -72,7 +84,8 @@ data class EditDraft(
         return copy(recurrence = rule.copy(monthDay = old.monthDay, month = old.month))
     }
 
-    private fun asStored() = copy(title = cleanTitle(title), remind = date != null && remind)
+    private fun asStored() =
+        copy(title = cleanTitle(title), remind = date != null && remind, datePreset = false)
 
     /**
      * [stored], the task as it is now, with what this draft says. [original] is the draft the sheet
@@ -119,7 +132,7 @@ fun nextFullHour(now: LocalTime): LocalTime =
 
 /** The empty sheet for the open [tab]; from Today the task goes to the last list and is due today. */
 fun newDraft(tab: HomeTab, lastListId: Long, today: LocalDate): EditDraft = when (tab) {
-    HomeTab.Today -> EditDraft(listId = lastListId, date = today)
+    HomeTab.Today -> EditDraft(listId = lastListId, date = today, datePreset = true)
     is HomeTab.OfList -> EditDraft(listId = tab.listId)
 }
 

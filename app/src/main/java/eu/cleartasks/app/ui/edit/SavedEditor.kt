@@ -19,6 +19,7 @@ fun Editor.toBundle() = Bundle().also {
     it.putBoolean("askingDiscard", askingDiscard)
     it.putBoolean("askingDelete", askingDelete)
     next?.let { id -> it.putLong("next", id) }
+    it.putStringArrayList("ignored", ArrayList(ignored))
 }
 
 /** Null for anything this version cannot read: better no sheet than half a task. */
@@ -30,6 +31,8 @@ fun Bundle.toEditor(): Editor? = runCatching {
         askingDiscard = getBoolean("askingDiscard"),
         askingDelete = getBoolean("askingDelete"),
         next = if (containsKey("next")) getLong("next") else null,
+        // Not there in what version 1.0 saved; the same goes for datePreset.
+        ignored = getStringArrayList("ignored").orEmpty().toSet(),
     )
 }.getOrNull()
 
@@ -40,6 +43,7 @@ private fun EditDraft.toBundle() = Bundle().also {
     it.putString("date", date?.toString())
     it.putString("time", time?.toString())
     it.putBoolean("remind", remind)
+    it.putBoolean("datePreset", datePreset)
     recurrence?.let { rule ->
         it.putString("frequency", rule.frequency.name)
         it.putInt("interval", rule.interval)
@@ -66,4 +70,5 @@ private fun Bundle.toDraft() = EditDraft(
         )
     },
     remind = getBoolean("remind"),
+    datePreset = getBoolean("datePreset"),
 )
