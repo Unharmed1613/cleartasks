@@ -147,9 +147,9 @@ class SettingsScreenTest {
         compose.type1837(context)
         compose.onNodeWithText(text(R.string.ok)).performClick()
 
-        compose.waitUntil(5_000) {
-            runBlocking { settings.defaultReminderTime.first() } == LocalTime.of(18, 37)
-        }
+        // Told last, after the database is done.
+        compose.waitUntil(5_000) { changes == 1 }
+        assertEquals(LocalTime.of(18, 37), runBlocking { settings.defaultReminderTime.first() })
     }
 
     @Test
