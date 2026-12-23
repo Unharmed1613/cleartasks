@@ -42,6 +42,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerDialogDefaults
+import androidx.compose.material3.TimePickerDisplayMode
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -498,7 +500,8 @@ private fun TimeDialog(viewModel: EditViewModel, draft: EditDraft, onClose: () -
 
 /**
  * Picks a time of day, in the 12 or 24 hour form of the device. [onClose] is called after
- * [onConfirm] and [onRemove] too; without [onRemove] the time cannot be taken away.
+ * [onConfirm] and [onRemove] too; without [onRemove] the time cannot be taken away. It opens with
+ * the clock face, and a button switches to typing and back.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -515,7 +518,9 @@ internal fun ClockDialog(
         is24Hour = DateFormat.is24HourFormat(LocalContext.current),
     )
     // The clock face fits neither into a low window, such as a phone held sideways, nor large text.
-    val typed = isLowWindow() || LocalDensity.current.fontScale > 1.3f
+    val onlyTyped = isLowWindow() || LocalDensity.current.fontScale > 1.3f
+    var typing by rememberSaveable { mutableStateOf(false) }
+    val typed = onlyTyped || typing
     TimePickerDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(title), Modifier.padding(bottom = 16.dp)) },
@@ -529,6 +534,14 @@ internal fun ClockDialog(
         },
         dismissButton = {
             TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
+        },
+        modeToggleButton = {
+            if (!onlyTyped) {
+                TimePickerDialogDefaults.DisplayModeToggle(
+                    onDisplayModeChange = { typing = !typing },
+                    displayMode = if (typed) TimePickerDisplayMode.Input else TimePickerDisplayMode.Picker,
+                )
+            }
         },
     ) {
         // Wide enough for the buttons below the narrow fields of typed input.

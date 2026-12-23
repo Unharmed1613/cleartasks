@@ -282,6 +282,30 @@ class ListsTest {
         compose.onNodeWithText(text(R.string.delete_list)).assertIsNotEnabled()
     }
 
+    private fun top(id: Int) = compose.onNodeWithText(text(id)).fetchSemanticsNode().positionInRoot.y
+
+    @Test
+    fun infoIsTheLastEntryInListsAndToday() {
+        show()
+        openMenu()
+        assertTrue(top(R.string.info) > top(R.string.settings))
+        assertTrue(top(R.string.settings) > top(R.string.new_list))
+        compose.onNodeWithText(text(R.string.info)).performClick()
+
+        tab(text(R.string.tab_today)).performClick()
+        waitFor(text(R.string.empty_today))
+        openMenu()
+        assertTrue(top(R.string.info) > top(R.string.settings))
+    }
+
+    @Test
+    fun theTitleIsNotTheNameOfTheApp() {
+        show()
+
+        compose.onNodeWithText(text(R.string.home_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.app_name)).assertDoesNotExist()
+    }
+
     @Test
     fun todayOffersNoActionsOnAList() {
         show()

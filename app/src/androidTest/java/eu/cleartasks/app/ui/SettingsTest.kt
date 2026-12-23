@@ -1,5 +1,6 @@
 package eu.cleartasks.app.ui
 
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
@@ -129,6 +130,26 @@ class SettingsScreenTest {
 
         assertEquals(LocalTime.of(9, 0), runBlocking { settings.defaultReminderTime.first() })
         assertEquals(0, changes)
+    }
+
+    @Test
+    fun theReminderTimeCanBeTypedEvenAfterRestoring() {
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, onBack = {}, onInfo = {}) }
+        }
+        waitFor("9:00")
+        compose.onNodeWithText(text(R.string.reminder_time)).performClick()
+        compose.toTyping(context)
+
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitUntil(5_000) { compose.timeFields(context).fetchSemanticsNodes().size == 2 }
+        compose.type1837(context)
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+
+        compose.waitUntil(5_000) {
+            runBlocking { settings.defaultReminderTime.first() } == LocalTime.of(18, 37)
+        }
     }
 
     @Test
@@ -348,6 +369,35 @@ class SettingsNavigationTest {
                 compose.onAllNodes(hasContentDescription(text(R.string.add_task))).fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNode(isSelectable() and hasText(text(R.string.tab_today))).assertIsSelected()
+        }
+    }
+
+    @Test
+    fun theInfoLeadsBackToWhereItWasOpened() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            waitFor("Zeile 10")
+            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+            compose.onNodeWithText(text(R.string.info)).performClick()
+            waitFor(SOURCE_URL)
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text(R.string.license_apache)))
+            compose.onNodeWithText(text(R.string.license_apache)).performClick()
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(hasText("TERMS AND CONDITIONS", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            }
+            scenario.recreate()
+            back(scenario)
+            waitFor(SOURCE_URL)
+
+            back(scenario)
+
+            waitFor("Zeile 10")
+            openSettings()
+            compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
+            waitFor(SOURCE_URL)
+            scenario.recreate()
+            waitFor(SOURCE_URL)
+            back(scenario)
+            waitFor(text(R.string.reminder_time))
         }
     }
 

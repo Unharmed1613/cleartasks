@@ -13,6 +13,7 @@
     <string name="first_list">Tasks</string>
     <string name="tab_today">Today</string>
     <string name="add_task">New task</string>
+    <string name="home_title">My tasks</string>
     <string name="today">Today</string>
     <string name="tomorrow">Tomorrow</string>
     <string name="overdue">Overdue</string>

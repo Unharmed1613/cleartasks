@@ -100,6 +100,7 @@ fun HomeScreen(
     onAddTask: () -> Unit,
     onOpenTask: (taskId: Long) -> Unit,
     onOpenSettings: () -> Unit = {},
+    onOpenInfo: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -128,7 +129,7 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            Header(state, viewModel::select, onOpenSettings) { action ->
+            Header(state, viewModel::select, onOpenSettings, onOpenInfo) { action ->
                 val listId = (state.tab as? HomeTab.OfList)?.listId
                 dialog = ListDialog(action, listId.takeIf { action != ListAction.NEW })
             }
@@ -301,6 +302,7 @@ private fun Header(
     state: HomeState,
     onSelect: (HomeTab) -> Unit,
     onSettings: () -> Unit,
+    onInfo: () -> Unit,
     onAction: (ListAction) -> Unit,
 ) {
     // Opaque, because the rows scroll on behind it.
@@ -314,7 +316,7 @@ private fun Header(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.app_name),
+                text = stringResource(R.string.home_title),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).wrapContentHeight().semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
                 color = clearColors.heading,
@@ -325,6 +327,7 @@ private fun Header(
                     canDelete = state.lists.size > 1,
                     onAction = onAction,
                     onSettings = onSettings,
+                    onInfo = onInfo,
                 )
             }
         }

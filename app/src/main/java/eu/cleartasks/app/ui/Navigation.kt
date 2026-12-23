@@ -64,6 +64,12 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     fun show(next: Screen) {
         screenName = next.name
     }
+    // Where the info was opened, which its way back leads to.
+    var infoFrom by rememberSaveable { mutableStateOf(Screen.SETTINGS.name) }
+    fun showInfo() {
+        infoFrom = screenName
+        show(Screen.INFO)
+    }
     // Keeps what each screen has of its own, such as how far it is scrolled, while another shows.
     val screens = rememberSaveableStateHolder()
     fun showHome() {
@@ -96,14 +102,15 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
                 onAddTask = { edit.add(home.state.value.tab) },
                 onOpenTask = edit::open,
                 onOpenSettings = { show(Screen.SETTINGS) },
+                onOpenInfo = ::showInfo,
             )
             Screen.SETTINGS -> SettingsScreen(
                 settings,
                 onBack = ::showHome,
-                onInfo = { show(Screen.INFO) },
+                onInfo = ::showInfo,
             )
             Screen.INFO -> InfoScreen(
-                onBack = { show(Screen.SETTINGS) },
+                onBack = { if (infoFrom == Screen.HOME.name) showHome() else show(Screen.SETTINGS) },
                 onApacheLicense = { show(Screen.APACHE_LICENSE) },
                 onBsdLicense = { show(Screen.BSD_LICENSE) },
             )

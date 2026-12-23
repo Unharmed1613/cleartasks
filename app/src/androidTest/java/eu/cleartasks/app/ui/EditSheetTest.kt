@@ -1,5 +1,6 @@
 package eu.cleartasks.app.ui
 
+import androidx.compose.ui.test.assertTextContains
 import android.content.Intent
 import android.os.Bundle
 import android.os.Parcel
@@ -359,6 +360,38 @@ class EditSheetTest {
         assertEquals(left(text(R.string.remind)), left(text(R.string.list_choice, "Privat")), 1f)
         compose.onNodeWithText(text(R.string.list_choice, "Privat"))
             .assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun theTimeCanBeTyped() {
+        open(stored(Due(today)).id)
+        click(R.string.pick_time)
+        compose.typingToggle(context).assertExists()
+        compose.timeFields(context).assertCountEquals(0)
+
+        compose.toTyping(context)
+        compose.timeFields(context).assertCountEquals(2)
+        compose.type1837(context)
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+
+        assertEquals(LocalTime.of(18, 37), model.result!!.time)
+    }
+
+    @Test
+    fun switchingToTheClockAndBackKeepsTheTime() {
+        open(stored(Due(today)).id)
+        click(R.string.pick_time)
+        compose.toTyping(context)
+        compose.type1837(context)
+
+        compose.clockToggle(context).performClick()
+        compose.waitForIdle()
+        compose.timeFields(context).assertCountEquals(0)
+        compose.toTyping(context)
+        compose.timeFields(context)[1].assertTextContains("37")
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+
+        assertEquals(LocalTime.of(18, 37), model.result!!.time)
     }
 
     @Test
