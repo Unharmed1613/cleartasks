@@ -70,6 +70,9 @@ android {
         }
     }
 
+    // MigrationTest reads the older schemas.
+    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
+
     // Same package id as debug, so the same app name.
     sourceSets.getByName("minified").res.directories.add("src/debug/res")
 
@@ -116,7 +119,12 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.coroutines.test)
+    androidTestImplementation(libs.room.testing)
     debugImplementation(libs.compose.ui.test.manifest)
+    constraints {
+        // room-testing needs this version; tests get the one the tested app has. The release keeps its own.
+        debugImplementation(libs.serialization.core)
+    }
 }
 
 // Copy the Play Store app bundle to playStore.bundleDir from local.properties, else to apk/,

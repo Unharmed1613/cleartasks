@@ -31,6 +31,9 @@ class MappingTest {
             createdAt = created,
             modifiedAt = created.plusSeconds(1),
             completedAt = created.plusSeconds(2),
+            important = true,
+            note = "Not the\ncactus",
+            snoozedUntil = created.plusSeconds(3),
         )
 
         val entity = task.toEntity()

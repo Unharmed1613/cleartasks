@@ -1,5 +1,6 @@
 package eu.cleartasks.app.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -50,6 +51,9 @@ data class TaskEntity(
     val createdAt: Long,
     val modifiedAt: Long,
     val completedAt: Long?,
+    @ColumnInfo(defaultValue = "0") val important: Boolean,
+    @ColumnInfo(defaultValue = "''") val note: String,
+    val snoozedUntil: Long?,
 )
 
 fun TaskList.toEntity() = ListEntity(id, uid, name, sortOrder.name, createdAt.toEpochMilli())
@@ -71,6 +75,9 @@ fun Task.toEntity() = TaskEntity(
     createdAt = createdAt.toEpochMilli(),
     modifiedAt = modifiedAt.toEpochMilli(),
     completedAt = completedAt?.toEpochMilli(),
+    important = important,
+    note = note,
+    snoozedUntil = snoozedUntil?.toEpochMilli(),
 )
 
 fun TaskEntity.toTask() = Task(
@@ -86,4 +93,7 @@ fun TaskEntity.toTask() = Task(
     createdAt = Instant.ofEpochMilli(createdAt),
     modifiedAt = Instant.ofEpochMilli(modifiedAt),
     completedAt = completedAt?.let(Instant::ofEpochMilli),
+    important = important,
+    note = note,
+    snoozedUntil = snoozedUntil?.let(Instant::ofEpochMilli),
 )

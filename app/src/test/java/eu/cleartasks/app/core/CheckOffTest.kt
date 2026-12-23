@@ -65,6 +65,24 @@ class CheckOffTest {
         )
     }
 
+    @Test
+    fun `the done copy keeps the star and the note`() {
+        val task = task(due("2026-12-21"), Recurrence(Frequency.WEEKLY, weekdays = setOf(MONDAY)))
+            .copy(important = true, note = "Not the cactus")
+
+        val result = checkOff(task, now) { "new" }
+
+        for (left in listOf(result.task, result.doneCopy!!)) {
+            assertEquals(true, left.important)
+            assertEquals("Not the cactus", left.note)
+        }
+    }
+
+    @Test
+    fun `a note loses outer space and keeps its line breaks`() {
+        assertEquals("a\nb", cleanNote("  a\nb \n"))
+    }
+
     private fun reopened(due: Due?, remind: Boolean = true): Task {
         val done = task(due, remind = remind).copy(completedAt = created, reminded = true)
 

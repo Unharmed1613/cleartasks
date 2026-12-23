@@ -20,6 +20,7 @@ class SortingTest {
         time: String? = null,
         created: String = "2026-12-01T00:00:00Z",
         completed: String? = null,
+        important: Boolean = false,
     ) = Task(
         id = id,
         uid = "uid-$id",
@@ -29,6 +30,7 @@ class SortingTest {
         createdAt = Instant.parse(created),
         modifiedAt = Instant.parse(created),
         completedAt = completed?.let(Instant::parse),
+        important = important,
     )
 
     private fun List<Task>.ids() = map { it.id }
@@ -88,6 +90,46 @@ class SortingTest {
     @Test
     fun `equal titles are ordered by id`() =
         assertEquals(listOf(1L, 2L), listOf(task(2, "Milch"), task(1, "Milch")).idsFor(SortOrder.TITLE))
+
+    @Test
+    fun `important tasks come first in every order, and the order holds within both groups`() {
+        val tasks = listOf(
+            task(1, "A", date = "2026-12-22", created = "2026-12-01T00:00:00Z"),
+            task(2, "B", date = "2026-12-23", created = "2026-12-02T00:00:00Z"),
+            task(3, "C", date = "2026-12-24", created = "2026-12-03T00:00:00Z", important = true),
+            task(4, "D", date = "2026-12-25", created = "2026-12-04T00:00:00Z", important = true),
+        )
+
+        assertEquals(listOf(3L, 4L, 1L, 2L), tasks.idsFor(SortOrder.DUE))
+        assertEquals(listOf(4L, 3L, 2L, 1L), tasks.idsFor(SortOrder.NEWEST))
+        assertEquals(listOf(3L, 4L, 1L, 2L), tasks.idsFor(SortOrder.OLDEST))
+        assertEquals(listOf(3L, 4L, 1L, 2L), tasks.idsFor(SortOrder.TITLE))
+    }
+
+    @Test
+    fun `important tasks lead their own section of today`() {
+        val tasks = listOf(
+            task(1, date = "2026-12-20"),
+            task(2, date = "2026-12-21", important = true),
+            task(3, date = "2026-12-22"),
+            task(4, date = "2026-12-22", time = "18:00", important = true),
+        )
+
+        val sections = todaySections(tasks, now)
+
+        assertEquals(listOf(2L, 1L), sections.overdue.ids())
+        assertEquals(listOf(4L, 3L), sections.today.ids())
+    }
+
+    @Test
+    fun `being important does not move a done task`() {
+        val tasks = listOf(
+            task(1, completed = "2026-12-20T10:00:00Z", important = true),
+            task(2, completed = "2026-12-22T10:00:00Z"),
+        )
+
+        assertEquals(listOf(2L, 1L), tasks.doneNewestFirst().ids())
+    }
 
     @Test
     fun `done tasks are listed latest first, then by id`() {

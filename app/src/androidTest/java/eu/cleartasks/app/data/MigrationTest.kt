@@ -1,0 +1,79 @@
+package eu.cleartasks.app.data
+
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase.CONFLICT_ABORT
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class MigrationTest {
+    @get:Rule
+    val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), TasksDb::class.java)
+
+    @Test
+    fun version1KeepsEverythingAndGetsTheDefaults() {
+        val old = helper.createDatabase(NAME, 1)
+        old.list(1, "Work")
+        old.list(2, "Home")
+        old.task(1, 1, "Report", "2026-12-21", "18:00", "FREQ=WEEKLY;INTERVAL=1;WKST=MO;BYDAY=MO", null)
+        old.task(2, 1, "Trash", "2026-12-20", null, null, 1_700_000_002_000)
+        old.task(3, 2, "Milk", null, null, null, null)
+        val lists = old.rows("SELECT * FROM lists ORDER BY id")
+        val tasks = old.rows("SELECT * FROM tasks ORDER BY id")
+        old.close()
+
+        val new = helper.runMigrationsAndValidate(NAME, 2, true)
+
+        assertEquals(lists, new.rows("SELECT * FROM lists ORDER BY id"))
+        val added = mapOf("important" to "0", "note" to "", "snoozedUntil" to null)
+        assertEquals(tasks.map { it + added }, new.rows("SELECT * FROM tasks ORDER BY id"))
+    }
+
+    private fun SupportSQLiteDatabase.list(id: Long, name: String) = insert(
+        "lists",
+        CONFLICT_ABORT,
+        ContentValues().apply {
+            put("id", id)
+            put("uid", "list-$id")
+            put("name", name)
+            put("sortOrder", "DUE")
+            put("createdAt", 1_700_000_000_000)
+        },
+    )
+
+    private fun SupportSQLiteDatabase.task(
+        id: Long, listId: Long, title: String, date: String?, time: String?, rrule: String?, completedAt: Long?,
+    ) = insert(
+        "tasks",
+        CONFLICT_ABORT,
+        ContentValues().apply {
+            put("id", id)
+            put("uid", "task-$id")
+            put("listId", listId)
+            put("title", title)
+            put("dueDate", date)
+            put("dueTime", time)
+            put("rrule", rrule)
+            put("remind", date != null)
+            put("reminded", completedAt != null)
+            put("shown", completedAt != null)
+            put("createdAt", 1_700_000_000_000)
+            put("modifiedAt", 1_700_000_001_000)
+            put("completedAt", completedAt)
+        },
+    )
+
+    private fun SupportSQLiteDatabase.rows(sql: String): List<Map<String, String?>> = query(sql).use { cursor ->
+        generateSequence { if (cursor.moveToNext()) cursor.row() else null }.toList()
+    }
+
+    private fun Cursor.row() = columnNames.withIndex().associate { (index, name) -> name to getString(index) }
+
+    private companion object {
+        const val NAME = "migration-test.db"
+    }
+}

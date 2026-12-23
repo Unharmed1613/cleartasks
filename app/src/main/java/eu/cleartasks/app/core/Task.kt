@@ -17,6 +17,10 @@ data class Task(
     val createdAt: Instant,
     val modifiedAt: Instant,
     val completedAt: Instant? = null,
+    val important: Boolean = false,
+    val note: String = "",
+    /** When a snoozed reminder comes back; null while none is snoozed. */
+    val snoozedUntil: Instant? = null,
 )
 
 enum class SortOrder { DUE, NEWEST, OLDEST, TITLE }
@@ -31,3 +35,8 @@ data class TaskList(
 
 /** A title as it is stored: on one line and without outer spaces. */
 fun cleanTitle(raw: String): String = raw.lines().joinToString(" ").trim()
+
+const val MAX_NOTE_LENGTH = 10_000
+
+/** A note as it is stored: without outer space, its line breaks kept. */
+fun cleanNote(raw: String): String = raw.trim()
