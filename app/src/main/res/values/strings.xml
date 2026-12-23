@@ -31,6 +31,7 @@
     <string name="checked_off">Done</string>
     <!-- The new due date of a recurring task. -->
     <string name="next_time">Next time: %1$s</string>
+    <string name="deleted">Deleted</string>
     <string name="undo">Undo</string>
     <!-- What a screen reader says about the done header. -->
     <string name="folded">Collapsed</string>
@@ -70,8 +71,6 @@
     <string name="remove_time">Remove time</string>
     <string name="discard_title">Discard changes?</string>
     <string name="discard">Discard</string>
-    <string name="delete_task_title">Delete task?</string>
-    <string name="delete_task_text">“%1$s” will be deleted for good.</string>
     <string name="never">Never</string>
     <string name="daily">Daily</string>
     <string name="weekly">Weekly</string>

@@ -93,6 +93,7 @@ class EditSheetTest {
     private lateinit var repository: TaskRepository
     private lateinit var model: EditViewModel
     private val handle = SavedStateHandle()
+    private val deleted = mutableListOf<Long>()
     private var list = 0L
 
     @Before
@@ -102,7 +103,7 @@ class EditSheetTest {
         repository = TaskRepository(db, settings, { now }, onChanged = {})
         list = runBlocking { repository.addList("Privat") }
         model = EditViewModel(repository, settings, { now }, handle, language = { "de" })
-        compose.setContent { ClearTasksTheme(darkTheme = false) { EditSheet(model) } }
+        compose.setContent { ClearTasksTheme(darkTheme = false) { EditSheet(model, onDelete = { deleted += it }) } }
     }
 
     @After
@@ -361,16 +362,15 @@ class EditSheetTest {
     }
 
     @Test
-    fun deletingAsksFirst() {
-        open(stored().id)
+    fun deletingClosesTheSheetWithoutAsking() {
+        val id = stored().id
+        open(id)
+        titleField().performTextReplacement("Geändert")
 
         click(R.string.delete)
-        waitFor(text(R.string.delete_task_title))
-        assertEquals(1, tasks().size)
-        compose.onAllNodes(hasText(text(R.string.delete))).onLast().performClick()
 
         sheetIsGone()
-        compose.waitUntil(5_000) { tasks().isEmpty() }
+        assertEquals(listOf(id), deleted)
     }
 
     private fun phraseChip() = compose.onNodeWithContentDescription(text(R.string.undo_recognition))
@@ -726,6 +726,24 @@ class EditFromOutsideTest {
             waitFor("Von aussen")
             Thread.sleep(500)
             compose.onNodeWithText(context.getString(R.string.edit_task)).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun aTaskDeletedInTheSheetCanBeBroughtBack() {
+        val id = addTask("Aus Versehen")
+        val before = runBlocking { app.repository.task(id) }
+        launch(id).use {
+            waitFor(context.getString(R.string.edit_task))
+            compose.waitForIdle()
+            compose.onNodeWithText(context.getString(R.string.delete)).performScrollTo().performClick()
+
+            waitFor(context.getString(R.string.deleted))
+            compose.onNodeWithText("Aus Versehen").assertDoesNotExist()
+            compose.onNodeWithText(context.getString(R.string.undo)).performClick()
+
+            waitFor("Aus Versehen")
+            assertEquals(before, runBlocking { app.repository.task(id) })
         }
     }
 

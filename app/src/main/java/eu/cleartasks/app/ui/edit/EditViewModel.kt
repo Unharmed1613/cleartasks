@@ -45,7 +45,6 @@ data class Editor(
     val original: EditDraft = draft,
     val fromToday: Boolean = false,
     val askingDiscard: Boolean = false,
-    val askingDelete: Boolean = false,
     val next: Long? = null,
     val ignored: Set<String> = emptySet(),
     val noteOpen: Boolean = draft.note.isNotEmpty(),
@@ -201,7 +200,7 @@ class EditViewModel(
     /** Something else is wanted from outside: the sheet goes, but changes not without a yes. */
     fun leave() {
         editor = editor?.let {
-            if (it.changed) it.copy(askingDiscard = true, askingDelete = false, next = null) else null
+            if (it.changed) it.copy(askingDiscard = true, next = null) else null
         }
     }
 
@@ -212,17 +211,14 @@ class EditViewModel(
     }
 
     fun keepEditing() {
-        editor = editor?.copy(askingDiscard = false, askingDelete = false, next = null)
+        editor = editor?.copy(askingDiscard = false, next = null)
     }
 
-    fun askDelete() {
-        editor = editor?.copy(askingDelete = true)
-    }
-
-    fun delete() {
-        val id = editor?.takeUnless { it.isNew }?.draft?.taskId ?: return
+    /** Closes the sheet and returns the task to delete; null for one that was never stored. */
+    fun delete(): Long? {
+        val id = editor?.takeUnless { it.isNew }?.draft?.taskId ?: return null
         editor = null
-        viewModelScope.launch { repository.delete(id) }
+        return id
     }
 
     fun reminderHandled() {

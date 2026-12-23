@@ -17,7 +17,6 @@ fun Editor.toBundle() = Bundle().also {
     it.putBundle("original", original.toBundle())
     it.putBoolean("fromToday", fromToday)
     it.putBoolean("askingDiscard", askingDiscard)
-    it.putBoolean("askingDelete", askingDelete)
     next?.let { id -> it.putLong("next", id) }
     it.putStringArrayList("ignored", ArrayList(ignored))
     it.putBoolean("noteOpen", noteOpen)
@@ -30,7 +29,6 @@ fun Bundle.toEditor(): Editor? = runCatching {
         original = getBundle("original")!!.toDraft(),
         fromToday = getBoolean("fromToday"),
         askingDiscard = getBoolean("askingDiscard"),
-        askingDelete = getBoolean("askingDelete"),
         next = if (containsKey("next")) getLong("next") else null,
         // Version 1.0 saved none of what follows, nor the last three of a draft.
         ignored = getStringArrayList("ignored").orEmpty().toSet(),

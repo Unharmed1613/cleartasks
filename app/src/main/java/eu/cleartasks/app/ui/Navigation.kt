@@ -119,7 +119,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
             )
         }
     }
-    EditSheet(edit)
+    EditSheet(edit, onDelete = home::delete)
 
     LaunchedEffect(edit.reminderSaved) {
         if (edit.reminderSaved) {

@@ -331,6 +331,25 @@ class ListsTest {
     }
 
     @Test
+    fun theUndoOfADeletedTaskGoesWithItsDeletedList() {
+        val work = addList("Arbeit")
+        val id = add("Weg", work)
+        show()
+        tab("Arbeit").performClick()
+        waitFor("Weg")
+        compose.runOnUiThread { model.delete(id) }
+        waitFor(text(R.string.undo))
+
+        choose(R.string.delete_list)
+        compose.onNodeWithText(text(R.string.delete)).performClick()
+
+        waitForSelected("Privat")
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText(text(R.string.undo))).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    @Test
     fun theTypedNameSurvivesRestoring() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {

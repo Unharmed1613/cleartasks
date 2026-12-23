@@ -12,6 +12,7 @@ import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.doneNewestFirst
 import eu.cleartasks.app.core.sortedFor
 import eu.cleartasks.app.core.todaySections
+import eu.cleartasks.app.data.DeletedTask
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.UndoToken
@@ -51,8 +52,19 @@ data class HomeState(
     val now: LocalDateTime = LocalDateTime.MIN,
 )
 
-/** A check-off that can still be undone; [nextDue] is set for a recurring task. */
-data class CheckedOff(val token: UndoToken, val nextDue: Due?)
+/** What can still be undone; it goes with the list it happened in. */
+sealed interface Undoable {
+    val listId: Long
+}
+
+/** A check-off; [nextDue] is set for a recurring task. */
+data class CheckedOff(val token: UndoToken, val nextDue: Due?) : Undoable {
+    override val listId get() = token.before.listId
+}
+
+data class Deleted(val task: DeletedTask) : Undoable {
+    override val listId get() = task.task.listId
+}
 
 private const val DOUBLE_TAP_MILLIS = 600L
 
@@ -69,10 +81,10 @@ class HomeViewModel(
     private val selected = MutableStateFlow<HomeTab?>(null)
     private val now = MutableStateFlow(clock())
 
-    private val lastCheckedOff = MutableStateFlow<CheckedOff?>(null)
+    private val last = MutableStateFlow<Undoable?>(null)
 
-    /** The check-off the screen still has to announce. */
-    val checkedOff: StateFlow<CheckedOff?> = lastCheckedOff.asStateFlow()
+    /** What the screen still has to announce. */
+    val undoable: StateFlow<Undoable?> = last.asStateFlow()
 
     private val tappedAt = mutableMapOf<Long, Long>()
 
@@ -117,20 +129,31 @@ class HomeViewModel(
         viewModelScope.launch {
             val token = repository.checkOff(task.id, task.due) ?: return@launch
             val nextDue = if (task.recurrence == null) null else repository.task(task.id)?.due
-            lastCheckedOff.value = CheckedOff(token, nextDue)
+            last.value = CheckedOff(token, nextDue)
         }
     }
 
-    /** Takes [shown] back, unless a newer check-off has taken its place. */
-    fun undo(shown: CheckedOff) {
-        if (!lastCheckedOff.compareAndSet(shown, null)) return
-        tappedAt.clear()
-        viewModelScope.launch { repository.undo(shown.token) }
+    fun delete(taskId: Long) {
+        viewModelScope.launch {
+            last.value = Deleted(repository.delete(taskId) ?: return@launch)
+        }
     }
 
-    /** The screen is done announcing [shown]; a newer check-off stays. */
-    fun dismiss(shown: CheckedOff) {
-        lastCheckedOff.compareAndSet(shown, null)
+    /** Takes [shown] back, unless something newer has taken its place. */
+    fun undo(shown: Undoable) {
+        if (!last.compareAndSet(shown, null)) return
+        tappedAt.clear()
+        viewModelScope.launch {
+            when (shown) {
+                is CheckedOff -> repository.undo(shown.token)
+                is Deleted -> repository.undoDelete(shown.task)
+            }
+        }
+    }
+
+    /** The screen is done announcing [shown]; something newer stays. */
+    fun dismiss(shown: Undoable) {
+        last.compareAndSet(shown, null)
     }
 
     fun reopen(task: Task) {
@@ -164,8 +187,8 @@ class HomeViewModel(
         val next = state.value.lists.firstOrNull { it.id != id } ?: return
         viewModelScope.launch {
             if (!repository.deleteList(id)) return@launch
-            // There is nothing left to undo a check-off in.
-            lastCheckedOff.update { shown -> shown?.takeUnless { it.token.before.listId == id } }
+            // There is nothing left to undo anything in.
+            last.update { shown -> shown?.takeUnless { it.listId == id } }
             select(HomeTab.OfList(next.id))
         }
     }

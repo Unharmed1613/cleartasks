@@ -427,11 +427,11 @@ class HomeScreenTest {
         fun done(id: Long) = runBlocking { repository.task(id) }!!.completedAt != null
 
         compose.runOnUiThread { model.checkOff(runBlocking { repository.task(first) }!!) }
-        compose.waitUntil(5_000) { model.checkedOff.value != null }
-        val older = model.checkedOff.value!!
+        compose.waitUntil(5_000) { model.undoable.value != null }
+        val older = model.undoable.value!!
         compose.runOnUiThread { model.checkOff(runBlocking { repository.task(second) }!!) }
-        compose.waitUntil(5_000) { model.checkedOff.value != older }
-        val newer = model.checkedOff.value!!
+        compose.waitUntil(5_000) { model.undoable.value != older }
+        val newer = model.undoable.value!!
 
         compose.runOnUiThread { model.undo(older) }
         Thread.sleep(500)
@@ -441,6 +441,36 @@ class HomeScreenTest {
         compose.runOnUiThread { model.undo(newer) }
         compose.waitUntil(5_000) { !done(second) }
         assertTrue(done(first))
+    }
+
+    @Test
+    fun undoAfterDeletingBringsBackOnlyTheDeletedTask() {
+        val done = add("Brief")
+        val gone = add("Paket")
+        val before = runBlocking { repository.task(gone) }
+        show()
+        waitFor("Brief")
+        circle("Brief").performClick()
+        waitFor(context.getString(R.string.checked_off))
+
+        compose.runOnUiThread { shown!!.delete(gone) }
+        waitFor(context.getString(R.string.deleted))
+        assertNull(runBlocking { repository.task(gone) })
+        compose.onNodeWithText(context.getString(R.string.undo)).performClick()
+
+        compose.waitUntil(5_000) { runBlocking { repository.task(gone) } != null }
+        assertEquals(before, runBlocking { repository.task(gone) })
+        assertTrue(runBlocking { repository.task(done) }!!.completedAt != null)
+    }
+
+    @Test
+    fun deletingATaskThatIsGoneOffersNothing() {
+        val model = viewModel()
+
+        compose.runOnUiThread { model.delete(4711) }
+        Thread.sleep(500)
+
+        assertNull(model.undoable.value)
     }
 
     @Test

@@ -23,6 +23,7 @@
     <string name="empty_today">Heute ist nichts fällig.</string>
     <string name="checked_off">Erledigt</string>
     <string name="next_time">Nächstes Mal: %1$s</string>
+    <string name="deleted">Gelöscht</string>
     <string name="undo">Rückgängig</string>
     <string name="folded">Eingeklappt</string>
     <string name="unfolded">Ausgeklappt</string>
@@ -60,8 +61,6 @@
     <string name="remove_time">Uhrzeit entfernen</string>
     <string name="discard_title">Verwerfen?</string>
     <string name="discard">Verwerfen</string>
-    <string name="delete_task_title">Aufgabe löschen?</string>
-    <string name="delete_task_text">„%1$s“ wird endgültig gelöscht.</string>
     <string name="never">Nie</string>
     <string name="daily">Täglich</string>
     <string name="weekly">Wöchentlich</string>

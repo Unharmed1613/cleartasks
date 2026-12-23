@@ -102,10 +102,13 @@ import java.time.format.DateTimeFormatter
 
 private enum class Picker { DATE, TIME, RECURRENCE }
 
-/** The sheet for a new or a stored task, shown while the view model has one open. */
+/**
+ * The sheet for a new or a stored task, shown while the view model has one open. Deleting is left
+ * to [onDelete], because the main screen offers to undo it.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditSheet(viewModel: EditViewModel) {
+fun EditSheet(viewModel: EditViewModel, onDelete: (taskId: Long) -> Unit) {
     val editor = viewModel.editor ?: return
     val result = viewModel.result ?: return
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -145,6 +148,7 @@ fun EditSheet(viewModel: EditViewModel) {
                 result,
                 lists,
                 onPick = { pickerName = it.name },
+                onDelete = { viewModel.delete()?.let(onDelete) },
                 // Takes the place of the handle's space.
                 modifier = Modifier.padding(top = if (low) 8.dp else 0.dp),
             )
@@ -168,18 +172,8 @@ fun EditSheet(viewModel: EditViewModel) {
         if (editor.askingDiscard) {
             Question(
                 title = R.string.discard_title,
-                text = null,
                 confirm = R.string.discard,
                 onConfirm = viewModel::discard,
-                onCancel = viewModel::keepEditing,
-            )
-        }
-        if (editor.askingDelete) {
-            Question(
-                title = R.string.delete_task_title,
-                text = stringResource(R.string.delete_task_text, editor.original.title),
-                confirm = R.string.delete,
-                onConfirm = viewModel::delete,
                 onCancel = viewModel::keepEditing,
             )
         }
@@ -198,6 +192,7 @@ private fun SheetContent(
     draft: EditDraft,
     lists: List<TaskList>,
     onPick: (Picker) -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -223,7 +218,7 @@ private fun SheetContent(
         ListChoice(lists, draft.listId) { id -> viewModel.change { it.copy(listId = id) } }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (!editor.isNew) {
-                TextButton(onClick = viewModel::askDelete) {
+                TextButton(onClick = onDelete) {
                     Text(stringResource(R.string.delete), color = clearColors.error)
                 }
             }
@@ -553,11 +548,10 @@ internal fun ClockDialog(
 }
 
 @Composable
-private fun Question(title: Int, text: String?, confirm: Int, onConfirm: () -> Unit, onCancel: () -> Unit) {
+private fun Question(title: Int, confirm: Int, onConfirm: () -> Unit, onCancel: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(title)) },
-        text = text?.let { { Text(it) } },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(confirm)) } },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )

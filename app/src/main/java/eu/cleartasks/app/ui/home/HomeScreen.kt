@@ -278,13 +278,16 @@ private fun KeepPosition(listState: LazyListState, state: HomeState) {
     }
 }
 
-/** The snackbar after a check-off. A newer one takes the place of the older. */
+/** The snackbar after a check-off or after deleting. A newer one takes the place of the older. */
 @Composable
 private fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, write: (Due) -> String) {
-    val checkedOff by viewModel.checkedOff.collectAsStateWithLifecycle()
-    val shown = checkedOff ?: return
-    val message = shown.nextDue?.let { stringResource(R.string.next_time, write(it)) }
-        ?: stringResource(R.string.checked_off)
+    val undoable by viewModel.undoable.collectAsStateWithLifecycle()
+    val shown = undoable ?: return
+    val message = when (shown) {
+        is CheckedOff -> shown.nextDue?.let { stringResource(R.string.next_time, write(it)) }
+            ?: stringResource(R.string.checked_off)
+        is Deleted -> stringResource(R.string.deleted)
+    }
     val undo = stringResource(R.string.undo)
     LaunchedEffect(shown) {
         val result = snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Long)

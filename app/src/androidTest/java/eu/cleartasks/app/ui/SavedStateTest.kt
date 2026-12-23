@@ -197,6 +197,8 @@ class SavedStateTest {
         val old = editor.toBundle()
         old.remove("ignored")
         old.remove("noteOpen")
+        // It asked before deleting, too.
+        old.putBoolean("askingDelete", true)
         for (key in listOf("draft", "original")) {
             for (added in listOf("datePreset", "important", "note")) old.getBundle(key)!!.remove(added)
         }
