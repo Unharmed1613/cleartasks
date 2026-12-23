@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.reminders.PermissionStates
@@ -20,11 +21,13 @@ data class PermissionRows(val notifications: Boolean?, val exactAlarms: Boolean?
 
 class SettingsViewModel(
     private val repository: TaskRepository,
-    settings: Settings,
+    private val settings: Settings,
     private val states: PermissionStates,
     private val refreshReminders: () -> Unit,
 ) : ViewModel() {
     val defaultReminderTime: Flow<LocalTime> = settings.defaultReminderTime
+    val swipeRight: Flow<SwipeAction> = settings.swipeRight
+    val swipeLeft: Flow<SwipeAction> = settings.swipeLeft
 
     var permissions by mutableStateOf(read())
         private set
@@ -37,6 +40,14 @@ class SettingsViewModel(
 
     fun setDefaultReminderTime(time: LocalTime) {
         viewModelScope.launch { repository.setDefaultReminderTime(time) }
+    }
+
+    fun setSwipeRight(action: SwipeAction) {
+        viewModelScope.launch { settings.setSwipeRight(action) }
+    }
+
+    fun setSwipeLeft(action: SwipeAction) {
+        viewModelScope.launch { settings.setSwipeLeft(action) }
     }
 
     private fun read(): PermissionRows {

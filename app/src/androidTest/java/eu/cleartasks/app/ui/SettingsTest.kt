@@ -30,6 +30,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.Lifecycle
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
@@ -38,6 +40,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.App
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
@@ -135,6 +138,40 @@ class SettingsScreenTest {
         show()
 
         waitFor("7:45")
+    }
+
+    private fun swipeRow(direction: Int, action: Int) =
+        compose.onNode(hasText(text(direction)) and hasText(text(action)))
+
+    @Test
+    fun whatSwipingDoesIsShownAndCanBeChosen() {
+        show()
+        waitFor(text(R.string.swipe_right))
+        swipeRow(R.string.swipe_right, R.string.checked_off).assertExists()
+        swipeRow(R.string.swipe_left, R.string.delete).assertExists()
+
+        compose.onNodeWithText(text(R.string.swipe_left)).performClick()
+        compose.onNodeWithText(text(R.string.nothing)).performClick()
+
+        compose.waitUntil(5_000) { runBlocking { settings.swipeLeft.first() } == SwipeAction.NONE }
+        waitFor(text(R.string.nothing))
+        swipeRow(R.string.swipe_left, R.string.nothing).assertExists()
+        assertEquals(SwipeAction.DONE, runBlocking { settings.swipeRight.first() })
+    }
+
+    @Test
+    fun anUnknownSwipeActionCountsAsTheDefault() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            File(context.cacheDir, "swipe-${UUID.randomUUID()}.preferences_pb").also { it.deleteOnExit() }
+        }
+        store.edit {
+            it[stringPreferencesKey("swipe_right")] = "ARCHIVE"
+            it[stringPreferencesKey("swipe_left")] = "ARCHIVE"
+        }
+        val settings = Settings(store)
+
+        assertEquals(SwipeAction.DONE, settings.swipeRight.first())
+        assertEquals(SwipeAction.DELETE, settings.swipeLeft.first())
     }
 
     @Test

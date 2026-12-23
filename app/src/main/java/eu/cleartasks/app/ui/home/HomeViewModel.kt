@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.SortOrder
+import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.TodaySections
@@ -50,6 +51,8 @@ data class HomeState(
     val sections: TodaySections = TodaySections(emptyList(), emptyList()),
     val done: List<Task> = emptyList(),
     val now: LocalDateTime = LocalDateTime.MIN,
+    val swipeRight: SwipeAction = SwipeAction.NONE,
+    val swipeLeft: SwipeAction = SwipeAction.NONE,
 )
 
 /** What can still be undone; it goes with the list it happened in. */
@@ -100,6 +103,8 @@ class HomeViewModel(
             .combine(now) { (lists, tab, tasks), now ->
                 stateOf(lists, tab, tasks, now.toLocalDateTime())
             }
+            .combine(settings.swipeRight) { state, action -> state.copy(swipeRight = action) }
+            .combine(settings.swipeLeft) { state, action -> state.copy(swipeLeft = action) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 
     init {

@@ -31,6 +31,8 @@
     <string name="checked_off">Done</string>
     <!-- The new due date of a recurring task. -->
     <string name="next_time">Next time: %1$s</string>
+    <!-- Behind a done task that is being swiped. -->
+    <string name="reopen">Reopen</string>
     <string name="deleted">Deleted</string>
     <string name="undo">Undo</string>
     <!-- What a screen reader says about the done header. -->
@@ -98,6 +100,10 @@
     <string name="back">Back</string>
     <string name="reminder_time">Reminder time</string>
     <string name="reminder_time_hint">For tasks with a date but no time</string>
+    <string name="swiping">Swiping</string>
+    <string name="swipe_right">To the right</string>
+    <string name="swipe_left">To the left</string>
+    <string name="nothing">Nothing</string>
     <string name="permissions">Permissions</string>
     <string name="notifications">Notifications</string>
     <!-- The name Android gives this permission. -->

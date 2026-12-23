@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -32,7 +33,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,9 +44,13 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.ui.theme.clearColors
 
+internal val TASK_ROW_MARGIN = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+internal val TASK_ROW_SHAPE = RoundedCornerShape(12.dp)
+
 /**
  * One task: the circle that checks it off or opens it again, and beside it the text, which opens
  * the task while it is not done.
+ * A screen reader finds [onDelete] among the actions of the text.
  * [due] is the due date as written, [listName] the list where rows of several lists are mixed.
  */
 @Composable
@@ -54,12 +61,14 @@ fun TaskRow(
     listName: String?,
     onToggle: () -> Unit,
     onOpen: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val done = task.completedAt != null
+    val delete = CustomAccessibilityAction(stringResource(R.string.delete)) { onDelete(); true }
     Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
-        shape = RoundedCornerShape(12.dp),
+        modifier = modifier.fillMaxWidth().padding(TASK_ROW_MARGIN),
+        shape = TASK_ROW_SHAPE,
         color = clearColors.raised,
     ) {
         Row {
@@ -73,6 +82,7 @@ fun TaskRow(
                         if (done) Modifier.semantics(mergeDescendants = true) {}
                         else Modifier.clickable(role = Role.Button, onClick = onOpen),
                     )
+                    .semantics { customActions = listOf(delete) }
                     .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

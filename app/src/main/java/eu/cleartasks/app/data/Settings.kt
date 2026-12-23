@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import eu.cleartasks.app.core.SwipeAction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -22,6 +23,8 @@ class Settings(private val store: DataStore<Preferences>) {
     val lastListId: Flow<Long?> = read { it[LAST_LIST_ID] }
     val notificationsAsked: Flow<Boolean> = read { it[NOTIFICATIONS_ASKED] ?: false }
     val exactAlarmsExplained: Flow<Boolean> = read { it[EXACT_ALARMS_EXPLAINED] ?: false }
+    val swipeRight: Flow<SwipeAction> = read { swipeAction(it[SWIPE_RIGHT]) ?: SwipeAction.DONE }
+    val swipeLeft: Flow<SwipeAction> = read { swipeAction(it[SWIPE_LEFT]) ?: SwipeAction.DELETE }
 
     suspend fun setDefaultReminderTime(time: LocalTime) = write(DEFAULT_REMINDER_TIME, time.toString())
 
@@ -30,6 +33,13 @@ class Settings(private val store: DataStore<Preferences>) {
     suspend fun setNotificationsAsked(asked: Boolean) = write(NOTIFICATIONS_ASKED, asked)
 
     suspend fun setExactAlarmsExplained(explained: Boolean) = write(EXACT_ALARMS_EXPLAINED, explained)
+
+    suspend fun setSwipeRight(action: SwipeAction) = write(SWIPE_RIGHT, action.name)
+
+    suspend fun setSwipeLeft(action: SwipeAction) = write(SWIPE_LEFT, action.name)
+
+    /** Null for none and for one that this version does not know. */
+    private fun swipeAction(name: String?) = SwipeAction.entries.firstOrNull { it.name == name }
 
     private fun <T> read(value: (Preferences) -> T): Flow<T> =
         store.data.map(value).distinctUntilChanged()
@@ -43,5 +53,7 @@ class Settings(private val store: DataStore<Preferences>) {
         val LAST_LIST_ID = longPreferencesKey("last_list_id")
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val EXACT_ALARMS_EXPLAINED = booleanPreferencesKey("exact_alarms_explained")
+        val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
+        val SWIPE_LEFT = stringPreferencesKey("swipe_left")
     }
 }

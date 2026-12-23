@@ -74,6 +74,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.isOverdue
 import eu.cleartasks.app.ui.DueWords
@@ -420,15 +421,31 @@ private fun LazyListScope.taskItems(
 ) {
     items(tasks, key = { it.id }) { task ->
         val done = task.completedAt != null
-        TaskRow(
-            task = task,
-            due = task.due?.let(rows.write),
-            overdue = !done && task.due?.isOverdue(rows.state.now) == true,
-            listName = listName(task),
-            onToggle = { if (done) rows.viewModel.reopen(task) else rows.viewModel.checkOff(task) },
-            onOpen = { rows.onOpenTask(task.id) },
+        val toggle = { if (done) rows.viewModel.reopen(task) else rows.viewModel.checkOff(task) }
+        val delete = { rows.viewModel.delete(task.id) }
+        SwipeRow(
+            right = rows.state.swipeRight,
+            left = rows.state.swipeLeft,
+            done = done,
+            onAction = { action ->
+                when (action) {
+                    SwipeAction.DONE -> toggle()
+                    SwipeAction.DELETE -> delete()
+                    SwipeAction.NONE -> Unit
+                }
+            },
             modifier = Modifier.animateItem(),
-        )
+        ) {
+            TaskRow(
+                task = task,
+                due = task.due?.let(rows.write),
+                overdue = !done && task.due?.isOverdue(rows.state.now) == true,
+                listName = listName(task),
+                onToggle = toggle,
+                onOpen = { rows.onOpenTask(task.id) },
+                onDelete = delete,
+            )
+        }
     }
 }
 

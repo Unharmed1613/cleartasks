@@ -31,6 +31,13 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,6 +46,7 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
@@ -471,6 +479,178 @@ class HomeScreenTest {
         Thread.sleep(500)
 
         assertNull(model.undoable.value)
+    }
+
+    private fun row(title: String) = compose.onNodeWithText(title)
+
+    private fun left(title: String) = row(title).fetchSemanticsNode().positionInRoot.x
+
+    /** Drags by [share] of the row's width without any speed left at the end. */
+    private fun dragSlowly(title: String, share: Float, release: Boolean = true) {
+        row(title).performTouchInput {
+            down(center)
+            repeat(20) {
+                advanceEventTime(50)
+                moveBy(Offset(width * share / 20, 0f))
+            }
+            advanceEventTime(500)
+            if (release) up()
+        }
+        compose.waitForIdle()
+    }
+
+    private fun waitForTask(id: Long, condition: (Task?) -> Boolean) =
+        compose.waitUntil(5_000) { condition(runBlocking { repository.task(id) }) }
+
+    @Test
+    fun swipingRightChecksOffAndSwipingLeftDeletes() {
+        val done = add("Brief")
+        val gone = add("Paket")
+        show()
+        waitFor("Paket")
+
+        row("Brief").performTouchInput { swipeRight() }
+        waitForTask(done) { it?.completedAt != null }
+        waitFor(context.getString(R.string.checked_off))
+
+        row("Paket").performTouchInput { swipeLeft() }
+        waitForTask(gone) { it == null }
+        waitFor(context.getString(R.string.deleted))
+    }
+
+    @Test
+    fun theSettingsSayWhatEachDirectionDoes() {
+        val gone = add("Brief")
+        val done = add("Paket")
+        runBlocking {
+            settings.setSwipeRight(SwipeAction.DELETE)
+            settings.setSwipeLeft(SwipeAction.DONE)
+        }
+        show()
+        waitFor("Paket")
+
+        row("Brief").performTouchInput { swipeRight() }
+        waitForTask(gone) { it == null }
+        row("Paket").performTouchInput { swipeLeft() }
+        waitForTask(done) { it?.completedAt != null }
+    }
+
+    @Test
+    fun aRowDoesNotMoveInADirectionWithoutAnAction() {
+        val id = add("Brief")
+        runBlocking { settings.setSwipeLeft(SwipeAction.NONE) }
+        show()
+        waitFor("Brief")
+        val start = left("Brief")
+
+        dragSlowly("Brief", -0.8f, release = false)
+        assertEquals(start, left("Brief"), 1f)
+        row("Brief").performTouchInput { up() }
+
+        dragSlowly("Brief", 0.3f, release = false)
+        assertTrue(left("Brief") > start + 10)
+        row("Brief").performTouchInput { up() }
+        compose.waitForIdle()
+        assertNull(runBlocking { repository.task(id) }!!.completedAt)
+    }
+
+    @Test
+    fun lettingGoAfterAThirdDoesNothing() {
+        val id = add("Brief")
+        val before = runBlocking { repository.task(id) }
+        show()
+        waitFor("Brief")
+        val start = left("Brief")
+
+        dragSlowly("Brief", 0.33f)
+        dragSlowly("Brief", -0.33f)
+        Thread.sleep(500)
+
+        assertEquals(before, runBlocking { repository.task(id) })
+        assertEquals(start, left("Brief"), 1f)
+    }
+
+    @Test
+    fun aRecurringTaskSlidesBackAndCanBeSwipedAgain() {
+        val id = addTrash()
+        show()
+        waitFor("Müll")
+        val start = left("Müll")
+
+        row("Müll").performTouchInput { swipeRight() }
+        waitForTask(id) { it!!.due!!.date == LocalDate.parse("2027-01-04") }
+        compose.waitUntil(5_000) { left("Müll") == start }
+
+        elapsed += 1_000
+        row("Müll").performTouchInput { swipeRight() }
+        waitForTask(id) { it!!.due!!.date == LocalDate.parse("2027-01-11") }
+        compose.waitUntil(5_000) { left("Müll") == start }
+    }
+
+    @Test
+    fun aSwipedAwayTaskComesBackInItsPlace() {
+        val id = add("Brief")
+        show()
+        waitFor("Brief")
+        val start = left("Brief")
+
+        row("Brief").performTouchInput { swipeLeft() }
+        waitForTask(id) { it == null }
+        waitFor(context.getString(R.string.undo))
+        compose.onNodeWithText(context.getString(R.string.undo)).performClick()
+
+        waitFor("Brief")
+        compose.waitForIdle()
+        row("Brief").assertIsDisplayed()
+        assertEquals(start, left("Brief"), 1f)
+    }
+
+    @Test
+    fun swipingADoneTaskRightOpensItAgain() {
+        val id = add("Brief")
+        runBlocking { repository.checkOff(id, null) }
+        show()
+        waitFor(context.getString(R.string.done_count, 1))
+        compose.onNodeWithText(context.getString(R.string.done_count, 1)).performClick()
+        waitFor("Brief")
+
+        row("Brief").performTouchInput { swipeRight() }
+
+        waitForTask(id) { it!!.completedAt == null }
+    }
+
+    @Test
+    fun rightIsRightInRightToLeftLayoutsToo() {
+        val done = add("Brief")
+        val gone = add("Paket")
+        val model = viewModel()
+        compose.setContent {
+            ClearTasksTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    HomeScreen(model, onAddTask = {}, onOpenTask = {})
+                }
+            }
+        }
+        waitFor("Paket")
+
+        row("Brief").performTouchInput { swipeRight() }
+        waitForTask(done) { it?.completedAt != null }
+        row("Paket").performTouchInput { swipeLeft() }
+        waitForTask(gone) { it == null }
+    }
+
+    @Test
+    fun aScreenReaderCanDeleteWithoutSwiping() {
+        val id = add("Brief")
+        show()
+        waitFor("Brief")
+
+        val action = row("Brief").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            .single { it.label == context.getString(R.string.delete) }
+        compose.runOnUiThread { action.action() }
+
+        waitForTask(id) { it == null }
+        waitFor(context.getString(R.string.deleted))
     }
 
     @Test

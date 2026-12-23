@@ -43,8 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.reminders.openExactAlarmSettings
 import eu.cleartasks.app.reminders.openNotificationSettings
+import eu.cleartasks.app.ui.ChoiceDialog
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.edit.ClockDialog
 import eu.cleartasks.app.ui.theme.clearColors
@@ -73,6 +75,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onInfo: () 
                 hint = stringResource(R.string.reminder_time_hint),
                 onClick = { if (time != null) picking = true },
             )
+            SwipeSettings(viewModel)
             val (notifications, exactAlarms) = viewModel.permissions
             if (notifications != null || exactAlarms != null) {
                 SectionHeading(R.string.permissions)
@@ -97,6 +100,48 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onInfo: () 
         )
     }
 }
+
+/** What swiping a task to either side does. */
+@Composable
+private fun SwipeSettings(viewModel: SettingsViewModel) {
+    val right by viewModel.swipeRight.collectAsStateWithLifecycle(null)
+    val left by viewModel.swipeLeft.collectAsStateWithLifecycle(null)
+    // Whether the action for the right, or that for the left, is being chosen.
+    var choosingRight by rememberSaveable { mutableStateOf<Boolean?>(null) }
+
+    SectionHeading(R.string.swiping)
+    SettingRow(
+        title = stringResource(R.string.swipe_right),
+        value = right?.let { stringResource(it.label) },
+        onClick = { choosingRight = true },
+    )
+    SettingRow(
+        title = stringResource(R.string.swipe_left),
+        value = left?.let { stringResource(it.label) },
+        onClick = { choosingRight = false },
+    )
+
+    val toRight = choosingRight ?: return
+    val current = (if (toRight) right else left) ?: return
+    ChoiceDialog(
+        title = if (toRight) R.string.swipe_right else R.string.swipe_left,
+        options = SwipeAction.entries,
+        current = current,
+        label = { it.label },
+        onChoose = {
+            choosingRight = null
+            if (toRight) viewModel.setSwipeRight(it) else viewModel.setSwipeLeft(it)
+        },
+        onCancel = { choosingRight = null },
+    )
+}
+
+private val SwipeAction.label: Int
+    get() = when (this) {
+        SwipeAction.DONE -> R.string.checked_off
+        SwipeAction.DELETE -> R.string.delete
+        SwipeAction.NONE -> R.string.nothing
+    }
 
 @Composable
 private fun PermissionRow(title: Int, allowed: Boolean, onClick: () -> Unit) {

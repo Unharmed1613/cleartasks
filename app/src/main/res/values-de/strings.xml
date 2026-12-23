@@ -23,6 +23,7 @@
     <string name="empty_today">Heute ist nichts fällig.</string>
     <string name="checked_off">Erledigt</string>
     <string name="next_time">Nächstes Mal: %1$s</string>
+    <string name="reopen">Wieder öffnen</string>
     <string name="deleted">Gelöscht</string>
     <string name="undo">Rückgängig</string>
     <string name="folded">Eingeklappt</string>
@@ -88,6 +89,10 @@
     <string name="back">Zurück</string>
     <string name="reminder_time">Uhrzeit für Erinnerungen</string>
     <string name="reminder_time_hint">Für Aufgaben mit Datum, aber ohne Uhrzeit</string>
+    <string name="swiping">Wischen</string>
+    <string name="swipe_right">Nach rechts</string>
+    <string name="swipe_left">Nach links</string>
+    <string name="nothing">Nichts</string>
     <string name="permissions">Erlaubnisse</string>
     <string name="notifications">Benachrichtigungen</string>
     <string name="exact_alarms">Wecker und Erinnerungen</string>
