@@ -60,6 +60,8 @@
     <string name="pick_date">Date</string>
     <string name="pick_time">Time</string>
     <string name="repeat">Repeat</string>
+    <string name="important">Important</string>
+    <string name="note">Note</string>
     <string name="remind">Remind me</string>
     <string name="list_choice">List: %1$s</string>
     <string name="save">Save</string>

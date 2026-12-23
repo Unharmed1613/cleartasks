@@ -309,6 +309,42 @@ class HomeScreenTest {
         compose.onNodeWithText("Morgen erst").assertDoesNotExist()
     }
 
+    private fun change(id: Long, change: (Task) -> Task) = runBlocking {
+        repository.save(change(repository.task(id)!!))
+    }
+
+    private fun top(title: String) = compose.onNodeWithText(title).fetchSemanticsNode().positionInRoot.y
+
+    @Test
+    fun anImportantTaskStandsAtTheTopOfItsListAndItsSection() {
+        add("Alt", due = "2026-12-20")
+        val star = add("Stern", due = "2026-12-21")
+        add("Heute faellig", due = "2026-12-22")
+        show()
+        waitFor("Stern")
+        assertTrue(top("Alt") < top("Stern"))
+
+        change(star) { it.copy(important = true) }
+
+        compose.waitUntil(5_000) { top("Stern") < top("Alt") }
+        compose.onNode(hasText("Stern") and hasContentDescription(context.getString(R.string.important))).assertExists()
+        compose.onNode(hasText("Alt") and hasContentDescription(context.getString(R.string.important))).assertDoesNotExist()
+        todayTab().performClick()
+        waitFor(context.getString(R.string.overdue))
+        assertTrue(top("Stern") < top("Alt"))
+        assertTrue(top("Alt") < top("Heute faellig"))
+    }
+
+    @Test
+    fun aRowShowsTheFirstLineOfTheNote() {
+        change(add("Brief")) { it.copy(note = "Umschlag\nMarke") }
+        show()
+        waitFor("Brief")
+
+        compose.onNode(hasText("Brief") and hasText("Umschlag")).assertExists()
+        compose.onNodeWithText("Marke", substring = true).assertDoesNotExist()
+    }
+
     @Test
     fun aRecurringTaskSaysThatItRepeats() {
         addTrash()

@@ -4,6 +4,7 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.cleanNote
 import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.firstMatchingDate
 import eu.cleartasks.app.core.phrases.DatePhrase
@@ -28,6 +29,8 @@ data class EditDraft(
     val remind: Boolean = true,
     /** The date came with the Today tab, not from the user. */
     val datePreset: Boolean = false,
+    val important: Boolean = false,
+    val note: String = "",
 ) {
     val canSave: Boolean get() = cleanTitle(title).isNotEmpty()
 
@@ -84,8 +87,12 @@ data class EditDraft(
         return copy(recurrence = rule.copy(monthDay = old.monthDay, month = old.month))
     }
 
-    private fun asStored() =
-        copy(title = cleanTitle(title), remind = date != null && remind, datePreset = false)
+    private fun asStored() = copy(
+        title = cleanTitle(title),
+        remind = date != null && remind,
+        datePreset = false,
+        note = cleanNote(note),
+    )
 
     /**
      * [stored], the task as it is now, with what this draft says. [original] is the draft the sheet
@@ -110,6 +117,8 @@ data class EditDraft(
             due = date?.let { Due(it, time) },
             recurrence = rule,
             remind = date != null && remind,
+            important = important,
+            note = cleanNote(note),
         )
     }
 }
@@ -123,6 +132,8 @@ fun Task.toDraft() = EditDraft(
     time = due?.time,
     recurrence = recurrence,
     remind = due == null || remind,
+    important = important,
+    note = note,
 )
 
 /** What the time picker starts with for a task that has no time yet, seen at [now]. */

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Task
@@ -63,26 +64,46 @@ fun TaskRow(
     ) {
         Row {
             CheckCircle(task.title, done, onToggle)
-            Column(
+            Row(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 56.dp)
-                    // A done task cannot be edited; its two lines are still read as one.
+                    // A done task cannot be edited; its lines are still read as one.
                     .then(
                         if (done) Modifier.semantics(mergeDescendants = true) {}
                         else Modifier.clickable(role = Role.Button, onClick = onOpen),
                     )
                     .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
-                verticalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = task.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (done) clearColors.body else clearColors.heading,
-                    textDecoration = if (done) TextDecoration.LineThrough else null,
-                )
-                if (due != null || listName != null) {
-                    DueLine(due, overdue, listName, task.recurrence != null)
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = task.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (done) clearColors.body else clearColors.heading,
+                        textDecoration = if (done) TextDecoration.LineThrough else null,
+                    )
+                    task.note.lineSequence().firstOrNull { it.isNotBlank() }?.let { line ->
+                        Text(
+                            text = line.trim(),
+                            modifier = Modifier.padding(top = 2.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = clearColors.body,
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1,
+                        )
+                    }
+                    if (due != null || listName != null) {
+                        DueLine(due, overdue, listName, task.recurrence != null)
+                    }
+                }
+                if (task.important) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_star),
+                        contentDescription = stringResource(R.string.important),
+                        modifier = Modifier.padding(start = 8.dp).size(20.dp),
+                        tint = clearColors.mark,
+                    )
                 }
             }
         }

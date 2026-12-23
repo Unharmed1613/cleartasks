@@ -187,13 +187,19 @@ class SavedStateTest {
         assertEquals(emptyMap<String, String>(), unstable)
     }
 
-    /** Version 1.0 saved neither what the user took back nor where the date came from. */
+    /** Version 1.0 saved less. */
     @Test
     fun aSheetSavedByVersion1IsRead() {
-        val editor = Editor(EditDraft(title = "Entwurf", listId = 1, datePreset = true), ignored = setOf("morgen"))
+        val editor = Editor(
+            EditDraft(title = "Entwurf", listId = 1, datePreset = true, important = true, note = "a\nb"),
+            ignored = setOf("morgen"),
+        )
         val old = editor.toBundle()
         old.remove("ignored")
-        for (key in listOf("draft", "original")) old.getBundle(key)!!.remove("datePreset")
+        old.remove("noteOpen")
+        for (key in listOf("draft", "original")) {
+            for (added in listOf("datePreset", "important", "note")) old.getBundle(key)!!.remove(added)
+        }
 
         assertEquals(Editor(EditDraft(title = "Entwurf", listId = 1)), old.toEditor())
         assertEquals(editor, editor.toBundle().toEditor())

@@ -38,5 +38,11 @@ fun cleanTitle(raw: String): String = raw.lines().joinToString(" ").trim()
 
 const val MAX_NOTE_LENGTH = 10_000
 
+/** As much of [raw] as a note can hold; a character of two halves is not cut in the middle. */
+fun limitNote(raw: String): String {
+    val cut = raw.take(MAX_NOTE_LENGTH)
+    return if (cut.length < raw.length && cut.last().isHighSurrogate()) cut.dropLast(1) else cut
+}
+
 /** A note as it is stored: without outer space, its line breaks kept. */
 fun cleanNote(raw: String): String = raw.trim()

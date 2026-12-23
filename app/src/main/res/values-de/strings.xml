@@ -50,6 +50,8 @@
     <string name="pick_date">Datum</string>
     <string name="pick_time">Uhrzeit</string>
     <string name="repeat">Wiederholen</string>
+    <string name="important">Wichtig</string>
+    <string name="note">Notiz</string>
     <string name="remind">Erinnern</string>
     <string name="list_choice">Liste: %1$s</string>
     <string name="save">Speichern</string>

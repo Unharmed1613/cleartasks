@@ -6,10 +6,13 @@ import android.os.Parcel
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
@@ -483,6 +486,61 @@ class EditSheetTest {
         add()
         titleField().performTextInput("Brief Mittwoch")
         assertEquals(LocalDate.parse("2026-12-30"), model.result!!.date)
+    }
+
+    private fun noteField() = compose.onNode(hasSetTextAction() and hasText(text(R.string.note)))
+
+    private fun titleBesideNote() = compose.onNode(hasSetTextAction() and hasText(text(R.string.title_hint)))
+
+    /** Its chip, not the label of the field. */
+    private fun noteChip() = compose.onNode(isSelectable() and hasText(text(R.string.note)))
+
+    @Test
+    fun theStarAndANoteOfTwoLinesAreThereAgain() {
+        add()
+        titleField().performTextInput("Brief")
+        click(R.string.important)
+        noteField().assertDoesNotExist()
+        noteChip().performScrollTo().performClick()
+        noteField().assertIsFocused().performTextInput("Umschlag\nMarke")
+        // With text in it, the field stays.
+        noteChip().performScrollTo().performClick()
+        noteField().assertExists()
+        click(R.string.save)
+
+        val task = oneTask()
+        assertEquals(true, task.important)
+        assertEquals("Umschlag\nMarke", task.note)
+
+        open(task.id)
+        noteField().assertIsNotFocused().assert(hasText("Umschlag\nMarke"))
+        compose.onNode(isSelectable() and hasText(text(R.string.important))).assertIsSelected()
+    }
+
+    @Test
+    fun aNoteThatIsTooLongIsCut() {
+        add()
+        titleField().performTextInput("Brief")
+        noteChip().performScrollTo().performClick()
+        noteField().performTextReplacement("x".repeat(12_000))
+        click(R.string.save)
+
+        assertEquals(10_000, oneTask().note.length)
+    }
+
+    @Test
+    fun afterEnterTheNextTaskStartsWithoutStarAndNote() {
+        add()
+        titleField().performTextInput("Brief")
+        click(R.string.important)
+        noteChip().performScrollTo().performClick()
+        noteField().performTextInput("Marke")
+
+        titleBesideNote().performScrollTo().performImeAction()
+
+        assertEquals("Marke", oneTask().note)
+        noteField().assertDoesNotExist()
+        assertEquals(false, model.editor!!.draft.important)
     }
 
     @Test

@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.core.cleanNote
 import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.phrases.DatePhrase
 import eu.cleartasks.app.core.phrases.findDatePhrase
@@ -37,7 +38,7 @@ private const val REMINDER_KEY = "reminderSaved"
  * The open sheet. [original] is what it opened with, [fromToday] whether it was opened from the
  * Today tab, and [next] the task to open once the user has agreed to discard the changes.
  * [ignored] holds date texts that stay in the title: those the user took back, and those that were
- * in a stored title already.
+ * in a stored title already. [noteOpen] says whether the field for the note is there.
  */
 data class Editor(
     val draft: EditDraft,
@@ -47,6 +48,7 @@ data class Editor(
     val askingDelete: Boolean = false,
     val next: Long? = null,
     val ignored: Set<String> = emptySet(),
+    val noteOpen: Boolean = draft.note.isNotEmpty(),
 ) {
     val isNew: Boolean get() = draft.taskId == 0L
     val changed: Boolean get() = draft.differsFrom(original)
@@ -145,6 +147,11 @@ class EditViewModel(
 
     fun change(change: (EditDraft) -> EditDraft) {
         editor = editor?.let { it.copy(draft = change(it.draft)) }
+    }
+
+    /** Shows the field for the note, or takes it away again as long as nothing is in it. */
+    fun toggleNote() {
+        editor = editor?.let { it.copy(noteOpen = !it.noteOpen || cleanNote(it.draft.note).isNotEmpty()) }
     }
 
     /**

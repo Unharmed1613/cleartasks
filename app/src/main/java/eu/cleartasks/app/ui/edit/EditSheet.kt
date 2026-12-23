@@ -89,6 +89,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.core.limitNote
 import eu.cleartasks.app.ui.DueWords
 import eu.cleartasks.app.ui.chevronRotation
 import eu.cleartasks.app.ui.deviceDuePatterns
@@ -215,6 +216,7 @@ private fun SheetContent(
         TitleField(viewModel, editor)
         PhraseChip(viewModel, draft)
         DueChips(viewModel, draft, onPick)
+        ImportantAndNote(viewModel, editor)
         if (draft.date != null) {
             RemindSwitch(draft.remind) { on -> viewModel.change { it.copy(remind = on) } }
         }
@@ -348,8 +350,46 @@ private fun DueChips(viewModel: EditViewModel, draft: EditDraft, onPick: (Picker
 }
 
 @Composable
-private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(selected = selected, onClick = onClick, label = { Text(text) })
+private fun ImportantAndNote(viewModel: EditViewModel, editor: Editor) {
+    val draft = editor.draft
+    // Only after a tap: a stored note opens without the keyboard.
+    var focusNote by remember { mutableStateOf(false) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Choice(
+            text = stringResource(R.string.important),
+            selected = draft.important,
+            icon = if (draft.important) R.drawable.ic_star else R.drawable.ic_star_outline,
+        ) { viewModel.change { it.copy(important = !it.important) } }
+        Choice(stringResource(R.string.note), editor.noteOpen) {
+            viewModel.toggleNote()
+            focusNote = viewModel.editor?.noteOpen == true
+        }
+    }
+    if (!editor.noteOpen) return
+
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(focusNote) {
+        if (focusNote) focus.requestFocus()
+        focusNote = false
+    }
+    OutlinedTextField(
+        value = draft.note,
+        onValueChange = { typed -> viewModel.change { it.copy(note = limitNote(typed)) } },
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        label = { Text(stringResource(R.string.note)) },
+        maxLines = 6,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+    )
+}
+
+@Composable
+private fun Choice(text: String, selected: Boolean, icon: Int? = null, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(text) },
+        leadingIcon = icon?.let { { Icon(painterResource(it), null, Modifier.size(18.dp)) } },
+    )
 }
 
 @Composable

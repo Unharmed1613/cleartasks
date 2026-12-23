@@ -71,6 +71,25 @@ class EditDraftTest {
     }
 
     @Test
+    fun theStarAndTheNoteAreStored() {
+        val stored = monthly31()
+        val original = stored.toDraft()
+
+        val task = original.copy(important = true, note = " a\nb \n").applyTo(stored, original)
+
+        assertTrue(task.important)
+        assertEquals("a\nb", task.note)
+        assertEquals(true to "a\nb", task.toDraft().let { it.important to it.note })
+    }
+
+    @Test
+    fun aNoteOfSpaceIsNoChange() {
+        assertFalse(empty.copy(note = " \n ").differsFrom(empty))
+        assertTrue(empty.copy(note = "a").differsFrom(empty))
+        assertTrue(empty.copy(important = true).differsFrom(empty))
+    }
+
+    @Test
     fun onlyTheTodayTabPresetsADateAndAnyChoiceEndsThat() {
         val preset = newDraft(HomeTab.Today, lastListId = 1, today)
 
