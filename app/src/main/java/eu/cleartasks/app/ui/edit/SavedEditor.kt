@@ -15,7 +15,7 @@ import java.time.LocalTime
 fun Editor.toBundle() = Bundle().also {
     it.putBundle("draft", draft.toBundle())
     it.putBundle("original", original.toBundle())
-    it.putBoolean("fromToday", fromToday)
+    presetDays?.let { days -> it.putInt("presetDays", days) }
     it.putBoolean("askingDiscard", askingDiscard)
     next?.let { id -> it.putLong("next", id) }
     it.putStringArrayList("ignored", ArrayList(ignored))
@@ -27,7 +27,12 @@ fun Bundle.toEditor(): Editor? = runCatching {
     Editor(
         draft = getBundle("draft")!!.toDraft(),
         original = getBundle("original")!!.toDraft(),
-        fromToday = getBoolean("fromToday"),
+        presetDays = when {
+            containsKey("presetDays") -> getInt("presetDays")
+            // Up to version 1.1 there was only the Today tab to come from.
+            getBoolean("fromToday") -> 0
+            else -> null
+        },
         askingDiscard = getBoolean("askingDiscard"),
         next = if (containsKey("next")) getLong("next") else null,
         // Version 1.0 saved none of what follows, nor the last three of a draft.

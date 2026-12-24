@@ -33,12 +33,21 @@ fun dueText(
 ): String {
     fun format(pattern: String) = DateTimeFormatter.ofPattern(pattern, locale)
 
-    val date = when {
-        due.date == today -> words.today
-        due.date == today.plusDays(1) -> words.tomorrow
-        due.date.year == today.year -> format(patterns.withoutYear).format(due.date)
-        else -> format(patterns.withYear).format(due.date)
+    val date = when (due.date) {
+        today -> words.today
+        today.plusDays(1) -> words.tomorrow
+        else -> dateText(due.date, today, locale, patterns)
     }
     val time = due.time ?: return date
     return "$date, ${format(patterns.time).format(time)}"
 }
+
+/** A day as the heading of its tasks; tomorrow is a word and a date. */
+fun dayText(date: LocalDate, today: LocalDate, locale: Locale, patterns: DuePatterns, words: DueWords): String {
+    val written = dateText(date, today, locale, patterns)
+    return if (date == today.plusDays(1)) "${words.tomorrow}, $written" else written
+}
+
+private fun dateText(date: LocalDate, today: LocalDate, locale: Locale, patterns: DuePatterns): String =
+    DateTimeFormatter.ofPattern(if (date.year == today.year) patterns.withoutYear else patterns.withYear, locale)
+        .format(date)

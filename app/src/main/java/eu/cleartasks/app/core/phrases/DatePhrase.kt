@@ -27,7 +27,8 @@ data class DatePhrase(
 /**
  * The date phrase in [title], if there is one and something is left without it. [language] is an
  * ISO 639 code; English always counts too. [chosen] is a date the user has set. [ignored] holds
- * texts from [phraseTexts] or [texts] that are to stay in the title.
+ * texts from [phraseTexts] or [texts] that are to stay in the title. [earliest] stands in for today
+ * when nothing names a day.
  */
 fun findDatePhrase(
     title: String,
@@ -35,6 +36,7 @@ fun findDatePhrase(
     now: LocalDateTime,
     chosen: LocalDate? = null,
     ignored: Set<String> = emptySet(),
+    earliest: LocalDate = now.toLocalDate(),
 ): DatePhrase? {
     val found = matches(title, language, now.toLocalDate()).filterNot { it.text(title) in ignored }
     // Of each kind the last mention counts; the others stay in the title.
@@ -45,7 +47,7 @@ fun findDatePhrase(
     val day = meanings.firstNotNullOfOrNull { it as? Meaning.Day }?.date
     val time = meanings.firstNotNullOfOrNull { it as? Meaning.Time }?.time
     val repeat = meanings.firstNotNullOfOrNull { it as? Meaning.Repeat }?.repeat
-    val date = day ?: chosen ?: firstDate(repeat?.weekdays.orEmpty(), time, now)
+    val date = day ?: chosen ?: firstDate(repeat?.weekdays.orEmpty(), time, now, earliest)
     val phrase = DatePhrase(
         parts = last.map { it.range },
         date = date,
@@ -59,10 +61,14 @@ fun findDatePhrase(
     return phrase.takeIf { SOMETHING.containsMatchIn(it.titleWithout(title)) }
 }
 
-/** The first day that is one of [weekdays], if there are any, and on which [time] is still to come. */
-private fun firstDate(weekdays: Set<DayOfWeek>, time: LocalTime?, now: LocalDateTime): LocalDate {
-    val today = now.toLocalDate()
-    val from = if (time != null && today.atTime(time) <= now) today.plusDays(1) else today
+/**
+ * The first day from [earliest] on that is one of [weekdays], if there are any, and on which [time]
+ * is still to come.
+ */
+private fun firstDate(
+    weekdays: Set<DayOfWeek>, time: LocalTime?, now: LocalDateTime, earliest: LocalDate,
+): LocalDate {
+    val from = if (time != null && earliest.atTime(time) <= now) earliest.plusDays(1) else earliest
     return if (weekdays.isEmpty()) from else firstMatchingDate(weekdays, from)
 }
 

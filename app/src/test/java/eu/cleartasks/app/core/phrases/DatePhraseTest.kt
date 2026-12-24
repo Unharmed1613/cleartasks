@@ -3,6 +3,7 @@ package eu.cleartasks.app.core.phrases
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -109,5 +110,23 @@ class DatePhraseTest {
     fun `two spaces and other spaces do not matter`() {
         assertEquals(LocalTime.of(18, 0), find("Müll morgen 18\u00a0Uhr")?.time)
         assertEquals(date("2026-12-26"), find("Müll in  3  Tagen")?.date)
+    }
+
+    @Test
+    fun `without a named day nothing begins before the earliest`() {
+        fun found(text: String): Pair<String, String?> {
+            val phrase = findDatePhrase("Müll $text", "de", now, earliest = date("2026-12-24"))!!
+            return phrase.date.toString() to phrase.time?.toString()
+        }
+        assertEquals("2026-12-24" to "18:00", found("18 Uhr"))
+        assertEquals("2026-12-24" to "08:00", found("8 Uhr"))
+        assertEquals("2026-12-24" to null, found("täglich"))
+        assertEquals("2026-12-24" to null, found("wöchentlich"))
+        assertEquals("2026-12-30" to null, found("jeden Mittwoch"))
+        assertEquals("2026-12-28" to null, found("jeden Montag"))
+        assertEquals("2026-12-23" to null, found("heute"))
+        assertEquals("2026-12-25" to null, found("Freitag"))
+        val weekly = findDatePhrase("Müll wöchentlich", "de", now, earliest = date("2026-12-24"))!!
+        assertEquals(setOf(DayOfWeek.THURSDAY), weekly.repeat!!.weekdays)
     }
 }

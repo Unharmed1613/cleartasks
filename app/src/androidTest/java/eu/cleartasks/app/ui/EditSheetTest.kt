@@ -52,6 +52,7 @@ import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.reminders.EXTRA_TASK_ID
+import eu.cleartasks.app.ui.edit.EditDraft
 import eu.cleartasks.app.ui.edit.EditSheet
 import eu.cleartasks.app.ui.edit.EditViewModel
 import eu.cleartasks.app.ui.home.HomeTab
@@ -197,6 +198,22 @@ class EditSheetTest {
         Thread.sleep(500)
 
         assertEquals(1, tasks().size)
+    }
+
+    @Test
+    fun fromUpcomingATimeMeansTomorrowAndTheNextTaskIsDueTomorrowAgain() {
+        now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T10:00"), ZoneId.of("Europe/Berlin"))
+        add(HomeTab.Upcoming)
+        compose.onNode(isSelectable() and hasText(text(R.string.tomorrow))).assertIsSelected()
+
+        titleField().performTextInput("Zahnarzt 15 Uhr")
+        titleField().performImeAction()
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        assertEquals("Zahnarzt", tasks().single().title)
+        assertEquals(Due(today.plusDays(1), LocalTime.of(15, 0)), tasks().single().due)
+        compose.onNode(isSelectable() and hasText(text(R.string.tomorrow))).assertIsSelected()
+        assertEquals(EditDraft(listId = list, date = today.plusDays(1), datePreset = true), model.editor!!.draft)
     }
 
     @Test

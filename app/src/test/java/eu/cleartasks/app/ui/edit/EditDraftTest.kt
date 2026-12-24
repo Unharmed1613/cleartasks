@@ -298,4 +298,12 @@ class EditDraftTest {
             TimeZone.setDefault(before)
         }
     }
+
+    @Test
+    fun aDraftFromUpcomingGoesToTheLastListAndIsDueTomorrow() {
+        assertEquals(
+            EditDraft(listId = 3, date = today.plusDays(1), datePreset = true),
+            newDraft(HomeTab.Upcoming, 3, today),
+        )
+    }
 }

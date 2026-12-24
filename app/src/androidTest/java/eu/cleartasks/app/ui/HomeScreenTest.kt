@@ -84,7 +84,7 @@ class HomeScreenTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val scope = CoroutineScope(Dispatchers.IO + Job())
     private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
-    private val now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T12:00"), ZoneId.of("Europe/Berlin"))
+    private var now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T12:00"), ZoneId.of("Europe/Berlin"))
 
     /** Stands still unless a test moves it, so "within 600 ms" does not depend on the machine. */
     private var elapsed = 10_000L
@@ -755,5 +755,55 @@ class HomeScreenTest {
             repository.checkOff(id, repository.task(id)!!.due)
         }
     }
-}
 
+    private fun upcomingTab() =
+        compose.onNode(isSelectable() and hasText(context.getString(R.string.tab_upcoming)))
+
+    @Test
+    fun upcomingChecksOffAndDeletesWithAWayBack() {
+        val milk = add("Milch", "2026-12-23")
+        val report = add("Bericht", "2026-12-24")
+        add("Heutiges", "2026-12-22")
+        val undo = context.getString(R.string.undo)
+        show()
+        waitFor("Milch")
+        upcomingTab().performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("Heutiges")).fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithText(context.getString(R.string.tomorrow) + ",", substring = true).assertExists()
+
+        circle("Milch").performClick()
+        waitForTask(milk) { it?.completedAt != null }
+        waitFor(undo)
+        compose.onNodeWithText(undo).performClick()
+        waitForTask(milk) { it?.completedAt == null }
+
+        waitFor("Bericht")
+        row("Bericht").performTouchInput { swipeLeft() }
+        waitForTask(report) { it == null }
+        waitFor(undo)
+        compose.onNodeWithText(undo).performClick()
+        waitForTask(report) { it != null }
+        waitFor("Bericht")
+    }
+
+    @Test
+    fun atMidnightTomorrowBecomesToday() {
+        now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T23:59:57"), ZoneId.of("Europe/Berlin"))
+        add("Milch", "2026-12-23")
+        show()
+        waitFor("Milch")
+        upcomingTab().performClick()
+        waitFor(context.getString(R.string.tomorrow))
+
+        now = now.plusSeconds(3)
+        // The screen waits by the clock of the test.
+        compose.mainClock.advanceTimeBy(60_000)
+
+        waitFor(context.getString(R.string.empty_upcoming))
+        compose.onNodeWithText("Milch").assertDoesNotExist()
+        todayTab().performClick()
+        waitFor("Milch")
+    }
+}

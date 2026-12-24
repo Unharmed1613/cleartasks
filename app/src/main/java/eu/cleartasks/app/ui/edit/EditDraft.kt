@@ -27,7 +27,7 @@ data class EditDraft(
     val time: LocalTime? = null,
     val recurrence: Recurrence? = null,
     val remind: Boolean = true,
-    /** The date came with the Today tab, not from the user. */
+    /** The date came with the Today or the Upcoming tab, not from the user. */
     val datePreset: Boolean = false,
     val important: Boolean = false,
     val note: String = "",
@@ -141,11 +141,20 @@ fun nextFullHour(now: LocalTime): LocalTime =
     // After 23:00 that would be the start of the same day, overdue at once.
     if (now.hour == 23) LocalTime.of(23, 59) else LocalTime.of(now.hour + 1, 0)
 
-/** The empty sheet for the open [tab]; from Today the task goes to the last list and is due today. */
-fun newDraft(tab: HomeTab, lastListId: Long, today: LocalDate): EditDraft = when (tab) {
-    HomeTab.Today -> EditDraft(listId = lastListId, date = today, datePreset = true)
-    is HomeTab.OfList -> EditDraft(listId = tab.listId)
-}
+/** How many days from today the sheet for a new task presets; null presets no date. */
+val HomeTab.presetDays: Int?
+    get() = when (this) {
+        HomeTab.Today -> 0
+        HomeTab.Upcoming -> 1
+        is HomeTab.OfList -> null
+    }
+
+/** The empty sheet for the open [tab]; from one that is no list the task goes to the last list. */
+fun newDraft(tab: HomeTab, lastListId: Long, today: LocalDate): EditDraft =
+    newDraft((tab as? HomeTab.OfList)?.listId ?: lastListId, tab.presetDays, today)
+
+fun newDraft(listId: Long, presetDays: Int?, today: LocalDate): EditDraft =
+    EditDraft(listId = listId, date = presetDays?.let { today.plusDays(it.toLong()) }, datePreset = presetDays != null)
 
 /** The date picker counts in the milliseconds of UTC midnight, whatever the device's time zone. */
 fun LocalDate.toPickerMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()

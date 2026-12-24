@@ -35,15 +35,15 @@ private const val KEY = "editor"
 private const val REMINDER_KEY = "reminderSaved"
 
 /**
- * The open sheet. [original] is what it opened with, [fromToday] whether it was opened from the
- * Today tab, and [next] the task to open once the user has agreed to discard the changes.
+ * The open sheet. [original] is what it opened with, [presetDays] how many days from today it presets
+ * for a new task, null for none, and [next] the task to open once the user has agreed to discard the changes.
  * [ignored] holds date texts that stay in the title: those the user took back, and those that were
  * in a stored title already. [noteOpen] says whether the field for the note is there.
  */
 data class Editor(
     val draft: EditDraft,
     val original: EditDraft = draft,
-    val fromToday: Boolean = false,
+    val presetDays: Int? = null,
     val askingDiscard: Boolean = false,
     val next: Long? = null,
     val ignored: Set<String> = emptySet(),
@@ -95,6 +95,8 @@ class EditViewModel(
                 now = now.toLocalDateTime(),
                 chosen = editor.draft.date.takeUnless { editor.draft.datePreset },
                 ignored = editor.ignored,
+                // A preset may be from before midnight.
+                earliest = maxOf(editor.draft.date?.takeIf { editor.draft.datePreset } ?: today(), today()),
             )
         }
     }
@@ -124,7 +126,7 @@ class EditViewModel(
             val lastListId = lists.firstOrNull { it.id == last }?.id ?: lists.firstOrNull()?.id
             if (editor != null || lastListId == null) return@launch
             now = clock()
-            editor = Editor(newDraft(tab, lastListId, today()), fromToday = tab == HomeTab.Today)
+            editor = Editor(newDraft(tab, lastListId, today()), presetDays = tab.presetDays)
         }
     }
 
@@ -174,9 +176,8 @@ class EditViewModel(
         val current = toStore() ?: return
         if (current.isNew) {
             now = clock()
-            val date = today().takeIf { current.fromToday }
-            val next = EditDraft(listId = current.draft.listId, date = date, datePreset = date != null)
-            editor = Editor(next, fromToday = current.fromToday)
+            val next = newDraft(current.draft.listId, current.presetDays, today())
+            editor = Editor(next, presetDays = current.presetDays)
         } else {
             editor = null
         }

@@ -225,4 +225,21 @@ class SavedStateTest {
             "androidx.activity.result.ActivityResult",
         )
     }
+
+    /** Up to version 1.1 a sheet only knew whether it came from Today. */
+    @Test
+    fun aSheetSavedFromTodayByVersion1Point1IsRead() {
+        val draft = EditDraft(title = "Entwurf", listId = 1, datePreset = true)
+        fun old(fromToday: Boolean) = Editor(draft).toBundle().apply {
+            remove("presetDays")
+            putBoolean("fromToday", fromToday)
+        }
+
+        assertEquals(Editor(draft, presetDays = 0), old(fromToday = true).toEditor())
+        assertEquals(Editor(draft), old(fromToday = false).toEditor())
+        for (days in listOf(null, 0, 1)) {
+            val editor = Editor(draft, presetDays = days)
+            assertEquals(editor, editor.toBundle().toEditor())
+        }
+    }
 }

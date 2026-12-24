@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -28,30 +29,49 @@ import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.isOverdue
+import eu.cleartasks.app.ui.DuePatterns
 import eu.cleartasks.app.ui.DueWords
+import eu.cleartasks.app.ui.dayText
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
 import eu.cleartasks.app.ui.theme.clearColors
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
-/** Writes due dates the way the rows show them, seen at [now]. */
+/** Writes due dates the way the rows show them, seen on the day [today]. */
+internal class DueWriter(
+    private val today: LocalDate,
+    private val locale: Locale,
+    private val patterns: DuePatterns,
+    private val words: DueWords,
+) {
+    fun due(due: Due): String = dueText(due, today, locale, patterns, words)
+
+    /** Null without a time. */
+    fun time(due: Due): String? = due.time?.let { DateTimeFormatter.ofPattern(patterns.time, locale).format(it) }
+
+    fun day(date: LocalDate): String = dayText(date, today, locale, patterns, words)
+}
+
 @Composable
-internal fun rememberDueWriter(now: LocalDateTime): (Due) -> String {
+internal fun rememberDueWriter(now: LocalDateTime): DueWriter {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val words = DueWords(stringResource(R.string.today), stringResource(R.string.tomorrow))
     // With the time as a key, a changed 12 or 24 hour setting is picked up on the next return.
     val patterns = remember(locale, now) { deviceDuePatterns(context, locale) }
-    return { due -> dueText(due, now.toLocalDate(), locale, patterns, words) }
+    return DueWriter(now.toLocalDate(), locale, patterns, words)
 }
 
 /** The snackbar after a check-off or after deleting. A newer one takes the place of the older. */
 @Composable
-internal fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, write: (Due) -> String) {
+internal fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, write: DueWriter) {
     val undoable by viewModel.undoable.collectAsStateWithLifecycle()
     val shown = undoable ?: return
     val message = when (shown) {
-        is CheckedOff -> shown.nextDue?.let { stringResource(R.string.next_time, write(it)) }
+        is CheckedOff -> shown.nextDue?.let { stringResource(R.string.next_time, write.due(it)) }
             ?: stringResource(R.string.checked_off)
         is Deleted -> stringResource(R.string.deleted)
     }
@@ -65,14 +85,16 @@ internal fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState,
 /** What every task row needs. */
 internal class Rows(
     val state: HomeState,
-    val write: (Due) -> String,
+    val write: DueWriter,
     val viewModel: HomeViewModel,
     val onOpenTask: (Long) -> Unit,
 )
 
+/** [due] writes the due date of a row; null leaves it out. */
 internal fun LazyListScope.taskItems(
     tasks: List<Task>,
     rows: Rows,
+    due: (Due) -> String? = rows.write::due,
     list: (Task) -> TaskList? = { null },
 ) {
     items(tasks, key = { it.id }) { task ->
@@ -94,7 +116,7 @@ internal fun LazyListScope.taskItems(
         ) {
             TaskRow(
                 task = task,
-                due = task.due?.let(rows.write),
+                due = task.due?.let(due),
                 overdue = !done && task.due?.isOverdue(rows.state.now) == true,
                 listName = list(task)?.name,
                 listColor = list(task)?.color,
@@ -107,14 +129,14 @@ internal fun LazyListScope.taskItems(
 }
 
 @Composable
-internal fun SectionTitle(title: Int) {
+internal fun SectionTitle(title: String, color: Color = clearColors.heading) {
     Text(
-        text = stringResource(title),
+        text = title,
         modifier = Modifier
             .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
             .semantics { heading() },
         style = MaterialTheme.typography.titleSmall,
-        color = if (title == R.string.overdue) clearColors.error else clearColors.heading,
+        color = color,
     )
 }
 

@@ -3,6 +3,7 @@ package eu.cleartasks.app.ui.home
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import eu.cleartasks.app.core.DaySection
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SortOrder
@@ -14,6 +15,7 @@ import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.doneNewestFirst
 import eu.cleartasks.app.core.sortedFor
 import eu.cleartasks.app.core.todaySections
+import eu.cleartasks.app.core.upcomingSections
 import eu.cleartasks.app.data.DeletedTask
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
@@ -38,18 +40,20 @@ import java.time.ZonedDateTime
 
 sealed interface HomeTab {
     data object Today : HomeTab
+    data object Upcoming : HomeTab
     data class OfList(val listId: Long) : HomeTab
 }
 
 /**
  * What the main screen shows. [tab] is null until the stored data has been read. A list tab has
- * [open] and [done] tasks, the Today tab has [sections].
+ * [open] and [done] tasks, the Today tab has [sections], the Upcoming tab [upcoming].
  */
 data class HomeState(
     val lists: List<TaskList> = emptyList(),
     val tab: HomeTab? = null,
     val open: List<Task> = emptyList(),
     val sections: TodaySections = TodaySections(emptyList(), emptyList()),
+    val upcoming: List<DaySection> = emptyList(),
     val done: List<Task> = emptyList(),
     val now: LocalDateTime = LocalDateTime.MIN,
     val swipeRight: SwipeAction = SwipeAction.NONE,
@@ -96,7 +100,7 @@ class HomeViewModel(
         combine(repository.lists.filter { it.isNotEmpty() }, selected, settings.lastListId, ::resolve)
             .flatMapLatest { (lists, tab) ->
                 val tasks = when (tab) {
-                    HomeTab.Today -> repository.openWithDue
+                    HomeTab.Today, HomeTab.Upcoming -> repository.openWithDue
                     is HomeTab.OfList -> repository.tasks(tab.listId)
                 }
                 tasks.map { Triple(lists, tab, it) }
@@ -211,7 +215,7 @@ class HomeViewModel(
     private fun resolve(lists: List<TaskList>, chosen: HomeTab?, lastListId: Long?): Pair<List<TaskList>, HomeTab> {
         fun exists(id: Long?) = lists.any { it.id == id }
         val tab = when {
-            chosen == HomeTab.Today -> chosen
+            chosen == HomeTab.Today || chosen == HomeTab.Upcoming -> chosen
             chosen is HomeTab.OfList && exists(chosen.listId) -> chosen
             else -> HomeTab.OfList(lastListId?.takeIf(::exists) ?: lists.first().id)
         }
@@ -221,6 +225,8 @@ class HomeViewModel(
     private fun stateOf(lists: List<TaskList>, tab: HomeTab, tasks: List<Task>, now: LocalDateTime) =
         when (tab) {
             HomeTab.Today -> HomeState(lists, tab, sections = todaySections(tasks, now), now = now)
+            HomeTab.Upcoming ->
+                HomeState(lists, tab, upcoming = upcomingSections(tasks, now.toLocalDate()), now = now)
             is HomeTab.OfList -> {
                 val (done, open) = tasks.partition { it.completedAt != null }
                 val order = lists.first { it.id == tab.listId }.sortOrder

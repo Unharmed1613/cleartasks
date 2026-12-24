@@ -12,6 +12,7 @@
     <!-- The list that exists from the first start on. -->
     <string name="first_list">Tasks</string>
     <string name="tab_today">Today</string>
+    <string name="tab_upcoming">Upcoming</string>
     <string name="add_task">New task</string>
     <string name="home_title">My tasks</string>
     <string name="today">Today</string>
@@ -29,6 +30,7 @@
     <string name="cancel">Cancel</string>
     <string name="empty_list">Tap + to add a task.</string>
     <string name="empty_today">Nothing is due today.</string>
+    <string name="empty_upcoming">Nothing is due in the next 7 days.</string>
     <string name="checked_off">Done</string>
     <!-- The new due date of a recurring task. -->
     <string name="next_time">Next time: %1$s</string>

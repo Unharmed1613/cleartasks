@@ -5,13 +5,13 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** Earliest first and a day before its times; tasks without a due date follow, newest first. */
-private val byDue: Comparator<Task> =
+internal val byDue: Comparator<Task> =
     compareBy<Task, LocalDate?>(nullsLast()) { it.due?.date }
         .thenBy(nullsFirst()) { it.due?.time }
         .thenByDescending { task -> task.createdAt.takeIf { task.due == null } }
         .thenBy { it.id }
 
-private val importantFirst: Comparator<Task> = compareByDescending { it.important }
+internal val importantFirst: Comparator<Task> = compareByDescending { it.important }
 
 /** Important tasks first; [order] holds among them and among the others. */
 fun List<Task>.sortedFor(order: SortOrder, collator: Collator): List<Task> = sortedWith(

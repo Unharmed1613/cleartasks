@@ -82,6 +82,7 @@ import eu.cleartasks.app.ui.theme.clearColors
 private val BUTTON_SPACE = 88.dp
 
 private const val TODAY_KEY = "today"
+private const val UPCOMING_KEY = "upcoming"
 
 @Composable
 fun HomeScreen(
@@ -129,7 +130,11 @@ fun HomeScreen(
         // Empty until the data is there, so that no hint flashes up at the start.
         val tab = state.tab ?: return@Scaffold
         // A saved state can only be kept under a key that fits in a Bundle.
-        val key = (tab as? HomeTab.OfList)?.listId ?: TODAY_KEY
+        val key: Any = when (tab) {
+            HomeTab.Today -> TODAY_KEY
+            HomeTab.Upcoming -> UPCOMING_KEY
+            is HomeTab.OfList -> tab.listId
+        }
         tabStates.SaveableStateProvider(key) {
             key(key) {
                 val listState = rememberLazyListState()
@@ -150,10 +155,12 @@ fun HomeScreen(
                     ),
                 ) {
                     val rows = Rows(current, write, viewModel, onOpenTask)
-                    if (tab == HomeTab.Today) {
-                        todayItems(rows)
-                    } else {
-                        listItems(rows, unfolded, onUnfold = { unfolded = it }, onClearDone = { clearing = (tab as? HomeTab.OfList)?.listId })
+                    when (tab) {
+                        HomeTab.Today -> todayItems(rows)
+                        HomeTab.Upcoming -> upcomingItems(rows)
+                        is HomeTab.OfList -> listItems(
+                            rows, unfolded, onUnfold = { unfolded = it }, onClearDone = { clearing = tab.listId },
+                        )
                     }
                 }
             }
@@ -249,7 +256,8 @@ private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeVi
  */
 @Composable
 private fun KeepPosition(listState: LazyListState, state: HomeState) {
-    val order = listOf(state.open, state.sections.overdue, state.sections.today, state.done)
+    val order = (listOf(state.open, state.sections.overdue, state.sections.today, state.done) +
+        state.upcoming.map { it.tasks })
         .map { tasks -> tasks.map { it.id } }
     val sortOrder = state.lists.firstOrNull { state.tab == HomeTab.OfList(it.id) }?.sortOrder
     // Not state: it only tells the next change what was there before.
@@ -306,9 +314,10 @@ private fun Header(
             }
         }
         val tab = state.tab ?: return@Column
-        val tabs = listOf<HomeTab>(HomeTab.Today) + state.lists.map { HomeTab.OfList(it.id) }
-        val names = listOf(stringResource(R.string.tab_today)) + state.lists.map { it.name }
-        val colors = listOf(null) + state.lists.map { it.color }
+        val tabs = listOf(HomeTab.Today, HomeTab.Upcoming) + state.lists.map { HomeTab.OfList(it.id) }
+        val names = listOf(stringResource(R.string.tab_today), stringResource(R.string.tab_upcoming)) +
+            state.lists.map { it.name }
+        val colors = listOf(null, null) + state.lists.map { it.color }
         val selected = tabs.indexOf(tab).coerceAtLeast(0)
         PrimaryScrollableTabRow(
             selectedTabIndex = selected,
@@ -360,9 +369,27 @@ private fun LazyListScope.todayItems(rows: Rows) {
     listOf(R.string.overdue to overdue, R.string.today to today)
         .filter { (_, tasks) -> tasks.isNotEmpty() }
         .forEach { (title, tasks) ->
-            item(key = "section $title") { SectionTitle(title) }
+            item(key = "section $title") {
+                SectionTitle(
+                    title = stringResource(title),
+                    color = if (title == R.string.overdue) clearColors.error else clearColors.heading,
+                )
+            }
             taskItems(tasks, rows) { lists[it.listId] }
         }
+}
+
+private fun LazyListScope.upcomingItems(rows: Rows) {
+    if (rows.state.upcoming.isEmpty()) {
+        item(key = "empty") { Hint(R.string.empty_upcoming) }
+        return
+    }
+    val lists = rows.state.lists.associateBy { it.id }
+    rows.state.upcoming.forEach { (date, tasks) ->
+        item(key = "day $date") { SectionTitle(rows.write.day(date)) }
+        // The heading says the day already.
+        taskItems(tasks, rows, due = rows.write::time) { lists[it.listId] }
+    }
 }
 
 private fun LazyListScope.listItems(

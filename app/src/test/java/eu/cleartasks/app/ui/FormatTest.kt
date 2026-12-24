@@ -40,4 +40,16 @@ class FormatTest {
         "Morgen",
         dueText(Due(LocalDate.of(2027, 1, 1)), LocalDate.of(2026, 12, 31), Locale.GERMANY, patterns, words),
     )
+
+    @Test
+    fun aDayOfUpcomingNamesTomorrowAndAnotherYear() {
+        val patterns = DuePatterns("EEE dd.MM.", "EEE dd.MM.y", "HH:mm")
+        fun day(date: String, today: String) =
+            dayText(LocalDate.parse(date), LocalDate.parse(today), Locale.ENGLISH, patterns, DueWords("Today", "Tomorrow"))
+
+        assertEquals("Tomorrow, Thu 24.12.", day("2026-12-24", "2026-12-23"))
+        assertEquals("Fri 25.12.", day("2026-12-25", "2026-12-23"))
+        assertEquals("Tomorrow, Fri 01.01.2027", day("2027-01-01", "2026-12-31"))
+        assertEquals("Sat 02.01.2027", day("2027-01-02", "2026-12-31"))
+    }
 }
