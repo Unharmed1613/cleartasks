@@ -10,6 +10,12 @@ import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.core.ics.IcsFile
+import eu.cleartasks.app.core.ics.IcsList
+import eu.cleartasks.app.core.ics.IcsResult
+import eu.cleartasks.app.core.ics.IcsTask
+import eu.cleartasks.app.core.ics.readIcs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,6 +40,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
@@ -743,5 +750,163 @@ class TaskRepositoryTest {
         assertEquals(1, changesBy { repository.setListColor(list, null) })
         assertEquals(0, changesBy { repository.setListColor(list, null) })
         assertNull(allLists().single().color)
+    }
+
+    private fun icsTask(
+        uid: String,
+        due: Due? = null,
+        title: String = "Aus der Datei",
+        modifiedAt: ZonedDateTime = now,
+        completedAt: ZonedDateTime? = null,
+        listUid: String? = null,
+    ) = IcsTask(
+        uid, listUid, title, "", due, null, due != null, false, completedAt?.toInstant(), now.toInstant(),
+        modifiedAt.toInstant(),
+    )
+
+    private fun icsFile(vararg tasks: IcsTask, lists: List<IcsList> = emptyList()) =
+        IcsFile("Tasks", lists, tasks.toList(), emptyMap())
+
+    private suspend fun all() = repository.allTasks.first()
+
+    @Test
+    fun everythingMovesToAnotherPhone() = runBlocking {
+        val first = repository.addList("Aufgaben")
+        val work = repository.addList("Arbeit")
+        repository.addList("Leer")
+        repository.setListColor(first, ListColor.GREEN)
+        repository.setSortOrder(work, SortOrder.TITLE)
+        repository.save(draft(first, "Brief").copy(note = "a\nb", important = true))
+        repository.save(draft(first, "Müll", due("2026-12-29"), weekly))
+        val report = repository.save(draft(work, "Bericht", due("2026-12-23", "18:00")))
+        repository.checkOff(repository.save(draft(work, "Alt")), null)
+        repository.snooze(report, due("2026-12-23", "18:00"), now.plusHours(1).toInstant())
+        val lists = allLists()
+        val tasks = all()
+
+        val exported = repository.exportIcs()
+        assertEquals(4, exported.count)
+        db.clearAllTables()
+        repository.ensureFirstList("Aufgaben")
+        val file = (readIcs(exported.text, now.zone, now.toInstant()) as IcsResult.Ok).file
+        val done = repository.importFile(file, "Datei")
+
+        assertTrue(done.remindersAhead)
+        fun TaskList.plain() = listOf(uid, name, color, sortOrder)
+        assertEquals(lists.map { it.plain() }, allLists().map { it.plain() })
+        fun Task.plain(lists: List<TaskList>) = copy(
+            id = 0, listId = 0, snoozedUntil = null, reminded = false,
+            // Without a date there is nothing to remind of, which the file cannot say.
+            remind = remind && due != null,
+            createdAt = createdAt.truncatedTo(ChronoUnit.SECONDS), modifiedAt = modifiedAt.truncatedTo(ChronoUnit.SECONDS),
+        ) to lists.single { it.id == listId }.uid
+        assertEquals(tasks.map { it.plain(lists) }, all().map { it.plain(allLists()) })
+
+        assertTrue(repository.previewImport(file, "Datei").changesNothing)
+    }
+
+    @Test
+    fun importedRemindersThatHavePassedStaySilent() = runBlocking {
+        repository.addList("Tasks")
+
+        val past = repository.importFile(icsFile(icsTask("gestern", due("2026-12-21"))), "x")
+        assertFalse(past.remindersAhead)
+        val ahead = repository.importFile(icsFile(icsTask("morgen", due("2026-12-23"))), "x")
+        assertTrue(ahead.remindersAhead)
+
+        assertEquals(mapOf("gestern" to true, "morgen" to false), all().associate { it.uid to it.reminded })
+        assertTrue(all().none { it.shown })
+    }
+
+    @Test
+    fun aDoneTaskThatTheImportOpensDoesNotRemindOfThePast() = runBlocking {
+        val list = repository.addList("Tasks")
+        now = at("2026-12-20T12:00")
+        val id = repository.save(draft(list, due = due("2026-12-21")))
+        repository.checkOff(id, due("2026-12-21"))
+        now = at("2026-12-22T12:00")
+
+        repository.importFile(icsFile(icsTask(stored(id).uid, due("2026-12-21"))), "x")
+
+        assertNull(stored(id).completedAt)
+        assertTrue(stored(id).reminded)
+    }
+
+    @Test
+    fun anUpdatedTaskKeepsItsReminderOnlyWithItsDueDate() = runBlocking {
+        val list = repository.addList("Tasks")
+        val date = due("2026-12-22", "11:00")
+        val later = due("2026-12-24")
+        now = at("2026-12-22T10:00")
+        val same = repository.save(draft(list, "Gleich", date))
+        val moved = repository.save(draft(list, "Verschoben", date))
+        now = at("2026-12-22T11:00")
+        repository.markReminded(all())
+        val until = at("2026-12-22T15:00").toInstant()
+        for (id in listOf(same, moved)) repository.snooze(id, date, until)
+        now = at("2026-12-22T12:00")
+        val changed = at("2026-12-22T11:30")
+
+        repository.importFile(
+            icsFile(
+                icsTask(stored(same).uid, date, modifiedAt = changed),
+                icsTask(stored(moved).uid, later, modifiedAt = changed),
+            ),
+            "x",
+        )
+
+        val kept = stored(same)
+        assertEquals("Aus der Datei", kept.title)
+        assertEquals(listOf(false, true, until), listOf(kept.reminded, kept.shown, kept.snoozedUntil))
+        val fresh = stored(moved)
+        assertEquals(listOf(false, false, null), listOf(fresh.reminded, fresh.shown, fresh.snoozedUntil))
+        assertEquals(changed.toInstant(), kept.modifiedAt)
+    }
+
+    @Test
+    fun aTaskChangedSinceThePreviewStays() = runBlocking {
+        val list = repository.addList("Tasks")
+        val id = repository.save(draft(list, "Alt"))
+        now = at("2026-12-22T12:10")
+        val file = icsFile(icsTask(stored(id).uid, modifiedAt = at("2026-12-22T12:05")))
+        assertEquals(1, repository.previewImport(file, "x").updates.size)
+        assertEquals("Alt", stored(id).title)
+
+        repository.save(stored(id).copy(title = "Inzwischen geändert"))
+        val done = repository.importFile(file, "x")
+
+        assertEquals(1, done.plan.unchanged)
+        assertEquals("Inzwischen geändert", stored(id).title)
+    }
+
+    @Test
+    fun anImportThatFailsLeavesEverythingAsItWas() = runBlocking {
+        val list = repository.addList("Tasks")
+        val id = repository.save(draft(list, "Alt"))
+        val lists = allLists()
+        val tasks = all()
+        db.openHelper.writableDatabase.execSQL(
+            "CREATE TRIGGER fail BEFORE INSERT ON tasks WHEN NEW.title = 'Bumm' BEGIN SELECT RAISE(ABORT, 'no'); END",
+        )
+        val file = icsFile(
+            icsTask(stored(id).uid, modifiedAt = now.plusMinutes(5)),
+            icsTask("a", listUid = "neu"),
+            icsTask("b", title = "Bumm"),
+            lists = listOf(IcsList("neu", "Neu", null, SortOrder.DUE)),
+        )
+        now = at("2026-12-22T13:00")
+
+        assertEquals(0, changesBy { assertTrue(runCatching { repository.importFile(file, "x") }.isFailure) })
+
+        assertEquals(lists, allLists())
+        assertEquals(tasks, all())
+    }
+
+    @Test
+    fun anImportIsOneChangeAndNoneWhenThereIsNothingToDo() = runBlocking {
+        val file = icsFile(icsTask("a"), icsTask("b"), lists = listOf(IcsList("neu", "Neu", null, SortOrder.DUE)))
+
+        assertEquals(1, changesBy { repository.importFile(file, "x") })
+        assertEquals(0, changesBy { assertTrue(repository.importFile(file, "x").plan.changesNothing) })
     }
 }

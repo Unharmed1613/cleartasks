@@ -21,6 +21,9 @@ interface ListDao {
     @Insert
     suspend fun insert(list: ListEntity): Long
 
+    @Update
+    suspend fun update(list: ListEntity)
+
     @Query("UPDATE lists SET name = :name WHERE id = :id AND name != :name")
     suspend fun rename(id: Long, name: String): Int
 
@@ -36,6 +39,9 @@ interface ListDao {
 
 @Dao
 interface TaskDao {
+    @Query("SELECT * FROM tasks ORDER BY id")
+    fun all(): Flow<List<TaskEntity>>
+
     @Query("SELECT * FROM tasks WHERE listId = :listId ORDER BY id")
     fun inList(listId: Long): Flow<List<TaskEntity>>
 

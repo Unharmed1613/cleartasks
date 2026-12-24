@@ -6,7 +6,13 @@ import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.core.checkOff as checkOffTask
+import eu.cleartasks.app.core.ics.IcsFile
+import eu.cleartasks.app.core.ics.ImportPlan
+import eu.cleartasks.app.core.ics.planImport
+import eu.cleartasks.app.core.ics.writeIcs
 import eu.cleartasks.app.core.reminderAt
+import eu.cleartasks.app.core.reopen as reopenTask
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -16,8 +22,6 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.UUID
-import eu.cleartasks.app.core.checkOff as checkOffTask
-import eu.cleartasks.app.core.reopen as reopenTask
 
 /** What [TaskRepository.undo] needs to take a check-off or a snooze back. */
 class UndoToken internal constructor(
@@ -28,6 +32,12 @@ class UndoToken internal constructor(
 
 /** What [TaskRepository.undoDelete] needs to bring a task back. */
 class DeletedTask internal constructor(internal val task: Task)
+
+/** All lists and tasks as an iCalendar file; [count] is the number of tasks. */
+data class ExportedTasks(val text: String, val count: Int)
+
+/** [remindersAhead]: an open task that was imported is still to be reminded of. */
+data class ImportDone(val plan: ImportPlan, val remindersAhead: Boolean)
 
 /**
  * The only way to the stored lists and tasks. [onChanged] is called after a change has been
@@ -52,6 +62,9 @@ class TaskRepository(
 
     /** All lists. */
     val openWithDue: Flow<List<Task>> = taskDao.openWithDue().map { rows -> rows.map { it.toTask() } }
+
+    /** All lists, open and done. */
+    val allTasks: Flow<List<Task>> = taskDao.all().map { rows -> rows.map { it.toTask() } }
 
     suspend fun task(id: Long): Task? = taskDao.get(id)?.toTask()
 
@@ -104,21 +117,7 @@ class TaskRepository(
             val stored = if (new) null else taskDao.get(task.id)?.toTask()
             if (!new && stored == null) return@withTransaction task.id
 
-            val shown = stored != null && stored.due == task.due && stored.shown
-            val reminded =
-                if (stored != null && stored.due == task.due && stored.remind == task.remind) {
-                    stored.reminded
-                } else {
-                    shown || isHandled(task, defaultTime, now)
-                }
-            // A snooze is about the due date it was tapped for.
-            val snoozedUntil = stored?.takeIf { it.due == task.due && it.remind && task.remind }?.snoozedUntil
-            val row = task.copy(
-                reminded = reminded,
-                shown = shown,
-                snoozedUntil = snoozedUntil,
-                modifiedAt = now.toInstant(),
-            ).toEntity()
+            val row = withReminderOf(stored, task, defaultTime, now).copy(modifiedAt = now.toInstant()).toEntity()
             changed = true
             if (new) {
                 taskDao.insert(row)
@@ -129,6 +128,64 @@ class TaskRepository(
         }
         if (changed) onChanged()
         id
+    }
+
+    suspend fun exportIcs(): ExportedTasks {
+        val defaultTime = settings.defaultReminderTime.first()
+        val (lists, tasks) = db.withTransaction { lists.first() to allTasks.first() }
+        return ExportedTasks(writeIcs(lists, tasks, defaultTime, clock().toInstant()), tasks.size)
+    }
+
+    /** What [importFile] would do now; stores nothing. */
+    suspend fun previewImport(file: IcsFile, fallbackName: String): ImportPlan =
+        db.withTransaction { plan(file, fallbackName, clock()) }
+
+    /** All of it or nothing. Plans anew, because something may have changed since the preview. */
+    suspend fun importFile(file: IcsFile, fallbackName: String): ImportDone = withContext(NonCancellable) {
+        val defaultTime = settings.defaultReminderTime.first()
+        val done = db.withTransaction {
+            val now = clock()
+            val plan = plan(file, fallbackName, now)
+            if (plan.changesNothing) return@withTransaction ImportDone(plan, remindersAhead = false)
+
+            plan.adopted.forEach { listDao.update(it.toEntity()) }
+            plan.newLists.forEach { listDao.insert(it.toEntity()) }
+            val listIds = lists.first().associate { it.uid to it.id }
+            var ahead = false
+            for ((planned, listUid) in plan.inserts + plan.updates) {
+                val stored = if (planned.id == 0L) null else taskDao.get(planned.id)?.toTask()
+                val task = imported(stored, planned.copy(listId = listIds.getValue(listUid)), defaultTime, now)
+                if (stored == null) taskDao.insert(task.toEntity()) else taskDao.update(task.toEntity())
+                if (reminderAt(task, defaultTime) != null && !task.reminded) ahead = true
+            }
+            ImportDone(plan, ahead)
+        }
+        if (!done.plan.changesNothing) onChanged()
+        done
+    }
+
+    private suspend fun plan(file: IcsFile, fallbackName: String, now: ZonedDateTime): ImportPlan =
+        planImport(file, fallbackName, lists.first(), allTasks.first(), now.toInstant(), ::newUid)
+
+    /** A reminder whose moment has passed does not come any more, unless it is snoozed. */
+    private fun imported(stored: Task?, task: Task, defaultTime: LocalTime, now: ZonedDateTime): Task {
+        val kept = withReminderOf(stored, task, defaultTime, now)
+        if (kept.completedAt != null) return kept.copy(snoozedUntil = null)
+        return kept.copy(reminded = kept.reminded || kept.snoozedUntil == null && isHandled(kept, defaultTime, now))
+    }
+
+    /** [task] with what is known about its reminder from [stored], which it is to replace. */
+    private fun withReminderOf(stored: Task?, task: Task, defaultTime: LocalTime, now: ZonedDateTime): Task {
+        val shown = stored != null && stored.due == task.due && stored.shown
+        val reminded =
+            if (stored != null && stored.due == task.due && stored.remind == task.remind) {
+                stored.reminded
+            } else {
+                shown || isHandled(task, defaultTime, now)
+            }
+        // A snooze is about the due date it was tapped for.
+        val snoozedUntil = stored?.takeIf { it.due == task.due && it.remind && task.remind }?.snoozedUntil
+        return task.copy(reminded = reminded, shown = shown, snoozedUntil = snoozedUntil)
     }
 
     /** Null when the task was gone already. */

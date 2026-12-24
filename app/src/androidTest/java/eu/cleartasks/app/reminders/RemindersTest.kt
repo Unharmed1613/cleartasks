@@ -19,6 +19,8 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.ics.IcsFile
+import eu.cleartasks.app.core.ics.IcsTask
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
@@ -515,5 +517,20 @@ class RemindersTest {
         reminders.refresh()
 
         assertEquals(before, changes)
+    }
+
+    @Test
+    fun anImportThatBringsTheTaskAsDoneRemovesIt() = runBlocking {
+        val id = shown()
+        val task = stored(id)
+        now = at("2026-12-22T14:00")
+        val done = IcsTask(
+            task.uid, null, task.title, "", task.due, null, true, false, now.toInstant(), null, now.toInstant(),
+        )
+
+        repository.importFile(IcsFile(null, emptyList(), listOf(done), emptyMap()), "x")
+        reminders.refresh()
+
+        awaitShowing()
     }
 }
