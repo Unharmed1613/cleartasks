@@ -77,12 +77,14 @@ fun DatePhrase.titleWithout(title: String): String {
     val rest = buildString {
         var from = 0
         for (part in parts) {
-            append(title, from, part.first).append(' ')
+            append(title, from, part.first).append(GAP)
             from = part.last + 1
         }
         append(title, from, title.length)
     }
-    var clean = rest.replace(SPACES, " ")
+    var clean = rest.replace(GAP_IN_CHINESE, "")
+        .replace(GAP, ' ')
+        .replace(SPACES, " ")
         .replace(EMPTY_BRACKETS, "")
         .replace(DOUBLE_COMMA, ",")
         .replace(SPACE_BEFORE_POINT, "$1")
@@ -100,13 +102,17 @@ fun DatePhrase.texts(title: String): Set<String> = parts.map { title.substring(i
 fun phraseTexts(title: String, language: String, now: LocalDateTime): Set<String> =
     matches(title, language, now.toLocalDate()).map { it.text(title) }.toSet()
 
+/** Where a part of the phrase was; no title has this character. */
+private const val GAP = '\uE000'
+private const val CHINESE = "[\\u3000-\\u9fff\\uff00-\\uff0f\\uff1a-\\uff1f]"
+private val GAP_IN_CHINESE = Regex("(?<=$CHINESE)$GAP+(?=$CHINESE)")
 private val SOMETHING = Regex("[^\\s\\u00a0\\p{P}]")
 private val SPACES = Regex("[\\s\\u00a0]+")
 private val EMPTY_BRACKETS = Regex(" ?\\( ?\\)")
 private val DOUBLE_COMMA = Regex(", ?,")
 private val SPACE_BEFORE_POINT = Regex(" ([,.;:!?])(?= |$)")
 
-private fun isSeparator(char: Char) = char.isWhitespace() || char in "\u00a0,;:-–—"
+private fun isSeparator(char: Char) = char.isWhitespace() || char in "\u00a0,;:-–—，、；：،؛"
 
 /** A place in a title that matched a rule; without a [meaning] it only keeps others away. */
 private class Match(val range: IntRange, val kind: Kind, val meaning: Meaning?) {
@@ -116,15 +122,18 @@ private class Match(val range: IntRange, val kind: Kind, val meaning: Meaning?) 
 
 /** What [title] says about dates, in order and without overlaps. */
 private fun matches(title: String, language: String, today: LocalDate): List<Match> {
-    val languages = rulesFor(language)
-    val found = languages.flatMap { it.rules }.flatMap { rule ->
-        rule.regex.findAll(title).map { match ->
-            Match(match.range, rule.kind, rule.read(match.groups.map { it?.value }, today))
+    // Letter by letter, so that every place is the same in both.
+    val spelled = rulesFor(language).map { rules -> rules to title.map(rules.spelling).joinToString("") }
+    val found = spelled.flatMap { (rules, text) ->
+        rules.regexes.flatMap { (rule, regex) ->
+            regex.findAll(text).map { match ->
+                Match(match.range, rule.kind, rule.read(match.groups.map { it?.value }, today))
+            }
         }
     }
     val taken = mutableListOf<Match>()
     // The longer match wins; between equals the one that says it is nothing.
-    for (match in (found + vetoes(title, languages, found))
+    for (match in (found + spelled.flatMap { (rules, text) -> vetoes(text, rules, found) })
         .sortedWith(compareByDescending<Match> { it.length }.thenBy { it.meaning != null })) {
         if (taken.none { it.range.first <= match.range.last && match.range.first <= it.range.last }) taken += match
     }
@@ -132,18 +141,25 @@ private fun matches(title: String, language: String, today: LocalDate): List<Mat
 }
 
 /** Spans of time and parts of a day around the matches in [found]: these are not understood. */
-private fun vetoes(title: String, languages: List<PhraseRules>, found: List<Match>): List<Match> {
-    val until = "(?: ?[-–—] ?| (?:${languages.joinToString("|") { it.until }}) )"
+private fun vetoes(title: String, rules: PhraseRules, found: List<Match>): List<Match> {
+    val space = if (rules.spaced) " " else " ?"
+    val until = "(?: ?[-–—] ?|$space(?:${rules.until})$space)"
     val joined = Regex(spaced(until), RegexOption.IGNORE_CASE)
     val numberBefore = Regex("\\p{N}[\\p{N}.:]*${spaced(until)}$", RegexOption.IGNORE_CASE)
-    val daytime = Regex(spaced("^ (?:${languages.joinToString("|") { it.daytimes }})") + END, RegexOption.IGNORE_CASE)
+    val daytime = Regex(spaced("^$space(?:${rules.daytimes})") + if (rules.spaced) END else "", RegexOption.IGNORE_CASE)
 
     return buildList {
         for (match in found.filter { it.kind != Kind.NONE }) {
             val (first, last) = match.range.first to match.range.last
             val aDay = match.kind == Kind.DAY || (match.meaning as? Meaning.Repeat)?.repeat?.weekdays?.isNotEmpty() == true
             if (aDay) {
-                daytime.find(title.substring(last + 1))?.let { add(veto(first..last + it.value.length)) }
+                daytime.find(title.substring(last + 1))?.let { word ->
+                    val end = last + word.value.length
+                    // Where it begins a time, as in "tomorrow afternoon at 6", it is understood.
+                    if (found.none { it.kind == Kind.TIME && it.meaning != null && it.range.first in last + 1..end }) {
+                        add(veto(first..end))
+                    }
+                }
             }
             // "10 to 12 pm": the first number is no time by itself.
             if (title[first].isDigit()) {

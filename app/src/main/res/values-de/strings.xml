@@ -57,6 +57,10 @@
     <string name="sort_newest">Neueste zuerst</string>
     <string name="sort_oldest">Älteste zuerst</string>
     <string name="sort_title">Alphabetisch</string>
+    <string name="sort_manual">Eigene Reihenfolge</string>
+    <string name="sort_manual_hint">Aufgabe lange drücken und ziehen</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
     <string name="new_list">Neue Liste</string>
     <string name="rename_list">Liste umbenennen</string>
     <string name="list_color">Farbe</string>
@@ -89,6 +93,7 @@
     <string name="remind">Erinnern</string>
     <string name="list_choice">Liste: %1$s</string>
     <string name="save">Speichern</string>
+    <string name="saved_in">Gespeichert in „%1$s“</string>
     <string name="ok">OK</string>
     <string name="remove_date">Datum entfernen</string>
     <string name="remove_time">Uhrzeit entfernen</string>
@@ -130,6 +135,17 @@
     <string name="export_hint">Alle Listen und Aufgaben als Datei. Sie ist nicht verschlüsselt.</string>
     <string name="import_data">Importieren</string>
     <string name="import_hint">Aus einer iCalendar-Datei (.ics)</string>
+    <string name="clean_up">Erledigte automatisch löschen</string>
+    <string name="clean_up_off">Aus</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">Nach %1$d Tag</item>
+        <item quantity="other">Nach %1$d Tagen</item>
+    </plurals>
+    <string name="clean_up_title">Jetzt löschen?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">%1$d erledigte Aufgabe wird jetzt endgültig gelöscht.</item>
+        <item quantity="other">%1$d erledigte Aufgaben werden jetzt endgültig gelöscht.</item>
+    </plurals>
     <!-- The list for tasks from a file without any name. -->
     <string name="import_list">Import</string>
     <string name="import_title">Importieren?</string>
@@ -155,6 +171,10 @@
     <plurals name="import_new_lists">
         <item quantity="one">%1$d neue Liste</item>
         <item quantity="other">%1$d neue Listen</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">%1$d alte erledigte Aufgabe wird danach aufgeräumt</item>
+        <item quantity="other">%1$d alte erledigte Aufgaben werden danach aufgeräumt</item>
     </plurals>
     <!-- What an import cannot take over as it is, one line for each kind. -->
     <plurals name="lost_recurrences">

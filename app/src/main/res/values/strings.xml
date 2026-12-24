@@ -69,6 +69,12 @@
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
     <string name="sort_title">Alphabetical</string>
+    <string name="sort_manual">Custom order</string>
+    <!-- Shown once the order above has been chosen. -->
+    <string name="sort_manual_hint">Press and hold a task, then drag it</string>
+    <!-- What a screen reader offers for a task in that order: one place up or down. -->
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
     <string name="new_list">New list</string>
     <string name="rename_list">Rename list</string>
     <string name="list_color">Color</string>
@@ -102,6 +108,8 @@
     <string name="remind">Remind me</string>
     <string name="list_choice">List: %1$s</string>
     <string name="save">Save</string>
+    <!-- After a quick entry over another app: the name of the list. -->
+    <string name="saved_in">Saved in “%1$s”</string>
     <string name="ok">OK</string>
     <string name="remove_date">Remove date</string>
     <string name="remove_time">Remove time</string>
@@ -143,6 +151,18 @@
     <string name="export_hint">All lists and tasks as a file. It is not encrypted.</string>
     <string name="import_data">Import</string>
     <string name="import_hint">From an iCalendar file (.ics)</string>
+    <!-- Whether done tasks go by themselves, and after how many days. -->
+    <string name="clean_up">Delete done tasks automatically</string>
+    <string name="clean_up_off">Off</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">After %1$d day</item>
+        <item quantity="other">After %1$d days</item>
+    </plurals>
+    <string name="clean_up_title">Delete now?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">%1$d done task will now be deleted for good.</item>
+        <item quantity="other">%1$d done tasks will now be deleted for good.</item>
+    </plurals>
     <!-- The list for tasks from a file without any name. -->
     <string name="import_list">Import</string>
     <string name="import_title">Import?</string>
@@ -168,6 +188,11 @@
     <plurals name="import_new_lists">
         <item quantity="one">%1$d new list</item>
         <item quantity="other">%1$d new lists</item>
+    </plurals>
+    <!-- Done so long ago that the app deletes them by itself, as set by the user. -->
+    <plurals name="import_cleaned_up">
+        <item quantity="one">%1$d old done task will be cleaned up afterwards</item>
+        <item quantity="other">%1$d old done tasks will be cleaned up afterwards</item>
     </plurals>
     <!-- What an import cannot take over as it is, one line for each kind. -->
     <plurals name="lost_recurrences">

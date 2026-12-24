@@ -21,8 +21,8 @@ android {
         applicationId = "eu.cleartasks.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -72,6 +72,9 @@ android {
 
     // MigrationTest reads the older schemas.
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
+
+    // Android reads regular expressions with another library, so the date phrases are tested on both.
+    listOf("test", "androidTest").forEach { sourceSets.getByName(it).kotlin.directories.add("src/sharedTest/java") }
 
     // Same package id as debug, so the same app name.
     sourceSets.getByName("minified").res.directories.add("src/debug/res")
