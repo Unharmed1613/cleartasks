@@ -142,8 +142,7 @@ open class Notifier(private val context: Context) {
         val intent = Intent(context, ReminderActionReceiver::class.java)
             .setAction(action)
             .putExtra(EXTRA_TASK_ID, taskId)
-            .putExtra(EXTRA_DUE_DATE, due?.date?.toString())
-            .putExtra(EXTRA_DUE_TIME, due?.time?.toString())
+            .putSeenDue(due)
         val pending = PendingIntent.getBroadcast(
             context,
             taskId.toInt(),

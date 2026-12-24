@@ -1,6 +1,7 @@
 package eu.cleartasks.app.widget
 
 import android.util.Log
+import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.WidgetContent
 import eu.cleartasks.app.core.nextWidgetChange
 import eu.cleartasks.app.core.widgetContent
@@ -30,6 +31,8 @@ class Widgets(
     private val host: WidgetHost,
     private val alarm: AlarmSetter,
     private val clock: () -> ZonedDateTime,
+    /** The tasks just done in a widget, as they were before. */
+    private val justDone: () -> List<Task> = { emptyList() },
 ) {
     // Without it, an older state could overtake a newer one.
     private val mutex = Mutex()
@@ -55,11 +58,12 @@ class Widgets(
         val time = now.toLocalDateTime()
         val lists = repository.lists.first()
         val open = repository.allTasks.first().filter { it.completedAt == null }
+        val done = justDone()
         // First, so that a failure further down does not leave the widgets as they are for good.
         alarm.set(nextWidgetChange(open, time).atZone(now.zone).toInstant())
         ids.forEach { id ->
             val content = settings.widgetChoice(id).first()?.let {
-                widgetContent(it, lists, open, emptyList(), time, Collator.getInstance())
+                widgetContent(it, lists, open, done, time, Collator.getInstance())
             }
             host.show(id, content, now.toLocalDate())
         }

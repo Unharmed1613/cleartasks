@@ -31,17 +31,23 @@ internal const val ACTION_IN_AN_HOUR = "eu.cleartasks.app.IN_AN_HOUR"
 internal const val ACTION_TOMORROW = "eu.cleartasks.app.TOMORROW"
 internal const val ACTION_UNDO = "eu.cleartasks.app.UNDO"
 
-/** The due date a reminder was about, as ISO texts; the time is missing if the task has none. */
-internal const val EXTRA_DUE_DATE = "eu.cleartasks.app.DUE_DATE"
-internal const val EXTRA_DUE_TIME = "eu.cleartasks.app.DUE_TIME"
+private const val EXTRA_DUE_DATE = "eu.cleartasks.app.DUE_DATE"
+private const val EXTRA_DUE_TIME = "eu.cleartasks.app.DUE_TIME"
+
+/** The due date the user saw, as ISO texts; what the task does not have is missing. */
+internal fun Intent.putSeenDue(due: Due?): Intent =
+    putExtra(EXTRA_DUE_DATE, due?.date?.toString()).putExtra(EXTRA_DUE_TIME, due?.time?.toString())
+
+internal val Intent.seenDue: Due?
+    get() = getStringExtra(EXTRA_DUE_DATE)?.let { date ->
+        Due(LocalDate.parse(date), getStringExtra(EXTRA_DUE_TIME)?.let(LocalTime::parse))
+    }
 
 /** A button of a reminder, or of the message that follows it, has been tapped. */
 class ReminderActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val taskId = intent.getLongExtra(EXTRA_TASK_ID, 0)
-        val due = intent.getStringExtra(EXTRA_DUE_DATE)?.let { date ->
-            Due(LocalDate.parse(date), intent.getStringExtra(EXTRA_DUE_TIME)?.let(LocalTime::parse))
-        }
+        val due = intent.seenDue
         work(context) { app ->
             val actions = app.reminderActions
             when (intent.action) {

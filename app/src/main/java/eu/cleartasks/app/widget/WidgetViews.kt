@@ -1,6 +1,9 @@
 package eu.cleartasks.app.widget
 
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.os.Build
 import android.text.SpannableString
 import android.text.style.StrikethroughSpan
 import android.view.View
@@ -10,6 +13,10 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.WidgetContent
 import eu.cleartasks.app.core.WidgetRow
+import eu.cleartasks.app.reminders.ACTION_DONE
+import eu.cleartasks.app.reminders.ACTION_UNDO
+import eu.cleartasks.app.reminders.EXTRA_TASK_ID
+import eu.cleartasks.app.reminders.putSeenDue
 import eu.cleartasks.app.ui.relativeDueText
 import java.time.LocalDate
 
@@ -56,6 +63,7 @@ internal fun widgetViews(context: Context, widgetId: Int, content: WidgetContent
         more.setTextViewText(R.id.row_more, context.getString(R.string.widget_more))
         items.addItem(MORE_ID, more)
     }
+    views.setPendingIntentTemplate(R.id.widget_list, tapIntent(context, widgetId))
     RemoteViewsCompat.setRemoteAdapter(context, views, widgetId, R.id.widget_list, items.build())
     return views
 }
@@ -71,11 +79,17 @@ internal fun rowViews(context: Context, row: WidgetRow, today: LocalDate): Remot
         views.setTextViewText(R.id.row_due, context.getString(R.string.widget_done))
         views.show(R.id.row_due, true)
         listOf(R.id.row_overdue, R.id.row_list_line, R.id.row_star).forEach { views.show(it, false) }
+        val undo = Intent(ACTION_UNDO).putExtra(EXTRA_TASK_ID, row.task.id)
+        listOf(R.id.row_circle, R.id.row_text).forEach { views.setOnClickFillInIntent(it, undo) }
         return views
     }
     views.setTextViewText(R.id.row_title, title)
     views.setImageViewResource(R.id.row_circle, R.drawable.widget_circle)
     views.setContentDescription(R.id.row_circle, context.getString(R.string.widget_check_off, title))
+
+    val done = Intent(ACTION_DONE).putExtra(EXTRA_TASK_ID, row.task.id).putSeenDue(row.task.due)
+    views.setOnClickFillInIntent(R.id.row_circle, done)
+    views.setOnClickFillInIntent(R.id.row_text, Intent().putExtra(EXTRA_TASK_ID, row.task.id))
 
     // Two views for the two colours, one of which shows.
     views.show(R.id.row_overdue, row.overdue)
@@ -94,6 +108,14 @@ internal fun rowViews(context: Context, row: WidgetRow, today: LocalDate): Remot
     views.show(R.id.row_star, row.task.important)
     views.setContentDescription(R.id.row_star, context.getString(R.string.important))
     return views
+}
+
+/** The one intent of all rows. Mutable, because each row adds what it is about. */
+private fun tapIntent(context: Context, widgetId: Int): PendingIntent {
+    val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+    val intent = Intent(context, WidgetTapActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+    return PendingIntent.getActivity(context, widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or mutable)
 }
 
 private fun RemoteViews.show(id: Int, shown: Boolean) =

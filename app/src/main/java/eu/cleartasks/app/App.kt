@@ -13,6 +13,7 @@ import eu.cleartasks.app.reminders.ReminderActions
 import eu.cleartasks.app.reminders.ReminderAlarms
 import eu.cleartasks.app.reminders.Reminders
 import eu.cleartasks.app.widget.SystemWidgetHost
+import eu.cleartasks.app.widget.WidgetActions
 import eu.cleartasks.app.widget.WidgetAlarm
 import eu.cleartasks.app.widget.Widgets
 import kotlinx.coroutines.CoroutineScope
@@ -49,8 +50,11 @@ class App : Application() {
     }
 
     val widgets: Widgets by lazy {
-        Widgets(repository, settings, SystemWidgetHost(this), WidgetAlarm(this), ::now)
+        Widgets(repository, settings, SystemWidgetHost(this), WidgetAlarm(this), ::now) { widgetActions.justDone }
     }
+
+    /** One for the whole process, because it remembers what can be undone. */
+    val widgetActions: WidgetActions by lazy { WidgetActions(repository, scope, refresh = { widgets.refresh() }) }
 
     override fun onCreate() {
         super.onCreate()
