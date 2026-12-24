@@ -343,7 +343,7 @@ class SettingsNavigationTest {
             waitFor(text(R.string.reminder_time))
             compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
             waitFor(SOURCE_URL)
-            compose.onNodeWithText(text(R.string.version, "1.1")).assertIsDisplayed()
+            compose.onNodeWithText(text(R.string.version, "1.2")).assertIsDisplayed()
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(PRIVACY_URL, substring = true))
             compose.onNodeWithText(text(R.string.privacy_policy), substring = true).assertIsDisplayed()
 
@@ -361,7 +361,7 @@ class SettingsNavigationTest {
     fun todayOffersTheSettingsAndTheyComeBackToToday() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             waitFor("Zeile 10")
-            compose.onNode(isSelectable() and hasText(text(R.string.tab_today))).performClick()
+            compose.onNode(isSelectable() and hasText(text(R.string.tab_today))).performScrollTo().performClick()
             compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
             compose.onNodeWithText(text(R.string.settings)).performClick()
             waitFor(text(R.string.reminder_time))
