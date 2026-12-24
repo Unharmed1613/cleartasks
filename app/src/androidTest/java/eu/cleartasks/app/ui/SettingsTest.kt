@@ -39,6 +39,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.App
+import eu.cleartasks.app.BuildConfig
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.SwipeAction
@@ -343,7 +344,7 @@ class SettingsNavigationTest {
             waitFor(text(R.string.reminder_time))
             compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
             waitFor(SOURCE_URL)
-            compose.onNodeWithText(text(R.string.version, "1.2")).assertIsDisplayed()
+            compose.onNodeWithText(text(R.string.version, BuildConfig.VERSION_NAME)).assertIsDisplayed()
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(PRIVACY_URL, substring = true))
             compose.onNodeWithText(text(R.string.privacy_policy), substring = true).assertIsDisplayed()
 
