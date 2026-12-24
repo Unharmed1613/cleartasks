@@ -1,14 +1,13 @@
 package eu.cleartasks.app.ui
 
+import android.Manifest
 import android.content.Intent
 import android.content.pm.ShortcutManager
+import android.os.Build
 import android.view.KeyEvent
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -110,8 +109,8 @@ class QuickAddTest {
 
     private fun save() = compose.onNodeWithText(text(R.string.save)).performClick()
 
-    /** The radio button of the list in the sheet. */
-    private fun assertChosen(name: String) = compose.onAllNodes(isSelectable() and hasText(name)).onLast().assertIsSelected()
+    /** The list that the sheet names. */
+    private fun assertChosen(name: String) = waitFor(context.getString(R.string.list_choice, name))
 
     @Test
     fun savingEndsItAndTheTaskIsInTheListThatWasOpenLast() = launch { scenario ->
@@ -142,11 +141,11 @@ class QuickAddTest {
         assertEquals(list, find("Liste $mark!")!!.listId)
         assertNull(find("Liste $mark!")!!.due)
         launch(WidgetChoice.Today) { scenario ->
-            type("Heute $mark")
+            type("Anruf $mark")
             save()
             scenario.waitForEnd()
         }
-        assertEquals(LocalDate.now(), find("Heute $mark")!!.due?.date)
+        assertEquals(LocalDate.now(), find("Anruf $mark")!!.due?.date)
     }
 
     @Test
@@ -175,7 +174,7 @@ class QuickAddTest {
     fun aNewTapLeavesADraftAloneButNotAnUntouchedSheet() = launch { scenario ->
         scenario.ask(quickAddIntent(context, WidgetChoice.OfList(list)))
         waitForSheet()
-        compose.waitUntil(5_000) { runCatching { assertChosen(name) }.isSuccess }
+        assertChosen(name)
 
         type("Entwurf")
         scenario.ask(quickAddIntent(context))
@@ -196,6 +195,12 @@ class QuickAddTest {
     @Test
     fun thePermissionsAreAskedForBeforeItEnds() {
         assumeFalse(SystemPermissions(app).exactAlarmsOn)
+        // Where notifications are off, exact alarms are not worth a question.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            instrumentation.uiAutomation.grantRuntimePermission(
+                context.packageName, Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
         runBlocking { app.settings.setExactAlarmsExplained(false) }
         launch(WidgetChoice.Today) { scenario ->
             type("Termin $mark")

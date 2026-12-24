@@ -2,6 +2,7 @@ package eu.cleartasks.app.ui
 
 import eu.cleartasks.app.core.Due
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
@@ -51,5 +52,18 @@ class FormatTest {
         assertEquals("Fri 25.12.", day("2026-12-25", "2026-12-23"))
         assertEquals("Tomorrow, Fri 01.01.2027", day("2027-01-01", "2026-12-31"))
         assertEquals("Sat 02.01.2027", day("2027-01-02", "2026-12-31"))
+    }
+
+    @Test
+    fun arabicAndChineseHaveTheirOwnMarks() {
+        fun tomorrow(language: String, word: String) = dueText(
+            Due(LocalDate.parse("2026-12-23"), LocalTime.parse("18:00")), LocalDate.parse("2026-12-22"),
+            Locale.forLanguageTag(language), DuePatterns("dd.MM.", "dd.MM.y", "HH:mm"), DueWords("-", word),
+        )
+        assertEquals("明天 18:00", tomorrow("zh-Hant-TW", "明天"))
+        assertEquals("Demain, 18:00", tomorrow("fr", "Demain"))
+        assertTrue(tomorrow("ar", "غدًا").startsWith("غدًا، "))
+        assertEquals("周一、周五", enumerated(listOf("周一", "周五"), Locale.CHINA))
+        assertEquals("Mo., Fr.", enumerated(listOf("Mo.", "Fr."), Locale.GERMAN))
     }
 }

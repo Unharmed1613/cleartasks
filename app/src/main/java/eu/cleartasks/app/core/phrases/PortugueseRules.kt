@@ -191,7 +191,8 @@ internal val portugueseRules = PhraseRules(
         notADate("$BARE(?!,? $ANY_TIME)(?! (?:$DAYTIMES),? $ANY_TIME)[^0-9]{1,60} $ANY_TIME"),
         notADate("$ANY_TIME[^0-9]{1,60} $BARE$NO_NOUN"),
         // A date that does not count takes its time along: "24/12 às 18h", "sex 18:30", "24 dez 18:30".
-        notADate("(?<!(?:^|\\s)(?:dia|$ANY_WEEKDAY),?\\s)\\d{1,2}[/.-]\\d{1,2},? $ANY_TIME"),
+        // Android wants a look-behind of limited length, so without a space, which stands for any number.
+        notADate("(?<!(?:^|\\s)(?:dia|$ORDINAL(?:[-\\s]feira)?|sabado|domingo),?\\s)\\d{1,2}[/.-]\\d{1,2},? $ANY_TIME"),
         notADate("(?:seg|ter|qua|qui|sex|sab|dom)\\.?,? $ANY_TIME"),
         notADate("\\d{1,2} (?:de )?(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\\.?,? $ANY_TIME"),
         notADate("(?:$AT)?$MINUTES(?:(?: ?, ?| e )(?:$AT)?$MINUTES)+"),

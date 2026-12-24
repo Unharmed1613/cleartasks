@@ -47,14 +47,30 @@ fun dueText(
         else -> dateText(due.date, today, locale, patterns)
     }
     val time = due.time ?: return date
-    return "$date, ${format(patterns.time).format(time)}"
+    return date + separator(locale) + format(patterns.time).format(time)
 }
 
 /** A day as the heading of its tasks; tomorrow is a word and a date. */
 fun dayText(date: LocalDate, today: LocalDate, locale: Locale, patterns: DuePatterns, words: DueWords): String {
     val written = dateText(date, today, locale, patterns)
-    return if (date == today.plusDays(1)) "${words.tomorrow}, $written" else written
+    return if (date == today.plusDays(1)) words.tomorrow + separator(locale) + written else written
 }
+
+/** What stands between a day and its time. */
+private fun separator(locale: Locale) = when (locale.language) {
+    "ar" -> "، "
+    "zh" -> " "
+    else -> ", "
+}
+
+/** Names one after the other, as in "Mon, Fri". */
+fun enumerated(names: List<String>, locale: Locale): String = names.joinToString(
+    when (locale.language) {
+        "ar" -> "، "
+        "zh" -> "、"
+        else -> ", "
+    },
+)
 
 private fun dateText(date: LocalDate, today: LocalDate, locale: Locale, patterns: DuePatterns): String =
     DateTimeFormatter.ofPattern(if (date.year == today.year) patterns.withoutYear else patterns.withYear, locale)

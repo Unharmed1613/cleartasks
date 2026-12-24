@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.ui.enumerated
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
@@ -69,7 +70,7 @@ fun recurrenceText(rule: Recurrence): String {
     if (rule.frequency != Frequency.WEEKLY) return text
     val days = inWeekOrder().filter { it in rule.weekdays }
     val locale = LocalConfiguration.current.locales[0]
-    return "$text: " + days.joinToString { it.getDisplayName(TextStyle.SHORT, locale) }
+    return "$text: " + enumerated(days.map { it.getDisplayName(TextStyle.SHORT, locale) }, locale)
 }
 
 private fun bitOf(day: DayOfWeek): Int = 1 shl day.ordinal
