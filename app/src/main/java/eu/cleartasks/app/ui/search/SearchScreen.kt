@@ -114,7 +114,7 @@ fun SearchScreen(
             val noteLine = { task: Task -> matchingNoteLine(task, search.query) }
             taskItems(hits.open, rows, noteLine = noteLine) { lists[it.listId] }
             if (hits.done.isEmpty()) return@LazyColumn
-            item(key = "done") { SectionTitle(stringResource(R.string.done)) }
+            item(key = "done") { SectionTitle(stringResource(R.string.checked_off)) }
             taskItems(hits.done, rows, noteLine = noteLine) { lists[it.listId] }
         }
     }

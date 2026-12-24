@@ -50,6 +50,6 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         val app = application as App
-        app.scope.launch { app.reminders.refresh() }
+        app.scope.launch { app.refresh() }
     }
 }

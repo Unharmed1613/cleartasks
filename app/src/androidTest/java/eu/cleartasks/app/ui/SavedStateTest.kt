@@ -152,7 +152,7 @@ class SavedStateTest {
 
             compose.onNodeWithContentDescription(text(R.string.search)).performClick()
             compose.onNode(hasSetTextAction()).performTextInput("Fertig")
-            waitFor(text(R.string.done))
+            waitFor(text(R.string.checked_off))
             snapshot(scenario)
             compose.onNodeWithContentDescription(text(R.string.back)).performClick()
 

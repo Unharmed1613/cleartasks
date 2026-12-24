@@ -11,9 +11,8 @@ import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Task
-import eu.cleartasks.app.ui.DueWords
 import eu.cleartasks.app.ui.deviceDuePatterns
-import eu.cleartasks.app.ui.dueText
+import eu.cleartasks.app.ui.relativeDueText
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -86,11 +85,11 @@ open class Notifier(private val context: Context) {
 
     /** [next] is the new due date of a recurring task. */
     fun checkedOffText(next: Due?, today: LocalDate): String =
-        next?.let { context.getString(R.string.next_time, relative(it, today)) }
+        next?.let { context.getString(R.string.next_time, relativeDueText(context, it, today)) }
             ?: context.getString(R.string.checked_off)
 
     fun snoozedText(until: Due, today: LocalDate): String =
-        context.getString(R.string.next_reminder, relative(until, today))
+        context.getString(R.string.next_reminder, relativeDueText(context, until, today))
 
     /**
      * What Android shows for the collapsed group of reminders; to be posted after them. A tap on a
@@ -167,13 +166,6 @@ open class Notifier(private val context: Context) {
             .apply(what),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
-
-    /** The same with "Today" and "Tomorrow", for what is read at once. */
-    private fun relative(due: Due, today: LocalDate): String {
-        val locale = context.resources.configuration.locales[0]
-        val words = DueWords(context.getString(R.string.today), context.getString(R.string.tomorrow))
-        return dueText(due, today, locale, deviceDuePatterns(context, locale), words)
-    }
 
     /** Date and time the way the device writes them. */
     private fun format(due: Due): String {

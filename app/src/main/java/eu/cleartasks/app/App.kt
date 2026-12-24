@@ -12,6 +12,9 @@ import eu.cleartasks.app.reminders.Notifier
 import eu.cleartasks.app.reminders.ReminderActions
 import eu.cleartasks.app.reminders.ReminderAlarms
 import eu.cleartasks.app.reminders.Reminders
+import eu.cleartasks.app.widget.SystemWidgetHost
+import eu.cleartasks.app.widget.WidgetAlarm
+import eu.cleartasks.app.widget.Widgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,7 +34,7 @@ class App : Application() {
 
     val repository: TaskRepository by lazy {
         val db = Room.databaseBuilder(this, TasksDb::class.java, "tasks.db").build()
-        TaskRepository(db, settings, ::now, onChanged = { reminders.refresh() })
+        TaskRepository(db, settings, ::now, onChanged = ::refresh)
     }
 
     private val notifier by lazy { Notifier(this) }
@@ -45,9 +48,22 @@ class App : Application() {
         ReminderActions(repository, settings, notifier, ::now)
     }
 
+    val widgets: Widgets by lazy {
+        Widgets(repository, settings, SystemWidgetHost(this), WidgetAlarm(this), ::now)
+    }
+
     override fun onCreate() {
         super.onCreate()
-        scope.launch { reminders.refresh() }
+        scope.launch { refresh() }
+    }
+
+    /** Brings everything outside of the app in line with the stored tasks and the time. */
+    suspend fun refresh() {
+        try {
+            reminders.refresh()
+        } finally {
+            widgets.refresh()
+        }
     }
 
     // Read anew each time, so that a new time zone counts at once.

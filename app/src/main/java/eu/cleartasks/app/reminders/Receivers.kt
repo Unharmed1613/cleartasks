@@ -12,17 +12,18 @@ import java.time.LocalTime
 
 /** An alarm has gone off. */
 class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = refreshReminders(context)
+    override fun onReceive(context: Context, intent: Intent) = work(context) { it.reminders.refresh() }
 }
 
 /**
  * The alarms are gone or wrong: after a restart or an app update, when the time or the time zone
- * changed, and when exact alarms have just been allowed.
+ * changed, and when exact alarms have just been allowed. The widgets are too, and in another
+ * language they have other words.
  */
 // Not exported, so nobody but the system can send it anything.
 @SuppressLint("UnsafeProtectedBroadcastReceiver")
 class RescheduleReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = refreshReminders(context)
+    override fun onReceive(context: Context, intent: Intent) = work(context) { it.refresh() }
 }
 
 internal const val ACTION_DONE = "eu.cleartasks.app.DONE"
@@ -53,10 +54,8 @@ class ReminderActionReceiver : BroadcastReceiver() {
     }
 }
 
-private fun BroadcastReceiver.refreshReminders(context: Context) = work(context) { it.reminders.refresh() }
-
 /** Keeps the process alive until [work] is done. */
-private fun BroadcastReceiver.work(context: Context, work: suspend (App) -> Unit) {
+internal fun BroadcastReceiver.work(context: Context, work: suspend (App) -> Unit) {
     val app = context.applicationContext as App
     val pending = goAsync()
     app.scope.launch {

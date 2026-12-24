@@ -35,8 +35,8 @@ private const val APACHE = "Apache License 2.0"
 private val LIBRARIES = listOf(
     "Jetpack Compose, Material 3" to APACHE,
     "AndroidX Activity, Annotation, Arch Core, Autofill, Collection, Concurrent, Core, " +
-        "CustomView, DataStore, Emoji2, Graphics, Interpolator, Lifecycle, NavigationEvent, " +
-        "ProfileInstaller, Room, SavedState, SQLite, Startup, Tracing, VersionedParcelable, " +
+        "Core RemoteViews, CustomView, DataStore, Emoji2, Graphics, Interpolator, Lifecycle, " +
+        "NavigationEvent, ProfileInstaller, Room, SavedState, SQLite, Startup, Tracing, VersionedParcelable, " +
         "Window" to APACHE,
     "Kotlin Standard Library" to APACHE,
     "kotlinx.atomicfu, kotlinx.coroutines, kotlinx.serialization" to APACHE,

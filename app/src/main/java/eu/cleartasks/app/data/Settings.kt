@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import eu.cleartasks.app.core.SwipeAction
+import eu.cleartasks.app.core.WidgetChoice
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -38,6 +39,25 @@ class Settings(private val store: DataStore<Preferences>) {
 
     suspend fun setSwipeLeft(action: SwipeAction) = write(SWIPE_LEFT, action.name)
 
+    /** Null for a widget without a choice, and for a choice that cannot be read. */
+    fun widgetChoice(widgetId: Int): Flow<WidgetChoice?> = read { prefs ->
+        val stored = prefs[widgetKey(widgetId)]
+        if (stored == TODAY) WidgetChoice.Today
+        else stored?.substringAfter(LIST, "")?.toLongOrNull()?.let { WidgetChoice.OfList(it) }
+    }
+
+    suspend fun setWidgetChoice(widgetId: Int, choice: WidgetChoice) = write(
+        widgetKey(widgetId),
+        when (choice) {
+            WidgetChoice.Today -> TODAY
+            is WidgetChoice.OfList -> "$LIST${choice.listId}"
+        },
+    )
+
+    suspend fun removeWidgets(ids: IntArray) {
+        store.edit { prefs -> ids.forEach { prefs.remove(widgetKey(it)) } }
+    }
+
     /** Null for none and for one that this version does not know. */
     private fun swipeAction(name: String?) = SwipeAction.entries.firstOrNull { it.name == name }
 
@@ -55,5 +75,10 @@ class Settings(private val store: DataStore<Preferences>) {
         val EXACT_ALARMS_EXPLAINED = booleanPreferencesKey("exact_alarms_explained")
         val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
         val SWIPE_LEFT = stringPreferencesKey("swipe_left")
+
+        const val TODAY = "today"
+        const val LIST = "list:"
+
+        fun widgetKey(widgetId: Int) = stringPreferencesKey("widget_$widgetId")
     }
 }

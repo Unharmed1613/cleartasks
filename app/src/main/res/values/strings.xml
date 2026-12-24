@@ -49,7 +49,20 @@
     <string name="search">Search</string>
     <string name="clear_search">Clear</string>
     <string name="nothing_found">Nothing found</string>
-    <string name="done">Done</string>
+    <!-- The widget: its name and description in the list of widgets, and its rows. -->
+    <string name="widget_name">Tasks</string>
+    <string name="widget_description">See tasks and check them off</string>
+    <string name="choose_list">Choose a list</string>
+    <string name="widget_empty">Nothing open</string>
+    <string name="widget_more">More in the app</string>
+    <string name="widget_done">Done · Undo</string>
+    <!-- What a screen reader says about the circle of a task. -->
+    <string name="widget_check_off">Done: %1$s</string>
+    <string name="widget_undo">Undo: %1$s</string>
+    <string name="widget_example_bill">Pay the bill</string>
+    <string name="widget_example_trash">Take out the trash</string>
+    <string name="widget_example_due">Today, 6:00 PM</string>
+    <string name="widget_example_call">Call Grandma</string>
     <string name="more_options">More options</string>
     <string name="sort">Sort</string>
     <string name="sort_due">By due date</string>

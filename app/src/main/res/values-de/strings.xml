@@ -37,7 +37,20 @@
     <string name="search">Suchen</string>
     <string name="clear_search">Leeren</string>
     <string name="nothing_found">Nichts gefunden</string>
-    <string name="done">Erledigt</string>
+    <!-- The widget: its name and description in the list of widgets, and its rows. -->
+    <string name="widget_name">Aufgaben</string>
+    <string name="widget_description">Aufgaben ansehen und abhaken</string>
+    <string name="choose_list">Liste auswählen</string>
+    <string name="widget_empty">Nichts offen</string>
+    <string name="widget_more">Weitere in der App</string>
+    <string name="widget_done">Erledigt · Rückgängig</string>
+    <!-- What a screen reader says about the circle of a task. -->
+    <string name="widget_check_off">Erledigt: %1$s</string>
+    <string name="widget_undo">Rückgängig: %1$s</string>
+    <string name="widget_example_bill">Rechnung zahlen</string>
+    <string name="widget_example_trash">Müll rausbringen</string>
+    <string name="widget_example_due">Heute, 18:00</string>
+    <string name="widget_example_call">Oma anrufen</string>
     <string name="more_options">Weitere Optionen</string>
     <string name="sort">Sortieren</string>
     <string name="sort_due">Nach Fälligkeit</string>

@@ -95,7 +95,7 @@ class SearchScreenTest {
         // The line of the note with the hit, not the first one.
         waitFor("Käse $word")
         assertFalse(there("Brot"))
-        waitFor(text(R.string.done))
+        waitFor(text(R.string.checked_off))
         waitFor("Fertig $word")
         waitFor("Eins $word")
 

@@ -2,6 +2,7 @@ package eu.cleartasks.app.ui
 
 import android.content.Context
 import android.text.format.DateFormat
+import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -21,6 +22,13 @@ fun deviceDuePatterns(context: Context, locale: Locale): DuePatterns {
         withYear = pattern("EEEddMMy"),
         time = pattern(if (DateFormat.is24HourFormat(context)) "Hm" else "hm"),
     )
+}
+
+/** [dueText] outside of the screens: with the words, the language and the patterns of [context]. */
+fun relativeDueText(context: Context, due: Due, today: LocalDate): String {
+    val locale = context.resources.configuration.locales[0]
+    val words = DueWords(context.getString(R.string.today), context.getString(R.string.tomorrow))
+    return dueText(due, today, locale, deviceDuePatterns(context, locale), words)
 }
 
 /** The due date as a row shows it; the year appears only when it is not the one of [today]. */
