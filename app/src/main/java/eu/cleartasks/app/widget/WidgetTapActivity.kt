@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import eu.cleartasks.app.MainActivity
+import eu.cleartasks.app.quickadd.quickAddIntent
 import eu.cleartasks.app.reminders.ACTION_DONE
 import eu.cleartasks.app.reminders.ACTION_UNDO
 import eu.cleartasks.app.reminders.EXTRA_TASK_ID
@@ -14,7 +15,7 @@ import eu.cleartasks.app.reminders.work
 
 /**
  * Where every tap on a row goes: all rows of a widget share one intent, and only an activity may
- * open the app. It shows nothing and passes the tap on.
+ * open the app. The shortcut of the app's icon comes here too. It shows nothing and passes the tap on.
  */
 class WidgetTapActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,6 +27,7 @@ class WidgetTapActivity : Activity() {
                     .putExtras(intent)
                     .addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
             )
+            ACTION_QUICK_ADD -> startActivity(quickAddIntent(this))
             else -> startActivity(
                 Intent(this, MainActivity::class.java)
                     .setAction(intent.action)

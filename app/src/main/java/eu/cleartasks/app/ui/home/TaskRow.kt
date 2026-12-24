@@ -1,5 +1,6 @@
 package eu.cleartasks.app.ui.home
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +54,8 @@ internal val TASK_ROW_SHAPE = RoundedCornerShape(12.dp)
 /**
  * One task: the circle that checks it off or opens it again, and beside it the text, which opens
  * the task while it is not done.
- * A screen reader finds [onDelete] among the actions of the text.
+ * A screen reader finds [onDelete] among the actions of the text, and [onMoveUp] and [onMoveDown]
+ * where they are given. A row that is [lifted] is held by the finger.
  * [due] is the due date as written, [listName] and [listColor] the list where rows of several
  * lists are mixed, [noteLine] what stands below the title in place of the note's first line.
  */
@@ -68,13 +71,19 @@ fun TaskRow(
     modifier: Modifier = Modifier,
     listColor: ListColor? = null,
     noteLine: String? = null,
+    lifted: Boolean = false,
+    onMoveUp: (() -> Unit)? = null,
+    onMoveDown: (() -> Unit)? = null,
 ) {
     val done = task.completedAt != null
-    val delete = CustomAccessibilityAction(stringResource(R.string.delete)) { onDelete(); true }
+    val actions = listOf(R.string.move_up to onMoveUp, R.string.move_down to onMoveDown, R.string.delete to onDelete)
+        .mapNotNull { (label, act) -> act?.let { CustomAccessibilityAction(stringResource(label)) { it(); true } } }
+    val elevation by animateDpAsState(if (lifted) 6.dp else 0.dp)
     Surface(
         modifier = modifier.fillMaxWidth().padding(TASK_ROW_MARGIN),
         shape = TASK_ROW_SHAPE,
         color = clearColors.raised,
+        shadowElevation = elevation,
     ) {
         Row {
             CheckCircle(task.title, done, onToggle)
@@ -87,7 +96,7 @@ fun TaskRow(
                         if (done) Modifier.semantics(mergeDescendants = true) {}
                         else Modifier.clickable(role = Role.Button, onClick = onOpen),
                     )
-                    .semantics { customActions = listOf(delete) }
+                    .semantics { customActions = actions }
                     .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

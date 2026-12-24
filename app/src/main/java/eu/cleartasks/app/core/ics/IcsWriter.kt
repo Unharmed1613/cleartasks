@@ -20,6 +20,9 @@ internal const val LIST_SORT = "X-SORT"
 /** The uid of the list a task is in. */
 internal const val TASK_LIST = "X-CLEARTASKS-LIST"
 
+/** Its place in the user's own order of that list. */
+internal const val TASK_POSITION = "X-CLEARTASKS-POSITION"
+
 internal val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuuMMdd", Locale.ROOT)
 internal val DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuuMMdd'T'HHmmss", Locale.ROOT)
 
@@ -60,6 +63,7 @@ private fun MutableList<String>.addTask(task: Task, listUid: String, defaultTime
     add("STATUS:${if (task.completedAt == null) "NEEDS-ACTION" else "COMPLETED"}")
     task.completedAt?.let { add("COMPLETED:${stamp(it)}") }
     add("$TASK_LIST:${escapeText(listUid)}")
+    task.position?.let { add("$TASK_POSITION:$it") }
     if (task.due != null && task.remind) {
         // A date alone ends at its midnight, from which the reminder counts.
         val after = if (task.due.time == null) defaultTime else LocalTime.MIDNIGHT

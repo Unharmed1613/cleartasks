@@ -59,6 +59,8 @@ class EditViewModel(
     private val clock: () -> ZonedDateTime,
     private val saved: SavedStateHandle,
     private val language: () -> String = { Locale.getDefault().language },
+    /** Whether enter in the title of a new task saves it and is done, rather than on to the next. */
+    private val closesOnEnter: Boolean = false,
 ) : ViewModel() {
     // Compose state rather than a flow: a text field must see its own input at once.
     private var state by mutableStateOf(saved.get<Bundle>(KEY)?.toEditor())
@@ -80,6 +82,14 @@ class EditViewModel(
             reminder = value
             saved[REMINDER_KEY] = value
         }
+
+    /** Something from the sheet is being stored. */
+    var saving by mutableStateOf(false)
+        private set
+
+    /** The name of the list the last task has gone to, until that has been said. */
+    var savedIn by mutableStateOf<String?>(null)
+        private set
 
     val lists: Flow<List<TaskList>> = repository.lists
 
@@ -119,15 +129,19 @@ class EditViewModel(
 
     /** The empty sheet for [tab], which is null while the main screen is still loading. */
     fun add(tab: HomeTab?) {
-        if (tab == null) return
-        viewModelScope.launch {
-            val lists = repository.lists.first()
-            val last = settings.lastListId.first()
-            val lastListId = lists.firstOrNull { it.id == last }?.id ?: lists.firstOrNull()?.id
-            if (editor != null || lastListId == null) return@launch
-            now = clock()
-            editor = Editor(newDraft(tab, lastListId, today()), presetDays = tab.presetDays)
-        }
+        if (tab != null) viewModelScope.launch { showNew(tab) { editor == null } }
+    }
+
+    /** Like [add], but takes the place of an open sheet that nothing has been typed into. */
+    suspend fun addAnew(tab: HomeTab) = showNew(tab) { editor?.changed != true }
+
+    private suspend fun showNew(tab: HomeTab, free: () -> Boolean) {
+        val lists = repository.lists.first()
+        val last = settings.lastListId.first()
+        val lastListId = lists.firstOrNull { it.id == last }?.id ?: lists.firstOrNull()?.id
+        if (!free() || lastListId == null) return
+        now = clock()
+        editor = Editor(newDraft(tab, lastListId, today()), presetDays = tab.presetDays)
     }
 
     /** The sheet for a stored task; nothing happens for one that is done or gone. */
@@ -171,10 +185,10 @@ class EditViewModel(
         editor = editor?.let { it.copy(ignored = it.ignored + texts) }
     }
 
-    /** Enter in the title: a new task is saved and makes way for the next one. */
+    /** Enter in the title: a new task is saved and makes way for the next one, unless [closesOnEnter]. */
     fun enter() {
         val current = toStore() ?: return
-        if (current.isNew) {
+        if (current.isNew && !closesOnEnter) {
             now = clock()
             val next = newDraft(current.draft.listId, current.presetDays, today())
             editor = Editor(next, presetDays = current.presetDays)
@@ -226,16 +240,26 @@ class EditViewModel(
         reminderSaved = false
     }
 
+    fun savedInShown() {
+        savedIn = null
+    }
+
     private fun store(editor: Editor) {
+        saving = true
         viewModelScope.launch {
             // The sheet is gone already, so what it held must get through.
-            val stored = withContext(NonCancellable) { write(editor.draft, editor.original) }
-            if (stored && editor.draft.date != null && editor.draft.remind) reminderSaved = true
+            val list = withContext(NonCancellable) { write(editor.draft, editor.original) }
+            savedIn = list?.name
+            if (list != null && editor.draft.date != null && editor.draft.remind) reminderSaved = true
+            saving = false
         }
     }
 
-    /** Writes onto the task as it is now; a task that was deleted or checked off stays as it is. */
-    private suspend fun write(draft: EditDraft, original: EditDraft): Boolean {
+    /**
+     * Writes onto the task as it is now and returns its list; null for a task that was deleted or
+     * checked off, which stays as it is.
+     */
+    private suspend fun write(draft: EditDraft, original: EditDraft): TaskList? {
         val task = if (draft.taskId == 0L) {
             val now = clock().toInstant()
             val blank = Task(
@@ -248,13 +272,13 @@ class EditViewModel(
             draft.applyTo(blank, original = EditDraft(listId = draft.listId))
         } else {
             val stored = repository.task(draft.taskId)
-            if (stored == null || stored.completedAt != null) return false
+            if (stored == null || stored.completedAt != null) return null
             draft.applyTo(stored, original)
         }
         val lists = repository.lists.first()
         // A restored draft may name a list that is gone by now.
-        val listId = task.listId.takeIf { id -> lists.any { it.id == id } } ?: lists.first().id
-        repository.save(task.copy(listId = listId))
-        return true
+        val list = lists.firstOrNull { it.id == task.listId } ?: lists.first()
+        repository.save(task.copy(listId = list.id))
+        return list
     }
 }

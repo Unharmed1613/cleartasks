@@ -14,16 +14,16 @@ internal val byDue: Comparator<Task> =
 internal val importantFirst: Comparator<Task> = compareByDescending { it.important }
 
 /** Important tasks first; [order] holds among them and among the others. */
-fun List<Task>.sortedFor(order: SortOrder, collator: Collator): List<Task> = sortedWith(
-    importantFirst.then(
-        when (order) {
-            SortOrder.DUE -> byDue
-            SortOrder.NEWEST -> compareByDescending<Task> { it.createdAt }.thenBy { it.id }
-            SortOrder.OLDEST -> compareBy<Task> { it.createdAt }.thenBy { it.id }
-            SortOrder.TITLE -> Comparator<Task> { a, b -> collator.compare(a.title, b.title) }.thenBy { it.id }
-        },
-    ),
-)
+fun List<Task>.sortedFor(order: SortOrder, collator: Collator): List<Task> =
+    sortedWith(importantFirst.then(order.comparator(collator)))
+
+internal fun SortOrder.comparator(collator: Collator): Comparator<Task> = when (this) {
+    SortOrder.DUE -> byDue
+    SortOrder.NEWEST -> compareByDescending<Task> { it.createdAt }.thenBy { it.id }
+    SortOrder.OLDEST -> compareBy<Task> { it.createdAt }.thenBy { it.id }
+    SortOrder.TITLE -> Comparator<Task> { a, b -> collator.compare(a.title, b.title) }.thenBy { it.id }
+    SortOrder.MANUAL -> byPosition
+}
 
 fun List<Task>.doneNewestFirst(): List<Task> =
     sortedWith(compareByDescending<Task> { it.completedAt }.thenBy { it.id })

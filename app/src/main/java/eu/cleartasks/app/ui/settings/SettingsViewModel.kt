@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
@@ -28,6 +29,11 @@ class SettingsViewModel(
     val defaultReminderTime: Flow<LocalTime> = settings.defaultReminderTime
     val swipeRight: Flow<SwipeAction> = settings.swipeRight
     val swipeLeft: Flow<SwipeAction> = settings.swipeLeft
+    val cleanUp: Flow<CleanUp> = settings.cleanUp
+
+    /** The choice that waits for a yes, and how many tasks it would delete at once. */
+    var cleanUpQuestion by mutableStateOf<Pair<CleanUp, Int>?>(null)
+        private set
 
     var permissions by mutableStateOf(read())
         private set
@@ -48,6 +54,23 @@ class SettingsViewModel(
 
     fun setSwipeLeft(action: SwipeAction) {
         viewModelScope.launch { settings.setSwipeLeft(action) }
+    }
+
+    fun chooseCleanUp(choice: CleanUp) {
+        viewModelScope.launch {
+            val count = repository.cleanUpCount(choice)
+            if (count > 0) cleanUpQuestion = choice to count else repository.setCleanUp(choice)
+        }
+    }
+
+    fun confirmCleanUp() {
+        val (choice, _) = cleanUpQuestion ?: return
+        cleanUpQuestion = null
+        viewModelScope.launch { repository.setCleanUp(choice) }
+    }
+
+    fun cancelCleanUp() {
+        cleanUpQuestion = null
     }
 
     private fun read(): PermissionRows {

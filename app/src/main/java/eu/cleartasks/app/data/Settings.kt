@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.WidgetChoice
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +28,10 @@ class Settings(private val store: DataStore<Preferences>) {
     val swipeRight: Flow<SwipeAction> = read { swipeAction(it[SWIPE_RIGHT]) ?: SwipeAction.DONE }
     val swipeLeft: Flow<SwipeAction> = read { swipeAction(it[SWIPE_LEFT]) ?: SwipeAction.DELETE }
 
+    /** Off for a choice that cannot be read: nothing is deleted on a guess. */
+    val cleanUp: Flow<CleanUp> =
+        read { prefs -> CleanUp.entries.firstOrNull { it.name == prefs[CLEAN_UP] } ?: CleanUp.OFF }
+
     suspend fun setDefaultReminderTime(time: LocalTime) = write(DEFAULT_REMINDER_TIME, time.toString())
 
     suspend fun setLastListId(id: Long) = write(LAST_LIST_ID, id)
@@ -38,6 +43,8 @@ class Settings(private val store: DataStore<Preferences>) {
     suspend fun setSwipeRight(action: SwipeAction) = write(SWIPE_RIGHT, action.name)
 
     suspend fun setSwipeLeft(action: SwipeAction) = write(SWIPE_LEFT, action.name)
+
+    suspend fun setCleanUp(choice: CleanUp) = write(CLEAN_UP, choice.name)
 
     /** Null for a widget without a choice, and for a choice that cannot be read. */
     fun widgetChoice(widgetId: Int): Flow<WidgetChoice?> = read { prefs ->
@@ -75,6 +82,7 @@ class Settings(private val store: DataStore<Preferences>) {
         val EXACT_ALARMS_EXPLAINED = booleanPreferencesKey("exact_alarms_explained")
         val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
         val SWIPE_LEFT = stringPreferencesKey("swipe_left")
+        val CLEAN_UP = stringPreferencesKey("clean_up")
 
         const val TODAY = "today"
         const val LIST = "list:"

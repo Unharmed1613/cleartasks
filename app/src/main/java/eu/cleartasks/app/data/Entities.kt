@@ -56,6 +56,7 @@ data class TaskEntity(
     @ColumnInfo(defaultValue = "0") val important: Boolean,
     @ColumnInfo(defaultValue = "''") val note: String,
     val snoozedUntil: Long?,
+    val position: Long?,
 )
 
 fun TaskList.toEntity() =
@@ -88,6 +89,7 @@ fun Task.toEntity() = TaskEntity(
     important = important,
     note = note,
     snoozedUntil = snoozedUntil?.toEpochMilli(),
+    position = position,
 )
 
 fun TaskEntity.toTask() = Task(
@@ -106,4 +108,5 @@ fun TaskEntity.toTask() = Task(
     important = important,
     note = note,
     snoozedUntil = snoozedUntil?.let(Instant::ofEpochMilli),
+    position = position,
 )

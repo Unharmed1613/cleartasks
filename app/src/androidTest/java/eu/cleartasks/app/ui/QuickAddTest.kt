@@ -1,0 +1,228 @@
+package eu.cleartasks.app.ui
+
+import android.content.Intent
+import android.content.pm.ShortcutManager
+import android.view.KeyEvent
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import eu.cleartasks.app.App
+import eu.cleartasks.app.R
+import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.WidgetChoice
+import eu.cleartasks.app.quickadd.QuickAddActivity
+import eu.cleartasks.app.quickadd.quickAddIntent
+import eu.cleartasks.app.reminders.SystemPermissions
+import eu.cleartasks.app.widget.ACTION_QUICK_ADD
+import eu.cleartasks.app.widget.WidgetTapActivity
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.util.UUID
+
+/** The sheet for a new task over other apps, as the tile, the shortcut and the widget open it. */
+@RunWith(AndroidJUnit4::class)
+class QuickAddTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val app = context.applicationContext as App
+    private val mark = UUID.randomUUID().toString().take(4)
+    private val name = "Liste $mark"
+    private val last = "Zuletzt $mark"
+    private var list = 0L
+    private var lastList = 0L
+
+    @Before
+    fun setUp() = runBlocking {
+        app.repository.ensureFirstList("Aufgaben")
+        list = app.repository.addList(name)
+        lastList = app.repository.addList(last)
+        app.settings.setLastListId(lastList)
+        // Asked about by one test only.
+        app.settings.setNotificationsAsked(true)
+        app.settings.setExactAlarmsExplained(true)
+    }
+
+    @After
+    fun tearDown() = runBlocking {
+        listOf(list, lastList).forEach { app.repository.deleteList(it) }
+    }
+
+    private fun text(id: Int) = context.getString(id)
+
+    private fun there(text: String) = compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun waitFor(text: String) = compose.waitUntil(5_000) { there(text) }
+
+    private fun launch(preset: WidgetChoice? = null, test: (ActivityScenario<QuickAddActivity>) -> Unit) =
+        ActivityScenario.launch<QuickAddActivity>(quickAddIntent(context, preset)).use {
+            waitForSheet()
+            test(it)
+        }
+
+    private fun waitForSheet() = compose.waitUntil(5_000) {
+        compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun ActivityScenario<QuickAddActivity>.ask(intent: Intent) {
+        compose.waitForIdle()
+        onActivity { instrumentation.callActivityOnNewIntent(it, intent) }
+        compose.waitForIdle()
+    }
+
+    private fun back() {
+        compose.waitForIdle()
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        compose.waitForIdle()
+    }
+
+    private fun ActivityScenario<QuickAddActivity>.waitForEnd() =
+        compose.waitUntil(5_000) { state == Lifecycle.State.DESTROYED }
+
+    private fun type(title: String) = compose.onNode(hasSetTextAction()).performTextInput(title)
+
+    private fun find(title: String): Task? =
+        runBlocking { app.repository.allTasks.first() }.firstOrNull { it.title == title }
+
+    private fun save() = compose.onNodeWithText(text(R.string.save)).performClick()
+
+    /** The radio button of the list in the sheet. */
+    private fun assertChosen(name: String) = compose.onAllNodes(isSelectable() and hasText(name)).onLast().assertIsSelected()
+
+    @Test
+    fun savingEndsItAndTheTaskIsInTheListThatWasOpenLast() = launch { scenario ->
+        assertChosen(last)
+        type("Neu $mark")
+        save()
+        scenario.waitForEnd()
+        val task = find("Neu $mark")!!
+        assertEquals(lastList, task.listId)
+        assertNull(task.due)
+    }
+
+    @Test
+    fun enterSavesAndEndsItToo() = launch { scenario ->
+        type("Enter $mark")
+        compose.onNode(hasSetTextAction()).performImeAction()
+        scenario.waitForEnd()
+        assertEquals(lastList, find("Enter $mark")!!.listId)
+    }
+
+    @Test
+    fun thePresetsOfAWidgetHold() {
+        launch(WidgetChoice.OfList(list)) { scenario ->
+            type("Liste $mark!")
+            save()
+            scenario.waitForEnd()
+        }
+        assertEquals(list, find("Liste $mark!")!!.listId)
+        assertNull(find("Liste $mark!")!!.due)
+        launch(WidgetChoice.Today) { scenario ->
+            type("Heute $mark")
+            save()
+            scenario.waitForEnd()
+        }
+        assertEquals(LocalDate.now(), find("Heute $mark")!!.due?.date)
+    }
+
+    @Test
+    fun forAListThatIsGoneItIsTheLastOne() = launch(WidgetChoice.OfList(Long.MAX_VALUE)) { assertChosen(last) }
+
+    @Test
+    fun backEndsItAndAsksFirstIfSomethingIsTyped() {
+        launch { scenario ->
+            back()
+            if (scenario.state != Lifecycle.State.DESTROYED) runCatching { back() }
+            scenario.waitForEnd()
+        }
+        launch { scenario ->
+            type("Weg $mark")
+            // The first one only closes the keyboard, if there is one.
+            back()
+            if (!there(text(R.string.discard_title))) back()
+            waitFor(text(R.string.discard_title))
+            compose.onNodeWithText(text(R.string.discard)).performClick()
+            scenario.waitForEnd()
+        }
+        assertNull(find("Weg $mark"))
+    }
+
+    @Test
+    fun aNewTapLeavesADraftAloneButNotAnUntouchedSheet() = launch { scenario ->
+        scenario.ask(quickAddIntent(context, WidgetChoice.OfList(list)))
+        waitForSheet()
+        compose.waitUntil(5_000) { runCatching { assertChosen(name) }.isSuccess }
+
+        type("Entwurf")
+        scenario.ask(quickAddIntent(context))
+        compose.onNode(hasSetTextAction() and hasText("Entwurf")).assertExists()
+        assertChosen(name)
+        assertFalse(there(text(R.string.discard_title)))
+    }
+
+    @Test
+    fun aDraftOutlivesTurningThePhone() = launch(WidgetChoice.OfList(list)) { scenario ->
+        type("Entwurf")
+        scenario.recreate()
+        waitForSheet()
+        compose.onNode(hasSetTextAction() and hasText("Entwurf")).assertExists()
+        assertChosen(name)
+    }
+
+    @Test
+    fun thePermissionsAreAskedForBeforeItEnds() {
+        assumeFalse(SystemPermissions(app).exactAlarmsOn)
+        runBlocking { app.settings.setExactAlarmsExplained(false) }
+        launch(WidgetChoice.Today) { scenario ->
+            type("Termin $mark")
+            save()
+            waitFor(text(R.string.exact_alarms_explanation))
+            assertTrue(scenario.state.isAtLeast(Lifecycle.State.STARTED))
+            compose.onNodeWithText(text(R.string.later)).performClick()
+            scenario.waitForEnd()
+        }
+    }
+
+    @Test
+    fun theShortcutLeadsToTheSheet() {
+        val shortcut = context.getSystemService(ShortcutManager::class.java).manifestShortcuts.single()
+        assertEquals(text(R.string.add_task), shortcut.shortLabel)
+        val component = shortcut.activity!!
+        assertEquals(context.packageName, component.packageName)
+
+        val monitor = instrumentation.addMonitor(QuickAddActivity::class.java.name, null, false)
+        context.startActivity(
+            Intent(ACTION_QUICK_ADD).setClass(context, WidgetTapActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+        val activity = monitor.waitForActivityWithTimeout(5_000)!!
+        waitForSheet()
+        assertChosen(last)
+        instrumentation.runOnMainSync { activity.finish() }
+        instrumentation.removeMonitor(monitor)
+    }
+}

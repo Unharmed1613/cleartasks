@@ -10,11 +10,13 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.ics.IcsResult
 import eu.cleartasks.app.core.ics.readIcs
@@ -264,5 +266,63 @@ class DataSectionTest {
         waitFor(text(R.string.import_title))
         confirm()
         compose.waitUntil(5_000) { tasks().size == 3 }
+    }
+
+    private fun addDone(uid: String, daysAgo: Long) = runBlocking {
+        val done = now.minusDays(daysAgo).toInstant()
+        repository.save(
+            Task(uid = uid, listId = list, title = uid, createdAt = done, modifiedAt = done, completedAt = done),
+        )
+    }
+
+    private fun chooseCleanUp(days: Int) {
+        compose.onNodeWithText(text(R.string.clean_up)).performScrollTo().performClick()
+        compose.onNode(hasText(count(R.plurals.clean_up_after, days)) and hasAnyAncestor(isDialog())).performClick()
+    }
+
+    @Test
+    fun cleaningUpAsksBeforeItDeletesAndCancellingKeepsAll() {
+        addDone("alt", 8)
+        addDone("neu", 6)
+        add("offen")
+        show()
+
+        chooseCleanUp(7)
+        waitFor(count(R.plurals.clean_up_text, 1))
+        compose.onNodeWithText(text(R.string.cancel)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.clean_up_off)).assertExists()
+        assertEquals(3, tasks().size)
+
+        chooseCleanUp(7)
+        waitFor(count(R.plurals.clean_up_text, 1))
+        compose.onNode(hasText(text(R.string.delete)) and hasAnyAncestor(isDialog())).performClick()
+        waitFor(count(R.plurals.clean_up_after, 7))
+        compose.waitUntil(5_000) { tasks().size == 2 }
+        assertEquals(setOf("neu", "offen"), tasks().map { it.title }.toSet())
+    }
+
+    @Test
+    fun withNothingToDeleteTheChoiceHoldsAtOnce() {
+        addDone("neu", 6)
+        show()
+        chooseCleanUp(30)
+        waitFor(count(R.plurals.clean_up_after, 30))
+        assertFalse(there(text(R.string.clean_up_title)))
+        assertEquals(1, tasks().size)
+    }
+
+    @Test
+    fun thePreviewSaysWhatWillBeCleanedUp() {
+        val old = calendar("UID:a\nSUMMARY:x\nSTATUS:COMPLETED\nCOMPLETED:20261201T100000Z", "UID:b\nSUMMARY:y")
+        show()
+        open(old)
+        waitFor(text(R.string.import_title))
+        assertFalse(there(count(R.plurals.import_cleaned_up, 1)))
+        compose.onNodeWithText(text(R.string.cancel)).performClick()
+
+        runBlocking { repository.setCleanUp(CleanUp.DAYS_7) }
+        open(old)
+        waitFor(count(R.plurals.import_cleaned_up, 1))
     }
 }

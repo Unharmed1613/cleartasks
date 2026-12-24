@@ -1,16 +1,20 @@
 package eu.cleartasks.app.data
 
 import androidx.room.withTransaction
+import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.core.before
 import eu.cleartasks.app.core.checkOff as checkOffTask
 import eu.cleartasks.app.core.ics.IcsFile
 import eu.cleartasks.app.core.ics.ImportPlan
 import eu.cleartasks.app.core.ics.planImport
 import eu.cleartasks.app.core.ics.writeIcs
+import eu.cleartasks.app.core.moved
+import eu.cleartasks.app.core.placedAsShown
 import eu.cleartasks.app.core.reminderAt
 import eu.cleartasks.app.core.reopen as reopenTask
 import kotlinx.coroutines.NonCancellable
@@ -18,6 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.text.Collator
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -83,9 +88,52 @@ class TaskRepository(
         if (listDao.rename(id, name) > 0) onChanged()
     }
 
+    /**
+     * The user's own order starts out as the one that was shown. Once an open task has a place in it,
+     * it is the user's, and only shown again.
+     */
     suspend fun setSortOrder(id: Long, order: SortOrder): Unit = withContext(NonCancellable) {
-        if (listDao.setSortOrder(id, order.name) > 0) onChanged()
+        val changed = db.withTransaction {
+            val old = listDao.sortOrder(id) ?: return@withTransaction false
+            if (listDao.setSortOrder(id, order.name) == 0) return@withTransaction false
+            val tasks = tasks(id).first()
+            val open = tasks.filter { it.completedAt == null }
+            if (order == SortOrder.MANUAL && open.none { it.position != null }) {
+                // Above the done tasks that have a place, as after an import.
+                val first = (tasks.mapNotNull { it.position }.minOrNull() ?: 0) - open.size
+                open.placedAsShown(SortOrder.valueOf(old), Collator.getInstance(), first)
+                    .forEach { taskDao.setPosition(it.id, it.position) }
+            }
+            true
+        }
+        if (changed) onChanged()
     }
+
+    /**
+     * Puts an open task next to its [neighbour] in the user's own order; false where that means
+     * nothing any more. The task does not count as changed: at an import a version that was only
+     * moved would win over one with other content.
+     */
+    suspend fun moveTask(id: Long, neighbour: Long, below: Boolean): Boolean = withContext(NonCancellable) {
+        val moved = db.withTransaction {
+            val listId = taskDao.get(id)?.listId ?: return@withTransaction false
+            val changes = tasks(listId).first().moved(id, neighbour, below) ?: return@withTransaction false
+            changes.forEach { taskDao.setPosition(it.id, it.position) }
+            true
+        }
+        if (moved) onChanged()
+        moved
+    }
+
+    /** [task] at the top of its list, if that has an order of the user's own. */
+    private suspend fun onTop(task: Task): Task {
+        val top = taskDao.topPosition(task.listId)
+        val own = top != null || listDao.sortOrder(task.listId) == SortOrder.MANUAL.name
+        return task.copy(position = if (own) (top ?: 0) - 1 else null)
+    }
+
+    /** A task that is back keeps its place; one that never had any comes to the top. */
+    private suspend fun inPlace(task: Task): Task = if (task.position == null) onTop(task) else task
 
     suspend fun setListColor(id: Long, color: ListColor?): Unit = withContext(NonCancellable) {
         if (listDao.setColor(id, color?.name) > 0) onChanged()
@@ -117,7 +165,9 @@ class TaskRepository(
             val stored = if (new) null else taskDao.get(task.id)?.toTask()
             if (!new && stored == null) return@withTransaction task.id
 
-            val row = withReminderOf(stored, task, defaultTime, now).copy(modifiedAt = now.toInstant()).toEntity()
+            val placed =
+                if (stored?.listId == task.listId) task.copy(position = stored.position) else onTop(task)
+            val row = withReminderOf(stored, placed, defaultTime, now).copy(modifiedAt = now.toInstant()).toEntity()
             changed = true
             if (new) {
                 taskDao.insert(row)
@@ -165,7 +215,10 @@ class TaskRepository(
     }
 
     private suspend fun plan(file: IcsFile, fallbackName: String, now: ZonedDateTime): ImportPlan =
-        planImport(file, fallbackName, lists.first(), allTasks.first(), now.toInstant(), ::newUid)
+        planImport(
+            file, fallbackName, lists.first(), allTasks.first(), now.toInstant(),
+            cleanUpBefore = settings.cleanUp.first().before(now), newUid = ::newUid,
+        )
 
     /** A reminder whose moment has passed does not come any more, unless it is snoozed. */
     private fun imported(stored: Task?, task: Task, defaultTime: LocalTime, now: ZonedDateTime): Task {
@@ -202,7 +255,7 @@ class TaskRepository(
         val task = deleted.task
         val restored = db.withTransaction {
             (listDao.exists(task.listId) && taskDao.get(task.id) == null && !taskDao.exists(task.uid))
-                .also { if (it) taskDao.insert(task.toEntity()) }
+                .also { if (it) taskDao.insert(inPlace(task).toEntity()) }
         }
         if (restored) onChanged()
     }
@@ -252,7 +305,7 @@ class TaskRepository(
             if (current == null || !listDao.exists(token.before.listId)) return@withTransaction false
             val restored =
                 if (token.after.snoozedUntil != null) unsnoozed(current, token)
-                else undone(current, token, defaultTime)
+                else inPlace(undone(current, token, defaultTime))
             taskDao.update(restored.toEntity())
             val copyDeleted = token.copyId != null && taskDao.delete(token.copyId) > 0
             copyDeleted || restored != current
@@ -293,7 +346,7 @@ class TaskRepository(
         val changed = db.withTransaction {
             val task = taskDao.get(id)?.toTask()
             if (task?.completedAt == null) return@withTransaction false
-            taskDao.update(reopenTask(task, clock(), defaultTime).toEntity())
+            taskDao.update(inPlace(reopenTask(task, clock(), defaultTime)).toEntity())
             true
         }
         if (changed) onChanged()
@@ -301,6 +354,23 @@ class TaskRepository(
 
     suspend fun clearDone(listId: Long): Unit = withContext(NonCancellable) {
         if (taskDao.deleteDone(listId) > 0) onChanged()
+    }
+
+    /** How many done tasks [choice] would delete at once. */
+    suspend fun cleanUpCount(choice: CleanUp): Int =
+        choice.before(clock())?.let { taskDao.countDoneBefore(it.toEpochMilli()) } ?: 0
+
+    suspend fun setCleanUp(choice: CleanUp): Unit = withContext(NonCancellable) {
+        settings.setCleanUp(choice)
+        cleanUp()
+    }
+
+    /**
+     * Deletes what has been done for as long as the user has set. Does not call [onChanged], which
+     * leads here; no reminder and no widget is about a task done that long ago.
+     */
+    suspend fun cleanUp() {
+        settings.cleanUp.first().before(clock())?.let { taskDao.deleteDoneBefore(it.toEpochMilli()) }
     }
 
     /** Open, with a due date, to be reminded of and not yet dealt with. */

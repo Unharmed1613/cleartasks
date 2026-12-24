@@ -1,7 +1,9 @@
 package eu.cleartasks.app.core.ics
 
+import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.core.byPosition
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
@@ -11,6 +13,7 @@ data class PlannedTask(val task: Task, val listUid: String)
 /**
  * What an import does. [adopted] are lists without tasks that take over what the file says about
  * the list of the same name. [updates] have the ids of the tasks they replace, new ones have none.
+ * [cleanedUp] tasks were done so long ago that the app will soon delete them by itself.
  */
 data class ImportPlan(
     val newLists: List<TaskList>,
@@ -19,6 +22,7 @@ data class ImportPlan(
     val updates: List<PlannedTask>,
     val unchanged: Int,
     val losses: Map<Loss, Int>,
+    val cleanedUp: Int = 0,
 ) {
     val changesNothing: Boolean get() = newLists.isEmpty() && inserts.isEmpty() && updates.isEmpty()
 }
@@ -26,7 +30,7 @@ data class ImportPlan(
 /**
  * Brings [file] together with the stored [lists] and [tasks]. Nothing is ever deleted, and of two
  * versions of a task the newer one counts as a whole. [fallbackName] is for the list of tasks that
- * name none, if the calendar has no name.
+ * name none, if the calendar has no name. What was done before [cleanUpBefore] is about to go.
  */
 fun planImport(
     file: IcsFile,
@@ -34,6 +38,7 @@ fun planImport(
     lists: List<TaskList>,
     tasks: List<Task>,
     now: Instant,
+    cleanUpBefore: Instant? = null,
     newUid: () -> String,
 ): ImportPlan {
     val places = ListPlaces(file, lists, tasks, now)
@@ -43,6 +48,8 @@ fun planImport(
 
     val inserts = mutableListOf<PlannedTask>()
     val updates = mutableListOf<PlannedTask>()
+    // Of the updates, those that come from another list.
+    val moves = mutableListOf<PlannedTask>()
     var unchanged = 0
     for (read in file.tasks) {
         val stored = known[read.uid]
@@ -53,7 +60,7 @@ fun planImport(
                 ?: places.byName(file.calendarName ?: fallbackName, newUid).also { looseUid = it }
             val blank = Task(uid = read.uid, listId = 0, title = "", createdAt = now, modifiedAt = now)
             inserts += PlannedTask(
-                read.onto(blank).copy(createdAt = read.createdAt.orNow(now), modifiedAt = read.modifiedAt.orNow(now)),
+                read.onto(blank).copy(createdAt = read.createdAt.orNow(now), modifiedAt = read.modifiedAt.orNow(now), position = read.position),
                 listUid,
             )
             continue
@@ -64,12 +71,42 @@ fun planImport(
         val newer = read.modifiedAt != null && modifiedAt.seconds() > stored.modifiedAt.seconds()
         // Without the second question a time in the future would be newer at every import.
         if (newer && (listUid != storedUid || !read.saysTheSameAs(stored))) {
-            updates += PlannedTask(read.onto(stored).copy(modifiedAt = modifiedAt), listUid)
+            val task = read.onto(stored).copy(modifiedAt = modifiedAt)
+            if (listUid == storedUid) updates += PlannedTask(task, listUid)
+            else moves += PlannedTask(task.copy(position = read.position), listUid)
         } else {
             unchanged++
         }
     }
-    return ImportPlan(places.newLists, places.adopted, inserts, updates, unchanged, file.losses)
+    val stored = lists.associate { list -> list.uid to tasks.filter { it.listId == list.id } }
+    val manual = (lists + places.newLists + places.adopted).filter { it.sortOrder == SortOrder.MANUAL }.map { it.uid }
+    fun arrange(arrivals: List<PlannedTask>) = arrivals.groupBy { it.listUid }.flatMap { (uid, tasks) ->
+        placed(tasks, stored[uid].orEmpty(), uid in manual)
+    }
+    val arrivals = arrange(inserts + moves)
+    val changes = updates + arrivals.filter { it.task.id != 0L }
+    return ImportPlan(
+        newLists = places.newLists,
+        adopted = places.adopted,
+        inserts = arrivals.filter { it.task.id == 0L },
+        updates = changes,
+        unchanged = unchanged,
+        losses = file.losses,
+        cleanedUp = if (cleanUpBefore == null) 0 else (arrivals.filter { it.task.id == 0L } + changes)
+            .count { (task) -> task.completedAt?.let { it < cleanUpBefore } == true },
+    )
+}
+
+/**
+ * [arrivals] with their positions in a list with the tasks [stored]. An empty list takes the order
+ * of the file. One with tasks keeps its own, if the user has made one, and gets the others on top.
+ */
+private fun placed(arrivals: List<PlannedTask>, stored: List<Task>, manual: Boolean): List<PlannedTask> {
+    val own = manual || (stored.ifEmpty { arrivals.map { it.task } }).any { it.position != null }
+    if (!own) return arrivals.map { it.copy(task = it.task.copy(position = null)) }
+    val first = if (stored.isEmpty()) 0 else stored.minOf { it.position ?: 0 } - arrivals.size
+    return arrivals.sortedWith { a, b -> byPosition.compare(a.task, b.task) }
+        .mapIndexed { index, it -> it.copy(task = it.task.copy(position = first + index)) }
 }
 
 /** Which list of the app each list of the file is. */

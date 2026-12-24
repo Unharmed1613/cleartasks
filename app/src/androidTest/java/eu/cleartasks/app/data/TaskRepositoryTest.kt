@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.ListColor
@@ -16,6 +17,7 @@ import eu.cleartasks.app.core.ics.IcsList
 import eu.cleartasks.app.core.ics.IcsResult
 import eu.cleartasks.app.core.ics.IcsTask
 import eu.cleartasks.app.core.ics.readIcs
+import eu.cleartasks.app.core.sortedFor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,6 +36,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.text.Collator
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -924,5 +927,144 @@ class TaskRepositoryTest {
         assertEquals(0, changesBy { repository.undoDelete(deleted) })
 
         assertEquals(listOf("Brief", "Other"), all().map { it.title }.sorted())
+    }
+
+    // The user's own order
+
+    private suspend fun add(listId: Long, title: String): Long {
+        now = now.plusMinutes(1)
+        return repository.save(draft(listId, title))
+    }
+
+    private suspend fun titles(listId: Long) = repository.tasks(listId).first().filter { it.completedAt == null }
+        .sortedFor(SortOrder.MANUAL, Collator.getInstance()).map { it.title }
+
+    @Test
+    fun theFirstSwitchKeepsWhatIsShownAndALaterOneTheUsersOrder() = runBlocking {
+        val list = repository.addList("Home")
+        listOf("B", "C", "A").forEach { add(list, it) }
+        repository.setSortOrder(list, SortOrder.TITLE)
+        repository.setSortOrder(list, SortOrder.MANUAL)
+        assertEquals(listOf("A", "B", "C"), titles(list))
+
+        val (b, _, a) = repository.tasks(list).first()
+        assertTrue(repository.moveTask(a.id, b.id, below = true))
+        repository.setSortOrder(list, SortOrder.NEWEST)
+        add(list, "D")
+        add(list, "E")
+        repository.setSortOrder(list, SortOrder.MANUAL)
+        assertEquals(listOf("E", "D", "B", "A", "C"), titles(list))
+    }
+
+    @Test
+    fun movingIsNoChangeOfTheTask() = runBlocking {
+        val list = repository.addList("Home")
+        val ids = listOf("A", "B").map { add(list, it) }
+        repository.setSortOrder(list, SortOrder.MANUAL)
+        val before = repository.task(ids[0])!!
+        changes = 0
+        now = now.plusHours(1)
+
+        assertTrue(repository.moveTask(ids[0], ids[1], below = titles(list).first() == "A"))
+        assertEquals(1, changes)
+        assertEquals(before.modifiedAt, repository.task(ids[0])!!.modifiedAt)
+        assertFalse(repository.moveTask(ids[0], 999, below = true))
+        assertEquals(1, changes)
+    }
+
+    @Test
+    fun editingKeepsThePlaceAndAnotherListPutsItOnTop() = runBlocking {
+        val list = repository.addList("Home")
+        val other = repository.addList("Work")
+        val moving = add(list, "Old")
+        listOf(list, other).forEach { id -> listOf("1", "2").forEach { add(id, it) } }
+        listOf(list, other).forEach { repository.setSortOrder(it, SortOrder.MANUAL) }
+        assertEquals(listOf("2", "1", "Old"), titles(list))
+
+        // As from a sheet that was opened before the task was moved.
+        val seen = repository.task(moving)!!
+        repository.moveTask(moving, repository.tasks(list).first().first { it.title == "2" }.id, below = false)
+        repository.save(seen.copy(title = "Edited"))
+        assertEquals(listOf("Edited", "2", "1"), titles(list))
+
+        repository.save(repository.task(moving)!!.copy(listId = other))
+        assertEquals(listOf("Edited", "2", "1"), titles(other))
+    }
+
+    @Test
+    fun whatComesBackIsWhereItWas() = runBlocking {
+        val list = repository.addList("Home")
+        val ids = listOf("C", "B", "A").map { add(list, it) }
+        repository.setSortOrder(list, SortOrder.MANUAL)
+
+        val token = repository.checkOff(ids[1], null)!!
+        assertEquals(listOf("A", "C"), titles(list))
+        repository.undo(token)
+        assertEquals(listOf("A", "B", "C"), titles(list))
+        repository.checkOff(ids[1], null)
+        repository.reopen(ids[1])
+        assertEquals(listOf("A", "B", "C"), titles(list))
+        repository.undoDelete(repository.delete(ids[1])!!)
+        assertEquals(listOf("A", "B", "C"), titles(list))
+    }
+
+    @Test
+    fun aDoneTaskThatNeverHadAPlaceComesBackOnTop() = runBlocking {
+        val list = repository.addList("Home")
+        val done = add(list, "Done")
+        add(list, "B")
+        repository.checkOff(done, null)
+        repository.setSortOrder(list, SortOrder.MANUAL)
+        add(list, "C")
+        repository.reopen(done)
+        assertEquals(listOf("Done", "C", "B"), titles(list))
+    }
+
+    @Test
+    fun theOrderMovesToAnotherPhone() = runBlocking {
+        val list = repository.addList("Home")
+        val ids = listOf("C", "B", "A").map { add(list, it) }
+        repository.setSortOrder(list, SortOrder.MANUAL)
+        repository.moveTask(ids[0], ids[2], below = false)
+        repository.setSortOrder(list, SortOrder.TITLE)
+        assertEquals(listOf("C", "A", "B"), titles(list))
+        val file = readIcs(repository.exportIcs().text, now.zone, now.toInstant()) as IcsResult.Ok
+
+        db.clearAllTables()
+        repository.addList("Tasks")
+        repository.importFile(file.file, "File")
+        val imported = repository.lists.first().first { it.name == "Home" }
+        assertEquals(SortOrder.TITLE, imported.sortOrder)
+        assertEquals(listOf("C", "A", "B"), titles(imported.id))
+        repository.setSortOrder(imported.id, SortOrder.MANUAL)
+        assertEquals(listOf("C", "A", "B"), titles(imported.id))
+    }
+
+    // Cleaning up
+
+    @Test
+    fun onlyWhatWasDoneLongAgoIsCleanedUpAndOnlyOnceSet() = runBlocking {
+        val list = repository.addList("Home")
+        val old = add(list, "Old")
+        val open = add(list, "Open")
+        val recent = add(list, "Recent")
+        repository.checkOff(old, null)
+        now = now.plusDays(7)
+        repository.checkOff(recent, null)
+
+        repository.cleanUp()
+        assertNotNull(repository.task(old))
+        assertEquals(1, repository.cleanUpCount(CleanUp.DAYS_7))
+        assertEquals(0, repository.cleanUpCount(CleanUp.DAYS_30))
+        assertEquals(0, repository.cleanUpCount(CleanUp.OFF))
+
+        changes = 0
+        repository.setCleanUp(CleanUp.DAYS_7)
+        assertNull(repository.task(old))
+        assertEquals(listOf(open, recent), repository.tasks(list).first().map { it.id })
+        assertEquals(0, changes)
+        now = now.plusDays(7)
+        repository.cleanUp()
+        assertEquals(listOf(open), repository.tasks(list).first().map { it.id })
     }
 }

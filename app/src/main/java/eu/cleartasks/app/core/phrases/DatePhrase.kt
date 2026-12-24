@@ -131,14 +131,23 @@ private fun matches(title: String, language: String, today: LocalDate): List<Mat
             }
         }
     }
+    val vetoes = spelled.flatMap { (rules, text) -> vetoes(text, rules, found) }
     val taken = mutableListOf<Match>()
     // The longer match wins; between equals the one that says it is nothing.
-    for (match in (found + spelled.flatMap { (rules, text) -> vetoes(text, rules, found) })
+    for (match in (found + vetoes)
         .sortedWith(compareByDescending<Match> { it.length }.thenBy { it.meaning != null })) {
         if (taken.none { it.range.first <= match.range.last && match.range.first <= it.range.last }) taken += match
     }
-    return taken.filter { it.meaning != null }.sortedBy { it.range.first }
+    val understood = taken.filter { it.meaning != null }.sortedBy { it.range.first }
+    // A day that is left over because of a veto: without it a time alone would mean today.
+    val dayLost = spelled.last().first.strict && understood.none { it.kind != Kind.TIME } &&
+        taken.any { nothing -> nothing.meaning == null && found.any { it.namesADay && it.range within nothing.range } }
+    return if (dayLost) emptyList() else understood
 }
+
+private val Match.namesADay get() = meaning is Meaning.Day || meaning is Meaning.Repeat
+
+private infix fun IntRange.within(other: IntRange) = first >= other.first && last <= other.last
 
 /** Spans of time and parts of a day around the matches in [found]: these are not understood. */
 private fun vetoes(title: String, rules: PhraseRules, found: List<Match>): List<Match> {

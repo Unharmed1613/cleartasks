@@ -21,9 +21,12 @@ data class Task(
     val note: String = "",
     /** When a snoozed reminder comes back; null while none is snoozed. */
     val snoozedUntil: Instant? = null,
+    /** The place in the user's own order of the list, the smallest on top; null while it has none. */
+    val position: Long? = null,
 )
 
-enum class SortOrder { DUE, NEWEST, OLDEST, TITLE }
+/** [MANUAL] is the order the user has made. */
+enum class SortOrder { DUE, NEWEST, OLDEST, TITLE, MANUAL }
 
 data class TaskList(
     val id: Long = 0,

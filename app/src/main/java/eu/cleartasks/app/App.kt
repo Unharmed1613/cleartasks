@@ -61,12 +61,13 @@ class App : Application() {
         scope.launch { refresh() }
     }
 
-    /** Brings everything outside of the app in line with the stored tasks and the time. */
+    /** Brings everything outside of the app in line with the stored tasks and the time, and cleans up. */
     suspend fun refresh() {
         try {
             reminders.refresh()
         } finally {
             widgets.refresh()
+            repository.cleanUp()
         }
     }
 

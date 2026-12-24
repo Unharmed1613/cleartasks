@@ -18,10 +18,10 @@ class MigrationTest {
     fun version1KeepsEverythingAndGetsTheDefaults() {
         val (lists, tasks) = create(1) {}
 
-        val new = helper.runMigrationsAndValidate(NAME, 3, true)
+        val new = helper.runMigrationsAndValidate(NAME, 4, true)
 
         assertEquals(lists.map { it + ("color" to null) }, new.rows("SELECT * FROM lists ORDER BY id"))
-        val added = mapOf("important" to "0", "note" to "", "snoozedUntil" to null)
+        val added = mapOf("important" to "0", "note" to "", "snoozedUntil" to null, "position" to null)
         assertEquals(tasks.map { it + added }, new.rows("SELECT * FROM tasks ORDER BY id"))
     }
 
@@ -31,10 +31,23 @@ class MigrationTest {
             execSQL("UPDATE tasks SET important = 1, note = 'By mail', snoozedUntil = 1700000003000 WHERE id = 1")
         }
 
-        val new = helper.runMigrationsAndValidate(NAME, 3, true)
+        val new = helper.runMigrationsAndValidate(NAME, 4, true)
 
         assertEquals(lists.map { it + ("color" to null) }, new.rows("SELECT * FROM lists ORDER BY id"))
-        assertEquals(tasks, new.rows("SELECT * FROM tasks ORDER BY id"))
+        assertEquals(tasks.map { it + ("position" to null) }, new.rows("SELECT * FROM tasks ORDER BY id"))
+    }
+
+    @Test
+    fun version3KeepsEverythingAndNoTaskHasAPlace() {
+        val (lists, tasks) = create(3) {
+            execSQL("UPDATE lists SET color = 'TEAL' WHERE id = 1")
+            execSQL("UPDATE tasks SET important = 1, note = 'By mail' WHERE id = 3")
+        }
+
+        val new = helper.runMigrationsAndValidate(NAME, 4, true)
+
+        assertEquals(lists, new.rows("SELECT * FROM lists ORDER BY id"))
+        assertEquals(tasks.map { it + ("position" to null) }, new.rows("SELECT * FROM tasks ORDER BY id"))
     }
 
     /** A database as [version] left it, with [change] on top; returns its lists and tasks. */

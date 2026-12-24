@@ -36,6 +36,7 @@ class MappingTest {
             important = true,
             note = "Not the\ncactus",
             snoozedUntil = created.plusSeconds(3),
+            position = -4,
         )
 
         val entity = task.toEntity()

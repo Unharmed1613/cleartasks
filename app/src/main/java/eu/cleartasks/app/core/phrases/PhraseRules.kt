@@ -34,6 +34,9 @@ internal fun notADate(pattern: String) = Rule(Kind.NONE, pattern) { _, _ -> null
  *
  * [spelling] is applied to each character of a title before anything is looked for, so patterns and
  * names are written in its results. A language that is not [spaced] puts its words side by side.
+ *
+ * In a [strict] language a time counts for nothing beside a day that is named but not understood:
+ * "tomorrow evening, cinema 19:30" is not about today.
  */
 internal class PhraseRules(
     rules: List<Rule>,
@@ -41,6 +44,7 @@ internal class PhraseRules(
     val until: String,
     val spelling: (Char) -> Char = { it },
     val spaced: Boolean = true,
+    val strict: Boolean = true,
 ) {
     val regexes: List<Pair<Rule, Regex>> = rules.map { it to phraseRegex(it.pattern, spaced) }
 }

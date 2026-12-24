@@ -26,9 +26,12 @@ class TaskWidget : AppWidgetProvider() {
     }
 }
 
-/** Something has become overdue, or a new day has begun. */
+/** Something has become overdue, or a new day has begun. As the app runs now anyway, it cleans up too. */
 class WidgetAlarmReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = work(context) { it.widgets.refresh() }
+    override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
+        app.widgets.refresh()
+        app.repository.cleanUp()
+    }
 }
 
 class SystemWidgetHost(private val context: Context) : WidgetHost {

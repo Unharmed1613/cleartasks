@@ -2,13 +2,11 @@ package eu.cleartasks.app.ui
 
 import android.content.Intent
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,17 +18,13 @@ import eu.cleartasks.app.App
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.WidgetChoice
-import eu.cleartasks.app.widget.newTaskIntent
 import eu.cleartasks.app.widget.openTabIntent
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.LocalDate
 import java.util.UUID
 
 /** What a widget starts the app with. */
@@ -89,13 +83,6 @@ class OutsideRequestTest {
         compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun save(title: String) = runBlocking {
-        compose.onNode(hasSetTextAction()).performTextInput(title)
-        compose.onNodeWithText(text(R.string.save)).performClick()
-        compose.waitUntil(5_000) { runBlocking { app.repository.allTasks.first() }.any { it.title == title } }
-        app.repository.allTasks.first().first { it.title == title }
-    }
-
     private val toList = WidgetChoice.OfList(0)
 
     @Test
@@ -124,47 +111,7 @@ class OutsideRequestTest {
     }
 
     @Test
-    fun plusOpensAnEmptySheetForTheList() = launch(newTaskIntent(context, toList.copy(list))) {
-        waitForSheet()
-        val task = save("Neu $name")
-        assertEquals(list, task.listId)
-        assertEquals(null, task.due)
-        compose.waitForIdle()
-        tab(name).assertIsSelected()
-    }
-
-    @Test
-    fun plusOnTodayPresetsTheDateOnce() = launch(newTaskIntent(context, WidgetChoice.Today)) { scenario ->
-        waitForSheet()
-        assertEquals(LocalDate.now(), save("Paket $name").due?.date)
-        compose.waitForIdle()
-        scenario.recreate()
-        Thread.sleep(500)
-        compose.waitForIdle()
-        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
-    }
-
-    @Test
-    fun plusLeavesADraftAloneButNotAnUntouchedSheet() = open { scenario ->
-        compose.onNodeWithContentDescription(text(R.string.add_task)).performClick()
-        waitForSheet()
-        // Untouched: it makes way for the one of the list.
-        scenario.ask(newTaskIntent(context, toList.copy(list)))
-        waitForSheet()
-        compose.onAllNodes(isSelectable() and hasText(name)).onLast().assertIsSelected()
-
-        compose.onNode(hasSetTextAction()).performTextInput("Entwurf")
-        scenario.ask(newTaskIntent(context, WidgetChoice.Today))
-        compose.onNode(hasSetTextAction() and hasText("Entwurf")).assertExists()
-        assertEquals(false, there(text(R.string.discard_title)))
-    }
-
-    @Test
-    fun aDeletedListOpensOnlyTheApp() = launch(newTaskIntent(context, toList.copy(Long.MAX_VALUE))) { scenario ->
-        Thread.sleep(500)
-        compose.waitForIdle()
-        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
-        scenario.ask(openTabIntent(context, toList.copy(Long.MAX_VALUE)))
+    fun aDeletedListOpensOnlyTheApp() = launch(openTabIntent(context, toList.copy(Long.MAX_VALUE))) {
         tab(other).assertIsSelected()
     }
 }

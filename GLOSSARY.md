@@ -28,6 +28,14 @@ _Avoid_: Instance, occurrence, history entry
 A yes/no mark on a **Task** that puts it at the top of its **List**. There are no other priority levels.
 _Avoid_: Priority, star, flag
 
+**Custom order**:
+The order of a **List** that the user makes by dragging its **Tasks**. It is one of the ways a List can be sorted, and is kept while the List is sorted another way. Important Tasks stand on top in it too.
+_Avoid_: Manual sorting, position, rank
+
+**Clean-up**:
+Deleting **Done** Tasks by itself, a number of days after they were checked off. Off until the user turns it on; one setting for all **Lists**.
+_Avoid_: Archive, auto-delete, purge
+
 **Note**:
 Plain free text attached to a **Task**, below its title.
 _Avoid_: Description, details, comment
@@ -75,6 +83,10 @@ _Avoid_: Tile, shortcut
 **Date phrase**:
 The part of a typed title that names a **Due date** or **Recurrence**, such as "tomorrow 6 pm" in "Trash tomorrow 6 pm". It is removed from the title when the **Task** is saved.
 _Avoid_: Smart date, natural language date, parsed date
+
+**Quick add**:
+The sheet for a new **Task** over whatever app is open, from the quick settings, the app icon's shortcut or the plus of the **Widget**. It goes once the Task is saved.
+_Avoid_: Popup, overlay, quick entry
 
 ## Moving data
 

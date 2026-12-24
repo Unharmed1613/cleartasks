@@ -24,7 +24,7 @@ enum class Loss { RECURRENCE, UNTITLED, UNREADABLE, EXCEPTION, SUBTASK, TAGS, AL
 
 data class IcsList(val uid: String, val name: String, val color: ListColor?, val sortOrder: SortOrder)
 
-/** [listUid] is only set in files of cleartasks. A null moment was not in the file. */
+/** [listUid] and [position] are only set in files of cleartasks. A null moment was not in the file. */
 data class IcsTask(
     val uid: String,
     val listUid: String?,
@@ -37,6 +37,7 @@ data class IcsTask(
     val completedAt: Instant?,
     val createdAt: Instant?,
     val modifiedAt: Instant?,
+    val position: Long? = null,
 )
 
 data class IcsFile(
@@ -173,6 +174,7 @@ private class TodoReader(private val todo: Component, private val zone: ZoneId, 
             completedAt = completedAt,
             createdAt = instant("CREATED"),
             modifiedAt = modifiedAt,
+            position = todo.first(TASK_POSITION)?.value?.trim()?.toLongOrNull(),
         )
         return ReadTask(task, losses)
     }

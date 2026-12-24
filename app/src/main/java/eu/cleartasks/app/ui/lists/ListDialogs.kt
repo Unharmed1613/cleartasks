@@ -97,10 +97,10 @@ fun NameDialog(title: Int, initial: String, onConfirm: (String) -> Unit, onCance
     )
 }
 
-/** The four orders, with [current] marked; choosing one closes the dialog. */
+/** The five orders, with [current] marked; choosing one closes the dialog. */
 @Composable
 fun SortDialog(current: SortOrder, onChoose: (SortOrder) -> Unit, onCancel: () -> Unit) {
-    ChoiceDialog(R.string.sort, SortOrder.entries, current, label = { it.label }, onChoose, onCancel)
+    ChoiceDialog(R.string.sort, SortOrder.entries, current, label = { stringResource(it.label) }, onChoose, onCancel)
 }
 
 private val SortOrder.label: Int
@@ -109,6 +109,7 @@ private val SortOrder.label: Int
         SortOrder.NEWEST -> R.string.sort_newest
         SortOrder.OLDEST -> R.string.sort_oldest
         SortOrder.TITLE -> R.string.sort_title
+        SortOrder.MANUAL -> R.string.sort_manual
     }
 
 /** No colour and the eight there are, with [current] marked; choosing one closes the dialog. */
@@ -118,7 +119,7 @@ fun ColorDialog(current: ListColor?, onChoose: (ListColor?) -> Unit, onCancel: (
         title = R.string.list_color,
         options = listOf(null) + ListColor.entries,
         current = current,
-        label = { it?.label ?: R.string.color_none },
+        label = { stringResource(it?.label ?: R.string.color_none) },
         onChoose = onChoose,
         onCancel = onCancel,
         leading = { if (it != null) ColorDot(it, size = 16.dp) else Spacer(Modifier.size(16.dp)) },

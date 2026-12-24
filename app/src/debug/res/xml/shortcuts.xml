@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As in src/main, for the package of the debug app. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android clears the task of what a shortcut starts, and a draft with it. So this one starts
+         an activity that shows nothing and passes the tap on. -->
+    <shortcut
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="new_task"
+        android:shortcutShortLabel="@string/add_task">
+        <intent
+            android:action="eu.cleartasks.app.QUICK_ADD"
+            android:targetClass="eu.cleartasks.app.widget.WidgetTapActivity"
+            android:targetPackage="eu.cleartasks.app.debug" />
+    </shortcut>
+</shortcuts>

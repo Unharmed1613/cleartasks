@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
@@ -67,20 +69,21 @@ internal fun rememberDueWriter(now: LocalDateTime): DueWriter {
     return DueWriter(now.toLocalDate(), locale, patterns, words)
 }
 
-/** The snackbar after a check-off or after deleting. A newer one takes the place of the older. */
+/** The snackbar after a check-off, after deleting, or with a hint. A newer one takes the place of the older. */
 @Composable
 internal fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, write: DueWriter) {
-    val undoable by viewModel.undoable.collectAsStateWithLifecycle()
-    val shown = undoable ?: return
+    val announced by viewModel.announced.collectAsStateWithLifecycle()
+    val shown = announced ?: return
     val message = when (shown) {
         is CheckedOff -> shown.nextDue?.let { stringResource(R.string.next_time, write.due(it)) }
             ?: stringResource(R.string.checked_off)
         is Deleted -> stringResource(R.string.deleted)
+        is OrderHint -> stringResource(R.string.sort_manual_hint)
     }
-    val undo = stringResource(R.string.undo)
+    val undo = if (shown is Undoable) stringResource(R.string.undo) else null
     LaunchedEffect(shown) {
         val result = snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Long)
-        if (result == SnackbarResult.ActionPerformed) viewModel.undo(shown) else viewModel.dismiss(shown)
+        if (shown is Undoable && result == SnackbarResult.ActionPerformed) viewModel.undo(shown) else viewModel.dismiss(shown)
     }
 }
 
@@ -92,12 +95,16 @@ internal class Rows(
     val onOpenTask: (Long) -> Unit,
 )
 
-/** [due] writes the due date of a row; null leaves it out. [noteLine] is that of [TaskRow]. */
+/**
+ * [due] writes the due date of a row; null leaves it out. [noteLine] is that of [TaskRow].
+ * With [dragging] the rows can be moved.
+ */
 internal fun LazyListScope.taskItems(
     tasks: List<Task>,
     rows: Rows,
     due: (Due) -> String? = rows.write::due,
     noteLine: (Task) -> String? = { null },
+    dragging: Dragging? = null,
     list: (Task) -> TaskList? = { null },
 ) {
     items(tasks, key = { it.id }) { task ->
@@ -115,7 +122,9 @@ internal fun LazyListScope.taskItems(
                     SwipeAction.NONE -> Unit
                 }
             },
-            modifier = Modifier.animateItem(),
+            // The row that is held follows the finger, not its place in the list.
+            modifier = (if (dragging?.held == task.id) Modifier.animateItem(placementSpec = null) else Modifier.animateItem())
+                .then(if (dragging == null) Modifier else Modifier.movedBy(dragging, task.id)),
         ) {
             TaskRow(
                 task = task,
@@ -127,18 +136,27 @@ internal fun LazyListScope.taskItems(
                 onOpen = { rows.onOpenTask(task.id) },
                 onDelete = delete,
                 noteLine = noteLine(task),
+                lifted = dragging?.held == task.id,
+                onMoveUp = dragging?.neighbour(task, below = false)?.let { { dragging.step(task, below = false) } },
+                onMoveDown = dragging?.neighbour(task, below = true)?.let { { dragging.step(task, below = true) } },
             )
         }
     }
 }
 
+private fun Modifier.movedBy(dragging: Dragging, id: Long): Modifier =
+    zIndex(if (dragging.held == id) 1f else 0f).graphicsLayer { translationY = dragging.shift(id) }
+
 /**
  * A lazy list follows its first visible row by key, so checking off the top one would take the
  * view along to where that task moves. Stays at the same position instead when the [order] of the
- * rows changes, and goes to the top when [anew] does.
+ * rows changes, and goes to the top when [anew] does. A task that [follow] names is the exception:
+ * the screen reader is on it, so it must not leave the screen.
  */
 @Composable
-internal fun KeepPosition(listState: LazyListState, order: List<List<Task>>, anew: Any?) {
+internal fun KeepPosition(
+    listState: LazyListState, order: List<List<Task>>, anew: Any?, follow: () -> Long? = { null },
+) {
     val ids = order.map { tasks -> tasks.map { it.id } }
     // Not state: it only tells the next change what was there before.
     val shown = remember { arrayOf(anew) }
@@ -148,10 +166,20 @@ internal fun KeepPosition(listState: LazyListState, order: List<List<Task>>, ane
             if (shown[0] != anew) {
                 listState.requestScrollToItem(0)
             } else {
-                listState.requestScrollToItem(
-                    listState.firstVisibleItemIndex,
-                    listState.firstVisibleItemScrollOffset,
-                )
+                val first = listState.firstVisibleItemIndex
+                val offset = listState.firstVisibleItemScrollOffset
+                // Only in a list of its own order, which starts with the open tasks.
+                val to = follow()?.let(ids.first()::indexOf)?.takeIf { it >= 0 }
+                val lastWhole = listState.layoutInfo.run {
+                    visibleItemsInfo.lastOrNull { it.offset + it.size <= viewportEndOffset - afterContentPadding }?.index
+                }
+                when {
+                    to == null || lastWhole == null -> listState.requestScrollToItem(first, offset)
+                    to < first -> listState.requestScrollToItem(to, offset)
+                    to == first -> listState.requestScrollToItem(first)
+                    to > lastWhole -> listState.requestScrollToItem(first + 1, offset)
+                    else -> listState.requestScrollToItem(first, offset)
+                }
             }
         }
         shown[0] = anew

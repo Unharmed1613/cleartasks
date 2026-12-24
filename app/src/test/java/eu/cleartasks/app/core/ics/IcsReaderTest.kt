@@ -64,7 +64,7 @@ class IcsReaderTest {
                 recurrence = Recurrence(Frequency.WEEKLY, weekdays = setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY)),
                 createdAt = stamp, modifiedAt = stamp,
             ),
-            Task(id = 4, uid = "t4", listId = 1, title = "Nur ein Titel", createdAt = stamp, modifiedAt = stamp),
+            Task(id = 4, uid = "t4", listId = 1, title = "Nur ein Titel", position = -7, createdAt = stamp, modifiedAt = stamp),
         )
 
         val file = file(writeIcs(lists, tasks, LocalTime.of(9, 0), now))
@@ -75,7 +75,7 @@ class IcsReaderTest {
                 IcsTask(
                     task.uid, lists.first { it.id == task.listId }.uid, task.title, task.note, task.due,
                     task.recurrence, task.remind, task.important, task.completedAt?.seconds(),
-                    task.createdAt.seconds(), task.modifiedAt.seconds(),
+                    task.createdAt.seconds(), task.modifiedAt.seconds(), task.position,
                 )
             },
             file.tasks,
@@ -260,5 +260,14 @@ class IcsReaderTest {
         assertEquals(listOf(true, false), file.tasks.map { it.remind })
         assertEquals(listOf(false, true), file.tasks.map { it.important })
         assertEquals(mapOf(Loss.TAGS to 1, Loss.EVENT to 1), file.losses)
+    }
+
+    @Test
+    fun `a place that is no number is none`() {
+        assertEquals(12L, one("X-CLEARTASKS-POSITION:12").position)
+        for (value in listOf("", "first", "1.5", "99999999999999999999")) {
+            assertNull(value, one("X-CLEARTASKS-POSITION:$value").position)
+        }
+        assertNull(one("PRIORITY:0").position)
     }
 }

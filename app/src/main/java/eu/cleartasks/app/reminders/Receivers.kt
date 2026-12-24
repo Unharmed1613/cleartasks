@@ -10,9 +10,12 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** An alarm has gone off. */
+/** An alarm has gone off. As the app runs now anyway, it cleans up too. */
 class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = work(context) { it.reminders.refresh() }
+    override fun onReceive(context: Context, intent: Intent) = work(context) { app ->
+        app.reminders.refresh()
+        app.repository.cleanUp()
+    }
 }
 
 /**

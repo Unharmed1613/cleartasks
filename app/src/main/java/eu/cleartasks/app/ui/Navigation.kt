@@ -41,7 +41,6 @@ private enum class Screen { HOME, SEARCH, SETTINGS, INFO, APACHE_LICENSE, BSD_LI
 sealed interface OutsideRequest {
     data class OpenTab(val choice: WidgetChoice) : OutsideRequest
     data class OpenTask(val id: Long) : OutsideRequest
-    data class NewTask(val choice: WidgetChoice) : OutsideRequest
 }
 
 /** Null when the list is gone. */
@@ -104,15 +103,6 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
                 showHome()
                 home.select(tab)
                 edit.leave()
-            }
-            // What has been typed already stays as it is.
-            is OutsideRequest.NewTask -> if (edit.editor?.changed != true) {
-                request.choice.tab(app.repository)?.let { tab ->
-                    showHome()
-                    home.select(tab)
-                    edit.leave()
-                    edit.add(tab)
-                }
             }
             is OutsideRequest.OpenTask ->
                 app.repository.task(request.id)?.takeIf { it.completedAt == null }?.let { task ->

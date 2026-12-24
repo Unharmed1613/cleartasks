@@ -14,7 +14,6 @@ import eu.cleartasks.app.reminders.EXTRA_TASK_ID
 import eu.cleartasks.app.ui.AppNavigation
 import eu.cleartasks.app.ui.OutsideRequest
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
-import eu.cleartasks.app.widget.ACTION_NEW_TASK
 import eu.cleartasks.app.widget.ACTION_OPEN_TAB
 import eu.cleartasks.app.widget.choice
 import kotlinx.coroutines.launch
@@ -46,7 +45,6 @@ class MainActivity : ComponentActivity() {
         when {
             intent.action == ACTION_OPEN_TODAY -> request = OutsideRequest.OpenTab(WidgetChoice.Today)
             intent.action == ACTION_OPEN_TAB -> request = OutsideRequest.OpenTab(intent.choice)
-            intent.action == ACTION_NEW_TASK -> request = OutsideRequest.NewTask(intent.choice)
             intent.hasExtra(EXTRA_TASK_ID) ->
                 request = OutsideRequest.OpenTask(intent.getLongExtra(EXTRA_TASK_ID, 0))
         }

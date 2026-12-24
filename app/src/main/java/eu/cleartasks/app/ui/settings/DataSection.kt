@@ -81,6 +81,7 @@ private fun ImportDialog(plan: ImportPlan, onConfirm: () -> Unit, onCancel: () -
         R.plurals.import_updated to plan.updates.size,
         R.plurals.import_unchanged to plan.unchanged,
         R.plurals.import_new_lists to plan.newLists.size,
+        R.plurals.import_cleaned_up to plan.cleanedUp,
     ).filter { (_, count) -> !nothing && count > 0 }
     val losses = Loss.entries.mapNotNull { loss -> plan.losses[loss]?.let { loss.text to it } }
 

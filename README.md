@@ -2,21 +2,23 @@
 
 A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online if you turn on CalDAV sync with your own server (planned for version 2.0).
 
-Version 1.2 is built and not yet released. It has:
+Version 1.3 is built and not yet released. It has:
 
-- Several lists, for example Work and Personal, each with its own sort order
+- Several lists, for example Work and Personal, each with its own sort order, by due date, age or title, or in the order you drag them into
 - Due dates with reminders, repeating tasks
 - A Today view with everything due and overdue, an Upcoming view with the seven days after
-- Dates typed into the title, such as "Trash tomorrow 6 pm", in English and German
+- Dates typed into the title, such as "Trash tomorrow 6 pm", in each of its languages
 - Important tasks at the top, and a note for each task
 - Swiping to check off or delete, with a choice for each direction
 - "Done", "In 1 hour" and "Tomorrow" right in the reminder
 - Undo after checking off and deleting
+- A quick way to add a task over any app, from the quick settings, the app icon or the widget
 - A home screen widget for Today or a list, with checking off
 - Search through titles and notes
 - A color for each list
 - Export and import as an iCalendar file (.ics), also from other task apps
-- Light and dark, English and German
+- Done tasks can delete themselves after 7, 30 or 90 days, if you want that
+- Light and dark, in 17 languages: Arabic, Chinese (simplified and traditional), Dutch, English, French, German, Hindi, Indonesian, Italian, Polish, Portuguese, Russian, Slovenian, Spanish, Turkish, Ukrainian
 
 To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import in the settings. The exported file is not encrypted.
 

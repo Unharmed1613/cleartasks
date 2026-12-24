@@ -167,4 +167,71 @@ class ImportPlanTest {
         assertTrue("$second", second.changesNothing)
         assertEquals(tasks.size, second.unchanged)
     }
+
+    private fun List<PlannedTask>.places() = sortedBy { it.task.position }.map { it.task.uid to it.task.position }
+
+    private fun placed(uid: String, listUid: String, position: Long?) = read(uid, listUid).copy(position = position)
+
+    @Test
+    fun `a new list takes the order of the file, what has no place stands on top`() {
+        val plan = plan(
+            listOf(placed("a", "x", 9), placed("b", "x", null), placed("c", "x", -3)),
+            listOf(list("x", "Neu", sortOrder = SortOrder.MANUAL)),
+        )
+        assertEquals(listOf("b" to 0L, "c" to 1L, "a" to 2L), plan.inserts.places())
+        assertEquals(SortOrder.MANUAL, plan.newLists.single().sortOrder)
+    }
+
+    @Test
+    fun `the order counts while the list is sorted in another way, and for a list without tasks`() {
+        val tasks = listOf(placed("a", "x", 2), placed("b", "x", 1))
+        assertEquals(listOf("b" to 0L, "a" to 1L), plan(tasks, listOf(list("x", "Neu"))).inserts.places())
+        assertEquals(listOf("b" to 0L, "a" to 1L), plan(tasks, listOf(list("x", "Aufgaben"))).inserts.places())
+    }
+
+    @Test
+    fun `a list with an order of its own keeps it and gets new tasks on top`() {
+        val have = listOf(stored("s").copy(position = 5), stored("t", id = 8).copy(position = 6))
+        val plan = plan(
+            listOf(placed("a", "app-1", 2), placed("b", "app-1", 1), placed("t", "app-1", 0).copy(modifiedAt = now)),
+            listOf(list("app-1", "Aufgaben")), haveTasks = have,
+        )
+        assertEquals(listOf("b" to 3L, "a" to 4L), plan.inserts.places())
+        assertEquals(6L, plan.updates.single().task.position)
+    }
+
+    @Test
+    fun `a list with tasks but no order gets none from the file`() {
+        val plan = plan(listOf(placed("a", "app-1", 2)), listOf(list("app-1", "Aufgaben")), haveTasks = listOf(stored("s")))
+        assertEquals(null, plan.inserts.single().task.position)
+    }
+
+    @Test
+    fun `a task that changes its list comes to the top there`() {
+        val plan = plan(
+            listOf(placed("t", "app-2", 9).copy(modifiedAt = now)),
+            listOf(list("app-2", "Einkauf")), have = listOf(aufgaben, einkauf),
+            haveTasks = listOf(stored("t").copy(position = 3), stored("s", listId = 2, id = 8).copy(position = 0)),
+        )
+        assertEquals("app-2", plan.updates.single().listUid)
+        assertEquals(-1L, plan.updates.single().task.position)
+    }
+
+    @Test
+    fun `another place alone is no newer version`() = assertTrue(
+        plan(
+            listOf(placed("t", "app-1", 9).copy(title = "Gespeichert", modifiedAt = now)),
+            listOf(list("app-1", "Aufgaben")), haveTasks = listOf(stored("t").copy(position = 1)),
+        ).changesNothing,
+    )
+
+    @Test
+    fun `says how many tasks were done so long ago that they go again`() {
+        val tasks = listOf(read("a").copy(completedAt = noon), read("b").copy(completedAt = now), read("c"))
+        val file = IcsFile(null, emptyList(), tasks, emptyMap())
+        fun cleanedUp(before: Instant?) = planImport(file, "Datei", listOf(aufgaben), emptyList(), now, before) { "new" }.cleanedUp
+        assertEquals(1, cleanedUp(noon.plusSeconds(1)))
+        assertEquals(0, cleanedUp(noon))
+        assertEquals(0, cleanedUp(null))
+    }
 }

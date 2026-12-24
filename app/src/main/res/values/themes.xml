@@ -5,4 +5,10 @@
     <style name="Theme.ClearTasks" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
     </style>
+    <!-- For a sheet alone, over another app. -->
+    <style name="Theme.ClearTasks.Over">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

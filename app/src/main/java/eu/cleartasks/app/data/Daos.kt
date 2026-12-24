@@ -30,6 +30,9 @@ interface ListDao {
     @Query("UPDATE lists SET sortOrder = :sortOrder WHERE id = :id AND sortOrder != :sortOrder")
     suspend fun setSortOrder(id: Long, sortOrder: String): Int
 
+    @Query("SELECT sortOrder FROM lists WHERE id = :id")
+    suspend fun sortOrder(id: Long): String?
+
     @Query("UPDATE lists SET color = :color WHERE id = :id AND color IS NOT :color")
     suspend fun setColor(id: Long, color: String?): Int
 
@@ -96,4 +99,16 @@ interface TaskDao {
 
     @Query("DELETE FROM tasks WHERE listId = :listId AND completedAt IS NOT NULL")
     suspend fun deleteDone(listId: Long): Int
+
+    @Query("SELECT MIN(position) FROM tasks WHERE listId = :listId")
+    suspend fun topPosition(listId: Long): Long?
+
+    @Query("UPDATE tasks SET position = :position WHERE id = :id")
+    suspend fun setPosition(id: Long, position: Long?)
+
+    @Query("SELECT COUNT(*) FROM tasks WHERE completedAt < :moment")
+    suspend fun countDoneBefore(moment: Long): Int
+
+    @Query("DELETE FROM tasks WHERE completedAt < :moment")
+    suspend fun deleteDoneBefore(moment: Long): Int
 }

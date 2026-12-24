@@ -72,4 +72,6 @@ internal val germanRules = PhraseRules(
     ),
     daytimes = "früh|morgen|vormittag|mittag|nachmittag|abend|nacht",
     until = "bis",
+    // As it was before there were more languages.
+    strict = false,
 )

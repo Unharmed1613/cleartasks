@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.ui.chevronRotation
 import eu.cleartasks.app.ui.lists.ColorDialog
@@ -140,17 +141,22 @@ fun HomeScreen(
                 val listState = rememberLazyListState()
                 // Read here, not inside the list: the list must not see new rows before
                 // KeepPosition has.
-                val current = state
+                val sortOrder = state.lists.firstOrNull { tab == HomeTab.OfList(it.id) }?.sortOrder
+                val dragging = rememberDragging(listState, state.open, viewModel::move)
+                    .takeIf { sortOrder == SortOrder.MANUAL }
+                val current = if (dragging == null) state else state.copy(open = dragging.arranged(state.open))
                 KeepPosition(
                     listState,
                     order = listOf(current.open, current.sections.overdue, current.sections.today, current.done) +
                         current.upcoming.map { it.tasks },
-                    anew = current.lists.firstOrNull { tab == HomeTab.OfList(it.id) }?.sortOrder,
+                    anew = sortOrder,
+                    follow = { dragging?.takeStepped() },
                 )
                 var unfolded by rememberSaveable { mutableStateOf(false) }
                 val direction = LocalLayoutDirection.current
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
+                        .then(if (dragging == null) Modifier else Modifier.dragsTasks(dragging)),
                     state = listState,
                     contentPadding = PaddingValues(
                         start = padding.calculateStartPadding(direction),
@@ -164,7 +170,7 @@ fun HomeScreen(
                         HomeTab.Today -> todayItems(rows)
                         HomeTab.Upcoming -> upcomingItems(rows)
                         is HomeTab.OfList -> listItems(
-                            rows, unfolded, onUnfold = { unfolded = it }, onClearDone = { clearing = tab.listId },
+                            rows, dragging, unfolded, onUnfold = { unfolded = it }, onClearDone = { clearing = tab.listId },
                         )
                     }
                 }
@@ -377,13 +383,14 @@ private fun LazyListScope.upcomingItems(rows: Rows) {
 
 private fun LazyListScope.listItems(
     rows: Rows,
+    dragging: Dragging?,
     unfolded: Boolean,
     onUnfold: (Boolean) -> Unit,
     onClearDone: () -> Unit,
 ) {
     val state = rows.state
     if (state.open.isEmpty()) item(key = "empty") { Hint(R.string.empty_list) }
-    taskItems(state.open, rows)
+    taskItems(state.open, rows, dragging = dragging)
     if (state.done.isEmpty()) return
 
     item(key = "done") { DoneHeader(state.done.size, unfolded, onUnfold) }

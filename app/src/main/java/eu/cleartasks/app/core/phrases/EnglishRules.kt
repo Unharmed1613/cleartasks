@@ -63,4 +63,6 @@ internal val englishRules = PhraseRules(
     ),
     daytimes = "morning|noon|afternoon|evening|night",
     until = "to|until|till|through",
+    // As it was before there were more languages.
+    strict = false,
 )

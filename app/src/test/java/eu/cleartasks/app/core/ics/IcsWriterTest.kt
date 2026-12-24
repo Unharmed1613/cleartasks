@@ -89,11 +89,17 @@ class IcsWriterTest {
         val bare = trash.copy(due = null, recurrence = null, remind = false, important = false, note = "", snoozedUntil = now)
         val text = writeIcs(listOf(privat.copy(color = null)), listOf(bare), nine, now)
 
-        for (absent in listOf("DESCRIPTION", "X-COLOR", "\nDUE:", "\nDUE;", "VALARM", "RRULE", "DTSTART", "SNOOZE")) {
+        for (absent in listOf("DESCRIPTION", "X-COLOR", "\nDUE:", "\nDUE;", "VALARM", "RRULE", "DTSTART", "SNOOZE", "POSITION")) {
             assertFalse(absent, absent in text)
         }
         assertTrue("PRIORITY:0\r\n" in text)
         assertFalse("VALARM", "VALARM" in lines(trash.copy(remind = false)).joinToString())
+    }
+
+    @Test
+    fun `the user's own order`() {
+        assertTrue("X-CLEARTASKS-POSITION:-3" in lines(trash.copy(position = -3)))
+        assertTrue("X-SORT=MANUAL:" in writeIcs(listOf(privat.copy(sortOrder = SortOrder.MANUAL)), emptyList(), nine, now))
     }
 
     @Test

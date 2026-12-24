@@ -14,6 +14,7 @@ import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.core.WidgetContent
 import eu.cleartasks.app.core.WidgetRow
+import eu.cleartasks.app.quickadd.quickAddIntent
 import eu.cleartasks.app.reminders.ACTION_DONE
 import eu.cleartasks.app.reminders.ACTION_UNDO
 import eu.cleartasks.app.reminders.EXTRA_TASK_ID
@@ -56,7 +57,7 @@ internal fun widgetViews(context: Context, widgetId: Int, content: WidgetContent
     val open = appIntent(context, widgetId, openTabIntent(context, choice))
     views.setOnClickPendingIntent(R.id.widget_heading, open)
     views.setOnClickPendingIntent(R.id.widget_message, open)
-    views.setOnClickPendingIntent(R.id.widget_add, appIntent(context, widgetId, newTaskIntent(context, choice)))
+    views.setOnClickPendingIntent(R.id.widget_add, appIntent(context, widgetId, quickAddIntent(context, choice)))
     if (message != null) return views
 
     val items = RemoteViewsCompat.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(2)

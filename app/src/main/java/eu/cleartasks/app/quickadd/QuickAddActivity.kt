@@ -1,0 +1,134 @@
+package eu.cleartasks.app.quickadd
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import eu.cleartasks.app.App
+import eu.cleartasks.app.R
+import eu.cleartasks.app.core.WidgetChoice
+import eu.cleartasks.app.reminders.SystemPermissions
+import eu.cleartasks.app.ui.edit.EditSheet
+import eu.cleartasks.app.ui.edit.EditViewModel
+import eu.cleartasks.app.ui.edit.PermissionQuestions
+import eu.cleartasks.app.ui.edit.PermissionViewModel
+import eu.cleartasks.app.ui.home.HomeTab
+import eu.cleartasks.app.ui.theme.ClearTasksTheme
+import eu.cleartasks.app.widget.choice
+import eu.cleartasks.app.widget.putChoice
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.ZonedDateTime
+
+private const val PRESET_KEY = "preset"
+private const val OPENED_KEY = "opened"
+
+/** The sheet for a new task over whatever is on the screen; [preset] is that of a widget, null for none. */
+internal fun quickAddIntent(context: Context, preset: WidgetChoice? = null): Intent =
+    Intent(context, QuickAddActivity::class.java)
+        .putExtra(PRESET_KEY, preset != null)
+        .apply { if (preset != null) putChoice(preset) }
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+/**
+ * Nothing but the sheet for a new task, in a window of its own that shows what is behind it. It
+ * goes once the task is stored or discarded. There is one at most; left without an answer it waits
+ * behind the other apps for the next tap.
+ */
+class QuickAddActivity : ComponentActivity() {
+    /** The tap that the sheet has not opened for yet. */
+    private var asked by mutableStateOf<Intent?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        if (savedInstanceState?.getBoolean(OPENED_KEY) != true) asked = intent
+        setContent {
+            ClearTasksTheme { QuickAdd(asked, onOpened = { asked = null }, onDone = ::finish) }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        asked = intent
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(OPENED_KEY, asked == null)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val app = application as App
+        app.scope.launch { app.refresh() }
+    }
+}
+
+@Composable
+private fun QuickAdd(asked: Intent?, onOpened: () -> Unit, onDone: () -> Unit) {
+    val context = LocalContext.current
+    val app = context.applicationContext as App
+    val edit = viewModel {
+        EditViewModel(app.repository, app.settings, ZonedDateTime::now, createSavedStateHandle(), closesOnEnter = true)
+    }
+    val permissions = viewModel {
+        PermissionViewModel(app.settings, SystemPermissions(app), createSavedStateHandle())
+    }
+
+    val firstListName = stringResource(R.string.first_list)
+    LaunchedEffect(asked) {
+        if (asked == null) return@LaunchedEffect
+        // What has been typed already stays as it is.
+        if (edit.editor?.changed != true) {
+            app.repository.ensureFirstList(firstListName)
+            val preset = if (asked.getBooleanExtra(PRESET_KEY, false)) asked.choice else null
+            edit.addAnew(presetTab(app, preset))
+        }
+        onOpened()
+    }
+
+    EditSheet(edit, onDelete = {})
+
+    LaunchedEffect(edit.reminderSaved) {
+        if (edit.reminderSaved) {
+            permissions.start()
+            edit.reminderHandled()
+        }
+    }
+    PermissionQuestions(permissions, onAnswered = { app.scope.launch { app.reminders.refresh() } })
+
+    // The list itself is not to be seen.
+    val savedIn = edit.savedIn
+    val message = savedIn?.let { stringResource(R.string.saved_in, it) }
+    LaunchedEffect(savedIn) {
+        if (message == null) return@LaunchedEffect
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        edit.savedInShown()
+    }
+
+    val done = asked == null && edit.editor == null && !edit.saving && savedIn == null && !edit.reminderSaved &&
+        !permissions.pending && permissions.question == null
+    LaunchedEffect(done) { if (done) onDone() }
+}
+
+/** Without a [preset], or for a list that is gone, it is the list that was open last. */
+private suspend fun presetTab(app: App, preset: WidgetChoice?): HomeTab {
+    if (preset == WidgetChoice.Today) return HomeTab.Today
+    val ids = app.repository.lists.first().map { it.id }
+    val wanted = listOf((preset as? WidgetChoice.OfList)?.listId, app.settings.lastListId.first())
+    return HomeTab.OfList(wanted.firstOrNull { it in ids } ?: ids.first())
+}

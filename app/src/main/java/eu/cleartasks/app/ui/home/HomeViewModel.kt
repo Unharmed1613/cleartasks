@@ -60,10 +60,16 @@ data class HomeState(
     val swipeLeft: SwipeAction = SwipeAction.NONE,
 )
 
-/** What can still be undone; it goes with the list it happened in. */
-sealed interface Undoable {
+/** What the screen says at its bottom; it goes with the list it is about. */
+sealed interface Announced {
     val listId: Long
 }
+
+/** How to use the user's own order, which the list has just been given. */
+data class OrderHint(override val listId: Long) : Announced
+
+/** What can still be undone. */
+sealed interface Undoable : Announced
 
 /** A check-off; [nextDue] is set for a recurring task. */
 data class CheckedOff(val token: UndoToken, val nextDue: Due?) : Undoable {
@@ -89,10 +95,10 @@ class HomeViewModel(
     private val selected = MutableStateFlow<HomeTab?>(null)
     private val now = MutableStateFlow(clock())
 
-    private val last = MutableStateFlow<Undoable?>(null)
+    private val last = MutableStateFlow<Announced?>(null)
 
     /** What the screen still has to announce. */
-    val undoable: StateFlow<Undoable?> = last.asStateFlow()
+    val announced: StateFlow<Announced?> = last.asStateFlow()
 
     private val tappedAt = mutableMapOf<Long, Long>()
 
@@ -162,7 +168,7 @@ class HomeViewModel(
     }
 
     /** The screen is done announcing [shown]; something newer stays. */
-    fun dismiss(shown: Undoable) {
+    fun dismiss(shown: Announced) {
         last.compareAndSet(shown, null)
     }
 
@@ -204,7 +210,16 @@ class HomeViewModel(
     }
 
     fun setSortOrder(id: Long, order: SortOrder) {
-        viewModelScope.launch { repository.setSortOrder(id, order) }
+        val before = state.value.lists.firstOrNull { it.id == id }?.sortOrder
+        viewModelScope.launch {
+            repository.setSortOrder(id, order)
+            if (order == SortOrder.MANUAL && before != order) last.value = OrderHint(id)
+        }
+    }
+
+    /** Puts a task next to its [neighbour] in the user's own order. */
+    fun move(id: Long, neighbour: Long, below: Boolean) {
+        viewModelScope.launch { repository.moveTask(id, neighbour, below) }
     }
 
     fun setListColor(id: Long, color: ListColor?) {

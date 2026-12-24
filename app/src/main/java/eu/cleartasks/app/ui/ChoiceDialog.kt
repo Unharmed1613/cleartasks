@@ -28,7 +28,7 @@ fun <T> ChoiceDialog(
     title: Int,
     options: List<T>,
     current: T,
-    label: (T) -> Int,
+    label: @Composable (T) -> String,
     onChoose: (T) -> Unit,
     onCancel: () -> Unit,
     leading: @Composable (T) -> Unit = {},
@@ -49,7 +49,7 @@ fun <T> ChoiceDialog(
                     ) {
                         RadioButton(selected = option == current, onClick = null)
                         leading(option)
-                        Text(stringResource(label(option)), style = MaterialTheme.typography.bodyLarge)
+                        Text(label(option), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }

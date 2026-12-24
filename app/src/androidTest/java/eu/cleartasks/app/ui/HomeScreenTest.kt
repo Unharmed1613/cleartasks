@@ -53,6 +53,7 @@ import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.ui.home.HomeScreen
 import eu.cleartasks.app.ui.home.HomeViewModel
+import eu.cleartasks.app.ui.home.Undoable
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -435,11 +436,11 @@ class HomeScreenTest {
         fun done(id: Long) = runBlocking { repository.task(id) }!!.completedAt != null
 
         compose.runOnUiThread { model.checkOff(runBlocking { repository.task(first) }!!) }
-        compose.waitUntil(5_000) { model.undoable.value != null }
-        val older = model.undoable.value!!
+        compose.waitUntil(5_000) { model.announced.value != null }
+        val older = model.announced.value as Undoable
         compose.runOnUiThread { model.checkOff(runBlocking { repository.task(second) }!!) }
-        compose.waitUntil(5_000) { model.undoable.value != older }
-        val newer = model.undoable.value!!
+        compose.waitUntil(5_000) { model.announced.value != older }
+        val newer = model.announced.value as Undoable
 
         compose.runOnUiThread { model.undo(older) }
         Thread.sleep(500)
@@ -478,7 +479,7 @@ class HomeScreenTest {
         compose.runOnUiThread { model.delete(4711) }
         Thread.sleep(500)
 
-        assertNull(model.undoable.value)
+        assertNull(model.announced.value)
     }
 
     private fun row(title: String) = compose.onNodeWithText(title)
