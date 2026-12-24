@@ -12,6 +12,10 @@ _Avoid_: Todo, item, entry
 A named collection of **Tasks**, such as Work or Personal. Every **Task** is in one List; there are no nested Lists.
 _Avoid_: Project, category, folder
 
+**List color**:
+One of eight fixed colors that marks a **List** with a dot, on its tab and wherever its **Tasks** stand among those of other Lists. A List has none until the user picks one.
+_Avoid_: Tag, label, theme
+
 **Done**:
 The state of a **Task** that has been checked off. A Done Task stays at the end of its **List** until it is deleted.
 _Avoid_: Completed, finished, archived
@@ -59,14 +63,28 @@ The view of all **Tasks** from all **Lists** that are due today or **Overdue**.
 _Avoid_: Agenda, dashboard, inbox
 
 **Upcoming**:
-The view of all **Tasks** due in the next seven days, grouped by day.
+The view of all **Tasks** from all **Lists** that are due from tomorrow to seven days from today, grouped by day. What is due today is in **Today**.
 _Avoid_: Week, next
+
+**Widget**:
+A view of **Today** or of one **List** on the home screen, where **Tasks** can be checked off without opening the app.
+_Avoid_: Tile, shortcut
 
 ## Entering tasks
 
 **Date phrase**:
 The part of a typed title that names a **Due date** or **Recurrence**, such as "tomorrow 6 pm" in "Trash tomorrow 6 pm". It is removed from the title when the **Task** is saved.
 _Avoid_: Smart date, natural language date, parsed date
+
+## Moving data
+
+**Export**:
+Writing all **Lists** and **Tasks** into one iCalendar file at a place the user picks. The file is not encrypted.
+_Avoid_: Backup, save
+
+**Import**:
+Adding the **Lists** and **Tasks** of an iCalendar file, after a preview. Of a Task that is already there the version changed last stays. Nothing is ever deleted.
+_Avoid_: Restore, load
 
 ## Sync
 
