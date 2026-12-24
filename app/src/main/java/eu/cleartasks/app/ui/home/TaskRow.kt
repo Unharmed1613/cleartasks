@@ -54,7 +54,7 @@ internal val TASK_ROW_SHAPE = RoundedCornerShape(12.dp)
  * the task while it is not done.
  * A screen reader finds [onDelete] among the actions of the text.
  * [due] is the due date as written, [listName] and [listColor] the list where rows of several
- * lists are mixed.
+ * lists are mixed, [noteLine] what stands below the title in place of the note's first line.
  */
 @Composable
 fun TaskRow(
@@ -67,6 +67,7 @@ fun TaskRow(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     listColor: ListColor? = null,
+    noteLine: String? = null,
 ) {
     val done = task.completedAt != null
     val delete = CustomAccessibilityAction(stringResource(R.string.delete)) { onDelete(); true }
@@ -97,7 +98,8 @@ fun TaskRow(
                         color = if (done) clearColors.body else clearColors.heading,
                         textDecoration = if (done) TextDecoration.LineThrough else null,
                     )
-                    task.note.lineSequence().firstOrNull { it.isNotBlank() }?.let { line ->
+                    val firstLine = task.note.lineSequence().firstOrNull { it.isNotBlank() }
+                    (noteLine ?: firstLine)?.let { line ->
                         Text(
                             text = line.trim(),
                             modifier = Modifier.padding(top = 2.dp),

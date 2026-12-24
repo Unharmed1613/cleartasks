@@ -1,0 +1,87 @@
+package eu.cleartasks.app.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.Instant
+import java.time.LocalDate
+
+class SearchTest {
+    private var ids = 0L
+
+    private fun task(
+        title: String,
+        note: String = "",
+        date: String? = null,
+        important: Boolean = false,
+        completed: String? = null,
+    ) = Task(
+        id = ++ids,
+        uid = title,
+        listId = 1,
+        title = title,
+        note = note,
+        due = date?.let { Due(LocalDate.parse(it)) },
+        important = important,
+        createdAt = Instant.EPOCH,
+        modifiedAt = Instant.EPOCH,
+        completedAt = completed?.let(Instant::parse),
+    )
+
+    private fun found(query: String, vararg tasks: Task) = Searchable(tasks.toList()).search(query).open.map { it.title }
+
+    @Test
+    fun accentsAndCaseDoNotMatterButUmlautsAreNotWrittenOut() {
+        assertEquals(listOf("Café"), found("cafe", task("Café"), task("Tee")))
+        assertEquals(listOf("Cafe"), found("CAFÉ", task("Cafe")))
+        // Written as a letter and an accent of its own, as files of other systems do.
+        assertEquals(listOf("Cafe\u0301s"), found("cafés", task("Cafe\u0301s")))
+        assertEquals(listOf("Straße fegen"), found("STRASSE", task("Straße fegen")))
+        assertEquals(listOf("Strasse fegen"), found("straße", task("Strasse fegen")))
+        assertEquals(listOf("Müll"), found("mull", task("Müll")))
+        assertEquals(emptyList<String>(), found("muell", task("Müll")))
+    }
+
+    @Test
+    fun everyWordHasToBeSomewhereInTitleOrNote() {
+        val tasks = arrayOf(
+            task("Milch einkaufen"),
+            task("Einkaufen", note = "Brot\nMilch"),
+            task("Milch"),
+            task("Kaufhaus"),
+        )
+        assertEquals(setOf("Milch einkaufen", "Einkaufen"), found("kauf milch", *tasks).toSet())
+        // Not across the seam between title and note.
+        assertEquals(emptyList<String>(), found("ab", task("a", note = "b")))
+    }
+
+    @Test
+    fun nothingIsFoundWithoutAWord() {
+        assertEquals(SearchHits(emptyList(), emptyList()), Searchable(listOf(task("a"))).search(" \t "))
+    }
+
+    @Test
+    fun openOnesComeByDueDateImportantFirstAndDoneOnesNewestFirst() {
+        val hits = Searchable(
+            listOf(
+                task("x ohne"),
+                task("x später", date = "2026-12-30"),
+                task("x bald", date = "2026-12-24"),
+                task("x wichtig", important = true),
+                task("x alt", completed = "2026-12-01T10:00:00Z"),
+                task("x neu", completed = "2026-12-02T10:00:00Z"),
+            ),
+        ).search("x")
+        assertEquals(listOf("x wichtig", "x bald", "x später", "x ohne"), hits.open.map { it.title })
+        assertEquals(listOf("x neu", "x alt"), hits.done.map { it.title })
+    }
+
+    @Test
+    fun theNoteShowsTheLineWithTheHit() {
+        val task = task("Einkaufen", note = "Brot\n\n  Frische Milch \nMilch")
+        assertEquals("Frische Milch", matchingNoteLine(task, "milch"))
+        assertEquals("Frische Milch", matchingNoteLine(task, "kauf milch"))
+        assertNull(matchingNoteLine(task, "einkauf"))
+        assertNull(matchingNoteLine(task, " "))
+    }
+}

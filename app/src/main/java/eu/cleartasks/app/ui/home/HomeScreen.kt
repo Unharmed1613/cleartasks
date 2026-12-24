@@ -21,11 +21,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
@@ -45,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -91,6 +90,7 @@ fun HomeScreen(
     onOpenTask: (taskId: Long) -> Unit,
     onOpenSettings: () -> Unit = {},
     onOpenInfo: () -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -113,7 +113,7 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            Header(state, viewModel::select, onOpenSettings, onOpenInfo) { action ->
+            Header(state, viewModel::select, onSearch, onOpenSettings, onOpenInfo) { action ->
                 val listId = (state.tab as? HomeTab.OfList)?.listId
                 dialog = ListDialog(action, listId.takeIf { action != ListAction.NEW })
             }
@@ -141,7 +141,12 @@ fun HomeScreen(
                 // Read here, not inside the list: the list must not see new rows before
                 // KeepPosition has.
                 val current = state
-                KeepPosition(listState, current)
+                KeepPosition(
+                    listState,
+                    order = listOf(current.open, current.sections.overdue, current.sections.today, current.done) +
+                        current.upcoming.map { it.tasks },
+                    anew = current.lists.firstOrNull { tab == HomeTab.OfList(it.id) }?.sortOrder,
+                )
                 var unfolded by rememberSaveable { mutableStateOf(false) }
                 val direction = LocalLayoutDirection.current
                 LazyColumn(
@@ -249,40 +254,11 @@ private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeVi
     }
 }
 
-/**
- * A lazy list follows its first visible row by key, so checking off the top one would take the
- * view along to where that task moves. Stays at the same position instead when the rows change,
- * and goes to the top when the list is sorted anew.
- */
-@Composable
-private fun KeepPosition(listState: LazyListState, state: HomeState) {
-    val order = (listOf(state.open, state.sections.overdue, state.sections.today, state.done) +
-        state.upcoming.map { it.tasks })
-        .map { tasks -> tasks.map { it.id } }
-    val sortOrder = state.lists.firstOrNull { state.tab == HomeTab.OfList(it.id) }?.sortOrder
-    // Not state: it only tells the next change what was there before.
-    val shown = remember { arrayOf(sortOrder) }
-    // In composition, so that it is done before the list measures the new rows.
-    remember(order, sortOrder) {
-        Snapshot.withoutReadObservation {
-            if (shown[0] != sortOrder) {
-                listState.requestScrollToItem(0)
-            } else {
-                listState.requestScrollToItem(
-                    listState.firstVisibleItemIndex,
-                    listState.firstVisibleItemScrollOffset,
-                )
-            }
-        }
-        shown[0] = sortOrder
-        order
-    }
-}
-
 @Composable
 private fun Header(
     state: HomeState,
     onSelect: (HomeTab) -> Unit,
+    onSearch: () -> Unit,
     onSettings: () -> Unit,
     onInfo: () -> Unit,
     onAction: (ListAction) -> Unit,
@@ -304,6 +280,13 @@ private fun Header(
                 color = clearColors.heading,
             )
             if (state.tab != null) {
+                IconButton(onClick = onSearch) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search),
+                        contentDescription = stringResource(R.string.search),
+                        tint = clearColors.heading,
+                    )
+                }
                 HomeMenu(
                     onList = state.tab is HomeTab.OfList,
                     canDelete = state.lists.size > 1,

@@ -150,6 +150,12 @@ class SavedStateTest {
             snapshot(scenario)
             tap(R.string.cancel)
 
+            compose.onNodeWithContentDescription(text(R.string.search)).performClick()
+            compose.onNode(hasSetTextAction()).performTextInput("Fertig")
+            waitFor(text(R.string.done))
+            snapshot(scenario)
+            compose.onNodeWithContentDescription(text(R.string.back)).performClick()
+
             menu(R.string.settings)
             tap(R.string.reminder_time)
             snapshot(scenario)

@@ -46,6 +46,10 @@
     <string name="folded">Collapsed</string>
     <string name="unfolded">Expanded</string>
 
+    <string name="search">Search</string>
+    <string name="clear_search">Clear</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="done">Done</string>
     <string name="more_options">More options</string>
     <string name="sort">Sort</string>
     <string name="sort_due">By due date</string>

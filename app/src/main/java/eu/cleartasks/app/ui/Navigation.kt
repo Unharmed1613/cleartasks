@@ -21,6 +21,8 @@ import eu.cleartasks.app.ui.edit.PermissionViewModel
 import eu.cleartasks.app.ui.home.HomeScreen
 import eu.cleartasks.app.ui.home.HomeTab
 import eu.cleartasks.app.ui.home.HomeViewModel
+import eu.cleartasks.app.ui.search.SearchScreen
+import eu.cleartasks.app.ui.search.SearchViewModel
 import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.InfoScreen
 import eu.cleartasks.app.ui.settings.LicenseScreen
@@ -30,7 +32,7 @@ import eu.cleartasks.app.ui.settings.SystemDocuments
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
-private enum class Screen { HOME, SETTINGS, INFO, APACHE_LICENSE, BSD_LICENSE }
+private enum class Screen { HOME, SEARCH, SETTINGS, INFO, APACHE_LICENSE, BSD_LICENSE }
 
 /** What the app is asked for from outside, such as by a tap on a reminder. */
 sealed interface OutsideRequest {
@@ -62,6 +64,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     }
     val unnamed = stringResource(R.string.import_list)
     val data = viewModel { DataViewModel(app.repository, SystemDocuments(app), ZonedDateTime::now, unnamed) }
+    val search = viewModel { SearchViewModel(app.repository, createSavedStateHandle()) }
     // By name: saved state is read by later versions too, where R8 has named the classes anew.
     var screenName by rememberSaveable { mutableStateOf(Screen.HOME.name) }
     val screen = Screen.entries.firstOrNull { it.name == screenName } ?: Screen.HOME
@@ -77,7 +80,8 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     // Keeps what each screen has of its own, such as how far it is scrolled, while another shows.
     val screens = rememberSaveableStateHolder()
     fun showHome() {
-        // Opened again, the settings and what lies behind them start at the top.
+        // Opened again, the search is empty, and the settings and what lies behind them start at the top.
+        search.type("")
         data.cancelImport()
         (Screen.entries - Screen.HOME).forEach { screens.removeState(it.name) }
         show(Screen.HOME)
@@ -108,6 +112,13 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
                 onOpenTask = edit::open,
                 onOpenSettings = { show(Screen.SETTINGS) },
                 onOpenInfo = ::showInfo,
+                onSearch = { show(Screen.SEARCH) },
+            )
+            Screen.SEARCH -> SearchScreen(
+                search,
+                home,
+                onOpenTask = edit::open,
+                onBack = ::showHome,
             )
             Screen.SETTINGS -> SettingsScreen(
                 settings,

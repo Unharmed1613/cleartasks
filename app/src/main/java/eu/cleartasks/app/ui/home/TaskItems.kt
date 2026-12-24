@@ -3,6 +3,7 @@ package eu.cleartasks.app.ui.home
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -13,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -90,11 +92,12 @@ internal class Rows(
     val onOpenTask: (Long) -> Unit,
 )
 
-/** [due] writes the due date of a row; null leaves it out. */
+/** [due] writes the due date of a row; null leaves it out. [noteLine] is that of [TaskRow]. */
 internal fun LazyListScope.taskItems(
     tasks: List<Task>,
     rows: Rows,
     due: (Due) -> String? = rows.write::due,
+    noteLine: (Task) -> String? = { null },
     list: (Task) -> TaskList? = { null },
 ) {
     items(tasks, key = { it.id }) { task ->
@@ -123,8 +126,36 @@ internal fun LazyListScope.taskItems(
                 onToggle = toggle,
                 onOpen = { rows.onOpenTask(task.id) },
                 onDelete = delete,
+                noteLine = noteLine(task),
             )
         }
+    }
+}
+
+/**
+ * A lazy list follows its first visible row by key, so checking off the top one would take the
+ * view along to where that task moves. Stays at the same position instead when the [order] of the
+ * rows changes, and goes to the top when [anew] does.
+ */
+@Composable
+internal fun KeepPosition(listState: LazyListState, order: List<List<Task>>, anew: Any?) {
+    val ids = order.map { tasks -> tasks.map { it.id } }
+    // Not state: it only tells the next change what was there before.
+    val shown = remember { arrayOf(anew) }
+    // In composition, so that it is done before the list measures the new rows.
+    remember(ids, anew) {
+        Snapshot.withoutReadObservation {
+            if (shown[0] != anew) {
+                listState.requestScrollToItem(0)
+            } else {
+                listState.requestScrollToItem(
+                    listState.firstVisibleItemIndex,
+                    listState.firstVisibleItemScrollOffset,
+                )
+            }
+        }
+        shown[0] = anew
+        ids
     }
 }
 
