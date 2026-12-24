@@ -27,6 +27,9 @@ interface ListDao {
     @Query("UPDATE lists SET sortOrder = :sortOrder WHERE id = :id AND sortOrder != :sortOrder")
     suspend fun setSortOrder(id: Long, sortOrder: String): Int
 
+    @Query("UPDATE lists SET color = :color WHERE id = :id AND color IS NOT :color")
+    suspend fun setColor(id: Long, color: String?): Int
+
     @Query("DELETE FROM lists WHERE id = :id")
     suspend fun delete(id: Long): Int
 }

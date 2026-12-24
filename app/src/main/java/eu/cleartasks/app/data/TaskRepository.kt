@@ -2,6 +2,7 @@ package eu.cleartasks.app.data
 
 import androidx.room.withTransaction
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
@@ -71,6 +72,10 @@ class TaskRepository(
 
     suspend fun setSortOrder(id: Long, order: SortOrder): Unit = withContext(NonCancellable) {
         if (listDao.setSortOrder(id, order.name) > 0) onChanged()
+    }
+
+    suspend fun setListColor(id: Long, color: ListColor?): Unit = withContext(NonCancellable) {
+        if (listDao.setColor(id, color?.name) > 0) onChanged()
     }
 
     /** False for the last list, which stays. */

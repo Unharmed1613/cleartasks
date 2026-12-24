@@ -19,7 +19,7 @@ import eu.cleartasks.app.ui.lists.ListAction
 import eu.cleartasks.app.ui.theme.clearColors
 
 /**
- * The menu of the main screen. [onList] says whether a list is open, which the first three entries
+ * The menu of the main screen. [onList] says whether a list is open, which the first four entries
  * are about, and [canDelete] whether that list may go.
  */
 @Composable
@@ -57,6 +57,7 @@ fun HomeMenu(
             if (onList) {
                 Entry(ListAction.SORT, R.string.sort)
                 Entry(ListAction.RENAME, R.string.rename_list)
+                Entry(ListAction.COLOR, R.string.list_color)
                 Entry(ListAction.DELETE, R.string.delete_list, enabled = canDelete)
             }
             Entry(ListAction.NEW, R.string.new_list)

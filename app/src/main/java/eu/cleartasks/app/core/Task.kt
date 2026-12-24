@@ -31,6 +31,7 @@ data class TaskList(
     val name: String,
     val sortOrder: SortOrder = SortOrder.DUE,
     val createdAt: Instant,
+    val color: ListColor? = null,
 )
 
 /** A title as it is stored: on one line and without outer spaces. */

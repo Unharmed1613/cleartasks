@@ -76,11 +76,14 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.isOverdue
+import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.ui.DueWords
 import eu.cleartasks.app.ui.chevronRotation
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
+import eu.cleartasks.app.ui.lists.ColorDialog
 import eu.cleartasks.app.ui.lists.DeleteListDialog
 import eu.cleartasks.app.ui.lists.ListAction
 import eu.cleartasks.app.ui.lists.ListDialog
@@ -238,6 +241,14 @@ private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeVi
             },
             onCancel = onClose,
         )
+        ListAction.COLOR -> ColorDialog(
+            current = list.color,
+            onChoose = {
+                onClose()
+                viewModel.setListColor(list.id, it)
+            },
+            onCancel = onClose,
+        )
         ListAction.DELETE -> DeleteListDialog(
             name = list.name,
             count = state.open.size + state.done.size,
@@ -334,6 +345,7 @@ private fun Header(
         val tab = state.tab ?: return@Column
         val tabs = listOf<HomeTab>(HomeTab.Today) + state.lists.map { HomeTab.OfList(it.id) }
         val names = listOf(stringResource(R.string.tab_today)) + state.lists.map { it.name }
+        val colors = listOf(null) + state.lists.map { it.color }
         val selected = tabs.indexOf(tab).coerceAtLeast(0)
         PrimaryScrollableTabRow(
             selectedTabIndex = selected,
@@ -358,14 +370,16 @@ private fun Header(
                     selectedContentColor = clearColors.mark,
                     unselectedContentColor = clearColors.body,
                     text = {
-                        Text(
-                            text = names[index],
-                            // A very long name leaves its neighbours in sight.
-                            modifier = Modifier.widthIn(max = 240.dp),
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1,
-                            style = MaterialTheme.typography.titleSmall,
-                        )
+                        // A very long name leaves its neighbours in sight.
+                        Row(Modifier.widthIn(max = 240.dp), verticalAlignment = Alignment.CenterVertically) {
+                            colors[index]?.let { ColorDot(it, Modifier.padding(end = 6.dp)) }
+                            Text(
+                                text = names[index],
+                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 1,
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                        }
                     },
                 )
             }
@@ -387,12 +401,12 @@ private fun LazyListScope.todayItems(rows: Rows) {
         item(key = "empty") { Hint(R.string.empty_today) }
         return
     }
-    val listNames = rows.state.lists.associate { it.id to it.name }
+    val lists = rows.state.lists.associateBy { it.id }
     listOf(R.string.overdue to overdue, R.string.today to today)
         .filter { (_, tasks) -> tasks.isNotEmpty() }
         .forEach { (title, tasks) ->
             item(key = "section $title") { SectionTitle(title) }
-            taskItems(tasks, rows) { listNames[it.listId] }
+            taskItems(tasks, rows) { lists[it.listId] }
         }
 }
 
@@ -420,7 +434,7 @@ private fun LazyListScope.listItems(
 private fun LazyListScope.taskItems(
     tasks: List<Task>,
     rows: Rows,
-    listName: (Task) -> String? = { null },
+    list: (Task) -> TaskList? = { null },
 ) {
     items(tasks, key = { it.id }) { task ->
         val done = task.completedAt != null
@@ -443,7 +457,8 @@ private fun LazyListScope.taskItems(
                 task = task,
                 due = task.due?.let(rows.write),
                 overdue = !done && task.due?.isOverdue(rows.state.now) == true,
-                listName = listName(task),
+                listName = list(task)?.name,
+                listColor = list(task)?.color,
                 onToggle = toggle,
                 onOpen = { rows.onOpenTask(task.id) },
                 onDelete = delete,

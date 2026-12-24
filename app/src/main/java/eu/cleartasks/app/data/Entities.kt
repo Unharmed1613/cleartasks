@@ -6,6 +6,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
@@ -22,6 +23,7 @@ data class ListEntity(
     val name: String,
     val sortOrder: String,
     val createdAt: Long,
+    val color: String?,
 )
 
 /** Dates and times are ISO texts, moments are milliseconds since the epoch. */
@@ -56,10 +58,18 @@ data class TaskEntity(
     val snoozedUntil: Long?,
 )
 
-fun TaskList.toEntity() = ListEntity(id, uid, name, sortOrder.name, createdAt.toEpochMilli())
+fun TaskList.toEntity() =
+    ListEntity(id, uid, name, sortOrder.name, createdAt.toEpochMilli(), color?.name)
 
-fun ListEntity.toTaskList() =
-    TaskList(id, uid, name, SortOrder.valueOf(sortOrder), Instant.ofEpochMilli(createdAt))
+/** A colour that this version does not know is none. */
+fun ListEntity.toTaskList() = TaskList(
+    id = id,
+    uid = uid,
+    name = name,
+    sortOrder = SortOrder.valueOf(sortOrder),
+    createdAt = Instant.ofEpochMilli(createdAt),
+    color = ListColor.entries.firstOrNull { it.name == color },
+)
 
 fun Task.toEntity() = TaskEntity(
     id = id,

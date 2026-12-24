@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
@@ -729,5 +730,18 @@ class TaskRepositoryTest {
         assertEquals(4L, settings.lastListId.first())
         assertTrue(settings.notificationsAsked.first())
         assertTrue(settings.exactAlarmsExplained.first())
+    }
+
+    @Test
+    fun aListColourIsStoredAndOnlyAChangeCounts() = runBlocking {
+        val list = repository.addList("Home")
+
+        assertEquals(1, changesBy { repository.setListColor(list, ListColor.TEAL) })
+        assertEquals(0, changesBy { repository.setListColor(list, ListColor.TEAL) })
+        assertEquals(ListColor.TEAL, allLists().single().color)
+
+        assertEquals(1, changesBy { repository.setListColor(list, null) })
+        assertEquals(0, changesBy { repository.setListColor(list, null) })
+        assertNull(allLists().single().color)
     }
 }

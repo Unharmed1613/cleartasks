@@ -11,6 +11,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import eu.cleartasks.app.core.ListColor
 
 /** The app's colour roles. No other colours are used. */
 @Immutable
@@ -34,6 +35,8 @@ data class ClearColors(
     val mark: Color,
     /** Overdue. */
     val error: Color,
+    /** The dots of the lists. */
+    val lists: Map<ListColor, Color>,
 )
 
 private val LightColors = ClearColors(
@@ -47,6 +50,16 @@ private val LightColors = ClearColors(
     body = Color(0xFF38566E),
     mark = Color(0xFF2D628C),
     error = Color(0xFFA4161A),
+    lists = mapOf(
+        ListColor.RED to Color(0xFFC62828),
+        ListColor.ORANGE to Color(0xFFC75300),
+        ListColor.YELLOW to Color(0xFF8F6B00),
+        ListColor.GREEN to Color(0xFF2E7D32),
+        ListColor.TEAL to Color(0xFF00796B),
+        ListColor.BLUE to Color(0xFF1F6FC4),
+        ListColor.PURPLE to Color(0xFF7B3FB5),
+        ListColor.PINK to Color(0xFFB8337A),
+    ),
 )
 
 private val DarkColors = ClearColors(
@@ -60,12 +73,25 @@ private val DarkColors = ClearColors(
     body = Color(0xFFFFFFFF),
     mark = Color(0xFF8FB9DC),
     error = Color(0xFFFFB4AB),
+    lists = mapOf(
+        ListColor.RED to Color(0xFFFF8A80),
+        ListColor.ORANGE to Color(0xFFFFB074),
+        ListColor.YELLOW to Color(0xFFFFD95A),
+        ListColor.GREEN to Color(0xFF81D087),
+        ListColor.TEAL to Color(0xFF5CD6C6),
+        ListColor.BLUE to Color(0xFF82B8FF),
+        ListColor.PURPLE to Color(0xFFCBA0FF),
+        ListColor.PINK to Color(0xFFFF9CCB),
+    ),
 )
 
 private val LocalClearColors = staticCompositionLocalOf { LightColors }
 
 val clearColors: ClearColors
     @Composable @ReadOnlyComposable get() = LocalClearColors.current
+
+@Composable @ReadOnlyComposable
+fun ListColor.color(): Color = clearColors.lists.getValue(this)
 
 @Composable
 fun ClearTasksTheme(

@@ -41,7 +41,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.ui.theme.clearColors
 
 internal val TASK_ROW_MARGIN = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -51,7 +53,8 @@ internal val TASK_ROW_SHAPE = RoundedCornerShape(12.dp)
  * One task: the circle that checks it off or opens it again, and beside it the text, which opens
  * the task while it is not done.
  * A screen reader finds [onDelete] among the actions of the text.
- * [due] is the due date as written, [listName] the list where rows of several lists are mixed.
+ * [due] is the due date as written, [listName] and [listColor] the list where rows of several
+ * lists are mixed.
  */
 @Composable
 fun TaskRow(
@@ -63,6 +66,7 @@ fun TaskRow(
     onOpen: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    listColor: ListColor? = null,
 ) {
     val done = task.completedAt != null
     val delete = CustomAccessibilityAction(stringResource(R.string.delete)) { onDelete(); true }
@@ -104,7 +108,7 @@ fun TaskRow(
                         )
                     }
                     if (due != null || listName != null) {
-                        DueLine(due, overdue, listName, task.recurrence != null)
+                        DueLine(due, overdue, listName, listColor, task.recurrence != null)
                     }
                 }
                 if (task.important) {
@@ -121,7 +125,7 @@ fun TaskRow(
 }
 
 @Composable
-private fun DueLine(due: String?, overdue: Boolean, listName: String?, repeats: Boolean) {
+private fun DueLine(due: String?, overdue: Boolean, listName: String?, listColor: ListColor?, repeats: Boolean) {
     val style = MaterialTheme.typography.bodyMedium
     val dueParts = listOfNotNull(stringResource(R.string.overdue).takeIf { overdue }, due)
     val parts = dueParts + listOfNotNull(listName)
@@ -148,6 +152,8 @@ private fun DueLine(due: String?, overdue: Boolean, listName: String?, repeats: 
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // The name of the list is always the last part.
+            if (listName != null && listColor != null) ColorDot(listColor)
             if (parts.isNotEmpty()) part(parts.lastIndex, Modifier.weight(1f, fill = false))
             if (repeats) {
                 Icon(

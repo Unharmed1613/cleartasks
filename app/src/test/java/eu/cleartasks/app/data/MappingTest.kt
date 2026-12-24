@@ -2,11 +2,13 @@ package eu.cleartasks.app.data
 
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.Instant
@@ -57,5 +59,21 @@ class MappingTest {
         val list = TaskList(id = 2, uid = "uid-2", name = "Home", sortOrder = SortOrder.TITLE, createdAt = created)
 
         assertEquals(list, list.toEntity().toTaskList())
+    }
+
+    @Test
+    fun `the colour of a list survives the round trip`() {
+        val list = TaskList(id = 2, uid = "uid-2", name = "Home", createdAt = created, color = ListColor.PURPLE)
+
+        assertEquals("PURPLE", list.toEntity().color)
+        assertEquals(list, list.toEntity().toTaskList())
+    }
+
+    @Test
+    fun `a colour that this version does not know is none`() {
+        val entity = TaskList(uid = "uid-2", name = "Home", createdAt = created).toEntity()
+
+        assertNull(entity.color)
+        assertNull(entity.copy(color = "NOPE").toTaskList().color)
     }
 }

@@ -30,14 +30,19 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.ui.ChoiceDialog
+import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.cleanTitle
 import kotlinx.coroutines.flow.first
 
 /** What the menu of the main screen offers to do with lists. */
-enum class ListAction { SORT, RENAME, DELETE, NEW }
+enum class ListAction { SORT, RENAME, COLOR, DELETE, NEW }
 
 /** The open dialog. [listId] is the list it is about, null for a new one. */
 data class ListDialog(val action: ListAction, val listId: Long?)
@@ -104,6 +109,32 @@ private val SortOrder.label: Int
         SortOrder.NEWEST -> R.string.sort_newest
         SortOrder.OLDEST -> R.string.sort_oldest
         SortOrder.TITLE -> R.string.sort_title
+    }
+
+/** No colour and the eight there are, with [current] marked; choosing one closes the dialog. */
+@Composable
+fun ColorDialog(current: ListColor?, onChoose: (ListColor?) -> Unit, onCancel: () -> Unit) {
+    ChoiceDialog(
+        title = R.string.list_color,
+        options = listOf(null) + ListColor.entries,
+        current = current,
+        label = { it?.label ?: R.string.color_none },
+        onChoose = onChoose,
+        onCancel = onCancel,
+        leading = { if (it != null) ColorDot(it, size = 16.dp) else Spacer(Modifier.size(16.dp)) },
+    )
+}
+
+private val ListColor.label: Int
+    get() = when (this) {
+        ListColor.RED -> R.string.color_red
+        ListColor.ORANGE -> R.string.color_orange
+        ListColor.YELLOW -> R.string.color_yellow
+        ListColor.GREEN -> R.string.color_green
+        ListColor.TEAL -> R.string.color_teal
+        ListColor.BLUE -> R.string.color_blue
+        ListColor.PURPLE -> R.string.color_purple
+        ListColor.PINK -> R.string.color_pink
     }
 
 /** Asks before the list [name] goes, with its [count] open and done tasks. */

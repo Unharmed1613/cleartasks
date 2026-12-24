@@ -31,6 +31,7 @@ fun <T> ChoiceDialog(
     label: (T) -> Int,
     onChoose: (T) -> Unit,
     onCancel: () -> Unit,
+    leading: @Composable (T) -> Unit = {},
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
@@ -47,6 +48,7 @@ fun <T> ChoiceDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = option == current, onClick = null)
+                        leading(option)
                         Text(stringResource(label(option)), style = MaterialTheme.typography.bodyLarge)
                     }
                 }

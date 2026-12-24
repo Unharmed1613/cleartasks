@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
@@ -29,6 +30,8 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
@@ -445,14 +448,51 @@ class ListsTest {
             model.clearDone(work)
             model.renameList(work, "Buero")
             model.setSortOrder(work, SortOrder.TITLE)
+            model.setListColor(work, ListColor.RED)
             model.deleteList(spare)
         }
 
         compose.waitUntil(5_000) {
-            lists().map { it.name to it.sortOrder } ==
-                listOf("Privat" to SortOrder.DUE, "Buero" to SortOrder.TITLE)
+            lists().map { Triple(it.name, it.sortOrder, it.color) } ==
+                listOf(Triple("Privat", SortOrder.DUE, null), Triple("Buero", SortOrder.TITLE, ListColor.RED))
         }
         compose.waitUntil(5_000) { runBlocking { repository.tasks(work).first() }.isEmpty() }
         assertEquals(1, runBlocking { repository.tasks(list).first() }.size)
+    }
+
+    private fun dots(color: ListColor) =
+        compose.onAllNodes(hasTestTag(colorDotTag(color)), useUnmergedTree = true).fetchSemanticsNodes().size
+
+    @Test
+    fun aColourShowsInTheTabAndInTodayUntilItIsTakenAway() {
+        val work = addList("Arbeit")
+        runBlocking {
+            repository.save(
+                Task(
+                    uid = "due", listId = work, title = "Bericht", due = Due(now.toLocalDate()),
+                    createdAt = now.toInstant(), modifiedAt = now.toInstant(),
+                ),
+            )
+        }
+        show()
+        tab("Arbeit").performClick()
+        waitForSelected("Arbeit")
+
+        choose(R.string.list_color)
+        compose.onNode(isSelectable() and hasText(text(R.string.color_none))).assertIsSelected()
+        compose.onNodeWithText(text(R.string.color_green)).performClick()
+
+        compose.waitUntil(5_000) { dots(ListColor.GREEN) == 1 }
+        assertEquals(listOf(null, ListColor.GREEN), lists().map { it.color })
+        tab(text(R.string.tab_today)).performClick()
+        waitFor("Bericht")
+        assertEquals(2, dots(ListColor.GREEN))
+
+        tab("Arbeit").performClick()
+        waitForSelected("Arbeit")
+        choose(R.string.list_color)
+        compose.onNodeWithText(text(R.string.color_none)).performClick()
+        compose.waitUntil(5_000) { dots(ListColor.GREEN) == 0 }
+        assertEquals(listOf(null, null), lists().map { it.color })
     }
 }

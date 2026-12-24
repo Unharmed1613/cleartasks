@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
@@ -200,6 +201,10 @@ class HomeViewModel(
 
     fun setSortOrder(id: Long, order: SortOrder) {
         viewModelScope.launch { repository.setSortOrder(id, order) }
+    }
+
+    fun setListColor(id: Long, color: ListColor?) {
+        viewModelScope.launch { repository.setListColor(id, color) }
     }
 
     /** The chosen tab, or the last opened list, or the first one if that list is gone. */

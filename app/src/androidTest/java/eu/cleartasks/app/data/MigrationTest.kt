@@ -16,21 +16,42 @@ class MigrationTest {
 
     @Test
     fun version1KeepsEverythingAndGetsTheDefaults() {
-        val old = helper.createDatabase(NAME, 1)
+        val (lists, tasks) = create(1) {}
+
+        val new = helper.runMigrationsAndValidate(NAME, 3, true)
+
+        assertEquals(lists.map { it + ("color" to null) }, new.rows("SELECT * FROM lists ORDER BY id"))
+        val added = mapOf("important" to "0", "note" to "", "snoozedUntil" to null)
+        assertEquals(tasks.map { it + added }, new.rows("SELECT * FROM tasks ORDER BY id"))
+    }
+
+    @Test
+    fun version2KeepsEverythingAndGetsNoColour() {
+        val (lists, tasks) = create(2) {
+            execSQL("UPDATE tasks SET important = 1, note = 'By mail', snoozedUntil = 1700000003000 WHERE id = 1")
+        }
+
+        val new = helper.runMigrationsAndValidate(NAME, 3, true)
+
+        assertEquals(lists.map { it + ("color" to null) }, new.rows("SELECT * FROM lists ORDER BY id"))
+        assertEquals(tasks, new.rows("SELECT * FROM tasks ORDER BY id"))
+    }
+
+    /** A database as [version] left it, with [change] on top; returns its lists and tasks. */
+    private fun create(
+        version: Int, change: SupportSQLiteDatabase.() -> Unit,
+    ): Pair<List<Map<String, String?>>, List<Map<String, String?>>> {
+        val old = helper.createDatabase(NAME, version)
         old.list(1, "Work")
         old.list(2, "Home")
         old.task(1, 1, "Report", "2026-12-21", "18:00", "FREQ=WEEKLY;INTERVAL=1;WKST=MO;BYDAY=MO", null)
         old.task(2, 1, "Trash", "2026-12-20", null, null, 1_700_000_002_000)
         old.task(3, 2, "Milk", null, null, null, null)
+        old.change()
         val lists = old.rows("SELECT * FROM lists ORDER BY id")
         val tasks = old.rows("SELECT * FROM tasks ORDER BY id")
         old.close()
-
-        val new = helper.runMigrationsAndValidate(NAME, 2, true)
-
-        assertEquals(lists, new.rows("SELECT * FROM lists ORDER BY id"))
-        val added = mapOf("important" to "0", "note" to "", "snoozedUntil" to null)
-        assertEquals(tasks.map { it + added }, new.rows("SELECT * FROM tasks ORDER BY id"))
+        return lists to tasks
     }
 
     private fun SupportSQLiteDatabase.list(id: Long, name: String) = insert(
