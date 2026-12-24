@@ -197,11 +197,11 @@ class TaskRepository(
         deleted
     }
 
-    /** Brings the very task back, unless it is there already or its list is gone. */
+    /** Brings the very task back, unless it is there already, as after an import, or its list is gone. */
     suspend fun undoDelete(deleted: DeletedTask): Unit = withContext(NonCancellable) {
         val task = deleted.task
         val restored = db.withTransaction {
-            (listDao.exists(task.listId) && taskDao.get(task.id) == null)
+            (listDao.exists(task.listId) && taskDao.get(task.id) == null && !taskDao.exists(task.uid))
                 .also { if (it) taskDao.insert(task.toEntity()) }
         }
         if (restored) onChanged()

@@ -31,6 +31,32 @@ fun foldLine(line: String): String = buildString {
 }
 
 private val FOLD = Regex("\r?\n[ \t]")
+/** The text of a file. Unfolded first: some apps fold by bytes, within a character. */
+fun icsText(bytes: ByteArray): String {
+    val kept = ByteArray(bytes.size)
+    var size = 0
+    var index = 0
+    while (index < bytes.size) {
+        val lineEnd = when {
+            bytes[index] == LF -> 1
+            bytes[index] == CR && bytes.getOrNull(index + 1) == LF -> 2
+            else -> 0
+        }
+        val next = bytes.getOrNull(index + lineEnd)
+        if (lineEnd > 0 && (next == SPACE || next == TAB)) {
+            index += lineEnd + 1
+        } else {
+            kept[size++] = bytes[index++]
+        }
+    }
+    return String(kept, 0, size)
+}
+
+private const val CR = '\r'.code.toByte()
+private const val LF = '\n'.code.toByte()
+private const val SPACE = ' '.code.toByte()
+private const val TAB = '\t'.code.toByte()
+
 private val LINE_END = Regex("\r?\n")
 
 /** The lines of [text] as they were before folding, without empty ones. */

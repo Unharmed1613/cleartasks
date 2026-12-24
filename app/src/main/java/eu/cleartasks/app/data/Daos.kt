@@ -51,6 +51,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun get(id: Long): TaskEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM tasks WHERE uid = :uid)")
+    suspend fun exists(uid: String): Boolean
+
     @Query("SELECT COUNT(*) FROM tasks WHERE listId = :listId")
     suspend fun count(listId: Long): Int
 

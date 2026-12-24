@@ -55,4 +55,16 @@ class IcsLinesTest {
         assertEquals(IcsProperty("SUMMARY", emptyMap(), ""), parseProperty("SUMMARY:"))
         for (line in listOf("", "SUMMARY", ":value", "<html>:x", "DUE;TZID=\"open:x")) assertNull(line, parseProperty(line))
     }
+
+    @Test
+    fun `a character that another app has folded in two comes back`() {
+        val bytes = "SUMMARY:Müll 😀 bringen".toByteArray()
+        for (fold in listOf("\r\n ", "\n\t")) {
+            for (cut in 1 until bytes.size) {
+                val folded = bytes.copyOf(cut) + fold.toByteArray() + bytes.drop(cut)
+                assertEquals(listOf("SUMMARY:Müll 😀 bringen"), unfoldLines(icsText(folded)))
+            }
+        }
+        assertEquals("a\r\nb\n", icsText("a\r\nb\n".toByteArray()))
+    }
 }

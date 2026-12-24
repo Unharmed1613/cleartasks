@@ -41,7 +41,7 @@ class WidgetsTest {
     private val scope = CoroutineScope(Dispatchers.IO + Job())
     private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
     private val store = PreferenceDataStoreFactory.create(scope = scope) { file }
-    private val now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T17:00"), ZoneId.of("Europe/Berlin"))
+    private var now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T17:00"), ZoneId.of("Europe/Berlin"))
 
     private val host = object : WidgetHost {
         var ids = setOf(5, 6)
@@ -130,5 +130,19 @@ class WidgetsTest {
         assertEquals(WidgetChoice.Today, settings.widgetChoice(6).first())
         store.edit { it[stringPreferencesKey("widget_6")] = "list:x" }
         assertNull(settings.widgetChoice(6).first())
+    }
+
+    @Test
+    fun theAlarmLiesAheadWhenTheClocksGoBack() = runBlocking {
+        // The second of the two hours from two to three.
+        now = ZonedDateTime.of(LocalDateTime.parse("2026-10-25T02:10"), ZoneId.of("Europe/Berlin")).withLaterOffsetAtOverlap()
+        repository.save(
+            Task(
+                uid = "b", listId = list, title = "Nachts", due = Due(now.toLocalDate(), LocalTime.of(2, 30)),
+                createdAt = now.toInstant(), modifiedAt = now.toInstant(),
+            ),
+        )
+        widgets.refresh()
+        assertEquals(now.plusMinutes(20).toInstant(), alarm)
     }
 }

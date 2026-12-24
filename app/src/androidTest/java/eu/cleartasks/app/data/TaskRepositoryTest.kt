@@ -909,4 +909,20 @@ class TaskRepositoryTest {
         assertEquals(1, changesBy { repository.importFile(file, "x") })
         assertEquals(0, changesBy { assertTrue(repository.importFile(file, "x").plan.changesNothing) })
     }
+
+    @Test
+    fun aDeletedTaskThatAnImportHasBroughtBackIsThereOnce() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(draft(list, "Brief"))
+        val exported = repository.exportIcs()
+        val file = (readIcs(exported.text, now.zone, now.toInstant()) as IcsResult.Ok).file
+        val deleted = repository.delete(id)!!
+        // So that the imported one gets another id.
+        repository.save(draft(list, "Other"))
+        repository.importFile(file, "x")
+
+        assertEquals(0, changesBy { repository.undoDelete(deleted) })
+
+        assertEquals(listOf("Brief", "Other"), all().map { it.title }.sorted())
+    }
 }

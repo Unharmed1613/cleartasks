@@ -40,7 +40,8 @@ fun widgetContent(
 ): WidgetContent? {
     // Reopened in the app, a task is open as it was; a recurring one has moved on.
     val done = justDone.filter { task -> open.none { it.id == task.id && it.due == task.due } }.toSet()
-    val all = open + done
+    // First, so that it keeps its place before its next date where both sort alike.
+    val all = done.toList() + open
     val list: TaskList?
     val tasks: List<Task>
     when (choice) {

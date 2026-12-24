@@ -3,6 +3,7 @@ package eu.cleartasks.app.widget
 import android.util.Log
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.WidgetContent
+import eu.cleartasks.app.core.alarmInstant
 import eu.cleartasks.app.core.nextWidgetChange
 import eu.cleartasks.app.core.widgetContent
 import eu.cleartasks.app.data.Settings
@@ -60,7 +61,7 @@ class Widgets(
         val open = repository.allTasks.first().filter { it.completedAt == null }
         val done = justDone()
         // First, so that a failure further down does not leave the widgets as they are for good.
-        alarm.set(nextWidgetChange(open, time).atZone(now.zone).toInstant())
+        alarm.set(alarmInstant(nextWidgetChange(open, time), now))
         ids.forEach { id ->
             val content = settings.widgetChoice(id).first()?.let {
                 widgetContent(it, lists, open, done, time, Collator.getInstance())

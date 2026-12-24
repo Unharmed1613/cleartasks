@@ -125,4 +125,15 @@ class WidgetContentTest {
         assertEquals("2026-12-23T00:00", next("2026-12-22T21:00"))
         assertEquals("2026-12-22T00:00", next("2026-12-21T21:00"))
     }
+
+    @Test
+    fun aRecurringOneStaysUnderTheFingerInEveryOrder() {
+        val before = task(1, "Müll", "2026-12-21", list = 2)
+        val open = listOf(task(2, "Akte", list = 2), task(1, "Müll", "2026-12-28", list = 2), task(3, "Zebra", list = 2))
+        for (order in listOf(SortOrder.TITLE, SortOrder.NEWEST, SortOrder.OLDEST)) {
+            val sorted = lists.map { it.copy(sortOrder = order) }
+            val rows = widgetContent(WidgetChoice.OfList(2), sorted, open, listOf(before), now, Collator.getInstance(Locale.GERMANY))
+            assertEquals("$order", listOf("(Müll)", "Müll"), rows.titles().filter { "Müll" in it })
+        }
+    }
 }

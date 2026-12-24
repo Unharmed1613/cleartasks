@@ -10,6 +10,7 @@ import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.ics.IcsFile
 import eu.cleartasks.app.core.ics.IcsResult
 import eu.cleartasks.app.core.ics.ImportPlan
+import eu.cleartasks.app.core.ics.icsText
 import eu.cleartasks.app.core.ics.readIcs
 import eu.cleartasks.app.data.TaskRepository
 import kotlinx.coroutines.CancellationException
@@ -70,7 +71,7 @@ class DataViewModel(
             return@work
         }
         val now = clock()
-        val result = withContext(Dispatchers.Default) { readIcs(String(bytes), now.zone, now.toInstant()) }
+        val result = withContext(Dispatchers.Default) { readIcs(icsText(bytes), now.zone, now.toInstant()) }
         when (result) {
             IcsResult.NotACalendar -> message = DataMessage.NotACalendar
             IcsResult.Incomplete -> message = DataMessage.Incomplete
