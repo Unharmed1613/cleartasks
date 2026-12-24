@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">रिमाइंडर</string>
+    <string name="reminders_summary">जिन टास्क का समय हो गया</string>
+    <string name="first_list">टास्क</string>
+    <string name="tab_today">आज</string>
+    <string name="tab_upcoming">आने वाले</string>
+    <string name="add_task">नया टास्क</string>
+    <string name="home_title">मेरे टास्क</string>
+    <string name="today">आज</string>
+    <string name="tomorrow">कल</string>
+    <string name="overdue">समय निकल गया</string>
+    <string name="repeats">दोहराया जाता है</string>
+    <string name="done_count">पूरे हुए (%1$d)</string>
+    <string name="clear_done">पूरे हुए टास्क हटाएँ</string>
+    <string name="clear_done_title">पूरे हुए टास्क हटाएँ?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">पूरा हुआ %1$d टास्क हमेशा के लिए हट जाएगा।</item>
+        <item quantity="other">पूरे हुए %1$d टास्क हमेशा के लिए हट जाएँगे।</item>
+    </plurals>
+    <string name="delete">हटाएँ</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="empty_list">टास्क जोड़ने के लिए + पर टैप करें।</string>
+    <string name="empty_today">आज के लिए कोई टास्क नहीं है।</string>
+    <string name="empty_upcoming">अगले 7 दिनों के लिए कोई टास्क नहीं है।</string>
+    <string name="checked_off">पूरा हुआ</string>
+    <string name="next_time">अगली बार: %1$s</string>
+    <string name="reopen">फिर से खोलें</string>
+    <string name="deleted">हटाया गया</string>
+    <string name="in_an_hour">1 घंटे बाद</string>
+    <string name="next_reminder">अगला रिमाइंडर: %1$s</string>
+    <string name="undo">पूर्ववत करें</string>
+    <string name="folded">छोटा किया गया</string>
+    <string name="unfolded">बड़ा किया गया</string>
+    <string name="search">खोजें</string>
+    <string name="clear_search">मिटाएँ</string>
+    <string name="nothing_found">कुछ नहीं मिला</string>
+    <string name="widget_name">टास्क</string>
+    <string name="widget_description">टास्क देखें और पूरे करें</string>
+    <string name="choose_list">सूची चुनें</string>
+    <string name="widget_empty">कोई टास्क बाकी नहीं</string>
+    <string name="widget_more">बाकी ऐप में देखें</string>
+    <string name="widget_done">पूरा हुआ · पूर्ववत करें</string>
+    <string name="widget_check_off">पूरा हुआ: %1$s</string>
+    <string name="widget_undo">पूर्ववत करें: %1$s</string>
+    <string name="widget_example_bill">बिल भरना</string>
+    <string name="widget_example_trash">कचरा बाहर रखना</string>
+    <string name="widget_example_due">आज, 6:00 pm</string>
+    <string name="widget_example_call">दादी को फ़ोन करना</string>
+    <string name="more_options">ज़्यादा विकल्प</string>
+    <string name="sort">क्रम से लगाएँ</string>
+    <string name="sort_due">तारीख के हिसाब से</string>
+    <string name="sort_newest">सबसे नए पहले</string>
+    <string name="sort_oldest">सबसे पुराने पहले</string>
+    <string name="sort_title">वर्णमाला के क्रम में</string>
+    <string name="sort_manual">अपना क्रम</string>
+    <string name="sort_manual_hint">टास्क को दबाकर रखें, फिर खींचें</string>
+    <string name="move_up">ऊपर ले जाएँ</string>
+    <string name="move_down">नीचे ले जाएँ</string>
+    <string name="new_list">नई सूची</string>
+    <string name="rename_list">सूची का नाम बदलें</string>
+    <string name="list_color">रंग</string>
+    <string name="color_none">कोई नहीं</string>
+    <string name="color_red">लाल</string>
+    <string name="color_orange">नारंगी</string>
+    <string name="color_yellow">पीला</string>
+    <string name="color_green">हरा</string>
+    <string name="color_teal">फ़िरोज़ी</string>
+    <string name="color_blue">नीला</string>
+    <string name="color_purple">बैंगनी</string>
+    <string name="color_pink">गुलाबी</string>
+    <string name="delete_list">सूची हटाएँ</string>
+    <string name="list_name">नाम</string>
+    <string name="delete_list_empty">सूची “%1$s” हटाएँ?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">सूची “%1$s” और %2$d टास्क हटाएँ?</item>
+        <item quantity="other">सूची “%1$s” और %2$d टास्क हटाएँ?</item>
+    </plurals>
+    <string name="edit_task">टास्क में बदलाव करें</string>
+    <string name="title_hint">क्या करना है?</string>
+    <string name="undo_recognition">पहचान पूर्ववत करें</string>
+    <string name="pick_date">तारीख</string>
+    <string name="pick_time">समय</string>
+    <string name="repeat">दोहराएँ</string>
+    <string name="important">ज़रूरी</string>
+    <string name="note">नोट</string>
+    <string name="remind">याद दिलाएँ</string>
+    <string name="list_choice">सूची: %1$s</string>
+    <string name="save">सहेजें</string>
+    <string name="saved_in">“%1$s” में सहेजा गया</string>
+    <string name="ok">ठीक है</string>
+    <string name="remove_date">तारीख हटाएँ</string>
+    <string name="remove_time">समय हटाएँ</string>
+    <string name="discard_title">बदलाव छोड़ दें?</string>
+    <string name="discard">छोड़ दें</string>
+    <string name="never">कभी नहीं</string>
+    <string name="daily">हर दिन</string>
+    <string name="weekly">हर हफ़्ते</string>
+    <string name="monthly">हर महीने</string>
+    <string name="yearly">हर साल</string>
+    <string name="interval">अंतराल</string>
+    <string name="interval_range">1 से 99 तक की कोई संख्या</string>
+    <plurals name="every_days">
+        <item quantity="one">हर %1$d दिन में</item>
+        <item quantity="other">हर %1$d दिन में</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">हर %1$d हफ़्ते में</item>
+        <item quantity="other">हर %1$d हफ़्ते में</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">हर %1$d महीने में</item>
+        <item quantity="other">हर %1$d महीने में</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">हर %1$d साल में</item>
+        <item quantity="other">हर %1$d साल में</item>
+    </plurals>
+    <string name="settings">सेटिंग</string>
+    <string name="back">वापस जाएँ</string>
+    <string name="reminder_time">रिमाइंडर का समय</string>
+    <string name="reminder_time_hint">उन टास्क के लिए जिनमें तारीख है, पर समय नहीं</string>
+    <string name="swiping">स्वाइप करना</string>
+    <string name="swipe_right">दाईं ओर</string>
+    <string name="swipe_left">बाईं ओर</string>
+    <string name="nothing">कुछ नहीं</string>
+    <string name="data">डेटा</string>
+    <string name="export_data">एक्सपोर्ट करें</string>
+    <string name="export_hint">सभी सूचियाँ और टास्क एक फ़ाइल में। फ़ाइल एन्क्रिप्टेड नहीं होती।</string>
+    <string name="import_data">इंपोर्ट करें</string>
+    <string name="import_hint">iCalendar फ़ाइल (.ics) से</string>
+    <string name="clean_up">पूरे हुए टास्क अपने आप हटाएँ</string>
+    <string name="clean_up_off">बंद</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">%1$d दिन बाद</item>
+        <item quantity="other">%1$d दिन बाद</item>
+    </plurals>
+    <string name="clean_up_title">अभी हटाएँ?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">पूरा हुआ %1$d टास्क अभी हमेशा के लिए हट जाएगा।</item>
+        <item quantity="other">पूरे हुए %1$d टास्क अभी हमेशा के लिए हट जाएँगे।</item>
+    </plurals>
+    <string name="import_list">इंपोर्ट किए गए</string>
+    <string name="import_title">इंपोर्ट करें?</string>
+    <string name="import_now">इंपोर्ट करें</string>
+    <string name="import_nothing_new">सब कुछ पहले से यहाँ है</string>
+    <string name="import_nothing">इंपोर्ट करने के लिए कुछ नहीं है</string>
+    <plurals name="exported">
+        <item quantity="one">%1$d टास्क एक्सपोर्ट किया गया</item>
+        <item quantity="other">%1$d टास्क एक्सपोर्ट किए गए</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d नया टास्क</item>
+        <item quantity="other">%1$d नए टास्क</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d टास्क अपडेट होगा</item>
+        <item quantity="other">%1$d टास्क अपडेट होंगे</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d टास्क वैसा ही रहेगा</item>
+        <item quantity="other">%1$d टास्क वैसे ही रहेंगे</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d नई सूची</item>
+        <item quantity="other">%1$d नई सूचियाँ</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">पूरा हुआ %1$d पुराना टास्क इसके बाद हटा दिया जाएगा</item>
+        <item quantity="other">पूरे हुए %1$d पुराने टास्क इसके बाद हटा दिए जाएँगे</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d दोहराव काम नहीं करता, इसलिए छोड़ा जाएगा</item>
+        <item quantity="other">%1$d दोहराव काम नहीं करते, इसलिए छोड़े जाएँगे</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">बिना शीर्षक वाला %1$d टास्क छोड़ा जाएगा</item>
+        <item quantity="other">बिना शीर्षक वाले %1$d टास्क छोड़े जाएँगे</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d टास्क पढ़ा नहीं जा सकता, इसलिए छोड़ा जाएगा</item>
+        <item quantity="other">%1$d टास्क पढ़े नहीं जा सकते, इसलिए छोड़े जाएँगे</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">दोहराव का %1$d अपवाद छोड़ा जाएगा</item>
+        <item quantity="other">दोहराव के %1$d अपवाद छोड़े जाएँगे</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d सब-टास्क सामान्य टास्क बन जाएगा</item>
+        <item quantity="other">%1$d सब-टास्क सामान्य टास्क बन जाएँगे</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d टास्क के टैग या अटैचमेंट नहीं रहेंगे</item>
+        <item quantity="other">%1$d टास्क के टैग या अटैचमेंट नहीं रहेंगे</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d रिमाइंडर का अपना समय नहीं रहेगा</item>
+        <item quantity="other">%1$d रिमाइंडर का अपना समय नहीं रहेगा</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d नोट छोटा किया जाएगा</item>
+        <item quantity="other">%1$d नोट छोटे किए जाएँगे</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d अनजान टाइम ज़ोन को स्थानीय समय माना जाएगा</item>
+        <item quantity="other">%1$d अनजान टाइम ज़ोन को स्थानीय समय माना जाएगा</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d इवेंट इंपोर्ट नहीं होगा</item>
+        <item quantity="other">%1$d इवेंट इंपोर्ट नहीं होंगे</item>
+    </plurals>
+    <string name="imported">इंपोर्ट किया गया</string>
+    <string name="import_failed">इंपोर्ट नहीं हो सका। कुछ भी नहीं बदला है।</string>
+    <string name="export_failed">एक्सपोर्ट नहीं हो सका।</string>
+    <string name="not_a_calendar">यह iCalendar फ़ाइल नहीं है।</string>
+    <string name="incomplete_file">फ़ाइल अधूरी है।</string>
+    <string name="no_tasks_in_file">फ़ाइल में कोई टास्क नहीं है।</string>
+    <string name="file_too_large">फ़ाइल 10 MB से बड़ी है।</string>
+    <string name="read_failed">फ़ाइल पढ़ी नहीं जा सकती।</string>
+    <string name="permissions">अनुमतियाँ</string>
+    <string name="notifications">सूचनाएँ</string>
+    <string name="exact_alarms">अलार्म और रिमाइंडर</string>
+    <string name="allowed">अनुमति है</string>
+    <string name="not_allowed">अनुमति नहीं है</string>
+    <string name="exact_alarms_explanation">cleartasks आपको ठीक समय पर याद दिला सके, इसके लिए “अलार्म और रिमाइंडर” की अनुमति दें। इस अनुमति के बिना रिमाइंडर काफ़ी देर से आ सकते हैं।</string>
+    <string name="open_settings">सेटिंग खोलें</string>
+    <string name="later">बाद में</string>
+    <string name="info">परिचय</string>
+    <string name="version">संस्करण %1$s</string>
+    <string name="license">लाइसेंस</string>
+    <string name="license_statement">सोर्स कोड सार्वजनिक है, लेकिन यह ओपन सोर्स नहीं है: इसका इस्तेमाल करने, इसे चलाने, बिल्ड करने, कॉपी करने, बदलने या बाँटने के लिए अधिकार धारक Timo Genzen की लिखित अनुमति ज़रूरी है।</string>
+    <string name="source_code">सोर्स कोड</string>
+    <string name="privacy_policy">गोपनीयता नीति</string>
+    <string name="libraries">लाइब्रेरी</string>
+    <string name="license_apache">Apache लाइसेंस 2.0</string>
+    <string name="license_bsd">BSD 3-Clause लाइसेंस</string>
+</resources>

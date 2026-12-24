@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Hatırlatıcılar</string>
+    <string name="reminders_summary">Zamanı gelen görevler</string>
+    <string name="first_list">Görevler</string>
+    <string name="tab_today">Bugün</string>
+    <string name="tab_upcoming">Yaklaşan</string>
+    <string name="add_task">Yeni görev</string>
+    <string name="home_title">Görevlerim</string>
+    <string name="today">Bugün</string>
+    <string name="tomorrow">Yarın</string>
+    <string name="overdue">Gecikmiş</string>
+    <string name="repeats">tekrarlanır</string>
+    <string name="done_count">Tamamlandı (%1$d)</string>
+    <string name="clear_done">Tamamlananları sil</string>
+    <string name="clear_done_title">Tamamlananlar silinsin mi?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">%1$d tamamlanmış görev kalıcı olarak silinecek.</item>
+        <item quantity="other">%1$d tamamlanmış görev kalıcı olarak silinecek.</item>
+    </plurals>
+    <string name="delete">Sil</string>
+    <string name="cancel">İptal</string>
+    <string name="empty_list">Görev eklemek için + simgesine dokunun.</string>
+    <string name="empty_today">Bugün için görev yok.</string>
+    <string name="empty_upcoming">Önümüzdeki 7 gün için görev yok.</string>
+    <string name="checked_off">Tamamlandı</string>
+    <string name="next_time">Sonraki: %1$s</string>
+    <string name="reopen">Yeniden aç</string>
+    <string name="deleted">Silindi</string>
+    <string name="in_an_hour">1 saat sonra</string>
+    <string name="next_reminder">Sonraki hatırlatma: %1$s</string>
+    <string name="undo">Geri al</string>
+    <string name="folded">Daraltıldı</string>
+    <string name="unfolded">Genişletildi</string>
+    <string name="search">Ara</string>
+    <string name="clear_search">Temizle</string>
+    <string name="nothing_found">Sonuç bulunamadı</string>
+    <string name="widget_name">Görevler</string>
+    <string name="widget_description">Görevleri görün ve tamamlayın</string>
+    <string name="choose_list">Liste seçin</string>
+    <string name="widget_empty">Açık görev yok</string>
+    <string name="widget_more">Devamı uygulamada</string>
+    <string name="widget_done">Tamamlandı · Geri al</string>
+    <string name="widget_check_off">Tamamlandı: %1$s</string>
+    <string name="widget_undo">Geri al: %1$s</string>
+    <string name="widget_example_bill">Faturayı öde</string>
+    <string name="widget_example_trash">Çöpü çıkar</string>
+    <string name="widget_example_due">Bugün, 18:00</string>
+    <string name="widget_example_call">Büyükannemi ara</string>
+    <string name="more_options">Diğer seçenekler</string>
+    <string name="sort">Sırala</string>
+    <string name="sort_due">Tarihe göre</string>
+    <string name="sort_newest">Önce en yeni</string>
+    <string name="sort_oldest">Önce en eski</string>
+    <string name="sort_title">Alfabetik</string>
+    <string name="sort_manual">Özel sıralama</string>
+    <string name="sort_manual_hint">Görevi basılı tutup sürükleyin</string>
+    <string name="move_up">Yukarı taşı</string>
+    <string name="move_down">Aşağı taşı</string>
+    <string name="new_list">Yeni liste</string>
+    <string name="rename_list">Listeyi yeniden adlandır</string>
+    <string name="list_color">Renk</string>
+    <string name="color_none">Yok</string>
+    <string name="color_red">Kırmızı</string>
+    <string name="color_orange">Turuncu</string>
+    <string name="color_yellow">Sarı</string>
+    <string name="color_green">Yeşil</string>
+    <string name="color_teal">Turkuaz</string>
+    <string name="color_blue">Mavi</string>
+    <string name="color_purple">Mor</string>
+    <string name="color_pink">Pembe</string>
+    <string name="delete_list">Listeyi sil</string>
+    <string name="list_name">Ad</string>
+    <string name="delete_list_empty">“%1$s” listesi silinsin mi?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">“%1$s” listesi ve %2$d görev silinsin mi?</item>
+        <item quantity="other">“%1$s” listesi ve %2$d görev silinsin mi?</item>
+    </plurals>
+    <string name="edit_task">Görevi düzenle</string>
+    <string name="title_hint">Ne yapılacak?</string>
+    <string name="undo_recognition">Algılamayı geri al</string>
+    <string name="pick_date">Tarih</string>
+    <string name="pick_time">Saat</string>
+    <string name="repeat">Tekrarla</string>
+    <string name="important">Önemli</string>
+    <string name="note">Not</string>
+    <string name="remind">Hatırlat</string>
+    <string name="list_choice">Liste: %1$s</string>
+    <string name="save">Kaydet</string>
+    <string name="saved_in">“%1$s” listesine kaydedildi</string>
+    <string name="ok">Tamam</string>
+    <string name="remove_date">Tarihi kaldır</string>
+    <string name="remove_time">Saati kaldır</string>
+    <string name="discard_title">Değişiklikler silinsin mi?</string>
+    <string name="discard">Kaydetme</string>
+    <string name="never">Tekrarlanmaz</string>
+    <string name="daily">Her gün</string>
+    <string name="weekly">Her hafta</string>
+    <string name="monthly">Her ay</string>
+    <string name="yearly">Her yıl</string>
+    <string name="interval">Aralık</string>
+    <string name="interval_range">1 ile 99 arasında bir sayı</string>
+    <plurals name="every_days">
+        <item quantity="one">%1$d günde bir</item>
+        <item quantity="other">%1$d günde bir</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">%1$d haftada bir</item>
+        <item quantity="other">%1$d haftada bir</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">%1$d ayda bir</item>
+        <item quantity="other">%1$d ayda bir</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">%1$d yılda bir</item>
+        <item quantity="other">%1$d yılda bir</item>
+    </plurals>
+    <string name="settings">Ayarlar</string>
+    <string name="back">Geri</string>
+    <string name="reminder_time">Hatırlatma saati</string>
+    <string name="reminder_time_hint">Tarihi olan ama saati olmayan görevler için</string>
+    <string name="swiping">Kaydırma</string>
+    <string name="swipe_right">Sağa</string>
+    <string name="swipe_left">Sola</string>
+    <string name="nothing">Hiçbir şey</string>
+    <string name="data">Veriler</string>
+    <string name="export_data">Dışa aktar</string>
+    <string name="export_hint">Tüm listeler ve görevler tek dosyada. Dosya şifrelenmez.</string>
+    <string name="import_data">İçe aktar</string>
+    <string name="import_hint">iCalendar dosyasından (.ics)</string>
+    <string name="clean_up">Tamamlananları otomatik sil</string>
+    <string name="clean_up_off">Kapalı</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">%1$d gün sonra</item>
+        <item quantity="other">%1$d gün sonra</item>
+    </plurals>
+    <string name="clean_up_title">Şimdi silinsin mi?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">%1$d tamamlanmış görev şimdi kalıcı olarak silinecek.</item>
+        <item quantity="other">%1$d tamamlanmış görev şimdi kalıcı olarak silinecek.</item>
+    </plurals>
+    <string name="import_list">İçe aktarılanlar</string>
+    <string name="import_title">İçe aktarılsın mı?</string>
+    <string name="import_now">İçe aktar</string>
+    <string name="import_nothing_new">Hepsi zaten burada</string>
+    <string name="import_nothing">İçe aktarılacak bir şey yok</string>
+    <plurals name="exported">
+        <item quantity="one">%1$d görev dışa aktarıldı</item>
+        <item quantity="other">%1$d görev dışa aktarıldı</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d yeni görev</item>
+        <item quantity="other">%1$d yeni görev</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d görev güncellenecek</item>
+        <item quantity="other">%1$d görev güncellenecek</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d görev olduğu gibi kalacak</item>
+        <item quantity="other">%1$d görev olduğu gibi kalacak</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d yeni liste</item>
+        <item quantity="other">%1$d yeni liste</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">Tamamlanmış %1$d eski görev ardından silinecek</item>
+        <item quantity="other">Tamamlanmış %1$d eski görev ardından silinecek</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d tekrar desteklenmiyor ve alınmayacak</item>
+        <item quantity="other">%1$d tekrar desteklenmiyor ve alınmayacak</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">Başlığı olmayan %1$d görev atlanacak</item>
+        <item quantity="other">Başlığı olmayan %1$d görev atlanacak</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d görev okunamıyor ve atlanacak</item>
+        <item quantity="other">%1$d görev okunamıyor ve atlanacak</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">Bir serideki %1$d istisna alınmayacak</item>
+        <item quantity="other">Serilerdeki %1$d istisna alınmayacak</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d alt görev normal görev olacak</item>
+        <item quantity="other">%1$d alt görev normal görev olacak</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d görev etiketlerini veya eklerini kaybedecek</item>
+        <item quantity="other">%1$d görev etiketlerini veya eklerini kaybedecek</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d hatırlatıcı kendi saatini kaybedecek</item>
+        <item quantity="other">%1$d hatırlatıcı kendi saatini kaybedecek</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d not kısaltılacak</item>
+        <item quantity="other">%1$d not kısaltılacak</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">Bilinmeyen %1$d saat dilimi yerel saat sayılacak</item>
+        <item quantity="other">Bilinmeyen %1$d saat dilimi yerel saat sayılacak</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d etkinlik içe aktarılmayacak</item>
+        <item quantity="other">%1$d etkinlik içe aktarılmayacak</item>
+    </plurals>
+    <string name="imported">İçe aktarıldı</string>
+    <string name="import_failed">İçe aktarılamadı. Hiçbir şey değişmedi.</string>
+    <string name="export_failed">Dışa aktarılamadı.</string>
+    <string name="not_a_calendar">Bu bir iCalendar dosyası değil.</string>
+    <string name="incomplete_file">Dosya eksik.</string>
+    <string name="no_tasks_in_file">Dosyada görev yok.</string>
+    <string name="file_too_large">Dosya 10 MB’tan büyük.</string>
+    <string name="read_failed">Dosya okunamıyor.</string>
+    <string name="permissions">İzinler</string>
+    <string name="notifications">Bildirimler</string>
+    <string name="exact_alarms">Alarmlar ve hatırlatıcılar</string>
+    <string name="allowed">İzin verildi</string>
+    <string name="not_allowed">İzin verilmedi</string>
+    <string name="exact_alarms_explanation">cleartasks uygulamasının tam zamanında hatırlatabilmesi için “Alarmlar ve hatırlatıcılar” iznini verin. Bu izin olmadan hatırlatıcılar epey gecikebilir.</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="later">Daha sonra</string>
+    <string name="info">Hakkında</string>
+    <string name="version">Sürüm %1$s</string>
+    <string name="license">Lisans</string>
+    <string name="license_statement">Kaynak kodu herkese açıktır ancak açık kaynak değildir: Kullanmak, çalıştırmak, derlemek, kopyalamak, değiştirmek veya dağıtmak için hak sahibi Timo Genzen’in yazılı izni gerekir.</string>
+    <string name="source_code">Kaynak kodu</string>
+    <string name="privacy_policy">Gizlilik politikası</string>
+    <string name="libraries">Kitaplıklar</string>
+    <string name="license_apache">Apache Lisansı 2.0</string>
+    <string name="license_bsd">3 Maddeli BSD Lisansı</string>
+</resources>

@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Herinneringen</string>
+    <string name="reminders_summary">Geplande taken</string>
+    <string name="first_list">Taken</string>
+    <string name="tab_today">Vandaag</string>
+    <string name="tab_upcoming">Binnenkort</string>
+    <string name="add_task">Nieuwe taak</string>
+    <string name="home_title">Mijn taken</string>
+    <string name="today">Vandaag</string>
+    <string name="tomorrow">Morgen</string>
+    <string name="overdue">Te laat</string>
+    <string name="repeats">wordt herhaald</string>
+    <string name="done_count">Voltooid (%1$d)</string>
+    <string name="clear_done">Voltooide taken verwijderen</string>
+    <string name="clear_done_title">Voltooide taken verwijderen?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">%1$d voltooide taak wordt definitief verwijderd.</item>
+        <item quantity="other">%1$d voltooide taken worden definitief verwijderd.</item>
+    </plurals>
+    <string name="delete">Verwijderen</string>
+    <string name="cancel">Annuleren</string>
+    <string name="empty_list">Tik op + om een taak toe te voegen.</string>
+    <string name="empty_today">Er staat vandaag niets gepland.</string>
+    <string name="empty_upcoming">Er staat de komende 7 dagen niets gepland.</string>
+    <string name="checked_off">Voltooid</string>
+    <string name="next_time">Volgende keer: %1$s</string>
+    <string name="reopen">Heropenen</string>
+    <string name="deleted">Verwijderd</string>
+    <string name="in_an_hour">Over 1 uur</string>
+    <string name="next_reminder">Volgende herinnering: %1$s</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="folded">Samengevouwen</string>
+    <string name="unfolded">Uitgevouwen</string>
+    <string name="search">Zoeken</string>
+    <string name="clear_search">Wissen</string>
+    <string name="nothing_found">Niets gevonden</string>
+    <string name="widget_name">Taken</string>
+    <string name="widget_description">Taken bekijken en afvinken</string>
+    <string name="choose_list">Kies een lijst</string>
+    <string name="widget_empty">Niets te doen</string>
+    <string name="widget_more">Meer in de app</string>
+    <string name="widget_done">Voltooid · Ongedaan maken</string>
+    <string name="widget_check_off">Voltooid: %1$s</string>
+    <string name="widget_undo">Ongedaan maken: %1$s</string>
+    <string name="widget_example_bill">Rekening betalen</string>
+    <string name="widget_example_trash">Vuilnis buitenzetten</string>
+    <string name="widget_example_due">Vandaag, 18:00</string>
+    <string name="widget_example_call">Oma bellen</string>
+    <string name="more_options">Meer opties</string>
+    <string name="sort">Sorteren</string>
+    <string name="sort_due">Op geplande datum</string>
+    <string name="sort_newest">Nieuwste eerst</string>
+    <string name="sort_oldest">Oudste eerst</string>
+    <string name="sort_title">Alfabetisch</string>
+    <string name="sort_manual">Eigen volgorde</string>
+    <string name="sort_manual_hint">Houd een taak ingedrukt en versleep deze</string>
+    <string name="move_up">Omhoog verplaatsen</string>
+    <string name="move_down">Omlaag verplaatsen</string>
+    <string name="new_list">Nieuwe lijst</string>
+    <string name="rename_list">Lijstnaam wijzigen</string>
+    <string name="list_color">Kleur</string>
+    <string name="color_none">Geen</string>
+    <string name="color_red">Rood</string>
+    <string name="color_orange">Oranje</string>
+    <string name="color_yellow">Geel</string>
+    <string name="color_green">Groen</string>
+    <string name="color_teal">Turquoise</string>
+    <string name="color_blue">Blauw</string>
+    <string name="color_purple">Paars</string>
+    <string name="color_pink">Roze</string>
+    <string name="delete_list">Lijst verwijderen</string>
+    <string name="list_name">Naam</string>
+    <string name="delete_list_empty">Lijst “%1$s” verwijderen?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">Lijst “%1$s” en %2$d taak verwijderen?</item>
+        <item quantity="other">Lijst “%1$s” en %2$d taken verwijderen?</item>
+    </plurals>
+    <string name="edit_task">Taak bewerken</string>
+    <string name="title_hint">Wat moet er gebeuren?</string>
+    <string name="undo_recognition">Herkenning ongedaan maken</string>
+    <string name="pick_date">Datum</string>
+    <string name="pick_time">Tijd</string>
+    <string name="repeat">Herhalen</string>
+    <string name="important">Belangrijk</string>
+    <string name="note">Notitie</string>
+    <string name="remind">Herinneren</string>
+    <string name="list_choice">Lijst: %1$s</string>
+    <string name="save">Opslaan</string>
+    <string name="saved_in">Opgeslagen in “%1$s”</string>
+    <string name="ok">OK</string>
+    <string name="remove_date">Datum verwijderen</string>
+    <string name="remove_time">Tijd verwijderen</string>
+    <string name="discard_title">Wijzigingen weggooien?</string>
+    <string name="discard">Weggooien</string>
+    <string name="never">Nooit</string>
+    <string name="daily">Dagelijks</string>
+    <string name="weekly">Wekelijks</string>
+    <string name="monthly">Maandelijks</string>
+    <string name="yearly">Jaarlijks</string>
+    <string name="interval">Interval</string>
+    <string name="interval_range">Een getal van 1 tot en met 99</string>
+    <plurals name="every_days">
+        <item quantity="one">Elke %1$d dag</item>
+        <item quantity="other">Elke %1$d dagen</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Elke %1$d week</item>
+        <item quantity="other">Elke %1$d weken</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Elke %1$d maand</item>
+        <item quantity="other">Elke %1$d maanden</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Elke %1$d jaar</item>
+        <item quantity="other">Elke %1$d jaar</item>
+    </plurals>
+    <string name="settings">Instellingen</string>
+    <string name="back">Terug</string>
+    <string name="reminder_time">Tijd voor herinneringen</string>
+    <string name="reminder_time_hint">Voor taken met een datum maar zonder tijd</string>
+    <string name="swiping">Swipen</string>
+    <string name="swipe_right">Naar rechts</string>
+    <string name="swipe_left">Naar links</string>
+    <string name="nothing">Niets</string>
+    <string name="data">Gegevens</string>
+    <string name="export_data">Exporteren</string>
+    <string name="export_hint">Alle lijsten en taken als bestand. Het is niet versleuteld.</string>
+    <string name="import_data">Importeren</string>
+    <string name="import_hint">Uit een iCalendar-bestand (.ics)</string>
+    <string name="clean_up">Voltooide taken automatisch verwijderen</string>
+    <string name="clean_up_off">Uit</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">Na %1$d dag</item>
+        <item quantity="other">Na %1$d dagen</item>
+    </plurals>
+    <string name="clean_up_title">Nu verwijderen?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">%1$d voltooide taak wordt nu definitief verwijderd.</item>
+        <item quantity="other">%1$d voltooide taken worden nu definitief verwijderd.</item>
+    </plurals>
+    <string name="import_list">Import</string>
+    <string name="import_title">Importeren?</string>
+    <string name="import_now">Importeren</string>
+    <string name="import_nothing_new">Alles staat er al in</string>
+    <string name="import_nothing">Niets om te importeren</string>
+    <plurals name="exported">
+        <item quantity="one">%1$d taak geëxporteerd</item>
+        <item quantity="other">%1$d taken geëxporteerd</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d nieuwe taak</item>
+        <item quantity="other">%1$d nieuwe taken</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d wordt bijgewerkt</item>
+        <item quantity="other">%1$d worden bijgewerkt</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d blijft ongewijzigd</item>
+        <item quantity="other">%1$d blijven ongewijzigd</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d nieuwe lijst</item>
+        <item quantity="other">%1$d nieuwe lijsten</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">%1$d oude voltooide taak wordt daarna verwijderd</item>
+        <item quantity="other">%1$d oude voltooide taken worden daarna verwijderd</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d herhaling wordt niet ondersteund en vervalt</item>
+        <item quantity="other">%1$d herhalingen worden niet ondersteund en vervallen</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">%1$d taak zonder titel wordt overgeslagen</item>
+        <item quantity="other">%1$d taken zonder titel worden overgeslagen</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d taak is onleesbaar en wordt overgeslagen</item>
+        <item quantity="other">%1$d taken zijn onleesbaar en worden overgeslagen</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">%1$d uitzondering op een reeks vervalt</item>
+        <item quantity="other">%1$d uitzonderingen op een reeks vervallen</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d subtaak wordt een gewone taak</item>
+        <item quantity="other">%1$d subtaken worden gewone taken</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d taak verliest zijn tags of bijlagen</item>
+        <item quantity="other">%1$d taken verliezen hun tags of bijlagen</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d herinnering verliest haar eigen tijd</item>
+        <item quantity="other">%1$d herinneringen verliezen hun eigen tijd</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d notitie wordt ingekort</item>
+        <item quantity="other">%1$d notities worden ingekort</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d onbekende tijdzone geldt als lokale tijd</item>
+        <item quantity="other">%1$d onbekende tijdzones gelden als lokale tijd</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d afspraak wordt niet geïmporteerd</item>
+        <item quantity="other">%1$d afspraken worden niet geïmporteerd</item>
+    </plurals>
+    <string name="imported">Geïmporteerd</string>
+    <string name="import_failed">Het importeren is mislukt. Er is niets gewijzigd.</string>
+    <string name="export_failed">Het exporteren is mislukt.</string>
+    <string name="not_a_calendar">Dit is geen iCalendar-bestand.</string>
+    <string name="incomplete_file">Het bestand is onvolledig.</string>
+    <string name="no_tasks_in_file">Er staan geen taken in het bestand.</string>
+    <string name="file_too_large">Het bestand is groter dan 10 MB.</string>
+    <string name="read_failed">Het bestand kan niet worden gelezen.</string>
+    <string name="permissions">Rechten</string>
+    <string name="notifications">Meldingen</string>
+    <string name="exact_alarms">Wekkers en herinneringen</string>
+    <string name="allowed">Toegestaan</string>
+    <string name="not_allowed">Niet toegestaan</string>
+    <string name="exact_alarms_explanation">Sta “Wekkers en herinneringen” toe, zodat cleartasks je op de minuut af kan herinneren. Zonder dit recht kan een herinnering veel te laat komen.</string>
+    <string name="open_settings">Instellingen openen</string>
+    <string name="later">Later</string>
+    <string name="info">Over</string>
+    <string name="version">Versie %1$s</string>
+    <string name="license">Licentie</string>
+    <string name="license_statement">De broncode is openbaar, maar niet open source: voor gebruiken, uitvoeren, bouwen, kopiëren, wijzigen of verspreiden is schriftelijke toestemming nodig van de rechthebbende, Timo Genzen.</string>
+    <string name="source_code">Broncode</string>
+    <string name="privacy_policy">Privacybeleid (Engels)</string>
+    <string name="libraries">Bibliotheken</string>
+    <string name="license_apache">Apache License 2.0</string>
+    <string name="license_bsd">BSD-3-Clause-licentie</string>
+</resources>

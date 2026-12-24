@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Recordatorios</string>
+    <string name="reminders_summary">Tareas que vencen</string>
+    <string name="first_list">Tareas</string>
+    <string name="tab_today">Hoy</string>
+    <string name="tab_upcoming">Próximas</string>
+    <string name="add_task">Nueva tarea</string>
+    <string name="home_title">Mis tareas</string>
+    <string name="today">Hoy</string>
+    <string name="tomorrow">Mañana</string>
+    <string name="overdue">Con retraso</string>
+    <string name="repeats">se repite</string>
+    <string name="done_count">Hechas (%1$d)</string>
+    <string name="clear_done">Eliminar tareas hechas</string>
+    <string name="clear_done_title">¿Eliminar las tareas hechas?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">Se eliminará definitivamente %1$d tarea hecha.</item>
+        <item quantity="many">Se eliminarán definitivamente %1$d de tareas hechas.</item>
+        <item quantity="other">Se eliminarán definitivamente %1$d tareas hechas.</item>
+    </plurals>
+    <string name="delete">Eliminar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="empty_list">Toca + para añadir una tarea.</string>
+    <string name="empty_today">Hoy no vence nada.</string>
+    <string name="empty_upcoming">No vence nada en los próximos 7 días.</string>
+    <string name="checked_off">Hecho</string>
+    <string name="next_time">Próxima vez: %1$s</string>
+    <string name="reopen">Reabrir</string>
+    <string name="deleted">Eliminada</string>
+    <string name="in_an_hour">En 1 hora</string>
+    <string name="next_reminder">Próximo recordatorio: %1$s</string>
+    <string name="undo">Deshacer</string>
+    <string name="folded">Contraído</string>
+    <string name="unfolded">Expandido</string>
+    <string name="search">Buscar</string>
+    <string name="clear_search">Borrar</string>
+    <string name="nothing_found">No se ha encontrado nada</string>
+    <string name="widget_name">Tareas</string>
+    <string name="widget_description">Consulta tus tareas y márcalas como hechas</string>
+    <string name="choose_list">Elige una lista</string>
+    <string name="widget_empty">Nada pendiente</string>
+    <string name="widget_more">Más en la app</string>
+    <string name="widget_done">Hecho · Deshacer</string>
+    <string name="widget_check_off">Hecho: %1$s</string>
+    <string name="widget_undo">Deshacer: %1$s</string>
+    <string name="widget_example_bill">Pagar la factura</string>
+    <string name="widget_example_trash">Sacar la basura</string>
+    <string name="widget_example_due">Hoy, 18:00</string>
+    <string name="widget_example_call">Llamar a la abuela</string>
+    <string name="more_options">Más opciones</string>
+    <string name="sort">Ordenar</string>
+    <string name="sort_due">Por vencimiento</string>
+    <string name="sort_newest">Más recientes primero</string>
+    <string name="sort_oldest">Más antiguas primero</string>
+    <string name="sort_title">Por orden alfabético</string>
+    <string name="sort_manual">Orden propio</string>
+    <string name="sort_manual_hint">Mantén pulsada una tarea y arrástrala</string>
+    <string name="move_up">Mover hacia arriba</string>
+    <string name="move_down">Mover hacia abajo</string>
+    <string name="new_list">Nueva lista</string>
+    <string name="rename_list">Cambiar nombre de la lista</string>
+    <string name="list_color">Color</string>
+    <string name="color_none">Ninguno</string>
+    <string name="color_red">Rojo</string>
+    <string name="color_orange">Naranja</string>
+    <string name="color_yellow">Amarillo</string>
+    <string name="color_green">Verde</string>
+    <string name="color_teal">Turquesa</string>
+    <string name="color_blue">Azul</string>
+    <string name="color_purple">Morado</string>
+    <string name="color_pink">Rosa</string>
+    <string name="delete_list">Eliminar lista</string>
+    <string name="list_name">Nombre</string>
+    <string name="delete_list_empty">¿Eliminar la lista «%1$s»?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">¿Eliminar la lista «%1$s» y %2$d tarea?</item>
+        <item quantity="many">¿Eliminar la lista «%1$s» y %2$d de tareas?</item>
+        <item quantity="other">¿Eliminar la lista «%1$s» y %2$d tareas?</item>
+    </plurals>
+    <string name="edit_task">Editar tarea</string>
+    <string name="title_hint">¿Qué hay que hacer?</string>
+    <string name="undo_recognition">Deshacer reconocimiento</string>
+    <string name="pick_date">Fecha</string>
+    <string name="pick_time">Hora</string>
+    <string name="repeat">Repetir</string>
+    <string name="important">Importante</string>
+    <string name="note">Nota</string>
+    <string name="remind">Recordármelo</string>
+    <string name="list_choice">Lista: %1$s</string>
+    <string name="save">Guardar</string>
+    <string name="saved_in">Guardada en «%1$s»</string>
+    <string name="ok">Aceptar</string>
+    <string name="remove_date">Quitar fecha</string>
+    <string name="remove_time">Quitar hora</string>
+    <string name="discard_title">¿Descartar los cambios?</string>
+    <string name="discard">Descartar</string>
+    <string name="never">Nunca</string>
+    <string name="daily">Cada día</string>
+    <string name="weekly">Cada semana</string>
+    <string name="monthly">Cada mes</string>
+    <string name="yearly">Cada año</string>
+    <string name="interval">Intervalo</string>
+    <string name="interval_range">Un número del 1 al 99</string>
+    <plurals name="every_days">
+        <item quantity="one">Cada %1$d día</item>
+        <item quantity="many">Cada %1$d de días</item>
+        <item quantity="other">Cada %1$d días</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Cada %1$d semana</item>
+        <item quantity="many">Cada %1$d de semanas</item>
+        <item quantity="other">Cada %1$d semanas</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Cada %1$d mes</item>
+        <item quantity="many">Cada %1$d de meses</item>
+        <item quantity="other">Cada %1$d meses</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Cada %1$d año</item>
+        <item quantity="many">Cada %1$d de años</item>
+        <item quantity="other">Cada %1$d años</item>
+    </plurals>
+    <string name="settings">Ajustes</string>
+    <string name="back">Atrás</string>
+    <string name="reminder_time">Hora de los recordatorios</string>
+    <string name="reminder_time_hint">Para tareas con fecha pero sin hora</string>
+    <string name="swiping">Deslizar</string>
+    <string name="swipe_right">Hacia la derecha</string>
+    <string name="swipe_left">Hacia la izquierda</string>
+    <string name="nothing">Nada</string>
+    <string name="data">Datos</string>
+    <string name="export_data">Exportar</string>
+    <string name="export_hint">Todas las listas y tareas en un archivo. No está cifrado.</string>
+    <string name="import_data">Importar</string>
+    <string name="import_hint">Desde un archivo iCalendar (.ics)</string>
+    <string name="clean_up">Eliminar automáticamente las tareas hechas</string>
+    <string name="clean_up_off">Desactivado</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">Después de %1$d día</item>
+        <item quantity="many">Después de %1$d de días</item>
+        <item quantity="other">Después de %1$d días</item>
+    </plurals>
+    <string name="clean_up_title">¿Eliminar ahora?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">Ahora se eliminará definitivamente %1$d tarea hecha.</item>
+        <item quantity="many">Ahora se eliminarán definitivamente %1$d de tareas hechas.</item>
+        <item quantity="other">Ahora se eliminarán definitivamente %1$d tareas hechas.</item>
+    </plurals>
+    <string name="import_list">Importación</string>
+    <string name="import_title">¿Importar?</string>
+    <string name="import_now">Importar</string>
+    <string name="import_nothing_new">Ya está todo aquí</string>
+    <string name="import_nothing">No hay nada que importar</string>
+    <plurals name="exported">
+        <item quantity="one">%1$d tarea exportada</item>
+        <item quantity="many">%1$d de tareas exportadas</item>
+        <item quantity="other">%1$d tareas exportadas</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d tarea nueva</item>
+        <item quantity="many">%1$d de tareas nuevas</item>
+        <item quantity="other">%1$d tareas nuevas</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d se actualizará</item>
+        <item quantity="many">%1$d se actualizarán</item>
+        <item quantity="other">%1$d se actualizarán</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d se queda como está</item>
+        <item quantity="many">%1$d se quedan como están</item>
+        <item quantity="other">%1$d se quedan como están</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d lista nueva</item>
+        <item quantity="many">%1$d de listas nuevas</item>
+        <item quantity="other">%1$d listas nuevas</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">Después se eliminará %1$d tarea hecha antigua</item>
+        <item quantity="many">Después se eliminarán %1$d de tareas hechas antiguas</item>
+        <item quantity="other">Después se eliminarán %1$d tareas hechas antiguas</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d repetición no es compatible y se omite</item>
+        <item quantity="many">%1$d de repeticiones no son compatibles y se omiten</item>
+        <item quantity="other">%1$d repeticiones no son compatibles y se omiten</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">%1$d tarea sin título se omite</item>
+        <item quantity="many">%1$d de tareas sin título se omiten</item>
+        <item quantity="other">%1$d tareas sin título se omiten</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d tarea no se puede leer y se omite</item>
+        <item quantity="many">%1$d de tareas no se pueden leer y se omiten</item>
+        <item quantity="other">%1$d tareas no se pueden leer y se omiten</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">%1$d excepción de una serie se omite</item>
+        <item quantity="many">%1$d de excepciones de series se omiten</item>
+        <item quantity="other">%1$d excepciones de series se omiten</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d subtarea pasa a ser una tarea normal</item>
+        <item quantity="many">%1$d de subtareas pasan a ser tareas normales</item>
+        <item quantity="other">%1$d subtareas pasan a ser tareas normales</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d tarea pierde sus etiquetas o archivos adjuntos</item>
+        <item quantity="many">%1$d de tareas pierden sus etiquetas o archivos adjuntos</item>
+        <item quantity="other">%1$d tareas pierden sus etiquetas o archivos adjuntos</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d recordatorio pierde su propia hora</item>
+        <item quantity="many">%1$d de recordatorios pierden su propia hora</item>
+        <item quantity="other">%1$d recordatorios pierden su propia hora</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d nota se acorta</item>
+        <item quantity="many">%1$d de notas se acortan</item>
+        <item quantity="other">%1$d notas se acortan</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d zona horaria desconocida se toma como hora local</item>
+        <item quantity="many">%1$d de zonas horarias desconocidas se toman como hora local</item>
+        <item quantity="other">%1$d zonas horarias desconocidas se toman como hora local</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d evento no se importa</item>
+        <item quantity="many">%1$d de eventos no se importan</item>
+        <item quantity="other">%1$d eventos no se importan</item>
+    </plurals>
+    <string name="imported">Importación completada</string>
+    <string name="import_failed">No se ha podido importar. No ha cambiado nada.</string>
+    <string name="export_failed">No se ha podido exportar.</string>
+    <string name="not_a_calendar">Este no es un archivo iCalendar.</string>
+    <string name="incomplete_file">El archivo está incompleto.</string>
+    <string name="no_tasks_in_file">No hay tareas en el archivo.</string>
+    <string name="file_too_large">El archivo ocupa más de 10 MB.</string>
+    <string name="read_failed">No se puede leer el archivo.</string>
+    <string name="permissions">Permisos</string>
+    <string name="notifications">Notificaciones</string>
+    <string name="exact_alarms">Alarmas y recordatorios</string>
+    <string name="allowed">Permitido</string>
+    <string name="not_allowed">No permitido</string>
+    <string name="exact_alarms_explanation">Para que cleartasks pueda avisarte en el minuto exacto, permite «Alarmas y recordatorios». Sin este permiso, un recordatorio puede llegar con bastante retraso.</string>
+    <string name="open_settings">Abrir ajustes</string>
+    <string name="later">Más tarde</string>
+    <string name="info">Acerca de</string>
+    <string name="version">Versión %1$s</string>
+    <string name="license">Licencia</string>
+    <string name="license_statement">El código fuente es público, pero no es de código abierto: para usarlo, ejecutarlo, compilarlo, copiarlo, modificarlo o distribuirlo se necesita el permiso por escrito del titular de los derechos, Timo Genzen.</string>
+    <string name="source_code">Código fuente</string>
+    <string name="privacy_policy">Política de privacidad (en inglés)</string>
+    <string name="libraries">Bibliotecas</string>
+    <string name="license_apache">Licencia Apache 2.0</string>
+    <string name="license_bsd">Licencia BSD de 3 cláusulas</string>
+</resources>

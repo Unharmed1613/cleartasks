@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Opomniki</string>
+    <string name="reminders_summary">Opravila na vrsti</string>
+    <string name="first_list">Opravila</string>
+    <string name="tab_today">Danes</string>
+    <string name="tab_upcoming">Prihodnje</string>
+    <string name="add_task">Novo opravilo</string>
+    <string name="home_title">Moja opravila</string>
+    <string name="today">Danes</string>
+    <string name="tomorrow">Jutri</string>
+    <string name="overdue">Zapadlo</string>
+    <string name="repeats">se ponavlja</string>
+    <string name="done_count">Dokončano (%1$d)</string>
+    <string name="clear_done">Izbriši dokončana opravila</string>
+    <string name="clear_done_title">Želite izbrisati dokončana opravila?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">%1$d dokončano opravilo bo trajno izbrisano.</item>
+        <item quantity="two">%1$d dokončani opravili bosta trajno izbrisani.</item>
+        <item quantity="few">%1$d dokončana opravila bodo trajno izbrisana.</item>
+        <item quantity="other">%1$d dokončanih opravil bo trajno izbrisanih.</item>
+    </plurals>
+    <string name="delete">Izbriši</string>
+    <string name="cancel">Prekliči</string>
+    <string name="empty_list">Dotaknite se +, da dodate opravilo.</string>
+    <string name="empty_today">Danes ni nič na vrsti.</string>
+    <string name="empty_upcoming">V naslednjih 7 dneh ni nič na vrsti.</string>
+    <string name="checked_off">Dokončano</string>
+    <string name="next_time">Naslednjič: %1$s</string>
+    <string name="reopen">Znova odpri</string>
+    <string name="deleted">Izbrisano</string>
+    <string name="in_an_hour">Čez 1 uro</string>
+    <string name="next_reminder">Naslednji opomnik: %1$s</string>
+    <string name="undo">Razveljavi</string>
+    <string name="folded">Strnjeno</string>
+    <string name="unfolded">Razširjeno</string>
+    <string name="search">Iskanje</string>
+    <string name="clear_search">Počisti</string>
+    <string name="nothing_found">Ni rezultatov</string>
+    <string name="widget_name">Opravila</string>
+    <string name="widget_description">Ogled in odkljukanje opravil</string>
+    <string name="choose_list">Izberite seznam</string>
+    <string name="widget_empty">Ni odprtih opravil</string>
+    <string name="widget_more">Več v aplikaciji</string>
+    <string name="widget_done">Dokončano · Razveljavi</string>
+    <string name="widget_check_off">Dokončano: %1$s</string>
+    <string name="widget_undo">Razveljavi: %1$s</string>
+    <string name="widget_example_bill">Plačati račun</string>
+    <string name="widget_example_trash">Odnesti smeti</string>
+    <string name="widget_example_due">Danes, 18:00</string>
+    <string name="widget_example_call">Poklicati babico</string>
+    <string name="more_options">Več možnosti</string>
+    <string name="sort">Razvrsti</string>
+    <string name="sort_due">Po roku</string>
+    <string name="sort_newest">Najprej najnovejša</string>
+    <string name="sort_oldest">Najprej najstarejša</string>
+    <string name="sort_title">Po abecedi</string>
+    <string name="sort_manual">Lastni vrstni red</string>
+    <string name="sort_manual_hint">Pridržite opravilo in ga povlecite</string>
+    <string name="move_up">Premakni gor</string>
+    <string name="move_down">Premakni dol</string>
+    <string name="new_list">Nov seznam</string>
+    <string name="rename_list">Preimenuj seznam</string>
+    <string name="list_color">Barva</string>
+    <string name="color_none">Brez</string>
+    <string name="color_red">Rdeča</string>
+    <string name="color_orange">Oranžna</string>
+    <string name="color_yellow">Rumena</string>
+    <string name="color_green">Zelena</string>
+    <string name="color_teal">Turkizna</string>
+    <string name="color_blue">Modra</string>
+    <string name="color_purple">Vijolična</string>
+    <string name="color_pink">Roza</string>
+    <string name="delete_list">Izbriši seznam</string>
+    <string name="list_name">Ime</string>
+    <string name="delete_list_empty">Želite izbrisati seznam „%1$s“?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">Želite izbrisati seznam „%1$s“ in %2$d opravilo?</item>
+        <item quantity="two">Želite izbrisati seznam „%1$s“ in %2$d opravili?</item>
+        <item quantity="few">Želite izbrisati seznam „%1$s“ in %2$d opravila?</item>
+        <item quantity="other">Želite izbrisati seznam „%1$s“ in %2$d opravil?</item>
+    </plurals>
+    <string name="edit_task">Uredi opravilo</string>
+    <string name="title_hint">Kaj je treba narediti?</string>
+    <string name="undo_recognition">Razveljavi prepoznavanje</string>
+    <string name="pick_date">Datum</string>
+    <string name="pick_time">Ura</string>
+    <string name="repeat">Ponavljanje</string>
+    <string name="important">Pomembno</string>
+    <string name="note">Opomba</string>
+    <string name="remind">Opomnik</string>
+    <string name="list_choice">Seznam: %1$s</string>
+    <string name="save">Shrani</string>
+    <string name="saved_in">Shranjeno v „%1$s“</string>
+    <string name="ok">V redu</string>
+    <string name="remove_date">Odstrani datum</string>
+    <string name="remove_time">Odstrani uro</string>
+    <string name="discard_title">Želite zavreči spremembe?</string>
+    <string name="discard">Zavrzi</string>
+    <string name="never">Nikoli</string>
+    <string name="daily">Vsak dan</string>
+    <string name="weekly">Vsak teden</string>
+    <string name="monthly">Vsak mesec</string>
+    <string name="yearly">Vsako leto</string>
+    <string name="interval">Interval</string>
+    <string name="interval_range">Število od 1 do 99</string>
+    <plurals name="every_days">
+        <item quantity="one">Vsak %1$d dan</item>
+        <item quantity="two">Vsaka %1$d dneva</item>
+        <item quantity="few">Vsake %1$d dni</item>
+        <item quantity="other">Vsakih %1$d dni</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Vsak %1$d teden</item>
+        <item quantity="two">Vsaka %1$d tedna</item>
+        <item quantity="few">Vsake %1$d tedne</item>
+        <item quantity="other">Vsakih %1$d tednov</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Vsak %1$d mesec</item>
+        <item quantity="two">Vsaka %1$d meseca</item>
+        <item quantity="few">Vsake %1$d mesece</item>
+        <item quantity="other">Vsakih %1$d mesecev</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Vsako %1$d leto</item>
+        <item quantity="two">Vsaki %1$d leti</item>
+        <item quantity="few">Vsaka %1$d leta</item>
+        <item quantity="other">Vsakih %1$d let</item>
+    </plurals>
+    <string name="settings">Nastavitve</string>
+    <string name="back">Nazaj</string>
+    <string name="reminder_time">Ura opomnikov</string>
+    <string name="reminder_time_hint">Za opravila z datumom, a brez ure</string>
+    <string name="swiping">Vlečenje</string>
+    <string name="swipe_right">V desno</string>
+    <string name="swipe_left">V levo</string>
+    <string name="nothing">Nič</string>
+    <string name="data">Podatki</string>
+    <string name="export_data">Izvozi</string>
+    <string name="export_hint">Vsi seznami in opravila v datoteki. Ta ni šifrirana.</string>
+    <string name="import_data">Uvozi</string>
+    <string name="import_hint">Iz datoteke iCalendar (.ics)</string>
+    <string name="clean_up">Samodejno izbriši dokončana opravila</string>
+    <string name="clean_up_off">Izklopljeno</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">Po %1$d dnevu</item>
+        <item quantity="two">Po %1$d dnevih</item>
+        <item quantity="few">Po %1$d dnevih</item>
+        <item quantity="other">Po %1$d dnevih</item>
+    </plurals>
+    <string name="clean_up_title">Želite izbrisati zdaj?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">%1$d dokončano opravilo bo zdaj trajno izbrisano.</item>
+        <item quantity="two">%1$d dokončani opravili bosta zdaj trajno izbrisani.</item>
+        <item quantity="few">%1$d dokončana opravila bodo zdaj trajno izbrisana.</item>
+        <item quantity="other">%1$d dokončanih opravil bo zdaj trajno izbrisanih.</item>
+    </plurals>
+    <string name="import_list">Uvoz</string>
+    <string name="import_title">Želite uvoziti?</string>
+    <string name="import_now">Uvozi</string>
+    <string name="import_nothing_new">Vse je že tukaj</string>
+    <string name="import_nothing">Ni ničesar za uvoz</string>
+    <plurals name="exported">
+        <item quantity="one">%1$d opravilo izvoženo</item>
+        <item quantity="two">%1$d opravili izvoženi</item>
+        <item quantity="few">%1$d opravila izvožena</item>
+        <item quantity="other">%1$d opravil izvoženih</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d novo opravilo</item>
+        <item quantity="two">%1$d novi opravili</item>
+        <item quantity="few">%1$d nova opravila</item>
+        <item quantity="other">%1$d novih opravil</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d bo posodobljeno</item>
+        <item quantity="two">%1$d bosta posodobljeni</item>
+        <item quantity="few">%1$d bodo posodobljena</item>
+        <item quantity="other">%1$d bo posodobljenih</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d ostane nespremenjeno</item>
+        <item quantity="two">%1$d ostaneta nespremenjeni</item>
+        <item quantity="few">%1$d ostanejo nespremenjena</item>
+        <item quantity="other">%1$d ostane nespremenjenih</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d nov seznam</item>
+        <item quantity="two">%1$d nova seznama</item>
+        <item quantity="few">%1$d novi seznami</item>
+        <item quantity="other">%1$d novih seznamov</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">%1$d staro dokončano opravilo bo nato izbrisano</item>
+        <item quantity="two">%1$d stari dokončani opravili bosta nato izbrisani</item>
+        <item quantity="few">%1$d stara dokončana opravila bodo nato izbrisana</item>
+        <item quantity="other">%1$d starih dokončanih opravil bo nato izbrisanih</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d ponavljanje ni podprto in bo izpuščeno</item>
+        <item quantity="two">%1$d ponavljanji nista podprti in bosta izpuščeni</item>
+        <item quantity="few">%1$d ponavljanja niso podprta in bodo izpuščena</item>
+        <item quantity="other">%1$d ponavljanj ni podprtih in bo izpuščenih</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">%1$d opravilo brez naslova bo preskočeno</item>
+        <item quantity="two">%1$d opravili brez naslova bosta preskočeni</item>
+        <item quantity="few">%1$d opravila brez naslova bodo preskočena</item>
+        <item quantity="other">%1$d opravil brez naslova bo preskočenih</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d neberljivo opravilo bo preskočeno</item>
+        <item quantity="two">%1$d neberljivi opravili bosta preskočeni</item>
+        <item quantity="few">%1$d neberljiva opravila bodo preskočena</item>
+        <item quantity="other">%1$d neberljivih opravil bo preskočenih</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">%1$d izjema v nizu bo izpuščena</item>
+        <item quantity="two">%1$d izjemi v nizu bosta izpuščeni</item>
+        <item quantity="few">%1$d izjeme v nizu bodo izpuščene</item>
+        <item quantity="other">%1$d izjem v nizu bo izpuščenih</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d podopravilo bo postalo običajno opravilo</item>
+        <item quantity="two">%1$d podopravili bosta postali običajni opravili</item>
+        <item quantity="few">%1$d podopravila bodo postala običajna opravila</item>
+        <item quantity="other">%1$d podopravil bo postalo običajna opravila</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d opravilo bo izgubilo oznake ali priloge</item>
+        <item quantity="two">%1$d opravili bosta izgubili oznake ali priloge</item>
+        <item quantity="few">%1$d opravila bodo izgubila oznake ali priloge</item>
+        <item quantity="other">%1$d opravil bo izgubilo oznake ali priloge</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d opomnik bo izgubil svojo uro</item>
+        <item quantity="two">%1$d opomnika bosta izgubila svojo uro</item>
+        <item quantity="few">%1$d opomniki bodo izgubili svojo uro</item>
+        <item quantity="other">%1$d opomnikov bo izgubilo svojo uro</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d opomba bo skrajšana</item>
+        <item quantity="two">%1$d opombi bosta skrajšani</item>
+        <item quantity="few">%1$d opombe bodo skrajšane</item>
+        <item quantity="other">%1$d opomb bo skrajšanih</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d neznan časovni pas bo obravnavan kot lokalni čas</item>
+        <item quantity="two">%1$d neznana časovna pasova bosta obravnavana kot lokalni čas</item>
+        <item quantity="few">%1$d neznani časovni pasovi bodo obravnavani kot lokalni čas</item>
+        <item quantity="other">%1$d neznanih časovnih pasov bo obravnavanih kot lokalni čas</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d dogodek ne bo uvožen</item>
+        <item quantity="two">%1$d dogodka ne bosta uvožena</item>
+        <item quantity="few">%1$d dogodki ne bodo uvoženi</item>
+        <item quantity="other">%1$d dogodkov ne bo uvoženih</item>
+    </plurals>
+    <string name="imported">Uvoženo</string>
+    <string name="import_failed">Uvoz ni uspel. Nič se ni spremenilo.</string>
+    <string name="export_failed">Izvoz ni uspel.</string>
+    <string name="not_a_calendar">To ni datoteka iCalendar.</string>
+    <string name="incomplete_file">Datoteka ni popolna.</string>
+    <string name="no_tasks_in_file">V datoteki ni opravil.</string>
+    <string name="file_too_large">Datoteka je večja od 10 MB.</string>
+    <string name="read_failed">Datoteke ni mogoče prebrati.</string>
+    <string name="permissions">Dovoljenja</string>
+    <string name="notifications">Obvestila</string>
+    <string name="exact_alarms">Alarmi in opomniki</string>
+    <string name="allowed">Dovoljeno</string>
+    <string name="not_allowed">Ni dovoljeno</string>
+    <string name="exact_alarms_explanation">Dovolite „Alarmi in opomniki“, da vas bo cleartasks opomnil do minute natančno. Brez tega dovoljenja lahko opomnik precej zamuja.</string>
+    <string name="open_settings">Odpri nastavitve</string>
+    <string name="later">Pozneje</string>
+    <string name="info">O aplikaciji</string>
+    <string name="version">Različica %1$s</string>
+    <string name="license">Licenca</string>
+    <string name="license_statement">Izvorna koda je javna, vendar ni odprtokodna: za uporabo, zagon, gradnjo, kopiranje, spreminjanje ali razširjanje je potrebno pisno dovoljenje imetnika pravic, ki je Timo Genzen.</string>
+    <string name="source_code">Izvorna koda</string>
+    <string name="privacy_policy">Pravilnik o zasebnosti (v angleščini)</string>
+    <string name="libraries">Knjižnice</string>
+    <string name="license_apache">Apache License 2.0</string>
+    <string name="license_bsd">Licenca BSD s 3 členi</string>
+</resources>

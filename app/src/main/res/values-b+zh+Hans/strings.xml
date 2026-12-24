@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">提醒</string>
+    <string name="reminders_summary">到期任务</string>
+    <string name="first_list">任务</string>
+    <string name="tab_today">今天</string>
+    <string name="tab_upcoming">即将到期</string>
+    <string name="add_task">新建任务</string>
+    <string name="home_title">我的任务</string>
+    <string name="today">今天</string>
+    <string name="tomorrow">明天</string>
+    <string name="overdue">已逾期</string>
+    <string name="repeats">重复</string>
+    <string name="done_count">已完成 (%1$d)</string>
+    <string name="clear_done">删除已完成的任务</string>
+    <string name="clear_done_title">删除已完成的任务？</string>
+    <plurals name="clear_done_text">
+        <item quantity="other">将永久删除 %1$d 个已完成的任务。</item>
+    </plurals>
+    <string name="delete">删除</string>
+    <string name="cancel">取消</string>
+    <string name="empty_list">点按 + 添加任务。</string>
+    <string name="empty_today">今天没有到期的任务。</string>
+    <string name="empty_upcoming">未来 7 天没有到期的任务。</string>
+    <string name="checked_off">已完成</string>
+    <string name="next_time">下次：%1$s</string>
+    <string name="reopen">重新打开</string>
+    <string name="deleted">已删除</string>
+    <string name="in_an_hour">1 小时后</string>
+    <string name="next_reminder">下次提醒：%1$s</string>
+    <string name="undo">撤销</string>
+    <string name="folded">已收起</string>
+    <string name="unfolded">已展开</string>
+    <string name="search">搜索</string>
+    <string name="clear_search">清除</string>
+    <string name="nothing_found">未找到任何内容</string>
+    <string name="widget_name">任务</string>
+    <string name="widget_description">查看任务并勾选完成</string>
+    <string name="choose_list">选择清单</string>
+    <string name="widget_empty">没有待办任务</string>
+    <string name="widget_more">在应用中查看更多</string>
+    <string name="widget_done">已完成 · 撤销</string>
+    <string name="widget_check_off">完成：%1$s</string>
+    <string name="widget_undo">撤销：%1$s</string>
+    <string name="widget_example_bill">付账单</string>
+    <string name="widget_example_trash">倒垃圾</string>
+    <string name="widget_example_due">今天 18:00</string>
+    <string name="widget_example_call">给奶奶打电话</string>
+    <string name="more_options">更多选项</string>
+    <string name="sort">排序</string>
+    <string name="sort_due">按到期日期</string>
+    <string name="sort_newest">最新的在前</string>
+    <string name="sort_oldest">最早的在前</string>
+    <string name="sort_title">按标题</string>
+    <string name="sort_manual">自定义顺序</string>
+    <string name="sort_manual_hint">长按任务，然后拖动</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
+    <string name="new_list">新建清单</string>
+    <string name="rename_list">重命名清单</string>
+    <string name="list_color">颜色</string>
+    <string name="color_none">无</string>
+    <string name="color_red">红色</string>
+    <string name="color_orange">橙色</string>
+    <string name="color_yellow">黄色</string>
+    <string name="color_green">绿色</string>
+    <string name="color_teal">青色</string>
+    <string name="color_blue">蓝色</string>
+    <string name="color_purple">紫色</string>
+    <string name="color_pink">粉色</string>
+    <string name="delete_list">删除清单</string>
+    <string name="list_name">名称</string>
+    <string name="delete_list_empty">删除清单“%1$s”？</string>
+    <plurals name="delete_list_text">
+        <item quantity="other">删除清单“%1$s”和 %2$d 个任务？</item>
+    </plurals>
+    <string name="edit_task">编辑任务</string>
+    <string name="title_hint">要做什么？</string>
+    <string name="undo_recognition">撤销识别</string>
+    <string name="pick_date">日期</string>
+    <string name="pick_time">时间</string>
+    <string name="repeat">重复</string>
+    <string name="important">重要</string>
+    <string name="note">备注</string>
+    <string name="remind">提醒我</string>
+    <string name="list_choice">清单：%1$s</string>
+    <string name="save">保存</string>
+    <string name="saved_in">已保存到“%1$s”</string>
+    <string name="ok">确定</string>
+    <string name="remove_date">移除日期</string>
+    <string name="remove_time">移除时间</string>
+    <string name="discard_title">舍弃更改？</string>
+    <string name="discard">舍弃</string>
+    <string name="never">不重复</string>
+    <string name="daily">每天</string>
+    <string name="weekly">每周</string>
+    <string name="monthly">每月</string>
+    <string name="yearly">每年</string>
+    <string name="interval">间隔</string>
+    <string name="interval_range">1 到 99 之间的数字</string>
+    <plurals name="every_days">
+        <item quantity="other">每 %1$d 天</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="other">每 %1$d 周</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="other">每 %1$d 个月</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="other">每 %1$d 年</item>
+    </plurals>
+    <string name="settings">设置</string>
+    <string name="back">返回</string>
+    <string name="reminder_time">提醒时间</string>
+    <string name="reminder_time_hint">用于有日期但没有时间的任务</string>
+    <string name="swiping">滑动</string>
+    <string name="swipe_right">向右</string>
+    <string name="swipe_left">向左</string>
+    <string name="nothing">无操作</string>
+    <string name="data">数据</string>
+    <string name="export_data">导出</string>
+    <string name="export_hint">将所有清单和任务导出为一个文件。文件未加密。</string>
+    <string name="import_data">导入</string>
+    <string name="import_hint">从 iCalendar 文件 (.ics) 导入</string>
+    <string name="clean_up">自动删除已完成的任务</string>
+    <string name="clean_up_off">关闭</string>
+    <plurals name="clean_up_after">
+        <item quantity="other">%1$d 天后</item>
+    </plurals>
+    <string name="clean_up_title">现在删除？</string>
+    <plurals name="clean_up_text">
+        <item quantity="other">现在将永久删除 %1$d 个已完成的任务。</item>
+    </plurals>
+    <string name="import_list">导入</string>
+    <string name="import_title">导入？</string>
+    <string name="import_now">导入</string>
+    <string name="import_nothing_new">所有内容都已存在</string>
+    <string name="import_nothing">没有可导入的内容</string>
+    <plurals name="exported">
+        <item quantity="other">已导出 %1$d 个任务</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="other">%1$d 个新任务</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="other">%1$d 个将更新</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="other">%1$d 个保持不变</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="other">%1$d 个新清单</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="other">之后会清理 %1$d 个较早完成的任务</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="other">%1$d 个重复规则不受支持，将被忽略</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="other">%1$d 个没有标题的任务将被跳过</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="other">%1$d 个任务无法读取，将被跳过</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="other">%1$d 个重复任务的例外将被忽略</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="other">%1$d 个子任务将变为普通任务</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="other">%1$d 个任务将失去标签或附件</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="other">%1$d 个提醒将失去单独设定的时间</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="other">%1$d 条备注将被截短</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="other">%1$d 个未知时区将按本地时间处理</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="other">%1$d 个日历活动不会导入</item>
+    </plurals>
+    <string name="imported">已导入</string>
+    <string name="import_failed">导入失败。未做任何更改。</string>
+    <string name="export_failed">导出失败。</string>
+    <string name="not_a_calendar">这不是 iCalendar 文件。</string>
+    <string name="incomplete_file">文件不完整。</string>
+    <string name="no_tasks_in_file">文件中没有任务。</string>
+    <string name="file_too_large">文件大于 10 MB。</string>
+    <string name="read_failed">无法读取文件。</string>
+    <string name="permissions">权限</string>
+    <string name="notifications">通知</string>
+    <string name="exact_alarms">闹钟和提醒</string>
+    <string name="allowed">已允许</string>
+    <string name="not_allowed">未允许</string>
+    <string name="exact_alarms_explanation">如需 cleartasks 准时提醒您，请允许“闹钟和提醒”。没有此权限，提醒可能会明显延迟。</string>
+    <string name="open_settings">打开设置</string>
+    <string name="later">稍后</string>
+    <string name="info">关于</string>
+    <string name="version">版本 %1$s</string>
+    <string name="license">许可</string>
+    <string name="license_statement">源代码是公开的，但并非开源：使用、运行、构建、复制、修改或分发均须获得权利人 Timo Genzen 的书面许可。</string>
+    <string name="source_code">源代码</string>
+    <string name="privacy_policy">隐私政策（英文）</string>
+    <string name="libraries">开源库</string>
+    <string name="license_apache">Apache 许可证 2.0</string>
+    <string name="license_bsd">BSD 三条款许可证</string>
+</resources>

@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Przypomnienia</string>
+    <string name="reminders_summary">Nadszedł termin</string>
+    <string name="first_list">Zadania</string>
+    <string name="tab_today">Dziś</string>
+    <string name="tab_upcoming">Wkrótce</string>
+    <string name="add_task">Nowe zadanie</string>
+    <string name="home_title">Moje zadania</string>
+    <string name="today">Dziś</string>
+    <string name="tomorrow">Jutro</string>
+    <string name="overdue">Po terminie</string>
+    <string name="repeats">powtarza się</string>
+    <string name="done_count">Zrobione (%1$d)</string>
+    <string name="clear_done">Usuń zrobione</string>
+    <string name="clear_done_title">Usunąć zrobione zadania?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">%1$d zrobione zadanie zostanie trwale usunięte.</item>
+        <item quantity="few">%1$d zrobione zadania zostaną trwale usunięte.</item>
+        <item quantity="many">%1$d zrobionych zadań zostanie trwale usuniętych.</item>
+        <item quantity="other">%1$d zrobionego zadania zostanie trwale usunięte.</item>
+    </plurals>
+    <string name="delete">Usuń</string>
+    <string name="cancel">Anuluj</string>
+    <string name="empty_list">Dotknij +, aby dodać zadanie.</string>
+    <string name="empty_today">Na dziś nie ma zadań.</string>
+    <string name="empty_upcoming">Na najbliższe 7 dni nie ma zadań.</string>
+    <string name="checked_off">Zrobione</string>
+    <string name="next_time">Następny raz: %1$s</string>
+    <string name="reopen">Otwórz ponownie</string>
+    <string name="deleted">Usunięto</string>
+    <string name="in_an_hour">Za 1 godzinę</string>
+    <string name="next_reminder">Następne przypomnienie: %1$s</string>
+    <string name="undo">Cofnij</string>
+    <string name="folded">Zwinięto</string>
+    <string name="unfolded">Rozwinięto</string>
+    <string name="search">Szukaj</string>
+    <string name="clear_search">Wyczyść</string>
+    <string name="nothing_found">Nic nie znaleziono</string>
+    <string name="widget_name">Zadania</string>
+    <string name="widget_description">Przeglądaj zadania i odhaczaj je</string>
+    <string name="choose_list">Wybierz listę</string>
+    <string name="widget_empty">Brak otwartych zadań</string>
+    <string name="widget_more">Więcej w aplikacji</string>
+    <string name="widget_done">Zrobione · Cofnij</string>
+    <string name="widget_check_off">Zrobione: %1$s</string>
+    <string name="widget_undo">Cofnij: %1$s</string>
+    <string name="widget_example_bill">Zapłacić rachunek</string>
+    <string name="widget_example_trash">Wynieść śmieci</string>
+    <string name="widget_example_due">Dziś, 18:00</string>
+    <string name="widget_example_call">Zadzwonić do babci</string>
+    <string name="more_options">Więcej opcji</string>
+    <string name="sort">Sortuj</string>
+    <string name="sort_due">Według terminu</string>
+    <string name="sort_newest">Od najnowszych</string>
+    <string name="sort_oldest">Od najstarszych</string>
+    <string name="sort_title">Alfabetycznie</string>
+    <string name="sort_manual">Własna kolejność</string>
+    <string name="sort_manual_hint">Przytrzymaj zadanie i przeciągnij je</string>
+    <string name="move_up">Przenieś w górę</string>
+    <string name="move_down">Przenieś w dół</string>
+    <string name="new_list">Nowa lista</string>
+    <string name="rename_list">Zmień nazwę listy</string>
+    <string name="list_color">Kolor</string>
+    <string name="color_none">Brak</string>
+    <string name="color_red">Czerwony</string>
+    <string name="color_orange">Pomarańczowy</string>
+    <string name="color_yellow">Żółty</string>
+    <string name="color_green">Zielony</string>
+    <string name="color_teal">Morski</string>
+    <string name="color_blue">Niebieski</string>
+    <string name="color_purple">Fioletowy</string>
+    <string name="color_pink">Różowy</string>
+    <string name="delete_list">Usuń listę</string>
+    <string name="list_name">Nazwa</string>
+    <string name="delete_list_empty">Usunąć listę „%1$s”?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">Usunąć listę „%1$s” i %2$d zadanie?</item>
+        <item quantity="few">Usunąć listę „%1$s” i %2$d zadania?</item>
+        <item quantity="many">Usunąć listę „%1$s” i %2$d zadań?</item>
+        <item quantity="other">Usunąć listę „%1$s” i %2$d zadania?</item>
+    </plurals>
+    <string name="edit_task">Edytuj zadanie</string>
+    <string name="title_hint">Co jest do zrobienia?</string>
+    <string name="undo_recognition">Cofnij rozpoznanie</string>
+    <string name="pick_date">Data</string>
+    <string name="pick_time">Godzina</string>
+    <string name="repeat">Powtarzanie</string>
+    <string name="important">Ważne</string>
+    <string name="note">Notatka</string>
+    <string name="remind">Przypomnij mi</string>
+    <string name="list_choice">Lista: %1$s</string>
+    <string name="save">Zapisz</string>
+    <string name="saved_in">Zapisano na liście „%1$s”</string>
+    <string name="ok">OK</string>
+    <string name="remove_date">Usuń datę</string>
+    <string name="remove_time">Usuń godzinę</string>
+    <string name="discard_title">Odrzucić zmiany?</string>
+    <string name="discard">Odrzuć</string>
+    <string name="never">Nigdy</string>
+    <string name="daily">Codziennie</string>
+    <string name="weekly">Co tydzień</string>
+    <string name="monthly">Co miesiąc</string>
+    <string name="yearly">Co rok</string>
+    <string name="interval">Odstęp</string>
+    <string name="interval_range">Liczba od 1 do 99</string>
+    <plurals name="every_days">
+        <item quantity="one">Co %1$d dzień</item>
+        <item quantity="few">Co %1$d dni</item>
+        <item quantity="many">Co %1$d dni</item>
+        <item quantity="other">Co %1$d dnia</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Co %1$d tydzień</item>
+        <item quantity="few">Co %1$d tygodnie</item>
+        <item quantity="many">Co %1$d tygodni</item>
+        <item quantity="other">Co %1$d tygodnia</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Co %1$d miesiąc</item>
+        <item quantity="few">Co %1$d miesiące</item>
+        <item quantity="many">Co %1$d miesięcy</item>
+        <item quantity="other">Co %1$d miesiąca</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Co %1$d rok</item>
+        <item quantity="few">Co %1$d lata</item>
+        <item quantity="many">Co %1$d lat</item>
+        <item quantity="other">Co %1$d roku</item>
+    </plurals>
+    <string name="settings">Ustawienia</string>
+    <string name="back">Wstecz</string>
+    <string name="reminder_time">Godzina przypomnień</string>
+    <string name="reminder_time_hint">Dla zadań z datą, ale bez godziny</string>
+    <string name="swiping">Przesuwanie palcem</string>
+    <string name="swipe_right">W prawo</string>
+    <string name="swipe_left">W lewo</string>
+    <string name="nothing">Nic</string>
+    <string name="data">Dane</string>
+    <string name="export_data">Eksportuj</string>
+    <string name="export_hint">Wszystkie listy i zadania w jednym pliku. Nie jest on szyfrowany.</string>
+    <string name="import_data">Importuj</string>
+    <string name="import_hint">Z pliku iCalendar (.ics)</string>
+    <string name="clean_up">Automatycznie usuwaj zrobione zadania</string>
+    <string name="clean_up_off">Wyłączone</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">Po %1$d dniu</item>
+        <item quantity="few">Po %1$d dniach</item>
+        <item quantity="many">Po %1$d dniach</item>
+        <item quantity="other">Po %1$d dnia</item>
+    </plurals>
+    <string name="clean_up_title">Usunąć teraz?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">%1$d zrobione zadanie zostanie teraz trwale usunięte.</item>
+        <item quantity="few">%1$d zrobione zadania zostaną teraz trwale usunięte.</item>
+        <item quantity="many">%1$d zrobionych zadań zostanie teraz trwale usuniętych.</item>
+        <item quantity="other">%1$d zrobionego zadania zostanie teraz trwale usunięte.</item>
+    </plurals>
+    <string name="import_list">Import</string>
+    <string name="import_title">Importować?</string>
+    <string name="import_now">Importuj</string>
+    <string name="import_nothing_new">Wszystko już tu jest</string>
+    <string name="import_nothing">Nie ma nic do zaimportowania</string>
+    <plurals name="exported">
+        <item quantity="one">Wyeksportowano %1$d zadanie</item>
+        <item quantity="few">Wyeksportowano %1$d zadania</item>
+        <item quantity="many">Wyeksportowano %1$d zadań</item>
+        <item quantity="other">Wyeksportowano %1$d zadania</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d nowe zadanie</item>
+        <item quantity="few">%1$d nowe zadania</item>
+        <item quantity="many">%1$d nowych zadań</item>
+        <item quantity="other">%1$d nowego zadania</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d zostanie zaktualizowane</item>
+        <item quantity="few">%1$d zostaną zaktualizowane</item>
+        <item quantity="many">%1$d zostanie zaktualizowanych</item>
+        <item quantity="other">%1$d zostanie zaktualizowane</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d pozostanie bez zmian</item>
+        <item quantity="few">%1$d pozostaną bez zmian</item>
+        <item quantity="many">%1$d pozostanie bez zmian</item>
+        <item quantity="other">%1$d pozostanie bez zmian</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d nowa lista</item>
+        <item quantity="few">%1$d nowe listy</item>
+        <item quantity="many">%1$d nowych list</item>
+        <item quantity="other">%1$d nowej listy</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">%1$d stare zrobione zadanie zostanie potem usunięte</item>
+        <item quantity="few">%1$d stare zrobione zadania zostaną potem usunięte</item>
+        <item quantity="many">%1$d starych zrobionych zadań zostanie potem usuniętych</item>
+        <item quantity="other">%1$d starego zrobionego zadania zostanie potem usunięte</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d powtarzanie nie jest obsługiwane i zostanie pominięte</item>
+        <item quantity="few">%1$d powtarzania nie są obsługiwane i zostaną pominięte</item>
+        <item quantity="many">%1$d powtarzań nie jest obsługiwanych i zostanie pominiętych</item>
+        <item quantity="other">%1$d powtarzania nie jest obsługiwane i zostanie pominięte</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">%1$d zadanie bez tytułu zostanie pominięte</item>
+        <item quantity="few">%1$d zadania bez tytułu zostaną pominięte</item>
+        <item quantity="many">%1$d zadań bez tytułu zostanie pominiętych</item>
+        <item quantity="other">%1$d zadania bez tytułu zostanie pominięte</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d zadania nie da się odczytać i zostanie pominięte</item>
+        <item quantity="few">%1$d zadań nie da się odczytać i zostaną pominięte</item>
+        <item quantity="many">%1$d zadań nie da się odczytać i zostaną pominięte</item>
+        <item quantity="other">%1$d zadania nie da się odczytać i zostanie pominięte</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">%1$d wyjątek w serii zostanie pominięty</item>
+        <item quantity="few">%1$d wyjątki w seriach zostaną pominięte</item>
+        <item quantity="many">%1$d wyjątków w seriach zostanie pominiętych</item>
+        <item quantity="other">%1$d wyjątku w seriach zostanie pominięte</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d podzadanie stanie się zwykłym zadaniem</item>
+        <item quantity="few">%1$d podzadania staną się zwykłymi zadaniami</item>
+        <item quantity="many">%1$d podzadań stanie się zwykłymi zadaniami</item>
+        <item quantity="other">%1$d podzadania stanie się zwykłym zadaniem</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d zadanie straci tagi lub załączniki</item>
+        <item quantity="few">%1$d zadania stracą tagi lub załączniki</item>
+        <item quantity="many">%1$d zadań straci tagi lub załączniki</item>
+        <item quantity="other">%1$d zadania straci tagi lub załączniki</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d przypomnienie straci własną godzinę</item>
+        <item quantity="few">%1$d przypomnienia stracą własną godzinę</item>
+        <item quantity="many">%1$d przypomnień straci własną godzinę</item>
+        <item quantity="other">%1$d przypomnienia straci własną godzinę</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d notatka zostanie skrócona</item>
+        <item quantity="few">%1$d notatki zostaną skrócone</item>
+        <item quantity="many">%1$d notatek zostanie skróconych</item>
+        <item quantity="other">%1$d notatki zostanie skrócone</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d nieznana strefa czasowa będzie traktowana jako czas lokalny</item>
+        <item quantity="few">%1$d nieznane strefy czasowe będą traktowane jako czas lokalny</item>
+        <item quantity="many">%1$d nieznanych stref czasowych będzie traktowanych jako czas lokalny</item>
+        <item quantity="other">%1$d nieznanej strefy czasowej będzie traktowane jako czas lokalny</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d wydarzenie nie zostanie zaimportowane</item>
+        <item quantity="few">%1$d wydarzenia nie zostaną zaimportowane</item>
+        <item quantity="many">%1$d wydarzeń nie zostanie zaimportowanych</item>
+        <item quantity="other">%1$d wydarzenia nie zostanie zaimportowane</item>
+    </plurals>
+    <string name="imported">Zaimportowano</string>
+    <string name="import_failed">Import się nie udał. Nic się nie zmieniło.</string>
+    <string name="export_failed">Eksport się nie udał.</string>
+    <string name="not_a_calendar">To nie jest plik iCalendar.</string>
+    <string name="incomplete_file">Plik jest niekompletny.</string>
+    <string name="no_tasks_in_file">W pliku nie ma zadań.</string>
+    <string name="file_too_large">Plik jest większy niż 10 MB.</string>
+    <string name="read_failed">Nie można odczytać pliku.</string>
+    <string name="permissions">Uprawnienia</string>
+    <string name="notifications">Powiadomienia</string>
+    <string name="exact_alarms">Alarmy i przypomnienia</string>
+    <string name="allowed">Dozwolone</string>
+    <string name="not_allowed">Niedozwolone</string>
+    <string name="exact_alarms_explanation">Aby cleartasks przypominał co do minuty, zezwól na „Alarmy i przypomnienia”. Bez tego uprawnienia przypomnienie może się znacznie opóźnić.</string>
+    <string name="open_settings">Otwórz ustawienia</string>
+    <string name="later">Później</string>
+    <string name="info">O aplikacji</string>
+    <string name="version">Wersja %1$s</string>
+    <string name="license">Licencja</string>
+    <string name="license_statement">Kod źródłowy jest publiczny, ale nie jest to oprogramowanie open source: używanie, uruchamianie, kompilowanie, kopiowanie, modyfikowanie i rozpowszechnianie wymaga pisemnej zgody właściciela praw, którym jest Timo Genzen.</string>
+    <string name="source_code">Kod źródłowy</string>
+    <string name="privacy_policy">Polityka prywatności (po angielsku)</string>
+    <string name="libraries">Biblioteki</string>
+    <string name="license_apache">Apache License 2.0</string>
+    <string name="license_bsd">Licencja BSD 3-Clause</string>
+</resources>

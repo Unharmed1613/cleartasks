@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Promemoria</string>
+    <string name="reminders_summary">Attività in scadenza</string>
+    <string name="first_list">Attività</string>
+    <string name="tab_today">Oggi</string>
+    <string name="tab_upcoming">Prossime</string>
+    <string name="add_task">Nuova attività</string>
+    <string name="home_title">Le mie attività</string>
+    <string name="today">Oggi</string>
+    <string name="tomorrow">Domani</string>
+    <string name="overdue">In ritardo</string>
+    <string name="repeats">si ripete</string>
+    <string name="done_count">Fatte (%1$d)</string>
+    <string name="clear_done">Elimina attività fatte</string>
+    <string name="clear_done_title">Eliminare le attività fatte?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">%1$d attività fatta verrà eliminata definitivamente.</item>
+        <item quantity="many">%1$d di attività fatte verranno eliminate definitivamente.</item>
+        <item quantity="other">%1$d attività fatte verranno eliminate definitivamente.</item>
+    </plurals>
+    <string name="delete">Elimina</string>
+    <string name="cancel">Annulla</string>
+    <string name="empty_list">Tocca + per aggiungere un’attività.</string>
+    <string name="empty_today">Oggi non scade nulla.</string>
+    <string name="empty_upcoming">Nei prossimi 7 giorni non scade nulla.</string>
+    <string name="checked_off">Fatto</string>
+    <string name="next_time">Prossima volta: %1$s</string>
+    <string name="reopen">Riapri</string>
+    <string name="deleted">Eliminata</string>
+    <string name="in_an_hour">Tra 1 ora</string>
+    <string name="next_reminder">Prossimo promemoria: %1$s</string>
+    <string name="undo">Annulla</string>
+    <string name="folded">Compresso</string>
+    <string name="unfolded">Espanso</string>
+    <string name="search">Cerca</string>
+    <string name="clear_search">Cancella</string>
+    <string name="nothing_found">Nessun risultato</string>
+    <string name="widget_name">Attività</string>
+    <string name="widget_description">Guarda le attività e segnale come fatte</string>
+    <string name="choose_list">Scegli una lista</string>
+    <string name="widget_empty">Niente in sospeso</string>
+    <string name="widget_more">Altre nell’app</string>
+    <string name="widget_done">Fatto · Annulla</string>
+    <string name="widget_check_off">Fatto: %1$s</string>
+    <string name="widget_undo">Annulla: %1$s</string>
+    <string name="widget_example_bill">Pagare la bolletta</string>
+    <string name="widget_example_trash">Portare fuori la spazzatura</string>
+    <string name="widget_example_due">Oggi, 18:00</string>
+    <string name="widget_example_call">Chiamare la nonna</string>
+    <string name="more_options">Altre opzioni</string>
+    <string name="sort">Ordina</string>
+    <string name="sort_due">Per scadenza</string>
+    <string name="sort_newest">Prima le più recenti</string>
+    <string name="sort_oldest">Prima le meno recenti</string>
+    <string name="sort_title">In ordine alfabetico</string>
+    <string name="sort_manual">Ordine personalizzato</string>
+    <string name="sort_manual_hint">Tieni premuta un’attività, poi trascinala</string>
+    <string name="move_up">Sposta su</string>
+    <string name="move_down">Sposta giù</string>
+    <string name="new_list">Nuova lista</string>
+    <string name="rename_list">Rinomina lista</string>
+    <string name="list_color">Colore</string>
+    <string name="color_none">Nessuno</string>
+    <string name="color_red">Rosso</string>
+    <string name="color_orange">Arancione</string>
+    <string name="color_yellow">Giallo</string>
+    <string name="color_green">Verde</string>
+    <string name="color_teal">Turchese</string>
+    <string name="color_blue">Blu</string>
+    <string name="color_purple">Viola</string>
+    <string name="color_pink">Rosa</string>
+    <string name="delete_list">Elimina lista</string>
+    <string name="list_name">Nome</string>
+    <string name="delete_list_empty">Eliminare la lista “%1$s”?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">Eliminare la lista “%1$s” e %2$d attività?</item>
+        <item quantity="many">Eliminare la lista “%1$s” e %2$d di attività?</item>
+        <item quantity="other">Eliminare la lista “%1$s” e %2$d attività?</item>
+    </plurals>
+    <string name="edit_task">Modifica attività</string>
+    <string name="title_hint">Che cosa c’è da fare?</string>
+    <string name="undo_recognition">Annulla riconoscimento</string>
+    <string name="pick_date">Data</string>
+    <string name="pick_time">Ora</string>
+    <string name="repeat">Ripeti</string>
+    <string name="important">Importante</string>
+    <string name="note">Nota</string>
+    <string name="remind">Ricordamelo</string>
+    <string name="list_choice">Lista: %1$s</string>
+    <string name="save">Salva</string>
+    <string name="saved_in">Salvata in “%1$s”</string>
+    <string name="ok">OK</string>
+    <string name="remove_date">Rimuovi data</string>
+    <string name="remove_time">Rimuovi ora</string>
+    <string name="discard_title">Eliminare le modifiche?</string>
+    <string name="discard">Elimina</string>
+    <string name="never">Mai</string>
+    <string name="daily">Ogni giorno</string>
+    <string name="weekly">Ogni settimana</string>
+    <string name="monthly">Ogni mese</string>
+    <string name="yearly">Ogni anno</string>
+    <string name="interval">Intervallo</string>
+    <string name="interval_range">Un numero da 1 a 99</string>
+    <plurals name="every_days">
+        <item quantity="one">Ogni %1$d giorno</item>
+        <item quantity="many">Ogni %1$d di giorni</item>
+        <item quantity="other">Ogni %1$d giorni</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Ogni %1$d settimana</item>
+        <item quantity="many">Ogni %1$d di settimane</item>
+        <item quantity="other">Ogni %1$d settimane</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Ogni %1$d mese</item>
+        <item quantity="many">Ogni %1$d di mesi</item>
+        <item quantity="other">Ogni %1$d mesi</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Ogni %1$d anno</item>
+        <item quantity="many">Ogni %1$d di anni</item>
+        <item quantity="other">Ogni %1$d anni</item>
+    </plurals>
+    <string name="settings">Impostazioni</string>
+    <string name="back">Indietro</string>
+    <string name="reminder_time">Ora dei promemoria</string>
+    <string name="reminder_time_hint">Per le attività con data ma senza ora</string>
+    <string name="swiping">Scorrimento</string>
+    <string name="swipe_right">Verso destra</string>
+    <string name="swipe_left">Verso sinistra</string>
+    <string name="nothing">Niente</string>
+    <string name="data">Dati</string>
+    <string name="export_data">Esporta</string>
+    <string name="export_hint">Tutte le liste e le attività in un file. Non è crittografato.</string>
+    <string name="import_data">Importa</string>
+    <string name="import_hint">Da un file iCalendar (.ics)</string>
+    <string name="clean_up">Elimina automaticamente le attività fatte</string>
+    <string name="clean_up_off">Disattivato</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">Dopo %1$d giorno</item>
+        <item quantity="many">Dopo %1$d di giorni</item>
+        <item quantity="other">Dopo %1$d giorni</item>
+    </plurals>
+    <string name="clean_up_title">Eliminare ora?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">%1$d attività fatta verrà ora eliminata definitivamente.</item>
+        <item quantity="many">%1$d di attività fatte verranno ora eliminate definitivamente.</item>
+        <item quantity="other">%1$d attività fatte verranno ora eliminate definitivamente.</item>
+    </plurals>
+    <string name="import_list">Importazione</string>
+    <string name="import_title">Importare?</string>
+    <string name="import_now">Importa</string>
+    <string name="import_nothing_new">C’è già tutto</string>
+    <string name="import_nothing">Niente da importare</string>
+    <plurals name="exported">
+        <item quantity="one">%1$d attività esportata</item>
+        <item quantity="many">%1$d di attività esportate</item>
+        <item quantity="other">%1$d attività esportate</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d nuova attività</item>
+        <item quantity="many">%1$d di nuove attività</item>
+        <item quantity="other">%1$d nuove attività</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d verrà aggiornata</item>
+        <item quantity="many">%1$d verranno aggiornate</item>
+        <item quantity="other">%1$d verranno aggiornate</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d resta com’è</item>
+        <item quantity="many">%1$d restano come sono</item>
+        <item quantity="other">%1$d restano come sono</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d nuova lista</item>
+        <item quantity="many">%1$d di nuove liste</item>
+        <item quantity="other">%1$d nuove liste</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">%1$d vecchia attività fatta verrà poi eliminata</item>
+        <item quantity="many">%1$d di vecchie attività fatte verranno poi eliminate</item>
+        <item quantity="other">%1$d vecchie attività fatte verranno poi eliminate</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d ripetizione non è supportata e viene omessa</item>
+        <item quantity="many">%1$d di ripetizioni non sono supportate e vengono omesse</item>
+        <item quantity="other">%1$d ripetizioni non sono supportate e vengono omesse</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">%1$d attività senza titolo viene ignorata</item>
+        <item quantity="many">%1$d di attività senza titolo vengono ignorate</item>
+        <item quantity="other">%1$d attività senza titolo vengono ignorate</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d attività non è leggibile e viene ignorata</item>
+        <item quantity="many">%1$d di attività non sono leggibili e vengono ignorate</item>
+        <item quantity="other">%1$d attività non sono leggibili e vengono ignorate</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">%1$d eccezione di una serie viene omessa</item>
+        <item quantity="many">%1$d di eccezioni di serie vengono omesse</item>
+        <item quantity="other">%1$d eccezioni di serie vengono omesse</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d sottoattività diventa un’attività normale</item>
+        <item quantity="many">%1$d di sottoattività diventano attività normali</item>
+        <item quantity="other">%1$d sottoattività diventano attività normali</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d attività perde etichette o allegati</item>
+        <item quantity="many">%1$d di attività perdono etichette o allegati</item>
+        <item quantity="other">%1$d attività perdono etichette o allegati</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d promemoria perde il proprio orario</item>
+        <item quantity="many">%1$d di promemoria perdono il proprio orario</item>
+        <item quantity="other">%1$d promemoria perdono il proprio orario</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d nota viene accorciata</item>
+        <item quantity="many">%1$d di note vengono accorciate</item>
+        <item quantity="other">%1$d note vengono accorciate</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d fuso orario sconosciuto vale come ora locale</item>
+        <item quantity="many">%1$d di fusi orari sconosciuti valgono come ora locale</item>
+        <item quantity="other">%1$d fusi orari sconosciuti valgono come ora locale</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d evento non viene importato</item>
+        <item quantity="many">%1$d di eventi non vengono importati</item>
+        <item quantity="other">%1$d eventi non vengono importati</item>
+    </plurals>
+    <string name="imported">Importazione completata</string>
+    <string name="import_failed">Impossibile importare. Non è cambiato nulla.</string>
+    <string name="export_failed">Impossibile esportare.</string>
+    <string name="not_a_calendar">Questo non è un file iCalendar.</string>
+    <string name="incomplete_file">Il file è incompleto.</string>
+    <string name="no_tasks_in_file">Nel file non ci sono attività.</string>
+    <string name="file_too_large">Il file supera i 10 MB.</string>
+    <string name="read_failed">Impossibile leggere il file.</string>
+    <string name="permissions">Autorizzazioni</string>
+    <string name="notifications">Notifiche</string>
+    <string name="exact_alarms">Sveglie e promemoria</string>
+    <string name="allowed">Consentito</string>
+    <string name="not_allowed">Non consentito</string>
+    <string name="exact_alarms_explanation">Perché cleartasks possa avvisarti al minuto esatto, consenti “Sveglie e promemoria”. Senza questa autorizzazione un promemoria può arrivare con molto ritardo.</string>
+    <string name="open_settings">Apri impostazioni</string>
+    <string name="later">Più tardi</string>
+    <string name="info">Informazioni</string>
+    <string name="version">Versione %1$s</string>
+    <string name="license">Licenza</string>
+    <string name="license_statement">Il codice sorgente è pubblico, ma non è open source: per usarlo, eseguirlo, compilarlo, copiarlo, modificarlo o distribuirlo serve l’autorizzazione scritta del titolare dei diritti, Timo Genzen.</string>
+    <string name="source_code">Codice sorgente</string>
+    <string name="privacy_policy">Informativa sulla privacy (in inglese)</string>
+    <string name="libraries">Librerie</string>
+    <string name="license_apache">Licenza Apache 2.0</string>
+    <string name="license_bsd">Licenza BSD a 3 clausole</string>
+</resources>

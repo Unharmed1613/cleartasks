@@ -97,8 +97,8 @@ private const val START = "(?<![\\p{L}\\p{N}$SIGNS/_-])(?<!\\p{N}[.,:])"
 internal const val END = "(?![\\p{L}\\p{N}$SIGNS/_-])(?![.,:'’][\\p{L}\\p{N}])"
 
 /** Side by side with other words, only a number must not be cut out of a longer one. */
-private const val NUMBER_START = "(?<![0-9])(?<![0-9][.,:/-])"
-private const val NUMBER_END = "(?![0-9])(?![.,:/-][0-9])"
+private const val NUMBER_START = "(?:(?<![0-9])(?<![0-9][.,:/-])|(?![0-9]))"
+private const val NUMBER_END = "(?:(?![0-9])(?![.,:/-][0-9])|(?<![0-9]))"
 
 /** [pattern] as whole words only, if the language has [words] between spaces. */
 private fun phraseRegex(pattern: String, words: Boolean): Regex {

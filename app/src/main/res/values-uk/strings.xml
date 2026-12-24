@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Нагадування</string>
+    <string name="reminders_summary">Настав термін</string>
+    <string name="first_list">Завдання</string>
+    <string name="tab_today">Сьогодні</string>
+    <string name="tab_upcoming">Незабаром</string>
+    <string name="add_task">Нове завдання</string>
+    <string name="home_title">Мої завдання</string>
+    <string name="today">Сьогодні</string>
+    <string name="tomorrow">Завтра</string>
+    <string name="overdue">Прострочено</string>
+    <string name="repeats">повторюється</string>
+    <string name="done_count">Виконано (%1$d)</string>
+    <string name="clear_done">Видалити виконані</string>
+    <string name="clear_done_title">Видалити виконані завдання?</string>
+    <plurals name="clear_done_text">
+        <item quantity="one">%1$d виконане завдання буде видалено назавжди.</item>
+        <item quantity="few">%1$d виконані завдання буде видалено назавжди.</item>
+        <item quantity="many">%1$d виконаних завдань буде видалено назавжди.</item>
+        <item quantity="other">%1$d виконаного завдання буде видалено назавжди.</item>
+    </plurals>
+    <string name="delete">Видалити</string>
+    <string name="cancel">Скасувати</string>
+    <string name="empty_list">Торкніться +, щоб додати завдання.</string>
+    <string name="empty_today">На сьогодні завдань немає.</string>
+    <string name="empty_upcoming">На найближчі 7 днів завдань немає.</string>
+    <string name="checked_off">Виконано</string>
+    <string name="next_time">Наступний раз: %1$s</string>
+    <string name="reopen">Відкрити знову</string>
+    <string name="deleted">Видалено</string>
+    <string name="in_an_hour">Через 1 годину</string>
+    <string name="next_reminder">Наступне нагадування: %1$s</string>
+    <string name="undo">Скасувати дію</string>
+    <string name="folded">Згорнуто</string>
+    <string name="unfolded">Розгорнуто</string>
+    <string name="search">Пошук</string>
+    <string name="clear_search">Очистити</string>
+    <string name="nothing_found">Нічого не знайдено</string>
+    <string name="widget_name">Завдання</string>
+    <string name="widget_description">Переглядайте завдання й позначайте виконані</string>
+    <string name="choose_list">Виберіть список</string>
+    <string name="widget_empty">Немає відкритих завдань</string>
+    <string name="widget_more">Більше в застосунку</string>
+    <string name="widget_done">Виконано · Скасувати дію</string>
+    <string name="widget_check_off">Виконано: %1$s</string>
+    <string name="widget_undo">Скасувати дію: %1$s</string>
+    <string name="widget_example_bill">Оплатити рахунок</string>
+    <string name="widget_example_trash">Винести сміття</string>
+    <string name="widget_example_due">Сьогодні, 18:00</string>
+    <string name="widget_example_call">Подзвонити бабусі</string>
+    <string name="more_options">Інші опції</string>
+    <string name="sort">Сортування</string>
+    <string name="sort_due">За терміном</string>
+    <string name="sort_newest">Спочатку нові</string>
+    <string name="sort_oldest">Спочатку старі</string>
+    <string name="sort_title">За абеткою</string>
+    <string name="sort_manual">Власний порядок</string>
+    <string name="sort_manual_hint">Натисніть і утримуйте завдання, а потім перетягніть його</string>
+    <string name="move_up">Перемістити вгору</string>
+    <string name="move_down">Перемістити вниз</string>
+    <string name="new_list">Новий список</string>
+    <string name="rename_list">Перейменувати список</string>
+    <string name="list_color">Колір</string>
+    <string name="color_none">Немає</string>
+    <string name="color_red">Червоний</string>
+    <string name="color_orange">Оранжевий</string>
+    <string name="color_yellow">Жовтий</string>
+    <string name="color_green">Зелений</string>
+    <string name="color_teal">Бірюзовий</string>
+    <string name="color_blue">Синій</string>
+    <string name="color_purple">Фіолетовий</string>
+    <string name="color_pink">Рожевий</string>
+    <string name="delete_list">Видалити список</string>
+    <string name="list_name">Назва</string>
+    <string name="delete_list_empty">Видалити список «%1$s»?</string>
+    <plurals name="delete_list_text">
+        <item quantity="one">Видалити список «%1$s» і %2$d завдання?</item>
+        <item quantity="few">Видалити список «%1$s» і %2$d завдання?</item>
+        <item quantity="many">Видалити список «%1$s» і %2$d завдань?</item>
+        <item quantity="other">Видалити список «%1$s» і %2$d завдання?</item>
+    </plurals>
+    <string name="edit_task">Змінити завдання</string>
+    <string name="title_hint">Що потрібно зробити?</string>
+    <string name="undo_recognition">Скасувати розпізнавання</string>
+    <string name="pick_date">Дата</string>
+    <string name="pick_time">Час</string>
+    <string name="repeat">Повторення</string>
+    <string name="important">Важливо</string>
+    <string name="note">Нотатка</string>
+    <string name="remind">Нагадати</string>
+    <string name="list_choice">Список: %1$s</string>
+    <string name="save">Зберегти</string>
+    <string name="saved_in">Збережено в списку «%1$s»</string>
+    <string name="ok">OK</string>
+    <string name="remove_date">Прибрати дату</string>
+    <string name="remove_time">Прибрати час</string>
+    <string name="discard_title">Відхилити зміни?</string>
+    <string name="discard">Відхилити</string>
+    <string name="never">Ніколи</string>
+    <string name="daily">Щодня</string>
+    <string name="weekly">Щотижня</string>
+    <string name="monthly">Щомісяця</string>
+    <string name="yearly">Щороку</string>
+    <string name="interval">Інтервал</string>
+    <string name="interval_range">Число від 1 до 99</string>
+    <plurals name="every_days">
+        <item quantity="one">Кожен %1$d день</item>
+        <item quantity="few">Кожні %1$d дні</item>
+        <item quantity="many">Кожні %1$d днів</item>
+        <item quantity="other">Кожні %1$d дня</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Кожен %1$d тиждень</item>
+        <item quantity="few">Кожні %1$d тижні</item>
+        <item quantity="many">Кожні %1$d тижнів</item>
+        <item quantity="other">Кожні %1$d тижня</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Кожен %1$d місяць</item>
+        <item quantity="few">Кожні %1$d місяці</item>
+        <item quantity="many">Кожні %1$d місяців</item>
+        <item quantity="other">Кожні %1$d місяця</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Кожен %1$d рік</item>
+        <item quantity="few">Кожні %1$d роки</item>
+        <item quantity="many">Кожні %1$d років</item>
+        <item quantity="other">Кожні %1$d року</item>
+    </plurals>
+    <string name="settings">Налаштування</string>
+    <string name="back">Назад</string>
+    <string name="reminder_time">Час нагадувань</string>
+    <string name="reminder_time_hint">Для завдань із датою, але без часу</string>
+    <string name="swiping">Проведення пальцем</string>
+    <string name="swipe_right">Праворуч</string>
+    <string name="swipe_left">Ліворуч</string>
+    <string name="nothing">Нічого</string>
+    <string name="data">Дані</string>
+    <string name="export_data">Експортувати</string>
+    <string name="export_hint">Усі списки й завдання одним файлом. Він не зашифрований.</string>
+    <string name="import_data">Імпортувати</string>
+    <string name="import_hint">Із файлу iCalendar (.ics)</string>
+    <string name="clean_up">Автоматично видаляти виконані завдання</string>
+    <string name="clean_up_off">Вимкнено</string>
+    <plurals name="clean_up_after">
+        <item quantity="one">Через %1$d день</item>
+        <item quantity="few">Через %1$d дні</item>
+        <item quantity="many">Через %1$d днів</item>
+        <item quantity="other">Через %1$d дня</item>
+    </plurals>
+    <string name="clean_up_title">Видалити зараз?</string>
+    <plurals name="clean_up_text">
+        <item quantity="one">%1$d виконане завдання зараз буде видалено назавжди.</item>
+        <item quantity="few">%1$d виконані завдання зараз буде видалено назавжди.</item>
+        <item quantity="many">%1$d виконаних завдань зараз буде видалено назавжди.</item>
+        <item quantity="other">%1$d виконаного завдання зараз буде видалено назавжди.</item>
+    </plurals>
+    <string name="import_list">Імпорт</string>
+    <string name="import_title">Імпортувати?</string>
+    <string name="import_now">Імпортувати</string>
+    <string name="import_nothing_new">Усе це тут уже є</string>
+    <string name="import_nothing">Немає чого імпортувати</string>
+    <plurals name="exported">
+        <item quantity="one">Експортовано %1$d завдання</item>
+        <item quantity="few">Експортовано %1$d завдання</item>
+        <item quantity="many">Експортовано %1$d завдань</item>
+        <item quantity="other">Експортовано %1$d завдання</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d нове завдання</item>
+        <item quantity="few">%1$d нові завдання</item>
+        <item quantity="many">%1$d нових завдань</item>
+        <item quantity="other">%1$d нового завдання</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d буде оновлено</item>
+        <item quantity="few">%1$d буде оновлено</item>
+        <item quantity="many">%1$d буде оновлено</item>
+        <item quantity="other">%1$d буде оновлено</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d залишиться без змін</item>
+        <item quantity="few">%1$d залишаться без змін</item>
+        <item quantity="many">%1$d залишаться без змін</item>
+        <item quantity="other">%1$d залишиться без змін</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d новий список</item>
+        <item quantity="few">%1$d нові списки</item>
+        <item quantity="many">%1$d нових списків</item>
+        <item quantity="other">%1$d нового списку</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="one">%1$d старе виконане завдання потім буде видалено</item>
+        <item quantity="few">%1$d старі виконані завдання потім буде видалено</item>
+        <item quantity="many">%1$d старих виконаних завдань потім буде видалено</item>
+        <item quantity="other">%1$d старого виконаного завдання потім буде видалено</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d повторення не підтримується, його буде пропущено</item>
+        <item quantity="few">%1$d повторення не підтримуються, їх буде пропущено</item>
+        <item quantity="many">%1$d повторень не підтримуються, їх буде пропущено</item>
+        <item quantity="other">%1$d повторення не підтримується, його буде пропущено</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">%1$d завдання без назви буде пропущено</item>
+        <item quantity="few">%1$d завдання без назви буде пропущено</item>
+        <item quantity="many">%1$d завдань без назви буде пропущено</item>
+        <item quantity="other">%1$d завдання без назви буде пропущено</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d завдання не вдається прочитати, його буде пропущено</item>
+        <item quantity="few">%1$d завдання не вдається прочитати, їх буде пропущено</item>
+        <item quantity="many">%1$d завдань не вдається прочитати, їх буде пропущено</item>
+        <item quantity="other">%1$d завдання не вдається прочитати, його буде пропущено</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">%1$d виняток із серії буде пропущено</item>
+        <item quantity="few">%1$d винятки із серій буде пропущено</item>
+        <item quantity="many">%1$d винятків із серій буде пропущено</item>
+        <item quantity="other">%1$d винятку із серій буде пропущено</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d підзавдання стане звичайним завданням</item>
+        <item quantity="few">%1$d підзавдання стануть звичайними завданнями</item>
+        <item quantity="many">%1$d підзавдань стануть звичайними завданнями</item>
+        <item quantity="other">%1$d підзавдання стане звичайним завданням</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d завдання втратить теги або вкладення</item>
+        <item quantity="few">%1$d завдання втратять теги або вкладення</item>
+        <item quantity="many">%1$d завдань втратять теги або вкладення</item>
+        <item quantity="other">%1$d завдання втратить теги або вкладення</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d нагадування втратить власний час</item>
+        <item quantity="few">%1$d нагадування втратять власний час</item>
+        <item quantity="many">%1$d нагадувань втратять власний час</item>
+        <item quantity="other">%1$d нагадування втратить власний час</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d нотатку буде скорочено</item>
+        <item quantity="few">%1$d нотатки буде скорочено</item>
+        <item quantity="many">%1$d нотаток буде скорочено</item>
+        <item quantity="other">%1$d нотатки буде скорочено</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d невідомий часовий пояс вважатиметься місцевим часом</item>
+        <item quantity="few">%1$d невідомі часові пояси вважатимуться місцевим часом</item>
+        <item quantity="many">%1$d невідомих часових поясів вважатимуться місцевим часом</item>
+        <item quantity="other">%1$d невідомого часового поясу вважатиметься місцевим часом</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d подію не буде імпортовано</item>
+        <item quantity="few">%1$d події не буде імпортовано</item>
+        <item quantity="many">%1$d подій не буде імпортовано</item>
+        <item quantity="other">%1$d події не буде імпортовано</item>
+    </plurals>
+    <string name="imported">Імпортовано</string>
+    <string name="import_failed">Не вдалося виконати імпорт. Нічого не змінилося.</string>
+    <string name="export_failed">Не вдалося виконати експорт.</string>
+    <string name="not_a_calendar">Це не файл iCalendar.</string>
+    <string name="incomplete_file">Файл неповний.</string>
+    <string name="no_tasks_in_file">У файлі немає завдань.</string>
+    <string name="file_too_large">Файл більший за 10 МБ.</string>
+    <string name="read_failed">Не вдалося прочитати файл.</string>
+    <string name="permissions">Дозволи</string>
+    <string name="notifications">Сповіщення</string>
+    <string name="exact_alarms">Будильники й нагадування</string>
+    <string name="allowed">Дозволено</string>
+    <string name="not_allowed">Не дозволено</string>
+    <string name="exact_alarms_explanation">Щоб cleartasks нагадував із точністю до хвилини, дозвольте «Будильники й нагадування». Без цього дозволу нагадування може значно запізнитися.</string>
+    <string name="open_settings">Відкрити налаштування</string>
+    <string name="later">Пізніше</string>
+    <string name="info">Про застосунок</string>
+    <string name="version">Версія %1$s</string>
+    <string name="license">Ліцензія</string>
+    <string name="license_statement">Вихідний код загальнодоступний, але це не програма з відкритим кодом (open source): для використання, запуску, збирання, копіювання, змінення та поширення потрібен письмовий дозвіл правовласника, Timo Genzen.</string>
+    <string name="source_code">Вихідний код</string>
+    <string name="privacy_policy">Політика конфіденційності (англійською)</string>
+    <string name="libraries">Бібліотеки</string>
+    <string name="license_apache">Apache License 2.0</string>
+    <string name="license_bsd">Ліцензія BSD 3-Clause</string>
+</resources>

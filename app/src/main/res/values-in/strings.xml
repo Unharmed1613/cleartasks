@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_channel">Pengingat</string>
+    <string name="reminders_summary">Tugas jatuh tempo</string>
+    <string name="first_list">Tugas</string>
+    <string name="tab_today">Hari ini</string>
+    <string name="tab_upcoming">Mendatang</string>
+    <string name="add_task">Tugas baru</string>
+    <string name="home_title">Tugas saya</string>
+    <string name="today">Hari ini</string>
+    <string name="tomorrow">Besok</string>
+    <string name="overdue">Terlambat</string>
+    <string name="repeats">berulang</string>
+    <string name="done_count">Selesai (%1$d)</string>
+    <string name="clear_done">Hapus tugas selesai</string>
+    <string name="clear_done_title">Hapus tugas selesai?</string>
+    <plurals name="clear_done_text">
+        <item quantity="other">%1$d tugas selesai akan dihapus permanen.</item>
+    </plurals>
+    <string name="delete">Hapus</string>
+    <string name="cancel">Batal</string>
+    <string name="empty_list">Ketuk + untuk menambahkan tugas.</string>
+    <string name="empty_today">Tidak ada yang jatuh tempo hari ini.</string>
+    <string name="empty_upcoming">Tidak ada yang jatuh tempo dalam 7 hari ke depan.</string>
+    <string name="checked_off">Selesai</string>
+    <string name="next_time">Berikutnya: %1$s</string>
+    <string name="reopen">Buka lagi</string>
+    <string name="deleted">Dihapus</string>
+    <string name="in_an_hour">1 jam lagi</string>
+    <string name="next_reminder">Pengingat berikutnya: %1$s</string>
+    <string name="undo">Urungkan</string>
+    <string name="folded">Diciutkan</string>
+    <string name="unfolded">Diluaskan</string>
+    <string name="search">Cari</string>
+    <string name="clear_search">Hapus pencarian</string>
+    <string name="nothing_found">Tidak ada hasil</string>
+    <string name="widget_name">Tugas</string>
+    <string name="widget_description">Lihat tugas dan tandai selesai</string>
+    <string name="choose_list">Pilih daftar</string>
+    <string name="widget_empty">Semua sudah selesai</string>
+    <string name="widget_more">Selengkapnya di aplikasi</string>
+    <string name="widget_done">Selesai · Urungkan</string>
+    <string name="widget_check_off">Selesai: %1$s</string>
+    <string name="widget_undo">Urungkan: %1$s</string>
+    <string name="widget_example_bill">Bayar tagihan</string>
+    <string name="widget_example_trash">Buang sampah</string>
+    <string name="widget_example_due">Hari ini, 18.00</string>
+    <string name="widget_example_call">Telepon Nenek</string>
+    <string name="more_options">Opsi lainnya</string>
+    <string name="sort">Urutkan</string>
+    <string name="sort_due">Menurut tanggal jatuh tempo</string>
+    <string name="sort_newest">Terbaru dulu</string>
+    <string name="sort_oldest">Terlama dulu</string>
+    <string name="sort_title">Menurut abjad</string>
+    <string name="sort_manual">Urutan sendiri</string>
+    <string name="sort_manual_hint">Tekan lama tugas, lalu seret</string>
+    <string name="move_up">Pindahkan ke atas</string>
+    <string name="move_down">Pindahkan ke bawah</string>
+    <string name="new_list">Daftar baru</string>
+    <string name="rename_list">Ganti nama daftar</string>
+    <string name="list_color">Warna</string>
+    <string name="color_none">Tidak ada</string>
+    <string name="color_red">Merah</string>
+    <string name="color_orange">Oranye</string>
+    <string name="color_yellow">Kuning</string>
+    <string name="color_green">Hijau</string>
+    <string name="color_teal">Hijau toska</string>
+    <string name="color_blue">Biru</string>
+    <string name="color_purple">Ungu</string>
+    <string name="color_pink">Merah muda</string>
+    <string name="delete_list">Hapus daftar</string>
+    <string name="list_name">Nama</string>
+    <string name="delete_list_empty">Hapus daftar “%1$s”?</string>
+    <plurals name="delete_list_text">
+        <item quantity="other">Hapus daftar “%1$s” dan %2$d tugas?</item>
+    </plurals>
+    <string name="edit_task">Edit tugas</string>
+    <string name="title_hint">Apa yang perlu dilakukan?</string>
+    <string name="undo_recognition">Urungkan pengenalan</string>
+    <string name="pick_date">Tanggal</string>
+    <string name="pick_time">Waktu</string>
+    <string name="repeat">Ulangi</string>
+    <string name="important">Penting</string>
+    <string name="note">Catatan</string>
+    <string name="remind">Ingatkan saya</string>
+    <string name="list_choice">Daftar: %1$s</string>
+    <string name="save">Simpan</string>
+    <string name="saved_in">Disimpan di “%1$s”</string>
+    <string name="ok">OK</string>
+    <string name="remove_date">Hapus tanggal</string>
+    <string name="remove_time">Hapus waktu</string>
+    <string name="discard_title">Buang perubahan?</string>
+    <string name="discard">Buang</string>
+    <string name="never">Tidak berulang</string>
+    <string name="daily">Harian</string>
+    <string name="weekly">Mingguan</string>
+    <string name="monthly">Bulanan</string>
+    <string name="yearly">Tahunan</string>
+    <string name="interval">Interval</string>
+    <string name="interval_range">Angka dari 1 sampai 99</string>
+    <plurals name="every_days">
+        <item quantity="other">Setiap %1$d hari</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="other">Setiap %1$d minggu</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="other">Setiap %1$d bulan</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="other">Setiap %1$d tahun</item>
+    </plurals>
+    <string name="settings">Pengaturan</string>
+    <string name="back">Kembali</string>
+    <string name="reminder_time">Waktu pengingat</string>
+    <string name="reminder_time_hint">Untuk tugas dengan tanggal tetapi tanpa waktu</string>
+    <string name="swiping">Geser</string>
+    <string name="swipe_right">Ke kanan</string>
+    <string name="swipe_left">Ke kiri</string>
+    <string name="nothing">Tidak ada</string>
+    <string name="data">Data</string>
+    <string name="export_data">Ekspor</string>
+    <string name="export_hint">Semua daftar dan tugas sebagai file. File ini tidak dienkripsi.</string>
+    <string name="import_data">Impor</string>
+    <string name="import_hint">Dari file iCalendar (.ics)</string>
+    <string name="clean_up">Hapus tugas selesai secara otomatis</string>
+    <string name="clean_up_off">Nonaktif</string>
+    <plurals name="clean_up_after">
+        <item quantity="other">Setelah %1$d hari</item>
+    </plurals>
+    <string name="clean_up_title">Hapus sekarang?</string>
+    <plurals name="clean_up_text">
+        <item quantity="other">%1$d tugas selesai akan dihapus permanen sekarang.</item>
+    </plurals>
+    <string name="import_list">Impor</string>
+    <string name="import_title">Impor?</string>
+    <string name="import_now">Impor</string>
+    <string name="import_nothing_new">Semuanya sudah ada di sini</string>
+    <string name="import_nothing">Tidak ada yang bisa diimpor</string>
+    <plurals name="exported">
+        <item quantity="other">%1$d tugas diekspor</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="other">%1$d tugas baru</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="other">%1$d diperbarui</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="other">%1$d tidak berubah</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="other">%1$d daftar baru</item>
+    </plurals>
+    <plurals name="import_cleaned_up">
+        <item quantity="other">%1$d tugas lama yang selesai akan dibersihkan setelahnya</item>
+    </plurals>
+    <plurals name="lost_recurrences">
+        <item quantity="other">%1$d pengulangan tidak didukung dan tidak disertakan</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="other">%1$d tugas tanpa judul dilewati</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="other">%1$d tugas tidak dapat dibaca dan dilewati</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="other">%1$d pengecualian dalam rangkaian tidak disertakan</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="other">%1$d subtugas menjadi tugas biasa</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="other">%1$d tugas kehilangan tag atau lampirannya</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="other">%1$d pengingat kehilangan waktunya sendiri</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="other">%1$d catatan dipersingkat</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="other">%1$d zona waktu tidak dikenal dianggap sebagai waktu setempat</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="other">%1$d acara tidak diimpor</item>
+    </plurals>
+    <string name="imported">Diimpor</string>
+    <string name="import_failed">Impor gagal. Tidak ada yang berubah.</string>
+    <string name="export_failed">Ekspor gagal.</string>
+    <string name="not_a_calendar">Ini bukan file iCalendar.</string>
+    <string name="incomplete_file">File tidak lengkap.</string>
+    <string name="no_tasks_in_file">Tidak ada tugas di dalam file.</string>
+    <string name="file_too_large">Ukuran file lebih dari 10 MB.</string>
+    <string name="read_failed">File tidak dapat dibaca.</string>
+    <string name="permissions">Izin</string>
+    <string name="notifications">Notifikasi</string>
+    <string name="exact_alarms">Alarm &amp; pengingat</string>
+    <string name="allowed">Diizinkan</string>
+    <string name="not_allowed">Tidak diizinkan</string>
+    <string name="exact_alarms_explanation">Agar cleartasks dapat mengingatkan Anda tepat waktu, izinkan “Alarm &amp; pengingat”. Tanpa izin ini, pengingat bisa sangat terlambat.</string>
+    <string name="open_settings">Buka pengaturan</string>
+    <string name="later">Nanti</string>
+    <string name="info">Tentang</string>
+    <string name="version">Versi %1$s</string>
+    <string name="license">Lisensi</string>
+    <string name="license_statement">Kode sumbernya bersifat publik, tetapi bukan open source: menggunakan, menjalankan, membangun, menyalin, mengubah, atau mendistribusikannya memerlukan izin tertulis dari pemegang hak, Timo Genzen.</string>
+    <string name="source_code">Kode sumber</string>
+    <string name="privacy_policy">Kebijakan privasi (bahasa Inggris)</string>
+    <string name="libraries">Pustaka</string>
+    <string name="license_apache">Lisensi Apache 2.0</string>
+    <string name="license_bsd">Lisensi BSD 3-Klausul</string>
+</resources>
