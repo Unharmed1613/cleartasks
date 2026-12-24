@@ -13,6 +13,8 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.cleartasks.app.App
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.WidgetChoice
+import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.reminders.SystemPermissions
 import eu.cleartasks.app.ui.edit.EditSheet
 import eu.cleartasks.app.ui.edit.EditViewModel
@@ -29,15 +31,23 @@ import eu.cleartasks.app.ui.settings.LicenseScreen
 import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
 import eu.cleartasks.app.ui.settings.SystemDocuments
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
 private enum class Screen { HOME, SEARCH, SETTINGS, INFO, APACHE_LICENSE, BSD_LICENSE }
 
-/** What the app is asked for from outside, such as by a tap on a reminder. */
+/** What the app is asked for from outside, by a tap on a reminder or on a widget. */
 sealed interface OutsideRequest {
-    data object Today : OutsideRequest
+    data class OpenTab(val choice: WidgetChoice) : OutsideRequest
     data class OpenTask(val id: Long) : OutsideRequest
+    data class NewTask(val choice: WidgetChoice) : OutsideRequest
+}
+
+/** Null when the list is gone. */
+private suspend fun WidgetChoice.tab(repository: TaskRepository): HomeTab? = when (this) {
+    WidgetChoice.Today -> HomeTab.Today
+    is WidgetChoice.OfList -> HomeTab.OfList(listId).takeIf { repository.lists.first().any { it.id == listId } }
 }
 
 /** The app's screens and the ways between them. [onRequestHandled] follows a [request] done. */
@@ -89,12 +99,21 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     LaunchedEffect(request) {
         when (request) {
             null -> return@LaunchedEffect
-            OutsideRequest.Today -> {
+            // Lists and tasks that are gone, and tasks that are done, leave it at opening the app.
+            is OutsideRequest.OpenTab -> request.choice.tab(app.repository)?.let { tab ->
                 showHome()
-                home.select(HomeTab.Today)
+                home.select(tab)
                 edit.leave()
             }
-            // A task that is done or gone leaves it at opening the app.
+            // What has been typed already stays as it is.
+            is OutsideRequest.NewTask -> if (edit.editor?.changed != true) {
+                request.choice.tab(app.repository)?.let { tab ->
+                    showHome()
+                    home.select(tab)
+                    edit.leave()
+                    edit.add(tab)
+                }
+            }
             is OutsideRequest.OpenTask ->
                 app.repository.task(request.id)?.takeIf { it.completedAt == null }?.let { task ->
                     showHome()

@@ -826,7 +826,7 @@ class EditFromOutsideTest {
             }
             compose.waitForIdle()
             todayTab().assertIsSelected()
-            listTab().performClick()
+            listTab().performScrollTo().performClick()
             compose.waitForIdle()
 
             scenario.recreate()

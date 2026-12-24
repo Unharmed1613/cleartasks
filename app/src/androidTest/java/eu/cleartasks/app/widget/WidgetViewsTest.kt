@@ -137,5 +137,7 @@ class WidgetViewsTest {
         assertEquals("Erledigt · Rückgängig", view.text(R.id.row_due))
         assertEquals(null, view.text(R.id.row_overdue))
         assertEquals("Rückgängig: Müll", view.says(R.id.row_circle))
+        // The home screen reuses the views of other rows, and what is not set anew stays.
+        assertEquals("Erledigt · Rückgängig", view.says(R.id.row_due))
     }
 }

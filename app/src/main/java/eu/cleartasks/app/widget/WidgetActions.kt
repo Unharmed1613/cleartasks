@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-private const val UNDO_MILLIS = 10_000L
+/** Ten seconds after the tap Android freezes the process, and the row would stay for good. */
+private const val UNDO_MILLIS = 9_000L
 private const val DOUBLE_TAP_MILLIS = 600L
 
 /** What the circles of a widget do. [refresh] draws the widgets, which ask for [justDone]. */
@@ -34,7 +35,7 @@ class WidgetActions(
     // One after the other, so that a second tap finds what the first has done.
     private val mutex = Mutex()
 
-    /** The tasks done in the last ten seconds, as they were before. */
+    /** The tasks done in the last seconds, as they were before. */
     val justDone: List<Task> get() = steps.values.filter { elapsed() - it.at < UNDO_MILLIS }.map { it.before }
 
     /** Null in [seenDue] for a task that the widget showed without a due date. */

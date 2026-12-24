@@ -11,6 +11,7 @@ import android.widget.RemoteViews
 import androidx.core.widget.RemoteViewsCompat
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.ListColor
+import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.core.WidgetContent
 import eu.cleartasks.app.core.WidgetRow
 import eu.cleartasks.app.reminders.ACTION_DONE
@@ -51,6 +52,11 @@ internal fun widgetViews(context: Context, widgetId: Int, content: WidgetContent
     views.setTextViewText(R.id.widget_title, content.list?.name ?: context.getString(R.string.today))
     views.dot(R.id.widget_dot, content.list?.color)
     views.setContentDescription(R.id.widget_add, context.getString(R.string.add_task))
+    val choice = content.list?.let { WidgetChoice.OfList(it.id) } ?: WidgetChoice.Today
+    val open = appIntent(context, widgetId, openTabIntent(context, choice))
+    views.setOnClickPendingIntent(R.id.widget_heading, open)
+    views.setOnClickPendingIntent(R.id.widget_message, open)
+    views.setOnClickPendingIntent(R.id.widget_add, appIntent(context, widgetId, newTaskIntent(context, choice)))
     if (message != null) return views
 
     val items = RemoteViewsCompat.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(2)
@@ -61,6 +67,7 @@ internal fun widgetViews(context: Context, widgetId: Int, content: WidgetContent
     if (content.more) {
         val more = RemoteViews(context.packageName, R.layout.widget_more)
         more.setTextViewText(R.id.row_more, context.getString(R.string.widget_more))
+        more.setOnClickFillInIntent(R.id.row_more, Intent(ACTION_OPEN_TAB).putChoice(choice))
         items.addItem(MORE_ID, more)
     }
     views.setPendingIntentTemplate(R.id.widget_list, tapIntent(context, widgetId))
@@ -77,6 +84,7 @@ internal fun rowViews(context: Context, row: WidgetRow, today: LocalDate): Remot
         views.setImageViewResource(R.id.row_circle, R.drawable.widget_circle_done)
         views.setContentDescription(R.id.row_circle, context.getString(R.string.widget_undo, title))
         views.setTextViewText(R.id.row_due, context.getString(R.string.widget_done))
+        views.setContentDescription(R.id.row_due, context.getString(R.string.widget_done))
         views.show(R.id.row_due, true)
         listOf(R.id.row_overdue, R.id.row_list_line, R.id.row_star).forEach { views.show(it, false) }
         val undo = Intent(ACTION_UNDO).putExtra(EXTRA_TASK_ID, row.task.id)
@@ -109,6 +117,11 @@ internal fun rowViews(context: Context, row: WidgetRow, today: LocalDate): Remot
     views.setContentDescription(R.id.row_star, context.getString(R.string.important))
     return views
 }
+
+/** The action and the widget together make each intent one of its own. */
+private fun appIntent(context: Context, widgetId: Int, intent: Intent): PendingIntent = PendingIntent.getActivity(
+    context, widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+)
 
 /** The one intent of all rows. Mutable, because each row adds what it is about. */
 private fun tapIntent(context: Context, widgetId: Int): PendingIntent {

@@ -96,7 +96,7 @@ class WidgetActionsTest {
     private suspend fun count() = repository.tasks(list).first().size
 
     @Test
-    fun aTaskDoneIsRememberedForTenSeconds() = runBlocking {
+    fun aTaskDoneIsRememberedForNineSeconds() = runBlocking {
         val id = add("a")
         val before = task(id)
         seen.clear()
@@ -107,7 +107,7 @@ class WidgetActionsTest {
         // Not drawn once without the row, which would make it blink.
         assertTrue("$seen", seen.isNotEmpty() && seen.all { it == listOf("a") })
 
-        passTime(9_900)
+        passTime(8_900)
         assertEquals(listOf("a"), titles())
         val drawn = refreshes
         passTime(200)
@@ -173,7 +173,7 @@ class WidgetActionsTest {
     }
 
     @Test
-    fun eachTaskHasItsOwnTenSeconds() = runBlocking {
+    fun eachTaskHasItsOwnTime() = runBlocking {
         val a = add("a")
         val b = add("b")
         actions.done(a, today)
