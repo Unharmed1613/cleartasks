@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
@@ -30,10 +29,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
@@ -52,8 +49,6 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -64,7 +59,6 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -73,16 +67,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
-import eu.cleartasks.app.core.Due
-import eu.cleartasks.app.core.SwipeAction
-import eu.cleartasks.app.core.Task
-import eu.cleartasks.app.core.TaskList
-import eu.cleartasks.app.core.isOverdue
 import eu.cleartasks.app.ui.ColorDot
-import eu.cleartasks.app.ui.DueWords
 import eu.cleartasks.app.ui.chevronRotation
-import eu.cleartasks.app.ui.deviceDuePatterns
-import eu.cleartasks.app.ui.dueText
 import eu.cleartasks.app.ui.lists.ColorDialog
 import eu.cleartasks.app.ui.lists.DeleteListDialog
 import eu.cleartasks.app.ui.lists.ListAction
@@ -111,13 +97,7 @@ fun HomeScreen(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.keepTime() }
     }
 
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
-    val words = DueWords(stringResource(R.string.today), stringResource(R.string.tomorrow))
-    // With the time as a key, a changed 12 or 24 hour setting is picked up on the next return.
-    val patterns = remember(locale, state.now) { deviceDuePatterns(context, locale) }
-    val write = { due: Due -> dueText(due, state.now.toLocalDate(), locale, patterns, words) }
-
+    val write = rememberDueWriter(state.now)
     val snackbar = remember { SnackbarHostState() }
     Announcement(viewModel, snackbar, write)
 
@@ -291,23 +271,6 @@ private fun KeepPosition(listState: LazyListState, state: HomeState) {
     }
 }
 
-/** The snackbar after a check-off or after deleting. A newer one takes the place of the older. */
-@Composable
-private fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState, write: (Due) -> String) {
-    val undoable by viewModel.undoable.collectAsStateWithLifecycle()
-    val shown = undoable ?: return
-    val message = when (shown) {
-        is CheckedOff -> shown.nextDue?.let { stringResource(R.string.next_time, write(it)) }
-            ?: stringResource(R.string.checked_off)
-        is Deleted -> stringResource(R.string.deleted)
-    }
-    val undo = stringResource(R.string.undo)
-    LaunchedEffect(shown) {
-        val result = snackbar.showSnackbar(message, actionLabel = undo, duration = SnackbarDuration.Long)
-        if (result == SnackbarResult.ActionPerformed) viewModel.undo(shown) else viewModel.dismiss(shown)
-    }
-}
-
 @Composable
 private fun Header(
     state: HomeState,
@@ -387,14 +350,6 @@ private fun Header(
     }
 }
 
-/** What every task row of the screen needs. */
-private class Rows(
-    val state: HomeState,
-    val write: (Due) -> String,
-    val viewModel: HomeViewModel,
-    val onOpenTask: (Long) -> Unit,
-)
-
 private fun LazyListScope.todayItems(rows: Rows) {
     val (overdue, today) = rows.state.sections
     if (overdue.isEmpty() && today.isEmpty()) {
@@ -427,42 +382,6 @@ private fun LazyListScope.listItems(
     item(key = "clear done") {
         TextButton(onClick = onClearDone, modifier = Modifier.padding(horizontal = 8.dp)) {
             Text(stringResource(R.string.clear_done))
-        }
-    }
-}
-
-private fun LazyListScope.taskItems(
-    tasks: List<Task>,
-    rows: Rows,
-    list: (Task) -> TaskList? = { null },
-) {
-    items(tasks, key = { it.id }) { task ->
-        val done = task.completedAt != null
-        val toggle = { if (done) rows.viewModel.reopen(task) else rows.viewModel.checkOff(task) }
-        val delete = { rows.viewModel.delete(task.id) }
-        SwipeRow(
-            right = rows.state.swipeRight,
-            left = rows.state.swipeLeft,
-            done = done,
-            onAction = { action ->
-                when (action) {
-                    SwipeAction.DONE -> toggle()
-                    SwipeAction.DELETE -> delete()
-                    SwipeAction.NONE -> Unit
-                }
-            },
-            modifier = Modifier.animateItem(),
-        ) {
-            TaskRow(
-                task = task,
-                due = task.due?.let(rows.write),
-                overdue = !done && task.due?.isOverdue(rows.state.now) == true,
-                listName = list(task)?.name,
-                listColor = list(task)?.color,
-                onToggle = toggle,
-                onOpen = { rows.onOpenTask(task.id) },
-                onDelete = delete,
-            )
         }
     }
 }
@@ -511,28 +430,5 @@ private fun ClearDoneDialog(count: Int, onConfirm: () -> Unit, onCancel: () -> U
         text = { Text(pluralStringResource(R.plurals.clear_done_text, count, count)) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.delete)) } },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
-    )
-}
-
-@Composable
-private fun SectionTitle(title: Int) {
-    Text(
-        text = stringResource(title),
-        modifier = Modifier
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
-            .semantics { heading() },
-        style = MaterialTheme.typography.titleSmall,
-        color = if (title == R.string.overdue) clearColors.error else clearColors.heading,
-    )
-}
-
-@Composable
-private fun Hint(text: Int) {
-    Text(
-        text = stringResource(text),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
-        style = MaterialTheme.typography.bodyLarge,
-        color = clearColors.body,
-        textAlign = TextAlign.Center,
     )
 }
