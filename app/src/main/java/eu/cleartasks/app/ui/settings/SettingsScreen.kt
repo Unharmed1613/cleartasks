@@ -22,6 +22,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,7 +55,9 @@ import eu.cleartasks.app.ui.theme.clearColors
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onInfo: () -> Unit) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel, data: DataViewModel, onBack: () -> Unit, onInfo: () -> Unit,
+) {
     // Counts the returns, so that a changed 12 or 24 hour setting is picked up too.
     var returns by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(viewModel) {
@@ -67,7 +71,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onInfo: () 
     val pattern = remember(locale, returns) { deviceDuePatterns(context, locale).time }
     var picking by rememberSaveable { mutableStateOf(false) }
 
-    Subscreen(R.string.settings, onBack) { padding ->
+    val snackbar = remember { SnackbarHostState() }
+
+    Subscreen(R.string.settings, onBack, snackbar) { padding ->
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
             SettingRow(
                 title = stringResource(R.string.reminder_time),
@@ -86,6 +92,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onInfo: () 
                     PermissionRow(R.string.exact_alarms, it) { openExactAlarmSettings(context) }
                 }
             }
+            DataSection(data, snackbar)
             SettingRow(title = stringResource(R.string.info), onClick = onInfo)
         }
     }
@@ -154,7 +161,12 @@ private fun PermissionRow(title: Int, allowed: Boolean, onClick: () -> Unit) {
 
 /** A screen reached from the main one: a title with a way back, on the page's colour. */
 @Composable
-internal fun Subscreen(title: Int, onBack: () -> Unit, content: @Composable (PaddingValues) -> Unit) {
+internal fun Subscreen(
+    title: Int,
+    onBack: () -> Unit,
+    snackbar: SnackbarHostState? = null,
+    content: @Composable (PaddingValues) -> Unit,
+) {
     BackHandler(onBack = onBack)
     Scaffold(
         topBar = {
@@ -189,6 +201,7 @@ internal fun Subscreen(title: Int, onBack: () -> Unit, content: @Composable (Pad
                 )
             }
         },
+        snackbarHost = { if (snackbar != null) SnackbarHost(snackbar) },
         containerColor = clearColors.page,
         contentWindowInsets = WindowInsets.safeDrawing,
         content = content,
@@ -209,11 +222,17 @@ internal fun SectionHeading(title: Int) {
 
 /** One line to tap: what it is, how it is set, and what that means, each under the other. */
 @Composable
-internal fun SettingRow(title: String, onClick: () -> Unit, value: String? = null, hint: String? = null) {
+internal fun SettingRow(
+    title: String,
+    onClick: () -> Unit,
+    value: String? = null,
+    hint: String? = null,
+    enabled: Boolean = true,
+) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp)
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .wrapContentHeight(),

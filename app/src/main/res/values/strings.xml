@@ -121,6 +121,86 @@
     <string name="swipe_right">To the right</string>
     <string name="swipe_left">To the left</string>
     <string name="nothing">Nothing</string>
+    <string name="data">Data</string>
+    <string name="export_data">Export</string>
+    <string name="export_hint">All lists and tasks as a file. It is not encrypted.</string>
+    <string name="import_data">Import</string>
+    <string name="import_hint">From an iCalendar file (.ics)</string>
+    <!-- The list for tasks from a file without any name. -->
+    <string name="import_list">Import</string>
+    <string name="import_title">Import?</string>
+    <string name="import_now">Import</string>
+    <string name="import_nothing_new">Everything is here already</string>
+    <string name="import_nothing">Nothing to import</string>
+    <plurals name="exported">
+        <item quantity="one">%1$d task exported</item>
+        <item quantity="other">%1$d tasks exported</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d new task</item>
+        <item quantity="other">%1$d new tasks</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d is updated</item>
+        <item quantity="other">%1$d are updated</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d stays as it is</item>
+        <item quantity="other">%1$d stay as they are</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d new list</item>
+        <item quantity="other">%1$d new lists</item>
+    </plurals>
+    <!-- What an import cannot take over as it is, one line for each kind. -->
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d recurrence is not supported and is left out</item>
+        <item quantity="other">%1$d recurrences are not supported and are left out</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">%1$d task without a title is skipped</item>
+        <item quantity="other">%1$d tasks without a title are skipped</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d task cannot be read and is skipped</item>
+        <item quantity="other">%1$d tasks cannot be read and are skipped</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">%1$d exception to a series is left out</item>
+        <item quantity="other">%1$d exceptions to a series are left out</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d subtask becomes an ordinary task</item>
+        <item quantity="other">%1$d subtasks become ordinary tasks</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">%1$d task loses its tags or attachments</item>
+        <item quantity="other">%1$d tasks lose their tags or attachments</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d reminder loses its own time</item>
+        <item quantity="other">%1$d reminders lose their own time</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d note is cut short</item>
+        <item quantity="other">%1$d notes are cut short</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d unknown time zone counts as local time</item>
+        <item quantity="other">%1$d unknown time zones count as local time</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d event is not imported</item>
+        <item quantity="other">%1$d events are not imported</item>
+    </plurals>
+    <string name="imported">Imported</string>
+    <string name="import_failed">The import failed. Nothing has changed.</string>
+    <string name="export_failed">The export failed.</string>
+    <string name="not_a_calendar">This is not an iCalendar file.</string>
+    <string name="incomplete_file">The file is incomplete.</string>
+    <string name="no_tasks_in_file">There are no tasks in the file.</string>
+    <string name="file_too_large">The file is larger than 10 MB.</string>
+    <string name="read_failed">The file cannot be read.</string>
     <string name="permissions">Permissions</string>
     <string name="notifications">Notifications</string>
     <!-- The name Android gives this permission. -->

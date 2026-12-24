@@ -1,27 +1,27 @@
 package eu.cleartasks.app.ui
 
-import androidx.compose.ui.test.junit4.StateRestorationTester
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.provider.Settings as SystemSettings
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -49,6 +49,7 @@ import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.reminders.ACTION_OPEN_TODAY
 import eu.cleartasks.app.reminders.openExactAlarmSettings
 import eu.cleartasks.app.reminders.openNotificationSettings
+import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.PRIVACY_URL
 import eu.cleartasks.app.ui.settings.SOURCE_URL
 import eu.cleartasks.app.ui.settings.SettingsScreen
@@ -90,6 +91,7 @@ class SettingsScreenTest {
     private lateinit var db: TasksDb
     private lateinit var settings: Settings
     private lateinit var model: SettingsViewModel
+    private lateinit var data: DataViewModel
 
     @Before
     fun setUp() {
@@ -97,6 +99,7 @@ class SettingsScreenTest {
         settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         val repository = TaskRepository(db, settings, ZonedDateTime::now, onChanged = { changes++ })
         model = SettingsViewModel(repository, settings, states, refreshReminders = { refreshes++ })
+        data = DataViewModel(repository, FakeDocuments(), ZonedDateTime::now, "Import")
     }
 
     @After
@@ -108,7 +111,7 @@ class SettingsScreenTest {
 
     private fun show() {
         compose.setContent {
-            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, onBack = {}, onInfo = {}) }
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, data, onBack = {}, onInfo = {}) }
         }
     }
 
@@ -136,7 +139,7 @@ class SettingsScreenTest {
     fun theReminderTimeCanBeTypedEvenAfterRestoring() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
-            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, onBack = {}, onInfo = {}) }
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, data, onBack = {}, onInfo = {}) }
         }
         waitFor("9:00")
         compose.onNodeWithText(text(R.string.reminder_time)).performClick()

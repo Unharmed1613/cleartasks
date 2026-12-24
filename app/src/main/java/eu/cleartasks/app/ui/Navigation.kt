@@ -13,18 +13,20 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.cleartasks.app.App
 import eu.cleartasks.app.R
+import eu.cleartasks.app.reminders.SystemPermissions
 import eu.cleartasks.app.ui.edit.EditSheet
 import eu.cleartasks.app.ui.edit.EditViewModel
-import eu.cleartasks.app.reminders.SystemPermissions
 import eu.cleartasks.app.ui.edit.PermissionQuestions
 import eu.cleartasks.app.ui.edit.PermissionViewModel
+import eu.cleartasks.app.ui.home.HomeScreen
+import eu.cleartasks.app.ui.home.HomeTab
+import eu.cleartasks.app.ui.home.HomeViewModel
+import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.InfoScreen
 import eu.cleartasks.app.ui.settings.LicenseScreen
 import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
-import eu.cleartasks.app.ui.home.HomeScreen
-import eu.cleartasks.app.ui.home.HomeTab
-import eu.cleartasks.app.ui.home.HomeViewModel
+import eu.cleartasks.app.ui.settings.SystemDocuments
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
@@ -58,6 +60,8 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
             refreshReminders = { app.scope.launch { app.reminders.refresh() } },
         )
     }
+    val unnamed = stringResource(R.string.import_list)
+    val data = viewModel { DataViewModel(app.repository, SystemDocuments(app), ZonedDateTime::now, unnamed) }
     // By name: saved state is read by later versions too, where R8 has named the classes anew.
     var screenName by rememberSaveable { mutableStateOf(Screen.HOME.name) }
     val screen = Screen.entries.firstOrNull { it.name == screenName } ?: Screen.HOME
@@ -74,6 +78,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     val screens = rememberSaveableStateHolder()
     fun showHome() {
         // Opened again, the settings and what lies behind them start at the top.
+        data.cancelImport()
         (Screen.entries - Screen.HOME).forEach { screens.removeState(it.name) }
         show(Screen.HOME)
     }
@@ -106,6 +111,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
             )
             Screen.SETTINGS -> SettingsScreen(
                 settings,
+                data,
                 onBack = ::showHome,
                 onInfo = ::showInfo,
             )
@@ -132,6 +138,12 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
         if (edit.reminderSaved) {
             permissions.start()
             edit.reminderHandled()
+        }
+    }
+    LaunchedEffect(data.remindersImported) {
+        if (data.remindersImported) {
+            permissions.start()
+            data.remindersHandled()
         }
     }
     PermissionQuestions(permissions, onAnswered = { app.scope.launch { app.reminders.refresh() } })

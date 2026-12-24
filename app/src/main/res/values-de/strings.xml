@@ -108,6 +108,86 @@
     <string name="swipe_right">Nach rechts</string>
     <string name="swipe_left">Nach links</string>
     <string name="nothing">Nichts</string>
+    <string name="data">Daten</string>
+    <string name="export_data">Exportieren</string>
+    <string name="export_hint">Alle Listen und Aufgaben als Datei. Sie ist nicht verschlüsselt.</string>
+    <string name="import_data">Importieren</string>
+    <string name="import_hint">Aus einer iCalendar-Datei (.ics)</string>
+    <!-- The list for tasks from a file without any name. -->
+    <string name="import_list">Import</string>
+    <string name="import_title">Importieren?</string>
+    <string name="import_now">Importieren</string>
+    <string name="import_nothing_new">Alles schon da</string>
+    <string name="import_nothing">Nichts zu importieren</string>
+    <plurals name="exported">
+        <item quantity="one">%1$d Aufgabe exportiert</item>
+        <item quantity="other">%1$d Aufgaben exportiert</item>
+    </plurals>
+    <plurals name="import_new">
+        <item quantity="one">%1$d neue Aufgabe</item>
+        <item quantity="other">%1$d neue Aufgaben</item>
+    </plurals>
+    <plurals name="import_updated">
+        <item quantity="one">%1$d wird aktualisiert</item>
+        <item quantity="other">%1$d werden aktualisiert</item>
+    </plurals>
+    <plurals name="import_unchanged">
+        <item quantity="one">%1$d bleibt, wie sie ist</item>
+        <item quantity="other">%1$d bleiben, wie sie sind</item>
+    </plurals>
+    <plurals name="import_new_lists">
+        <item quantity="one">%1$d neue Liste</item>
+        <item quantity="other">%1$d neue Listen</item>
+    </plurals>
+    <!-- What an import cannot take over as it is, one line for each kind. -->
+    <plurals name="lost_recurrences">
+        <item quantity="one">%1$d Wiederholung wird nicht unterstützt und fällt weg</item>
+        <item quantity="other">%1$d Wiederholungen werden nicht unterstützt und fallen weg</item>
+    </plurals>
+    <plurals name="lost_untitled">
+        <item quantity="one">%1$d Aufgabe ohne Titel wird übersprungen</item>
+        <item quantity="other">%1$d Aufgaben ohne Titel werden übersprungen</item>
+    </plurals>
+    <plurals name="lost_unreadable">
+        <item quantity="one">%1$d Aufgabe ist nicht lesbar und wird übersprungen</item>
+        <item quantity="other">%1$d Aufgaben sind nicht lesbar und werden übersprungen</item>
+    </plurals>
+    <plurals name="lost_exceptions">
+        <item quantity="one">%1$d Ausnahme einer Serie fällt weg</item>
+        <item quantity="other">%1$d Ausnahmen von Serien fallen weg</item>
+    </plurals>
+    <plurals name="lost_subtasks">
+        <item quantity="one">%1$d Unteraufgabe kommt als normale Aufgabe</item>
+        <item quantity="other">%1$d Unteraufgaben kommen als normale Aufgaben</item>
+    </plurals>
+    <plurals name="lost_tags">
+        <item quantity="one">Bei %1$d Aufgabe fallen Schlagwörter oder Anhänge weg</item>
+        <item quantity="other">Bei %1$d Aufgaben fallen Schlagwörter oder Anhänge weg</item>
+    </plurals>
+    <plurals name="lost_alarm_times">
+        <item quantity="one">%1$d Erinnerung verliert ihren eigenen Zeitpunkt</item>
+        <item quantity="other">%1$d Erinnerungen verlieren ihren eigenen Zeitpunkt</item>
+    </plurals>
+    <plurals name="lost_note_ends">
+        <item quantity="one">%1$d Notiz wird gekürzt</item>
+        <item quantity="other">%1$d Notizen werden gekürzt</item>
+    </plurals>
+    <plurals name="lost_time_zones">
+        <item quantity="one">%1$d unbekannte Zeitzone zählt als Ortszeit</item>
+        <item quantity="other">%1$d unbekannte Zeitzonen zählen als Ortszeit</item>
+    </plurals>
+    <plurals name="lost_events">
+        <item quantity="one">%1$d Termin wird nicht übernommen</item>
+        <item quantity="other">%1$d Termine werden nicht übernommen</item>
+    </plurals>
+    <string name="imported">Importiert</string>
+    <string name="import_failed">Der Import ist fehlgeschlagen. Es hat sich nichts geändert.</string>
+    <string name="export_failed">Der Export ist fehlgeschlagen.</string>
+    <string name="not_a_calendar">Das ist keine iCalendar-Datei.</string>
+    <string name="incomplete_file">Die Datei ist unvollständig.</string>
+    <string name="no_tasks_in_file">In der Datei sind keine Aufgaben.</string>
+    <string name="file_too_large">Die Datei ist größer als 10 MB.</string>
+    <string name="read_failed">Die Datei lässt sich nicht lesen.</string>
     <string name="permissions">Erlaubnisse</string>
     <string name="notifications">Benachrichtigungen</string>
     <string name="exact_alarms">Wecker und Erinnerungen</string>
