@@ -1,6 +1,7 @@
 package eu.cleartasks.app.ui.edit
 
 import android.text.format.DateFormat
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +68,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -86,6 +88,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -340,12 +343,20 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
 /** Opens the keyboard for a field of the sheet. */
 @Composable
 internal fun FocusAtOnce(focus: FocusRequester) {
-    // The window of the sheet: the keyboard only opens once that one has the focus.
+    // The window of the sheet: asked for later, as after a rotation, the keyboard only opens once
+    // that one has the focus.
     val window = LocalWindowInfo.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val view = LocalView.current
     LaunchedEffect(Unit) {
-        snapshotFlow { window.isWindowFocused }.first { it }
+        // Unless the window asks for the keyboard and the field has the focus by the time the window
+        // gets it, Android first hides the keyboard, and showing it has to wait for that.
+        (view.parent as? DialogWindowProvider)?.window?.run {
+            val adjust = attributes.softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST
+            setSoftInputMode(adjust or WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        }
         focus.requestFocus()
+        snapshotFlow { window.isWindowFocused }.first { it }
         keyboard?.show()
     }
 }
