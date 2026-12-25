@@ -228,10 +228,10 @@
         <item quantity="other">%1$d podopravil bo postalo običajna opravila</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d opravilo bo izgubilo oznake ali priloge</item>
-        <item quantity="two">%1$d opravili bosta izgubili oznake ali priloge</item>
-        <item quantity="few">%1$d opravila bodo izgubila oznake ali priloge</item>
-        <item quantity="other">%1$d opravil bo izgubilo oznake ali priloge</item>
+        <item quantity="one">%1$d opravilo bo izgubilo priloge ali nekatere oznake</item>
+        <item quantity="two">%1$d opravili bosta izgubili priloge ali nekatere oznake</item>
+        <item quantity="few">%1$d opravila bodo izgubila priloge ali nekatere oznake</item>
+        <item quantity="other">%1$d opravil bo izgubilo priloge ali nekatere oznake</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d opomnik bo izgubil svojo uro</item>
@@ -351,4 +351,10 @@
     <string name="department_household">Gospodinjstvo</string>
     <string name="department_baby_pet">Otroci in živali</string>
     <string name="department_other">Drugo</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Podopravila, nova ali posodobljena: %1$d</string>
+    <string name="import_goods">Zapomnjeni izdelki, novi ali posodobljeni: %1$d</string>
+    <string name="lost_subtask_details">Podopravila, ki bodo izgubila datum, zapisek, oznake ali zvezdico: %1$d</string>
+    <string name="lost_goods_details">Vnosi za nakup, od katerih ostane samo naslov: %1$d</string>
 </resources>

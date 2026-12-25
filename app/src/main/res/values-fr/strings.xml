@@ -209,9 +209,9 @@
         <item quantity="other">%1$d sous-tâches deviendront des tâches ordinaires</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d tâche perdra ses étiquettes ou pièces jointes</item>
-        <item quantity="many">%1$d de tâches perdront leurs étiquettes ou pièces jointes</item>
-        <item quantity="other">%1$d tâches perdront leurs étiquettes ou pièces jointes</item>
+        <item quantity="one">%1$d tâche perdra des pièces jointes ou certaines étiquettes</item>
+        <item quantity="many">%1$d de tâches perdront des pièces jointes ou certaines étiquettes</item>
+        <item quantity="other">%1$d tâches perdront des pièces jointes ou certaines étiquettes</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d rappel perdra sa propre heure</item>
@@ -326,4 +326,10 @@
     <string name="department_household">Maison</string>
     <string name="department_baby_pet">Bébé et animaux</string>
     <string name="department_other">Divers</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Sous-tâches nouvelles ou mises à jour : %1$d</string>
+    <string name="import_goods">Produits mémorisés, nouveaux ou mis à jour : %1$d</string>
+    <string name="lost_subtask_details">Sous-tâches qui perdront leur date, note, étiquettes ou étoile : %1$d</string>
+    <string name="lost_goods_details">Articles de courses dont seul le titre sera conservé : %1$d</string>
 </resources>

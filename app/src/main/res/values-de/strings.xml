@@ -198,8 +198,8 @@
         <item quantity="other">%1$d Unteraufgaben kommen als normale Aufgaben</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">Bei %1$d Aufgabe fallen Schlagwörter oder Anhänge weg</item>
-        <item quantity="other">Bei %1$d Aufgaben fallen Schlagwörter oder Anhänge weg</item>
+        <item quantity="one">Bei %1$d Aufgabe fallen Anhänge oder einzelne Schlagwörter weg</item>
+        <item quantity="other">Bei %1$d Aufgaben fallen Anhänge oder einzelne Schlagwörter weg</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d Erinnerung verliert ihren eigenen Zeitpunkt</item>
@@ -309,4 +309,10 @@
     <string name="department_household">Haushalt</string>
     <string name="department_baby_pet">Baby &amp; Tier</string>
     <string name="department_other">Sonstiges</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Unteraufgaben, neu oder aktualisiert: %1$d</string>
+    <string name="import_goods">Gemerkte Waren, neu oder aktualisiert: %1$d</string>
+    <string name="lost_subtask_details">Unteraufgaben, die Datum, Notiz, Schlagwörter oder Stern verlieren: %1$d</string>
+    <string name="lost_goods_details">Einträge auf Einkaufslisten, von denen nur der Titel bleibt: %1$d</string>
 </resources>

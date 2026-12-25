@@ -209,9 +209,9 @@
         <item quantity="other">%1$d sottoattività diventano attività normali</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d attività perde etichette o allegati</item>
-        <item quantity="many">%1$d di attività perdono etichette o allegati</item>
-        <item quantity="other">%1$d attività perdono etichette o allegati</item>
+        <item quantity="one">%1$d attività perde allegati o alcune etichette</item>
+        <item quantity="many">%1$d di attività perdono allegati o alcune etichette</item>
+        <item quantity="other">%1$d attività perdono allegati o alcune etichette</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d promemoria perde il proprio orario</item>
@@ -326,4 +326,10 @@
     <string name="department_household">Casa</string>
     <string name="department_baby_pet">Bimbi e animali</string>
     <string name="department_other">Altro</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Sottoattività nuove o aggiornate: %1$d</string>
+    <string name="import_goods">Prodotti memorizzati, nuovi o aggiornati: %1$d</string>
+    <string name="lost_subtask_details">Sottoattività che perdono data, nota, etichette o stella: %1$d</string>
+    <string name="lost_goods_details">Voci della spesa che conservano solo il titolo: %1$d</string>
 </resources>

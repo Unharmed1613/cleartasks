@@ -171,7 +171,7 @@
         <item quantity="other">%1$d 个子任务将变为普通任务</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="other">%1$d 个任务将失去标签或附件</item>
+        <item quantity="other">%1$d 个任务将失去附件或部分标签</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="other">%1$d 个提醒将失去单独设定的时间</item>
@@ -276,4 +276,10 @@
     <string name="department_household">家居用品</string>
     <string name="department_baby_pet">母婴宠物</string>
     <string name="department_other">其他</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">新增或更新的子任务：%1$d</string>
+    <string name="import_goods">已记住的商品，新增或更新：%1$d</string>
+    <string name="lost_subtask_details">将失去日期、备注、标签或星标的子任务：%1$d</string>
+    <string name="lost_goods_details">只保留标题的购物条目：%1$d</string>
 </resources>

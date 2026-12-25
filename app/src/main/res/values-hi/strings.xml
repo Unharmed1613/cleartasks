@@ -190,8 +190,8 @@
         <item quantity="other">%1$d सब-टास्क सामान्य टास्क बन जाएँगे</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d टास्क के टैग या अटैचमेंट नहीं रहेंगे</item>
-        <item quantity="other">%1$d टास्क के टैग या अटैचमेंट नहीं रहेंगे</item>
+        <item quantity="one">%1$d टास्क के अटैचमेंट या कुछ टैग नहीं रहेंगे</item>
+        <item quantity="other">%1$d टास्क के अटैचमेंट या कुछ टैग नहीं रहेंगे</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d रिमाइंडर का अपना समय नहीं रहेगा</item>
@@ -301,4 +301,10 @@
     <string name="department_household">घर का सामान</string>
     <string name="department_baby_pet">शिशु और पालतू</string>
     <string name="department_other">अन्य</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">नए या अपडेट किए गए सब-टास्क: %1$d</string>
+    <string name="import_goods">याद रखे गए सामान, नए या अपडेट किए गए: %1$d</string>
+    <string name="lost_subtask_details">सब-टास्क जिनकी तारीख, नोट, टैग या तारा नहीं रहेगा: %1$d</string>
+    <string name="lost_goods_details">ख़रीदारी की प्रविष्टियाँ जिनका सिर्फ़ शीर्षक रहेगा: %1$d</string>
 </resources>

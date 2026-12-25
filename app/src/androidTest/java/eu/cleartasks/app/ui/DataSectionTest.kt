@@ -136,9 +136,9 @@ class DataSectionTest {
     private fun calendar(vararg todos: String) = "BEGIN:VCALENDAR\r\n" +
         todos.joinToString("") { "BEGIN:VTODO\r\n$it\r\nEND:VTODO\r\n" } + "END:VCALENDAR\r\n"
 
-    /** Two new tasks, one of them due tomorrow with a reminder and tags, and a newer version of "alt". */
+    /** Two new tasks, one of them due tomorrow with a reminder and a tag that cannot be one, and a newer version of "alt". */
     private val mixed = calendar(
-        "UID:neu1\nSUMMARY:Neu\nDUE:20261223T180000\nCATEGORIES:x\nBEGIN:VALARM\nTRIGGER;RELATED=END:PT0S\nEND:VALARM",
+        "UID:neu1\nSUMMARY:Neu\nDUE:20261223T180000\nCATEGORIES:123\nBEGIN:VALARM\nTRIGGER;RELATED=END:PT0S\nEND:VALARM",
         "UID:neu2\nSUMMARY:Noch eine",
         "UID:alt\nSUMMARY:Anders\nLAST-MODIFIED:20261222T105900Z",
     )
@@ -324,5 +324,29 @@ class DataSectionTest {
         runBlocking { repository.setCleanUp(CleanUp.DAYS_7) }
         open(old)
         waitFor(count(R.plurals.import_cleaned_up, 1))
+    }
+
+    @Test
+    fun thePreviewCountsSubtasksAndGoodsByThemselves() {
+        addOld()
+        show()
+        open(
+            "BEGIN:VCALENDAR\r\nX-CLEARTASKS-FORMAT:2\r\nX-CLEARTASKS-GOOD;X-ENTERED=20261220T080000Z:Milch\r\n" +
+                calendar(
+                    "UID:s1\nSUMMARY:Eins\nRELATED-TO:alt", "UID:s2\nSUMMARY:Zwei\nRELATED-TO:alt",
+                    "UID:neu\nSUMMARY:Neu", "UID:s3\nSUMMARY:Drei\nRELATED-TO:neu\nPRIORITY:1",
+                ).removePrefix("BEGIN:VCALENDAR\r\n"),
+        )
+
+        waitFor(text(R.string.import_title))
+        compose.onNodeWithText(count(R.plurals.import_new, 1)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.import_subtasks, 3)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.import_goods, 1)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.lost_subtask_details, 1)).assertIsDisplayed()
+        assertFalse(there(count(R.plurals.import_updated, 1)))
+
+        confirm()
+        waitFor(text(R.string.imported))
+        assertEquals(mapOf("alt" to 2, "Neu" to 1), tasks().associate { it.title to it.subtasks.size })
     }
 }

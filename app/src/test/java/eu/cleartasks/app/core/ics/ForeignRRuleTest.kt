@@ -1,24 +1,33 @@
 package eu.cleartasks.app.core.ics
 
+import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency.DAILY
 import eu.cleartasks.app.core.Frequency.MONTHLY
 import eu.cleartasks.app.core.Frequency.WEEKLY
 import eu.cleartasks.app.core.Frequency.YEARLY
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.toRRule
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
 import java.time.DayOfWeek.MONDAY
 import java.time.DayOfWeek.SUNDAY
 import java.time.DayOfWeek.THURSDAY
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
 
 class ForeignRRuleTest {
     /** A Thursday. */
     private val due = LocalDate.parse("2026-12-31")
 
-    private fun check(rrule: String, expected: Recurrence) = assertEquals(rrule, expected, foreignRecurrence(rrule, due))
+    private val berlin = ZoneId.of("Europe/Berlin")
+
+    private fun read(rrule: String, time: String? = null) =
+        foreignRecurrence(rrule, Due(due, time?.let(LocalTime::parse)), berlin)
+
+    private fun check(rrule: String, expected: Recurrence) = assertEquals(rrule, expected, read(rrule))
 
     @Test
     fun `rules that cleartasks has too`() {
@@ -52,8 +61,11 @@ class ForeignRRuleTest {
     fun `rules that it does not have`() {
         for (rrule in listOf(
             "FREQ=MONTHLY;BYDAY=2TU",
-            "FREQ=DAILY;COUNT=5",
-            "FREQ=DAILY;UNTIL=20270101T000000Z",
+            "FREQ=DAILY;COUNT=0",
+            "FREQ=DAILY;COUNT=1000",
+            "FREQ=DAILY;COUNT=5;UNTIL=20270101",
+            "FREQ=DAILY;UNTIL=bald",
+            "FREQ=DAILY;UNTIL=20270101T00",
             "FREQ=HOURLY",
             "FREQ=DAILY;INTERVAL=100",
             "FREQ=DAILY;INTERVAL=0",
@@ -74,6 +86,31 @@ class ForeignRRuleTest {
             "INTERVAL=2",
             "Unsinn",
             "",
-        )) assertNull(rrule, foreignRecurrence(rrule, due))
+        )) assertNull(rrule, read(rrule))
+    }
+
+    @Test
+    fun `how a rule ends`() {
+        fun end(part: String, time: String? = null) = read("FREQ=DAILY;$part", time)!!.end
+        fun until(date: String) = RecurrenceEnd.OnDate(LocalDate.parse(date))
+        assertEquals(until("2027-03-31"), end("UNTIL=20270331"))
+        assertEquals(until("2027-03-31"), end("UNTIL=20270331", "18:00"))
+        assertEquals(until("2027-03-31"), end("UNTIL=20270331T215959Z"))
+        // In Berlin it is the next day already.
+        assertEquals(until("2027-04-01"), end("UNTIL=20270331T221500Z"))
+        assertEquals(until("2027-03-31"), end("UNTIL=20270331T180000", "18:00"))
+        // It ends before the task would be due on that day.
+        assertEquals(until("2027-03-30"), end("UNTIL=20270331T175959", "18:00"))
+        assertEquals(until("2027-03-30"), end("UNTIL=20270331T155959Z", "18:00"))
+        assertEquals(RecurrenceEnd.AfterCount(10), end("COUNT=10"))
+        assertEquals(RecurrenceEnd.AfterCount(999), end("COUNT=999"))
+    }
+
+    @Test
+    fun `an end comes back as it was written`() {
+        for (time in listOf(null, "18:00")) for (end in listOf(RecurrenceEnd.OnDate(due.plusDays(9)), RecurrenceEnd.AfterCount(3))) {
+            val rule = Recurrence(DAILY, 2, end = end)
+            assertEquals(rule, read(rule.toRRule(time?.let(LocalTime::parse)), time))
+        }
     }
 }

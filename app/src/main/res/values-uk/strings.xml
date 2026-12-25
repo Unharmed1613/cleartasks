@@ -228,10 +228,10 @@
         <item quantity="other">%1$d підзавдання стане звичайним завданням</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d завдання втратить теги або вкладення</item>
-        <item quantity="few">%1$d завдання втратять теги або вкладення</item>
-        <item quantity="many">%1$d завдань втратять теги або вкладення</item>
-        <item quantity="other">%1$d завдання втратить теги або вкладення</item>
+        <item quantity="one">%1$d завдання втратить вкладення або деякі теги</item>
+        <item quantity="few">%1$d завдання втратять вкладення або деякі теги</item>
+        <item quantity="many">%1$d завдань втратять вкладення або деякі теги</item>
+        <item quantity="other">%1$d завдання втратить вкладення або деякі теги</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d нагадування втратить власний час</item>
@@ -351,4 +351,10 @@
     <string name="department_household">Для дому</string>
     <string name="department_baby_pet">Діти та тварини</string>
     <string name="department_other">Інше</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Нові або оновлені підзавдання: %1$d</string>
+    <string name="import_goods">Запам’ятовані товари, нові або оновлені: %1$d</string>
+    <string name="lost_subtask_details">Підзавдання, які втратять дату, нотатку, теги або зірочку: %1$d</string>
+    <string name="lost_goods_details">Записи покупок, від яких залишиться лише назва: %1$d</string>
 </resources>

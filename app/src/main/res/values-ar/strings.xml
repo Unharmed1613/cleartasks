@@ -266,12 +266,12 @@
         <item quantity="other">ستصبح %1$d مهمة فرعية مهام عادية</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="zero">لن تفقد أي مهمة وسومها أو مرفقاتها</item>
-        <item quantity="one">ستفقد مهمة واحدة وسومها أو مرفقاتها</item>
-        <item quantity="two">ستفقد مهمتان وسومهما أو مرفقاتهما</item>
-        <item quantity="few">ستفقد %1$d مهام وسومها أو مرفقاتها</item>
-        <item quantity="many">ستفقد %1$d مهمة وسومها أو مرفقاتها</item>
-        <item quantity="other">ستفقد %1$d مهمة وسومها أو مرفقاتها</item>
+        <item quantity="zero">لن تفقد أي مهمة مرفقاتها أو بعض وسومها</item>
+        <item quantity="one">ستفقد مهمة واحدة مرفقاتها أو بعض وسومها</item>
+        <item quantity="two">ستفقد مهمتان مرفقاتهما أو بعض وسومهما</item>
+        <item quantity="few">ستفقد %1$d مهام مرفقاتها أو بعض وسومها</item>
+        <item quantity="many">ستفقد %1$d مهمة مرفقاتها أو بعض وسومها</item>
+        <item quantity="other">ستفقد %1$d مهمة مرفقاتها أو بعض وسومها</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="zero">لن يفقد أي تذكير وقته الخاص</item>
@@ -401,4 +401,10 @@
     <string name="department_household">منزل</string>
     <string name="department_baby_pet">أطفال وحيوانات</string>
     <string name="department_other">أخرى</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">المهام الفرعية الجديدة أو المحدَّثة: %1$d</string>
+    <string name="import_goods">المنتجات المحفوظة، الجديدة أو المحدَّثة: %1$d</string>
+    <string name="lost_subtask_details">المهام الفرعية التي ستفقد التاريخ أو الملاحظة أو الوسوم أو النجمة: %1$d</string>
+    <string name="lost_goods_details">عناصر التسوّق التي سيبقى منها العنوان فقط: %1$d</string>
 </resources>

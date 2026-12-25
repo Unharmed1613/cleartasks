@@ -190,8 +190,8 @@
         <item quantity="other">%1$d alt görev normal görev olacak</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d görev etiketlerini veya eklerini kaybedecek</item>
-        <item quantity="other">%1$d görev etiketlerini veya eklerini kaybedecek</item>
+        <item quantity="one">%1$d görev eklerini veya bazı etiketlerini kaybedecek</item>
+        <item quantity="other">%1$d görev eklerini veya bazı etiketlerini kaybedecek</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d hatırlatıcı kendi saatini kaybedecek</item>
@@ -301,4 +301,10 @@
     <string name="department_household">Ev</string>
     <string name="department_baby_pet">Bebek ve evcil hayvan</string>
     <string name="department_other">Diğer</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Yeni veya güncellenen alt görevler: %1$d</string>
+    <string name="import_goods">Hatırlanan ürünler, yeni veya güncellenen: %1$d</string>
+    <string name="lost_subtask_details">Tarihini, notunu, etiketlerini veya yıldızını kaybedecek alt görevler: %1$d</string>
+    <string name="lost_goods_details">Yalnızca başlığı kalacak alışveriş girdileri: %1$d</string>
 </resources>

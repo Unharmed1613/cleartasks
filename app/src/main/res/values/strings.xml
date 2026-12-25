@@ -216,8 +216,8 @@
         <item quantity="other">%1$d subtasks become ordinary tasks</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d task loses its tags or attachments</item>
-        <item quantity="other">%1$d tasks lose their tags or attachments</item>
+        <item quantity="one">%1$d task loses attachments or some of its tags</item>
+        <item quantity="other">%1$d tasks lose attachments or some of their tags</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d reminder loses its own time</item>
@@ -328,4 +328,10 @@
     <string name="department_household">Household</string>
     <string name="department_baby_pet">Baby &amp; pets</string>
     <string name="department_other">Other</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Subtasks, new or updated: %1$d</string>
+    <string name="import_goods">Remembered goods, new or updated: %1$d</string>
+    <string name="lost_subtask_details">Subtasks that lose their date, note, tags or star: %1$d</string>
+    <string name="lost_goods_details">Shopping entries that keep only their title: %1$d</string>
 </resources>

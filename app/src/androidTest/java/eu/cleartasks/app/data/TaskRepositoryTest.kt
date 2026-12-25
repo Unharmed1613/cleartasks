@@ -8,6 +8,7 @@ import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.ListColor
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.SortOrder
@@ -19,7 +20,9 @@ import eu.cleartasks.app.core.ics.IcsFile
 import eu.cleartasks.app.core.ics.IcsList
 import eu.cleartasks.app.core.ics.IcsResult
 import eu.cleartasks.app.core.ics.IcsTask
+import eu.cleartasks.app.core.ics.Loss
 import eu.cleartasks.app.core.ics.readIcs
+import eu.cleartasks.app.core.shopping.Department
 import eu.cleartasks.app.core.sortedFor
 import java.io.File
 import java.text.Collator
@@ -1338,5 +1341,49 @@ class TaskRepositoryTest {
         assertEquals(1, changes)
         repository.undoEntered(entered)
         assertEquals(1, changes)
+    }
+
+    @Test
+    fun whatVersion14KnowsMovesToAnotherPhoneToo() = runBlocking {
+        val home = repository.addList("Home")
+        val shop = repository.addList("Shop", ListKind.SHOPPING)
+        repository.setDepartments(shop, Department.entries.reversed())
+        val at = now.toInstant()
+        val steps = listOf("c", "a", "b").map { Subtask(it, "Step $it", at.takeIf { _ -> it == "a" }, at, at) }
+        val until = Recurrence(Frequency.DAILY, end = RecurrenceEnd.OnDate(LocalDate.parse("2027-03-31")))
+        repository.save(draft(home, "Pack", due("2026-12-29", "18:00"), until).copy(subtasks = steps, tags = listOf("Trip", "x_1")))
+        repository.save(draft(home, "Water", due("2026-12-29"), weekly.copy(end = RecurrenceEnd.AfterCount(3))))
+        repository.addGoods(shop, listOf("2 l milk", "bread", "soap"))
+        val entries = all().filter { it.listId == shop }.associateBy { it.title }
+        repository.saveGoods(entries.getValue("soap").id, shop, "soap", Department.BABY_PET)
+        repository.checkOff(entries.getValue("bread").id, null)
+        repository.forgetGood("bread")
+
+        val exported = repository.exportIcs()
+        val goods = repository.goods.first().toSet()
+        db.clearAllTables()
+        val file = (readIcs(exported.text, now.zone, now.toInstant()) as IcsResult.Ok).file
+        val done = repository.importFile(file, "File")
+
+        assertEquals(emptyMap<Loss, Int>(), done.plan.losses)
+        assertEquals(listOf("c", "a", "b"), all().first { it.title == "Pack" }.subtasks.map { it.uid })
+        assertEquals(goods.map { it.key to it.forgotten }.toSet(), repository.goods.first().map { it.key to it.forgotten }.toSet())
+        assertEquals(exported.text, repository.exportIcs().text)
+        assertTrue(repository.previewImport(file, "File").changesNothing)
+        assertEquals(0, changesBy { repository.importFile(file, "File") })
+    }
+
+    @Test
+    fun aNewSubtaskFromAFileLeavesTheRestOfItsTaskAlone() = runBlocking {
+        val list = repository.addList("Home")
+        repository.save(draft(list, "Pack", due("2026-12-29"), weekly).copy(tags = listOf("Trip")))
+        val before = all().single()
+        val step = icsTask("s", title = "Socks").copy(parentUid = before.uid)
+
+        repository.importFile(icsFile(step), "File")
+
+        val after = all().single()
+        assertEquals(listOf("Socks"), after.subtasks.map { it.title })
+        assertEquals(before, after.copy(subtasks = emptyList()))
     }
 }

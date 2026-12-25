@@ -5,12 +5,13 @@ import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.core.shopping.Good
+import java.time.Instant
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
-import java.time.LocalDate
 
 class ImportPlanTest {
     private val now = Instant.parse("2026-12-23T09:00:00Z")
@@ -35,8 +36,12 @@ class ImportPlanTest {
     private fun plan(
         tasks: List<IcsTask> = emptyList(), lists: List<IcsList> = emptyList(),
         have: List<TaskList> = listOf(aufgaben), haveTasks: List<Task> = emptyList(),
-        calendarName: String? = null, now: Instant = this.now,
-    ) = planImport(IcsFile(calendarName, lists, tasks, emptyMap()), "Datei", have, haveTasks, now) { "new-${++uids}" }
+        calendarName: String? = null, now: Instant = this.now, complete: Boolean = false,
+        goods: List<Good> = emptyList(), haveGoods: List<Good> = emptyList(), cleanUpBefore: Instant? = null,
+    ) = planImport(
+        IcsFile(calendarName, lists, tasks, emptyMap(), complete, goods), "Datei", have, haveTasks, haveGoods, "de",
+        now, cleanUpBefore,
+    ) { "new-${++uids}" }
 
     @Test
     fun `an unknown task is new, a known one gives way only to a newer version`() {
@@ -151,7 +156,7 @@ class ImportPlanTest {
         val haveLists = listOf(aufgaben, einkauf)
         val haveTasks = listOf(stored("t", listId = 2).copy(due = Due(LocalDate.parse("2026-12-24"))))
 
-        val first = planImport(file, "Datei", haveLists, haveTasks, now) { "new" }
+        val first = planImport(file, "Datei", haveLists, haveTasks, emptyList(), "de", now) { "new" }
         assertFalse(first.changesNothing)
         val adopted = first.adopted.associateBy { it.id }
         val storedLists = haveLists.map { adopted[it.id] ?: it } +
@@ -162,7 +167,7 @@ class ImportPlanTest {
         val storedTasks = haveTasks.map { updated[it.id] ?: it } +
             first.inserts.mapIndexed { index, planned -> planned.placed(100L + index) }
 
-        val second = planImport(file, "Datei", storedLists, storedTasks, now.plusSeconds(60)) { "newer" }
+        val second = planImport(file, "Datei", storedLists, storedTasks, emptyList(), "de", now.plusSeconds(60)) { "newer" }
 
         assertTrue("$second", second.changesNothing)
         assertEquals(tasks.size, second.unchanged)
@@ -229,7 +234,7 @@ class ImportPlanTest {
     fun `says how many tasks were done so long ago that they go again`() {
         val tasks = listOf(read("a").copy(completedAt = noon), read("b").copy(completedAt = now), read("c"))
         val file = IcsFile(null, emptyList(), tasks, emptyMap())
-        fun cleanedUp(before: Instant?) = planImport(file, "Datei", listOf(aufgaben), emptyList(), now, before) { "new" }.cleanedUp
+        fun cleanedUp(before: Instant?) = planImport(file, "Datei", listOf(aufgaben), emptyList(), emptyList(), "de", now, before) { "new" }.cleanedUp
         assertEquals(1, cleanedUp(noon.plusSeconds(1)))
         assertEquals(0, cleanedUp(noon))
         assertEquals(0, cleanedUp(null))

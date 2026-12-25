@@ -66,7 +66,7 @@ class TaskRepository(
     private val db: TasksDb,
     private val settings: Settings,
     private val clock: () -> ZonedDateTime,
-    language: () -> String = { Locale.getDefault().language },
+    private val language: () -> String = { Locale.getDefault().language },
     private val onChanged: suspend () -> Unit,
 ) {
     private val listDao = db.lists()
@@ -301,8 +301,11 @@ class TaskRepository(
 
     suspend fun exportIcs(): ExportedTasks {
         val defaultTime = settings.defaultReminderTime.first()
-        val (lists, tasks) = db.withTransaction { lists.first() to allTasks.first() }
-        return ExportedTasks(writeIcs(lists, tasks, defaultTime, clock().toInstant()), tasks.size)
+        return db.withTransaction {
+            val tasks = allTasks.first()
+            val goods = goods.first().sortedBy { it.key }
+            ExportedTasks(writeIcs(lists.first(), tasks, goods, defaultTime, clock().toInstant()), tasks.size)
+        }
     }
 
     /** What [importFile] would do now; stores nothing. */
@@ -319,6 +322,7 @@ class TaskRepository(
 
             plan.adopted.forEach { listDao.update(it.toEntity()) }
             plan.newLists.forEach { listDao.insert(it.toEntity()) }
+            plan.goods.forEach { db.goods().put(it.toEntity()) }
             val listIds = lists.first().associate { it.uid to it.id }
             var ahead = false
             for ((planned, listUid) in plan.inserts + plan.updates) {
@@ -335,7 +339,7 @@ class TaskRepository(
 
     private suspend fun plan(file: IcsFile, fallbackName: String, now: ZonedDateTime): ImportPlan =
         planImport(
-            file, fallbackName, lists.first(), allTasks.first(), now.toInstant(),
+            file, fallbackName, lists.first(), allTasks.first(), goods.first(), language(), now.toInstant(),
             cleanUpBefore = settings.cleanUp.first().before(now), newUid = ::newUid,
         )
 

@@ -228,10 +228,10 @@
         <item quantity="other">%1$d podzadania stanie się zwykłym zadaniem</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d zadanie straci tagi lub załączniki</item>
-        <item quantity="few">%1$d zadania stracą tagi lub załączniki</item>
-        <item quantity="many">%1$d zadań straci tagi lub załączniki</item>
-        <item quantity="other">%1$d zadania straci tagi lub załączniki</item>
+        <item quantity="one">%1$d zadanie straci załączniki lub niektóre tagi</item>
+        <item quantity="few">%1$d zadania stracą załączniki lub niektóre tagi</item>
+        <item quantity="many">%1$d zadań straci załączniki lub niektóre tagi</item>
+        <item quantity="other">%1$d zadania straci załączniki lub niektóre tagi</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d przypomnienie straci własną godzinę</item>
@@ -351,4 +351,10 @@
     <string name="department_household">Dom</string>
     <string name="department_baby_pet">Dziecko i zwierzęta</string>
     <string name="department_other">Inne</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Podzadania nowe lub zaktualizowane: %1$d</string>
+    <string name="import_goods">Zapamiętane produkty, nowe lub zaktualizowane: %1$d</string>
+    <string name="lost_subtask_details">Podzadania, które stracą datę, notatkę, tagi lub gwiazdkę: %1$d</string>
+    <string name="lost_goods_details">Pozycje zakupów, z których zostanie tylko tytuł: %1$d</string>
 </resources>

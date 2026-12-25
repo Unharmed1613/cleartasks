@@ -171,7 +171,7 @@
         <item quantity="other">%1$d subtugas menjadi tugas biasa</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="other">%1$d tugas kehilangan tag atau lampirannya</item>
+        <item quantity="other">%1$d tugas kehilangan lampiran atau sebagian tagnya</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="other">%1$d pengingat kehilangan waktunya sendiri</item>
@@ -276,4 +276,10 @@
     <string name="department_household">Rumah tangga</string>
     <string name="department_baby_pet">Bayi &amp; hewan</string>
     <string name="department_other">Lainnya</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Subtugas baru atau diperbarui: %1$d</string>
+    <string name="import_goods">Barang yang diingat, baru atau diperbarui: %1$d</string>
+    <string name="lost_subtask_details">Subtugas yang kehilangan tanggal, catatan, tag, atau bintangnya: %1$d</string>
+    <string name="lost_goods_details">Entri belanja yang hanya menyimpan judulnya: %1$d</string>
 </resources>

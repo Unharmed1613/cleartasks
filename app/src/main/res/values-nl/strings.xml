@@ -190,8 +190,8 @@
         <item quantity="other">%1$d subtaken worden gewone taken</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d taak verliest zijn tags of bijlagen</item>
-        <item quantity="other">%1$d taken verliezen hun tags of bijlagen</item>
+        <item quantity="one">%1$d taak verliest bijlagen of enkele tags</item>
+        <item quantity="other">%1$d taken verliezen bijlagen of enkele tags</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d herinnering verliest haar eigen tijd</item>
@@ -301,4 +301,10 @@
     <string name="department_household">Huishouden</string>
     <string name="department_baby_pet">Baby &amp; dier</string>
     <string name="department_other">Overig</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Subtaken, nieuw of bijgewerkt: %1$d</string>
+    <string name="import_goods">Onthouden producten, nieuw of bijgewerkt: %1$d</string>
+    <string name="lost_subtask_details">Subtaken die hun datum, notitie, tags of ster verliezen: %1$d</string>
+    <string name="lost_goods_details">Boodschappen die alleen hun titel houden: %1$d</string>
 </resources>
