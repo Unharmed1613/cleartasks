@@ -7,12 +7,19 @@ import android.content.Intent
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,10 +29,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +48,7 @@ import eu.cleartasks.app.backup.BackupMessage
 import eu.cleartasks.app.backup.BackupProblem
 import eu.cleartasks.app.backup.SavedBackup
 import eu.cleartasks.app.reminders.SystemPermissions
+import eu.cleartasks.app.ui.theme.clearColors
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -150,11 +164,14 @@ private fun ChoiceOfBackup(backups: List<SavedBackup>, onChoose: (SavedBackup) -
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.backup_choose)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 backups.forEach { backup ->
-                    SettingRow(
-                        title = format.format(backup.day),
-                        hint = stringResource(if (backup.own) R.string.backup_this_device else R.string.backup_other_device),
+                    BackupButton(
+                        day = format.format(backup.day),
+                        origin = stringResource(if (backup.own) R.string.backup_this_device else R.string.backup_other_device),
                         onClick = { onChoose(backup) },
                     )
                 }
@@ -162,6 +179,29 @@ private fun ChoiceOfBackup(backups: List<SavedBackup>, onChoose: (SavedBackup) -
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** A filled surface and an arrow, so that it looks like something to tap. */
+@Composable
+private fun BackupButton(day: String, origin: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().semantics { role = Role.Button },
+        shape = MaterialTheme.shapes.medium,
+        color = clearColors.soft,
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 64.dp).padding(start = 16.dp, top = 10.dp, end = 12.dp, bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(day, style = MaterialTheme.typography.titleMedium, color = clearColors.heading)
+                Text(origin, style = MaterialTheme.typography.bodyMedium, color = clearColors.body)
+            }
+            Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, tint = clearColors.mark)
+        }
+    }
 }
 
 @Composable
