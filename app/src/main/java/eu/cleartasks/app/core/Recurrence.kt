@@ -8,6 +8,23 @@ import java.time.temporal.TemporalAdjusters
 
 enum class Frequency { DAILY, WEEKLY, MONTHLY, YEARLY }
 
+/** When a recurrence stops by itself. */
+sealed interface RecurrenceEnd {
+    /** The last date that still counts. */
+    data class OnDate(val date: LocalDate) : RecurrenceEnd
+
+    /** How often the task is still to be checked off, the current due date included. */
+    data class AfterCount(val count: Int) : RecurrenceEnd {
+        init {
+            require(count in 1..MAX_COUNT) { "count must be in 1..$MAX_COUNT, was $count" }
+        }
+    }
+
+    companion object {
+        const val MAX_COUNT = 999
+    }
+}
+
 /** monthDay: original day for MONTHLY and YEARLY; month: only YEARLY; weekdays: only WEEKLY, never empty there. */
 data class Recurrence(
     val frequency: Frequency,
@@ -15,6 +32,7 @@ data class Recurrence(
     val weekdays: Set<DayOfWeek> = emptySet(),
     val monthDay: Int? = null,
     val month: Int? = null,
+    val end: RecurrenceEnd? = null,
 ) {
     init {
         require(interval in 1..99) { "interval must be in 1..99, was $interval" }
@@ -43,7 +61,7 @@ fun recurrenceFrom(
 
 /** The rule after the user changed the due date by hand. */
 fun Recurrence.reanchored(date: LocalDate): Recurrence =
-    recurrenceFrom(frequency, interval, weekdays, date)
+    recurrenceFrom(frequency, interval, weekdays, date).copy(end = end)
 
 /**
  * The first date of the rule that is after [due] and in the future: without a time that means

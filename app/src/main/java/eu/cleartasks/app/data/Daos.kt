@@ -3,6 +3,7 @@ package eu.cleartasks.app.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -42,17 +43,21 @@ interface ListDao {
 
 @Dao
 interface TaskDao {
+    @Transaction
     @Query("SELECT * FROM tasks ORDER BY id")
-    fun all(): Flow<List<TaskEntity>>
+    fun all(): Flow<List<TaskWithSubtasks>>
 
+    @Transaction
     @Query("SELECT * FROM tasks WHERE listId = :listId ORDER BY id")
-    fun inList(listId: Long): Flow<List<TaskEntity>>
+    fun inList(listId: Long): Flow<List<TaskWithSubtasks>>
 
+    @Transaction
     @Query("SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL ORDER BY id")
-    fun openWithDue(): Flow<List<TaskEntity>>
+    fun openWithDue(): Flow<List<TaskWithSubtasks>>
 
+    @Transaction
     @Query("SELECT * FROM tasks WHERE id = :id")
-    suspend fun get(id: Long): TaskEntity?
+    suspend fun get(id: Long): TaskWithSubtasks?
 
     @Query("SELECT EXISTS(SELECT 1 FROM tasks WHERE uid = :uid)")
     suspend fun exists(uid: String): Boolean
@@ -60,17 +65,27 @@ interface TaskDao {
     @Query("SELECT COUNT(*) FROM tasks WHERE listId = :listId")
     suspend fun count(listId: Long): Int
 
+    @Transaction
     @Query(
         "SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL " +
             "AND remind = 1 AND reminded = 0 ORDER BY id",
     )
-    suspend fun remindable(): List<TaskEntity>
+    suspend fun remindable(): List<TaskWithSubtasks>
 
     @Insert
     suspend fun insert(task: TaskEntity): Long
 
     @Update
     suspend fun update(task: TaskEntity)
+
+    @Query("SELECT * FROM subtasks WHERE taskId = :taskId ORDER BY position")
+    suspend fun subtasks(taskId: Long): List<SubtaskEntity>
+
+    @Insert
+    suspend fun insertSubtasks(subtasks: List<SubtaskEntity>)
+
+    @Query("DELETE FROM subtasks WHERE taskId = :taskId")
+    suspend fun deleteSubtasks(taskId: Long)
 
     /** Only while the task is still the one that was to be reminded of. */
     @Query(
@@ -88,11 +103,12 @@ interface TaskDao {
     suspend fun markShown(id: Long, dueDate: String?, dueTime: String?, snoozedUntil: Long?)
 
     /** Open, without a time, to be reminded of, dealt with but never shown. */
+    @Transaction
     @Query(
         "SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL " +
             "AND dueTime IS NULL AND remind = 1 AND reminded = 1 AND shown = 0 ORDER BY id",
     )
-    suspend fun passedUnshown(): List<TaskEntity>
+    suspend fun passedUnshown(): List<TaskWithSubtasks>
 
     @Query("DELETE FROM tasks WHERE id = :id")
     suspend fun delete(id: Long): Int

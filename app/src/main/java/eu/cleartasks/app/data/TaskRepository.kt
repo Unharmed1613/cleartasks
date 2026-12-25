@@ -116,13 +116,25 @@ class TaskRepository(
      */
     suspend fun moveTask(id: Long, neighbour: Long, below: Boolean): Boolean = withContext(NonCancellable) {
         val moved = db.withTransaction {
-            val listId = taskDao.get(id)?.listId ?: return@withTransaction false
+            val listId = taskDao.get(id)?.task?.listId ?: return@withTransaction false
             val changes = tasks(listId).first().moved(id, neighbour, below) ?: return@withTransaction false
             changes.forEach { taskDao.setPosition(it.id, it.position) }
             true
         }
         if (moved) onChanged()
         moved
+    }
+
+    /** The only two ways to write a task: with its subtasks. */
+    private suspend fun insert(task: Task): Long =
+        taskDao.insert(task.toEntity()).also { taskDao.insertSubtasks(task.subtaskEntities(it)) }
+
+    private suspend fun update(task: Task) {
+        taskDao.update(task.toEntity())
+        val subtasks = task.subtaskEntities(task.id)
+        if (taskDao.subtasks(task.id) == subtasks) return
+        taskDao.deleteSubtasks(task.id)
+        taskDao.insertSubtasks(subtasks)
     }
 
     /** [task] at the top of its list, if that has an order of the user's own. */
@@ -167,12 +179,12 @@ class TaskRepository(
 
             val placed =
                 if (stored?.listId == task.listId) task.copy(position = stored.position) else onTop(task)
-            val row = withReminderOf(stored, placed, defaultTime, now).copy(modifiedAt = now.toInstant()).toEntity()
+            val saved = withReminderOf(stored, placed, defaultTime, now).copy(modifiedAt = now.toInstant())
             changed = true
             if (new) {
-                taskDao.insert(row)
+                insert(saved)
             } else {
-                taskDao.update(row)
+                update(saved)
                 task.id
             }
         }
@@ -205,7 +217,7 @@ class TaskRepository(
             for ((planned, listUid) in plan.inserts + plan.updates) {
                 val stored = if (planned.id == 0L) null else taskDao.get(planned.id)?.toTask()
                 val task = imported(stored, planned.copy(listId = listIds.getValue(listUid)), defaultTime, now)
-                if (stored == null) taskDao.insert(task.toEntity()) else taskDao.update(task.toEntity())
+                if (stored == null) insert(task) else update(task)
                 if (reminderAt(task, defaultTime) != null && !task.reminded) ahead = true
             }
             ImportDone(plan, ahead)
@@ -255,7 +267,7 @@ class TaskRepository(
         val task = deleted.task
         val restored = db.withTransaction {
             (listDao.exists(task.listId) && taskDao.get(task.id) == null && !taskDao.exists(task.uid))
-                .also { if (it) taskDao.insert(inPlace(task).toEntity()) }
+                .also { if (it) insert(inPlace(task)) }
         }
         if (restored) onChanged()
     }
@@ -270,9 +282,10 @@ class TaskRepository(
             if (task == null || task.completedAt != null || !task.remind || task.due != seenDue) {
                 return@withTransaction null
             }
-            val snoozed = task.copy(snoozedUntil = until, reminded = false).toEntity()
-            taskDao.update(snoozed)
-            UndoToken(before = task, after = snoozed.toTask(), copyId = null)
+            val snoozed = task.copy(snoozedUntil = until, reminded = false)
+            update(snoozed)
+            // As it is stored, in milliseconds.
+            UndoToken(before = task, after = taskDao.get(id)!!.toTask(), copyId = null)
         }
         if (token != null) onChanged()
         token
@@ -286,8 +299,8 @@ class TaskRepository(
                 return@withTransaction null
             }
             val result = checkOffTask(task, clock(), ::newUid)
-            taskDao.update(result.task.toEntity())
-            val copyId = result.doneCopy?.let { taskDao.insert(it.toEntity()) }
+            update(result.task)
+            val copyId = result.doneCopy?.let { insert(it) }
             UndoToken(before = task, after = result.task, copyId = copyId)
         }
         if (token != null) onChanged()
@@ -306,7 +319,7 @@ class TaskRepository(
             val restored =
                 if (token.after.snoozedUntil != null) unsnoozed(current, token)
                 else inPlace(undone(current, token, defaultTime))
-            taskDao.update(restored.toEntity())
+            update(restored)
             val copyDeleted = token.copyId != null && taskDao.delete(token.copyId) > 0
             copyDeleted || restored != current
         }
@@ -346,7 +359,7 @@ class TaskRepository(
         val changed = db.withTransaction {
             val task = taskDao.get(id)?.toTask()
             if (task?.completedAt == null) return@withTransaction false
-            taskDao.update(inPlace(reopenTask(task, clock(), defaultTime)).toEntity())
+            update(inPlace(reopenTask(task, clock(), defaultTime)))
             true
         }
         if (changed) onChanged()
@@ -405,9 +418,9 @@ class TaskRepository(
                 .filter { !isHandled(it, old, now) && isHandled(it, time, now) }
                 .map { it.toEntity() }
             passed.forEach { taskDao.markReminded(it.id, it.dueDate, it.dueTime) }
-            taskDao.passedUnshown()
-                .filterNot { isHandled(it.toTask(), time, now) }
-                .forEach { taskDao.update(it.copy(reminded = false)) }
+            taskDao.passedUnshown().map { it.toTask() }
+                .filterNot { isHandled(it, time, now) }
+                .forEach { update(it.copy(reminded = false)) }
         }
         onChanged()
     }

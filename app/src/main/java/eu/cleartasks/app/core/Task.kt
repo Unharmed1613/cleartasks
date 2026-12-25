@@ -1,5 +1,6 @@
 package eu.cleartasks.app.core
 
+import eu.cleartasks.app.core.shopping.Department
 import java.time.Instant
 
 data class Task(
@@ -23,10 +24,17 @@ data class Task(
     val snoozedUntil: Instant? = null,
     /** The place in the user's own order of the list, the smallest on top; null while it has none. */
     val position: Long? = null,
+    val subtasks: List<Subtask> = emptyList(),
+    val tags: List<String> = emptyList(),
+    /** Only in a shopping list. */
+    val department: Department? = null,
 )
 
 /** [MANUAL] is the order the user has made. */
 enum class SortOrder { DUE, NEWEST, OLDEST, TITLE, MANUAL }
+
+/** The tasks of a [SHOPPING] list are the goods to buy: a title and a department, nothing else. */
+enum class ListKind { TASKS, SHOPPING }
 
 data class TaskList(
     val id: Long = 0,
@@ -35,6 +43,9 @@ data class TaskList(
     val sortOrder: SortOrder = SortOrder.DUE,
     val createdAt: Instant,
     val color: ListColor? = null,
+    val kind: ListKind = ListKind.TASKS,
+    /** The order the departments of a shopping list are shown in; always all of them. */
+    val departments: List<Department> = Department.entries,
 )
 
 /** A title as it is stored: on one line and without outer spaces. */

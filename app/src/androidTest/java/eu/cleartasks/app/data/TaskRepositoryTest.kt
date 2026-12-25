@@ -10,6 +10,7 @@ import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.SortOrder
+import eu.cleartasks.app.core.Subtask
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.ics.IcsFile
@@ -18,6 +19,16 @@ import eu.cleartasks.app.core.ics.IcsResult
 import eu.cleartasks.app.core.ics.IcsTask
 import eu.cleartasks.app.core.ics.readIcs
 import eu.cleartasks.app.core.sortedFor
+import java.io.File
+import java.text.Collator
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,16 +46,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.text.Collator
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.time.temporal.ChronoUnit
-import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class TaskRepositoryTest {
@@ -1066,5 +1067,51 @@ class TaskRepositoryTest {
         now = now.plusDays(7)
         repository.cleanUp()
         assertEquals(listOf(open), repository.tasks(list).first().map { it.id })
+    }
+
+    private fun subtask(uid: String, title: String, done: Boolean = false) =
+        Subtask(uid, title, now.toInstant().takeIf { done }, now.toInstant(), now.toInstant())
+
+    private suspend fun withSubtasks(due: Due? = null, recurrence: Recurrence? = null): Task {
+        val list = repository.addList("Home")
+        val task = draft(list, "Holiday", due, recurrence)
+            .copy(subtasks = listOf(subtask("b", "Bag", done = true), subtask("a", "Passport")), tags = listOf("Family"))
+        return stored(repository.save(task))
+    }
+
+    @Test
+    fun savingKeepsSubtasksAndTags() = runBlocking {
+        val task = withSubtasks()
+        assertEquals(listOf("Bag", "Passport"), task.subtasks.map { it.title })
+        assertEquals(listOf(true, false), task.subtasks.map { it.completedAt != null })
+        assertEquals(listOf("Family"), task.tags)
+
+        repository.save(task.copy(title = "Holidays"))
+        assertEquals(task.subtasks, stored(task.id).subtasks)
+        assertEquals(listOf("Family"), stored(task.id).tags)
+        assertEquals(task.subtasks, tasksOf(task.listId).single().subtasks)
+
+        repository.save(stored(task.id).copy(subtasks = task.subtasks.reversed()))
+        assertEquals(listOf("a", "b"), stored(task.id).subtasks.map { it.uid })
+    }
+
+    @Test
+    fun deletingAndUndoBringsSubtasksBack() = runBlocking {
+        val task = withSubtasks()
+
+        val deleted = repository.delete(task.id)!!
+        assertEquals(emptyList<Task>(), repository.allTasks.first())
+        repository.undoDelete(deleted)
+
+        assertEquals(task, stored(task.id))
+    }
+
+    @Test
+    fun snoozeKeepsSubtasks() = runBlocking {
+        val task = withSubtasks(due("2026-12-22", "18:00"))
+
+        repository.snooze(task.id, task.due, now.toInstant().plusSeconds(3600))!!
+
+        assertEquals(task.subtasks, stored(task.id).subtasks)
     }
 }

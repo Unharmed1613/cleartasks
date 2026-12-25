@@ -1,9 +1,12 @@
 package eu.cleartasks.app.core
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
 import java.time.DayOfWeek.MONDAY
 import java.time.DayOfWeek.THURSDAY
+import java.time.LocalDate
+import java.time.LocalTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
 
 class RRuleTest {
     private fun assertRRule(text: String, rule: Recurrence) {
@@ -49,4 +52,27 @@ class RRuleTest {
         "FREQ=YEARLY;INTERVAL=1;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1",
         Recurrence(Frequency.YEARLY, monthDay = 29, month = 2),
     )
+
+    @Test
+    fun `an end date`() {
+        val rule = Recurrence(Frequency.DAILY, end = RecurrenceEnd.OnDate(LocalDate.parse("2027-03-31")))
+
+        assertRRule("FREQ=DAILY;INTERVAL=1;UNTIL=20270331", rule)
+        assertEquals("FREQ=DAILY;INTERVAL=1;UNTIL=20270331T180000", rule.toRRule(LocalTime.of(18, 0)))
+    }
+
+    @Test
+    fun `an end after a number of times`() = assertRRule(
+        "FREQ=WEEKLY;INTERVAL=1;WKST=MO;BYDAY=MO;COUNT=10",
+        Recurrence(Frequency.WEEKLY, weekdays = setOf(MONDAY), end = RecurrenceEnd.AfterCount(10)),
+    )
+
+    @Test
+    fun `a number of times is from 1 to 999`() {
+        for (count in listOf(0, 1000)) {
+            assertThrows(IllegalArgumentException::class.java) { RecurrenceEnd.AfterCount(count) }
+        }
+        RecurrenceEnd.AfterCount(1)
+        RecurrenceEnd.AfterCount(999)
+    }
 }
