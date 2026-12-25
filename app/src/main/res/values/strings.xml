@@ -286,4 +286,9 @@
     <string name="delete_subtask">Delete subtask: %1$s</string>
     <string name="subtasks_done">Subtasks: %1$d of %2$d done</string>
     <string name="subtasks_full">At most %1$d subtasks</string>
+
+    <!-- Tags -->
+    <string name="tags">Tags</string>
+    <string name="new_tag">New tag</string>
+    <string name="remove_tag">Remove tag</string>
 </resources>

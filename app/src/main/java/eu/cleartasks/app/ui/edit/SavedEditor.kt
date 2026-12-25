@@ -22,6 +22,7 @@ fun Editor.toBundle() = Bundle().also {
     next?.let { id -> it.putLong("next", id) }
     it.putStringArrayList("ignored", ArrayList(ignored))
     it.putBoolean("noteOpen", noteOpen)
+    it.putStringArrayList("ignoredTags", ArrayList(ignoredTags))
 }
 
 /** Null for anything this version cannot read: better no sheet than half a task. */
@@ -40,6 +41,8 @@ fun Bundle.toEditor(): Editor? = runCatching {
         // Version 1.0 saved none of what follows, nor the last three of a draft.
         ignored = getStringArrayList("ignored").orEmpty().toSet(),
         noteOpen = getBoolean("noteOpen"),
+        // Up to version 1.3 there were no tags.
+        ignoredTags = getStringArrayList("ignoredTags").orEmpty().toSet(),
     )
 }.getOrNull()
 
@@ -53,6 +56,7 @@ private fun EditDraft.toBundle() = Bundle().also {
     it.putBoolean("datePreset", datePreset)
     it.putBoolean("important", important)
     it.putString("note", note)
+    it.putStringArrayList("tags", ArrayList(tags))
     it.putStringArrayList("subtaskUids", ArrayList(subtasks.map(SubtaskDraft::uid)))
     it.putStringArrayList("subtaskTitles", ArrayList(subtasks.map(SubtaskDraft::title)))
     it.putBooleanArray("subtasksDone", subtasks.map(SubtaskDraft::done).toBooleanArray())
@@ -93,7 +97,8 @@ private fun Bundle.toDraft() = EditDraft(
     datePreset = getBoolean("datePreset"),
     important = getBoolean("important"),
     note = getString("note").orEmpty(),
-    // Up to version 1.3 there were none.
+    // Up to version 1.3 there were neither tags nor subtasks.
+    tags = getStringArrayList("tags").orEmpty(),
     subtasks = getStringArrayList("subtaskUids").orEmpty().mapIndexed { index, uid ->
         SubtaskDraft(uid, getStringArrayList("subtaskTitles")!![index], getBooleanArray("subtasksDone")!![index])
     },

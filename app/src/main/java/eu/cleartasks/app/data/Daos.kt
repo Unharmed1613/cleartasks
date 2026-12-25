@@ -55,6 +55,10 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL ORDER BY id")
     fun openWithDue(): Flow<List<TaskWithSubtasks>>
 
+    /** As they are stored, for each task that has any. */
+    @Query("SELECT tags FROM tasks WHERE tags != ''")
+    fun tags(): Flow<List<String>>
+
     @Transaction
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun get(id: Long): TaskWithSubtasks?

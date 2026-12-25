@@ -284,4 +284,9 @@
     <string name="delete_subtask">Eliminar subtarea: %1$s</string>
     <string name="subtasks_done">Subtareas: %1$d de %2$d hechas</string>
     <string name="subtasks_full">Como máximo %1$d subtareas</string>
+
+    <!-- Tags -->
+    <string name="tags">Etiquetas</string>
+    <string name="new_tag">Nueva etiqueta</string>
+    <string name="remove_tag">Quitar etiqueta</string>
 </resources>

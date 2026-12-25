@@ -284,4 +284,9 @@
     <string name="delete_subtask">Elimina attività secondaria: %1$s</string>
     <string name="subtasks_done">Attività secondarie: %1$d di %2$d completate</string>
     <string name="subtasks_full">Al massimo %1$d attività secondarie</string>
+
+    <!-- Tags -->
+    <string name="tags">Tag</string>
+    <string name="new_tag">Nuovo tag</string>
+    <string name="remove_tag">Rimuovi tag</string>
 </resources>

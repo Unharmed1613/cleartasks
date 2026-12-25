@@ -115,6 +115,7 @@ fun TaskRow(
                             color = if (done) clearColors.body else clearColors.heading,
                             textDecoration = if (done) TextDecoration.LineThrough else null,
                         )
+                        if (task.tags.isNotEmpty()) TagLine(task.tags)
                         val firstLine = task.note.lineSequence().firstOrNull { it.isNotBlank() }
                         (noteLine ?: firstLine)?.let { line ->
                             Text(
@@ -150,6 +151,13 @@ fun TaskRow(
             }
             if (unfolded) SubtaskRows(task.subtasks, locked = done, onToggleSubtask)
         }
+    }
+}
+
+@Composable
+private fun TagLine(tags: List<String>) {
+    FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        tags.forEach { Text("#$it", style = MaterialTheme.typography.bodyMedium, color = clearColors.mark) }
     }
 }
 

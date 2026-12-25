@@ -259,4 +259,9 @@
     <string name="delete_subtask">Alt görevi sil: %1$s</string>
     <string name="subtasks_done">Alt görevler: %1$d / %2$d tamamlandı</string>
     <string name="subtasks_full">En fazla %1$d alt görev</string>
+
+    <!-- Tags -->
+    <string name="tags">Etiketler</string>
+    <string name="new_tag">Yeni etiket</string>
+    <string name="remove_tag">Etiketi kaldır</string>
 </resources>

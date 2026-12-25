@@ -234,4 +234,9 @@
     <string name="delete_subtask">Hapus subtugas: %1$s</string>
     <string name="subtasks_done">Subtugas: %1$d dari %2$d selesai</string>
     <string name="subtasks_full">Maksimal %1$d subtugas</string>
+
+    <!-- Tags -->
+    <string name="tags">Tag</string>
+    <string name="new_tag">Tag baru</string>
+    <string name="remove_tag">Hapus tag</string>
 </resources>

@@ -259,4 +259,9 @@
     <string name="delete_subtask">Subtaak verwijderen: %1$s</string>
     <string name="subtasks_done">Subtaken: %1$d van %2$d klaar</string>
     <string name="subtasks_full">Maximaal %1$d subtaken</string>
+
+    <!-- Tags -->
+    <string name="tags">Tags</string>
+    <string name="new_tag">Nieuwe tag</string>
+    <string name="remove_tag">Tag verwijderen</string>
 </resources>

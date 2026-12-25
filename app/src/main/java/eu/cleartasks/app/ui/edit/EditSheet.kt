@@ -102,7 +102,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-private enum class Picker { DATE, TIME, RECURRENCE }
+private enum class Picker { DATE, TIME, RECURRENCE, TAGS }
 
 /**
  * The sheet for a new or a stored task, shown while the view model has one open. Deleting is left
@@ -169,6 +169,7 @@ fun EditSheet(viewModel: EditViewModel, onDelete: (taskId: Long) -> Unit) {
                 },
                 onCancel = close,
             )
+            Picker.TAGS -> TagDialog(viewModel, close)
             null -> Unit
         }
         if (editor.askingDiscard) {
@@ -213,8 +214,9 @@ private fun SheetContent(
         )
         TitleField(viewModel, editor)
         PhraseChip(viewModel, draft)
+        TagChips(draft.tags, viewModel::removeTag)
         DueChips(viewModel, draft, onPick)
-        ImportantAndNote(viewModel, editor)
+        MoreChoices(viewModel, editor, draft.tags.isNotEmpty(), onTags = { onPick(Picker.TAGS) })
         SubtaskFields(viewModel, draft.subtasks, scroll)
         if (draft.date != null) {
             RemindSwitch(draft.remind) { on -> viewModel.change { it.copy(remind = on) } }
@@ -305,7 +307,10 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
         // A label, not a placeholder: it still names the field to a screen reader once text is typed.
         label = { Text(stringResource(R.string.title_hint)) },
         singleLine = true,
-        visualTransformation = Highlight(viewModel.phrase?.parts.orEmpty(), clearColors.tint),
+        visualTransformation = Highlight(
+            parts = viewModel.read?.let { read -> read.phrase?.parts.orEmpty() + read.tags.map { it.range } }.orEmpty(),
+            color = clearColors.tint,
+        ),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,
@@ -313,6 +318,12 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
         // Of its own, so that the keyboard stays for the next task.
         keyboardActions = KeyboardActions(onDone = { viewModel.enter() }),
     )
+    if (field.selection.collapsed) {
+        OfferedTags(viewModel, title, field.selection.end) { text, cursor ->
+            field = TextFieldValue(text, TextRange(cursor))
+            viewModel.change { it.copy(title = text) }
+        }
+    }
 }
 
 @Composable
@@ -349,7 +360,7 @@ private fun DueChips(viewModel: EditViewModel, draft: EditDraft, onPick: (Picker
 }
 
 @Composable
-private fun ImportantAndNote(viewModel: EditViewModel, editor: Editor) {
+private fun MoreChoices(viewModel: EditViewModel, editor: Editor, hasTags: Boolean, onTags: () -> Unit) {
     val draft = editor.draft
     // Only after a tap: a stored note opens without the keyboard.
     var focusNote by remember { mutableStateOf(false) }
@@ -363,6 +374,7 @@ private fun ImportantAndNote(viewModel: EditViewModel, editor: Editor) {
             viewModel.toggleNote()
             focusNote = viewModel.editor?.noteOpen == true
         }
+        Choice(stringResource(R.string.tags), hasTags, onClick = onTags)
     }
     if (!editor.noteOpen) return
 

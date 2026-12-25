@@ -214,6 +214,8 @@ fun TaskEntity.toTask() = Task(
     note = note,
     snoozedUntil = snoozedUntil?.let(Instant::ofEpochMilli),
     position = position,
-    tags = tags.split(" ").filter { it.isNotEmpty() },
+    tags = tagsOf(tags),
     department = departmentOf(department),
 )
+
+internal fun tagsOf(stored: String): List<String> = stored.split(" ").filter { it.isNotEmpty() }

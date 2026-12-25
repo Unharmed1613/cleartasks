@@ -58,7 +58,7 @@ fun findDatePhrase(
         },
     )
     // A title of nothing but a date phrase is a title.
-    return phrase.takeIf { SOMETHING.containsMatchIn(it.titleWithout(title)) }
+    return phrase.takeIf { saysSomething(it.titleWithout(title)) }
 }
 
 /**
@@ -73,7 +73,14 @@ private fun firstDate(
 }
 
 /** [title] without the date phrase and the spaces and separators that it leaves behind. */
-fun DatePhrase.titleWithout(title: String): String {
+fun DatePhrase.titleWithout(title: String): String = withoutParts(title, parts)
+
+/** Whether there is more in [text] than points and spaces. */
+internal fun saysSomething(text: String): Boolean = SOMETHING.containsMatchIn(text)
+
+/** [title] without [places] and the spaces and separators that they leave behind. */
+internal fun withoutParts(title: String, places: List<IntRange>): String {
+    val parts = places.sortedBy { it.first }
     val rest = buildString {
         var from = 0
         for (part in parts) {

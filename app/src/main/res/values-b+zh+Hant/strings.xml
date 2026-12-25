@@ -234,4 +234,9 @@
     <string name="delete_subtask">刪除子任務：%1$s</string>
     <string name="subtasks_done">子任務：已完成 %1$d/%2$d</string>
     <string name="subtasks_full">最多 %1$d 個子任務</string>
+
+    <!-- Tags -->
+    <string name="tags">標籤</string>
+    <string name="new_tag">新標籤</string>
+    <string name="remove_tag">移除標籤</string>
 </resources>

@@ -259,4 +259,9 @@
     <string name="delete_subtask">उप-कार्य हटाएँ: %1$s</string>
     <string name="subtasks_done">उप-कार्य: %2$d में से %1$d पूरे</string>
     <string name="subtasks_full">ज़्यादा से ज़्यादा %1$d उप-कार्य</string>
+
+    <!-- Tags -->
+    <string name="tags">टैग</string>
+    <string name="new_tag">नया टैग</string>
+    <string name="remove_tag">टैग हटाएँ</string>
 </resources>

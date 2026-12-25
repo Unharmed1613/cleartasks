@@ -8,6 +8,7 @@ import eu.cleartasks.app.core.Subtask
 import eu.cleartasks.app.core.SubtaskDraft
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.phrases.findDatePhrase
+import eu.cleartasks.app.core.readTitle
 import eu.cleartasks.app.ui.home.HomeTab
 import java.time.DayOfWeek
 import java.time.Instant
@@ -363,5 +364,33 @@ class EditDraftTest {
             listOf(subtask, Subtask("b", "Bag", null, now, now)), typed.applyTo(stored, original, now).subtasks,
         )
         assertTrue(original.copy(subtasks = emptyList()).differsFrom(original))
+    }
+
+    private fun read(title: String) = readTitle(title, "de", today.atTime(12, 0))
+
+    @Test
+    fun whatIsReadInTheTitleGoesIntoTheDraft() {
+        val title = "Oma morgen anrufen #Familie #Oma"
+        val draft = empty.copy(title = title, tags = listOf("Anruf", "oma"))
+
+        val result = draft.withRead(read(title))
+
+        assertEquals("Oma anrufen", result.title)
+        assertEquals(today.plusDays(1), result.date)
+        assertEquals(listOf("Anruf", "oma", "Familie"), result.tags)
+        assertEquals(empty.copy(title = "Oma"), empty.copy(title = "Oma").withRead(read("Oma")))
+    }
+
+    @Test
+    fun tagsLeftAloneStayAsTheyAreStoredNow() {
+        val original = monthly31().copy(tags = listOf("Haus")).toDraft()
+        val renamed = monthly31().copy(tags = listOf("Heim"))
+
+        assertEquals(listOf("Heim"), original.copy(title = "x").applyTo(renamed, original, noon).tags)
+        val more = original.copy(tags = original.tags + "neu")
+        assertEquals(listOf("Haus", "neu"), more.applyTo(renamed, original, noon).tags)
+        assertTrue(more.differsFrom(original))
+        // Another order or spelling is none.
+        assertEquals(false, more.copy(tags = listOf("neu", "haus")).differsFrom(more))
     }
 }

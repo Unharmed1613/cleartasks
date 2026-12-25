@@ -6,10 +6,12 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.SortOrder
+import eu.cleartasks.app.core.TagCount
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.before
 import eu.cleartasks.app.core.checkOff as checkOffTask
+import eu.cleartasks.app.core.countTags
 import eu.cleartasks.app.core.ics.IcsFile
 import eu.cleartasks.app.core.ics.ImportPlan
 import eu.cleartasks.app.core.ics.planImport
@@ -19,6 +21,7 @@ import eu.cleartasks.app.core.placedAsShown
 import eu.cleartasks.app.core.reminderAt
 import eu.cleartasks.app.core.reopen as reopenTask
 import eu.cleartasks.app.core.undoneSubtasks
+import eu.cleartasks.app.core.unifyTags
 import java.text.Collator
 import java.time.Instant
 import java.time.LocalTime
@@ -26,6 +29,7 @@ import java.time.ZonedDateTime
 import java.util.UUID
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -72,6 +76,10 @@ class TaskRepository(
 
     /** All lists, open and done. */
     val allTasks: Flow<List<Task>> = taskDao.all().map { rows -> rows.map { it.toTask() } }
+
+    /** All tags that a task has, the most used first. */
+    val tags: Flow<List<TagCount>> =
+        taskDao.tags().map { rows -> countTags(rows.flatMap(::tagsOf)) }.distinctUntilChanged()
 
     suspend fun task(id: Long): Task? = taskDao.get(id)?.toTask()
 
@@ -181,7 +189,9 @@ class TaskRepository(
 
             val placed =
                 if (stored?.listId == task.listId) task.copy(position = stored.position) else onTop(task)
-            val reminding = withReminderOf(stored, placed, defaultTime, now)
+            val tagged = if (task.tags.isEmpty() || task.tags == stored?.tags) placed
+                else placed.copy(tags = unifyTags(task.tags, tags.first().map { it.name }))
+            val reminding = withReminderOf(stored, tagged, defaultTime, now)
             // Another order of the subtasks alone does not count as a change, as with tasks.
             val onlyMoved = stored != null && reminding.subtasks != stored.subtasks &&
                 reminding.copy(subtasks = stored.subtasks) == stored &&

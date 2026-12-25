@@ -309,4 +309,9 @@
     <string name="delete_subtask">Удалить подзадачу: %1$s</string>
     <string name="subtasks_done">Подзадачи: выполнено %1$d из %2$d</string>
     <string name="subtasks_full">Не более %1$d подзадач</string>
+
+    <!-- Tags -->
+    <string name="tags">Теги</string>
+    <string name="new_tag">Новый тег</string>
+    <string name="remove_tag">Убрать тег</string>
 </resources>

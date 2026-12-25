@@ -2,6 +2,7 @@ package eu.cleartasks.app.ui.edit
 
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
+import eu.cleartasks.app.core.ReadTitle
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.SubtaskDraft
@@ -15,6 +16,7 @@ import eu.cleartasks.app.core.phrases.titleWithout
 import eu.cleartasks.app.core.reanchored
 import eu.cleartasks.app.core.recurrenceFrom
 import eu.cleartasks.app.core.subtaskDrafts
+import eu.cleartasks.app.core.tagKey
 import eu.cleartasks.app.ui.home.HomeTab
 import java.time.DayOfWeek
 import java.time.Instant
@@ -36,6 +38,7 @@ data class EditDraft(
     val important: Boolean = false,
     val note: String = "",
     val subtasks: List<SubtaskDraft> = emptyList(),
+    val tags: List<String> = emptyList(),
 ) {
     val canSave: Boolean get() = cleanTitle(title).isNotEmpty()
 
@@ -79,6 +82,10 @@ data class EditDraft(
         return dated.withRecurrence(repeat.frequency, repeat.interval, repeat.weekdays, today = phrase.date)
     }
 
+    /** What saving stores while [read] is what the title says. */
+    fun withRead(read: ReadTitle): EditDraft = (read.phrase?.let(::withPhrase) ?: this)
+        .copy(title = read.title, tags = (tags + read.tags.map { it.name }).distinctBy(::tagKey))
+
     /** Whether saving this would store something else than saving [other]. */
     fun differsFrom(other: EditDraft): Boolean = keepingDayOf(other).asStored() != other.asStored()
 
@@ -101,6 +108,7 @@ data class EditDraft(
         subtasks = subtasks.mapNotNull { row ->
             cleanTitle(row.title).takeIf { it.isNotEmpty() }?.let { SubtaskDraft(row.uid, it) }
         },
+        tags = tags.map(::tagKey).sorted(),
     )
 
     /**
@@ -132,6 +140,7 @@ data class EditDraft(
             important = important,
             note = cleanNote(note),
             subtasks = mergeSubtasks(stored.subtasks, subtasks, original.subtasks, now),
+            tags = if (tags == original.tags) stored.tags else tags,
         )
     }
 }
@@ -148,6 +157,7 @@ fun Task.toDraft() = EditDraft(
     important = important,
     note = note,
     subtasks = subtaskDrafts(),
+    tags = tags,
 )
 
 /** What the time picker starts with for a task that has no time yet, seen at [now]. */

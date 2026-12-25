@@ -267,4 +267,9 @@
     <string name="delete_subtask">Unteraufgabe löschen: %1$s</string>
     <string name="subtasks_done">Unteraufgaben: %1$d von %2$d erledigt</string>
     <string name="subtasks_full">Höchstens %1$d Unteraufgaben</string>
+
+    <!-- Tags -->
+    <string name="tags">Tags</string>
+    <string name="new_tag">Neuer Tag</string>
+    <string name="remove_tag">Tag entfernen</string>
 </resources>

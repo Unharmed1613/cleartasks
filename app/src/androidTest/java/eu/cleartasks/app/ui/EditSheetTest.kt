@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -713,6 +714,118 @@ class EditSheetTest {
 
         assertEquals("Pas", restored.editor!!.draft.subtasks.single().title)
         assertEquals(written, restored.editor)
+    }
+
+    private fun chip(tag: String) = compose.onNode(hasText("#$tag") and hasClickAction() and !hasSetTextAction())
+
+    @Test
+    fun aTagInTheTitleIsRecognizedAndSaved() {
+        add()
+        titleField().performTextInput("Oma anrufen #Familie")
+        chip("Familie").assertIsDisplayed()
+
+        click(R.string.save)
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        assertEquals("Oma anrufen", tasks().single().title)
+        assertEquals(listOf("Familie"), tasks().single().tags)
+    }
+
+    @Test
+    fun aTapOnTheChipLeavesTheTagInTheTitle() {
+        add()
+        titleField().performTextInput("Oma #Familie")
+        chip("Familie").performClick()
+        compose.waitForIdle()
+        chip("Familie").assertDoesNotExist()
+
+        click(R.string.save)
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        assertEquals("Oma #Familie", tasks().single().title)
+        assertEquals(emptyList<String>(), tasks().single().tags)
+    }
+
+    @Test
+    fun hashesInAStoredTitleStay() {
+        open(stored(title = "Oma #Familie").id)
+        chip("Familie").assertDoesNotExist()
+        titleField().performTextReplacement("Oma #Familie #neu")
+        chip("neu").assertIsDisplayed()
+        chip("Familie").assertDoesNotExist()
+    }
+
+    private fun withTags(vararg tags: String) = runBlocking {
+        val task = stored(title = "Alt")
+        repository.save(task.copy(tags = tags.toList()))
+        Unit
+    }
+
+    @Test
+    fun knownTagsAreOfferedWhileOneIsTyped() {
+        withTags("Familie", "Farbe", "Haus")
+        add()
+        titleField().performTextInput("Oma #fa")
+        chip("Haus").assertDoesNotExist()
+        chip("Farbe").assertIsDisplayed()
+        chip("Familie").performClick()
+        compose.waitForIdle()
+        assertEquals("Oma #Familie ", model.editor!!.draft.title)
+        // The cursor stands behind it.
+        titleField().performTextInput("anrufen")
+        assertEquals("Oma #Familie anrufen", model.editor!!.draft.title)
+        assertEquals(listOf("Familie"), model.result!!.tags)
+    }
+
+    @Test
+    fun tagsAreChosenAndMadeInTheDialog() {
+        withTags("Familie", "Haus")
+        add()
+        titleField().performTextInput("Oma")
+        click(R.string.tags)
+        waitFor("#Familie")
+        compose.onNode(isToggleable() and hasText("#Familie")).performClick()
+        val new = compose.onNode(hasSetTextAction() and hasText(text(R.string.new_tag)))
+        new.performTextInput("!")
+        compose.onNodeWithContentDescription(text(R.string.new_tag)).assertIsNotEnabled()
+        new.performTextReplacement("Bald mal")
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("Familie", "Bald_mal"), model.result!!.tags)
+
+        chip("Familie").performClick()
+        click(R.string.save)
+        compose.waitUntil(5_000) { tasks().any { it.title == "Oma" } }
+        assertEquals(listOf("Bald_mal"), tasks().single { it.title == "Oma" }.tags)
+    }
+
+    @Test
+    fun withTenTagsNoMoreCanBeChosen() {
+        withTags("elf")
+        add()
+        titleField().performTextInput("Oma " + (1..10).joinToString(" ") { "#t$it" })
+        click(R.string.tags)
+        waitFor("#elf")
+        compose.onNode(isToggleable() and hasText("#elf")).performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun tagsSurviveBeingPacked() {
+        add()
+        titleField().performTextInput("Oma #Familie #Haus")
+        compose.runOnUiThread {
+            model.removeTag("Familie")
+            model.addTag("Bald")
+        }
+        val written = model.editor
+
+        val restored = EditViewModel(
+            repository, settings, { now },
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
+        )
+
+        assertEquals(written, restored.editor)
+        assertEquals(listOf("Bald", "Haus"), restored.result!!.tags)
     }
 
     private fun parcelled(value: Any): Any {

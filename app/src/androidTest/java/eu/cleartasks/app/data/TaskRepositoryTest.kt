@@ -12,6 +12,7 @@ import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Subtask
+import eu.cleartasks.app.core.TagCount
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.ics.IcsFile
@@ -1243,5 +1244,24 @@ class TaskRepositoryTest {
         repository.save(task.copy(listId = other))
 
         assertEquals(task.subtasks, tasksOf(other).single().subtasks)
+    }
+
+    private suspend fun tagged(list: Long, title: String, vararg tags: String): Task =
+        stored(repository.save(draft(list, title = title).copy(tags = tags.toList())))
+
+    @Test
+    fun aTagIsSpelledAsItIsAlready() = runBlocking {
+        val list = repository.addList("Home")
+        tagged(list, "a", "Familie")
+        val other = tagged(list, "b", "familie", "Haus", "FAMILIE")
+
+        assertEquals(listOf("Familie", "Haus"), other.tags)
+        assertEquals(listOf(TagCount("Familie", 2), TagCount("Haus", 1)), repository.tags.first())
+
+        // Done ones count too.
+        repository.checkOff(other.id, null)
+        assertEquals(2, repository.tags.first().size)
+        repository.delete(other.id)
+        assertEquals(listOf(TagCount("Familie", 1)), repository.tags.first())
     }
 }

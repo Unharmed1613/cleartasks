@@ -9,16 +9,21 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.MAX_SUBTASKS
+import eu.cleartasks.app.core.MAX_TAGS
+import eu.cleartasks.app.core.ReadTitle
 import eu.cleartasks.app.core.SubtaskDraft
+import eu.cleartasks.app.core.TagCount
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.cleanNote
 import eu.cleartasks.app.core.cleanTitle
+import eu.cleartasks.app.core.findTags
 import eu.cleartasks.app.core.phrases.DatePhrase
-import eu.cleartasks.app.core.phrases.findDatePhrase
 import eu.cleartasks.app.core.phrases.phraseTexts
 import eu.cleartasks.app.core.phrases.texts
+import eu.cleartasks.app.core.readTitle
 import eu.cleartasks.app.core.splitLines
+import eu.cleartasks.app.core.tagKey
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.ui.home.HomeTab
@@ -41,7 +46,7 @@ private const val REMINDER_KEY = "reminderSaved"
  * The open sheet. [original] is what it opened with, [presetDays] how many days from today it presets
  * for a new task, null for none, and [next] the task to open once the user has agreed to discard the changes.
  * [ignored] holds date texts that stay in the title: those the user took back, and those that were
- * in a stored title already. [noteOpen] says whether the field for the note is there.
+ * in a stored title already; [ignoredTags] does so for the keys of tags. [noteOpen] says whether the field for the note is there.
  */
 data class Editor(
     val draft: EditDraft,
@@ -51,6 +56,7 @@ data class Editor(
     val next: Long? = null,
     val ignored: Set<String> = emptySet(),
     val noteOpen: Boolean = draft.note.isNotEmpty(),
+    val ignoredTags: Set<String> = emptySet(),
 ) {
     val isNew: Boolean get() = draft.taskId == 0L
     val changed: Boolean get() = draft.differsFrom(original)
@@ -99,10 +105,10 @@ class EditViewModel(
     /** One time for all that the sheet shows and saves, so that both agree over midnight. */
     private var now by mutableStateOf(clock())
 
-    /** The date phrase recognized in the open sheet right now. */
-    val phrase: DatePhrase? by derivedStateOf {
+    /** What is recognized in the title of the open sheet right now. */
+    val read: ReadTitle? by derivedStateOf {
         editor?.let { editor ->
-            findDatePhrase(
+            readTitle(
                 title = editor.draft.title,
                 language = language(),
                 now = now.toLocalDateTime(),
@@ -110,13 +116,17 @@ class EditViewModel(
                 ignored = editor.ignored,
                 // A preset may be from before midnight.
                 earliest = maxOf(editor.draft.date?.takeIf { editor.draft.datePreset } ?: today(), today()),
+                ignoredTags = editor.ignoredTags,
+                chosenTags = editor.draft.tags,
             )
         }
     }
 
-    /** The draft with the date phrase applied: what the chips show and saving stores. */
+    val phrase: DatePhrase? get() = read?.phrase
+
+    /** The draft with date phrase and tags applied: what the chips show and saving stores. */
     val result: EditDraft?
-        get() = editor?.draft?.let { draft -> phrase?.let(draft::withPhrase) ?: draft }
+        get() = editor?.draft?.let { draft -> read?.let(draft::withRead) ?: draft }
 
     fun today(): LocalDate = now.toLocalDate()
 
@@ -156,7 +166,11 @@ class EditViewModel(
             now = clock()
             editor = when {
                 current == null || !current.changed ->
-                    Editor(task.toDraft(), ignored = phraseTexts(task.title, language(), now.toLocalDateTime()))
+                    Editor(
+                        draft = task.toDraft(),
+                        ignored = phraseTexts(task.title, language(), now.toLocalDateTime()),
+                        ignoredTags = findTags(task.title).map { tagKey(it.name) }.toSet(),
+                    )
                 current.draft.taskId == taskId -> current
                 else -> current.copy(askingDiscard = true, next = taskId)
             }
@@ -170,6 +184,27 @@ class EditViewModel(
     /** Shows the field for the note, or takes it away again as long as nothing is in it. */
     fun toggleNote() {
         editor = editor?.let { it.copy(noteOpen = !it.noteOpen || cleanNote(it.draft.note).isNotEmpty()) }
+    }
+
+    /** All tags there are, the most used first. */
+    val tags: Flow<List<TagCount>> = repository.tags
+
+    /** Does nothing for a task that has all the tags it can have. */
+    fun addTag(name: String) {
+        val now = result?.tags ?: return
+        if (now.size < MAX_TAGS && now.none { tagKey(it) == tagKey(name) }) change { it.copy(tags = it.tags + name) }
+    }
+
+    /** A tag in the title becomes text there. */
+    fun removeTag(name: String) {
+        val key = tagKey(name)
+        editor = editor?.let { editor ->
+            val typed = read?.tags.orEmpty().any { tagKey(it.name) == key }
+            editor.copy(
+                draft = editor.draft.copy(tags = editor.draft.tags.filter { tagKey(it) != key }),
+                ignoredTags = if (typed) editor.ignoredTags + key else editor.ignoredTags,
+            )
+        }
     }
 
     /** What has just been typed or pasted would have been more subtasks than a task can hold. */
@@ -223,7 +258,8 @@ class EditViewModel(
      * must not overrule the change, so nothing in it is recognized any more.
      */
     fun changeDue(change: (EditDraft) -> EditDraft) {
-        val draft = result ?: return
+        // The tags stay in the title.
+        val draft = editor?.draft?.let { draft -> phrase?.let(draft::withPhrase) ?: draft } ?: return
         val left = if (phrase == null) emptySet() else phraseTexts(draft.title, language(), now.toLocalDateTime())
         editor = editor?.let { it.copy(draft = change(draft), ignored = it.ignored + left) }
     }
