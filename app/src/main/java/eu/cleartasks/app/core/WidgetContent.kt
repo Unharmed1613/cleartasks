@@ -37,6 +37,7 @@ fun widgetContent(
     justDone: List<Task>,
     now: LocalDateTime,
     collator: Collator,
+    language: String,
 ): WidgetContent? {
     // Reopened in the app, a task is open as it was; a recurring one has moved on.
     val done = justDone.filter { task -> open.none { it.id == task.id && it.due == task.due } }.toSet()
@@ -51,7 +52,7 @@ fun widgetContent(
         }
         is WidgetChoice.OfList -> {
             list = lists.firstOrNull { it.id == choice.listId } ?: return null
-            tasks = all.filter { it.listId == list.id }.sortedFor(list.sortOrder, collator, now)
+            tasks = all.filter { it.listId == list.id }.shownIn(list, collator, now, language)
         }
     }
     val byId = if (list == null) lists.associateBy { it.id } else emptyMap()

@@ -15,4 +15,5 @@ import androidx.room.RoomDatabase
 abstract class TasksDb : RoomDatabase() {
     abstract fun lists(): ListDao
     abstract fun tasks(): TaskDao
+    abstract fun goods(): GoodDao
 }

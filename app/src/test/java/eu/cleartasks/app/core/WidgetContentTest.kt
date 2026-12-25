@@ -1,16 +1,17 @@
 package eu.cleartasks.app.core
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import eu.cleartasks.app.core.shopping.Department
 import java.text.Collator
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class WidgetContentTest {
     private val now = LocalDateTime.parse("2026-12-22T17:00")
@@ -38,7 +39,7 @@ class WidgetContentTest {
     )
 
     private fun content(choice: WidgetChoice, open: List<Task>, justDone: List<Task> = emptyList()) =
-        widgetContent(choice, lists, open, justDone, now, Collator.getInstance(Locale.GERMANY))
+        widgetContent(choice, lists, open, justDone, now, Collator.getInstance(Locale.GERMANY), "de")
 
     private fun WidgetContent?.titles() = this!!.rows.map { if (it.justDone) "(${it.task.title})" else it.task.title }
 
@@ -132,7 +133,7 @@ class WidgetContentTest {
         val open = listOf(task(2, "Akte", list = 2), task(1, "Müll", "2026-12-28", list = 2), task(3, "Zebra", list = 2))
         for (order in listOf(SortOrder.TITLE, SortOrder.NEWEST, SortOrder.OLDEST)) {
             val sorted = lists.map { it.copy(sortOrder = order) }
-            val rows = widgetContent(WidgetChoice.OfList(2), sorted, open, listOf(before), now, Collator.getInstance(Locale.GERMANY))
+            val rows = widgetContent(WidgetChoice.OfList(2), sorted, open, listOf(before), now, Collator.getInstance(Locale.GERMANY), "de")
             assertEquals("$order", listOf("(Müll)", "Müll"), rows.titles().filter { "Müll" in it })
         }
     }
@@ -142,5 +143,20 @@ class WidgetContentTest {
         val open = listOf(task(1, "heute", "2026-12-22"), task(2, "vorbei", "2026-12-22", "09:00"))
 
         assertEquals(listOf("vorbei", "heute"), content(WidgetChoice.OfList(1), open).titles())
+    }
+
+    @Test
+    fun aShoppingListIsInTheOrderOfItsDepartments() {
+        val order = listOf(Department.DRINKS, Department.PRODUCE) + (Department.entries - Department.DRINKS - Department.PRODUCE)
+        val shop = TaskList(3, "3", "Einkauf", createdAt = Instant.EPOCH, kind = ListKind.SHOPPING, departments = order)
+        fun good(id: Long, title: String, department: Department?) = task(id, title, list = 3).copy(department = department)
+        val open = listOf(
+            good(1, "6 Äpfel", Department.PRODUCE), good(2, "Kerzen", null), good(3, "2 Birnen", Department.PRODUCE),
+            good(4, "Saft", Department.DRINKS),
+        )
+        val content = widgetContent(
+            WidgetChoice.OfList(3), lists + shop, open, emptyList(), now, Collator.getInstance(Locale.GERMANY), "de",
+        )
+        assertEquals(listOf("Saft", "6 Äpfel", "2 Birnen", "Kerzen"), content.titles())
     }
 }

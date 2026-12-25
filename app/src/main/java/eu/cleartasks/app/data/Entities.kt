@@ -117,8 +117,12 @@ fun TaskList.toEntity() = ListEntity(
     createdAt = createdAt.toEpochMilli(),
     color = color?.name,
     kind = kind.name,
-    departments = if (departments == Department.entries) "" else departments.joinToString(",") { it.name },
+    departments = departments.stored(),
 )
+
+/** Empty for the usual order. */
+internal fun List<Department>.stored(): String =
+    if (this == Department.entries) "" else joinToString(",") { it.name }
 
 private fun departmentOf(name: String?) = Department.entries.firstOrNull { it.name == name }
 

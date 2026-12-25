@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.ListColor
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.TagCount
@@ -21,6 +22,8 @@ import eu.cleartasks.app.core.moved
 import eu.cleartasks.app.core.placedAsShown
 import eu.cleartasks.app.core.reminderAt
 import eu.cleartasks.app.core.reopen as reopenTask
+import eu.cleartasks.app.core.shopping.Department
+import eu.cleartasks.app.core.shopping.Good
 import eu.cleartasks.app.core.tagKey
 import eu.cleartasks.app.core.undoneSubtasks
 import eu.cleartasks.app.core.unifyTags
@@ -28,6 +31,7 @@ import java.text.Collator
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -46,11 +50,6 @@ class UndoToken internal constructor(
 /** What [TaskRepository.undoDelete] needs to bring a task back. */
 class DeletedTask internal constructor(internal val task: Task)
 
-/** What entering has done, for taking it back with [TaskRepository.undoEntered]. */
-class Entered internal constructor(internal val added: List<Task>) {
-    val count: Int get() = added.size
-}
-
 /** All lists and tasks as an iCalendar file; [count] is the number of tasks. */
 data class ExportedTasks(val text: String, val count: Int)
 
@@ -67,10 +66,12 @@ class TaskRepository(
     private val db: TasksDb,
     private val settings: Settings,
     private val clock: () -> ZonedDateTime,
+    language: () -> String = { Locale.getDefault().language },
     private val onChanged: suspend () -> Unit,
 ) {
     private val listDao = db.lists()
     private val taskDao = db.tasks()
+    private val shopping = ShoppingStore(listDao, taskDao, db.goods(), language)
 
     val lists: Flow<List<TaskList>> = listDao.all().map { rows -> rows.map { it.toTaskList() } }
 
@@ -92,13 +93,13 @@ class TaskRepository(
 
     suspend fun ensureFirstList(name: String): Unit = withContext(NonCancellable) {
         val added = db.withTransaction {
-            (listDao.count() == 0).also { if (it) insertList(name) }
+            (listDao.countForTasks() == 0).also { if (it) insertList(name) }
         }
         if (added) onChanged()
     }
 
-    suspend fun addList(name: String): Long = withContext(NonCancellable) {
-        insertList(name).also { onChanged() }
+    suspend fun addList(name: String, kind: ListKind = ListKind.TASKS): Long = withContext(NonCancellable) {
+        insertList(name, kind).also { onChanged() }
     }
 
     suspend fun renameList(id: Long, name: String): Unit = withContext(NonCancellable) {
@@ -168,11 +169,11 @@ class TaskRepository(
         if (listDao.setColor(id, color?.name) > 0) onChanged()
     }
 
-    /** False for the last list, which stays. */
+    /** False for the last list for tasks, which stays. */
     suspend fun deleteList(id: Long): Boolean = withContext(NonCancellable) {
         var deleted = 0
         val allowed = db.withTransaction {
-            (listDao.count() > 1).also { if (it) deleted = listDao.delete(id) }
+            (shopping.isShoppingList(id) || listDao.countForTasks() > 1).also { if (it) deleted = listDao.delete(id) }
         }
         if (deleted > 0) onChanged()
         allowed
@@ -194,8 +195,13 @@ class TaskRepository(
             val stored = if (new) null else taskDao.get(task.id)?.toTask()
             if (!new && stored == null) return@withTransaction task.id
 
-            val placed =
-                if (stored?.listId == task.listId) task.copy(position = stored.position) else onTop(task)
+            val placed = when {
+                stored == null -> onTop(task)
+                // A task would lose its date on a shopping list, so it stays where it is.
+                stored.listId == task.listId || listDao.kind(task.listId) != listDao.kind(stored.listId) ->
+                    task.copy(listId = stored.listId, position = stored.position)
+                else -> onTop(task)
+            }
             val tagged = if (task.tags.isEmpty() || task.tags == stored?.tags) placed
                 else placed.copy(tags = unifyTags(task.tags, tags.first().map { it.name }))
             val reminding = withReminderOf(stored, tagged, defaultTime, now)
@@ -237,14 +243,32 @@ class TaskRepository(
 
     /** Takes back what was entered; what has been changed since stays. */
     suspend fun undoEntered(entered: Entered): Unit = withContext(NonCancellable) {
-        val deleted = db.withTransaction {
-            entered.added.count { task ->
-                val stored = taskDao.get(task.id)?.toTask()
-                (stored?.modifiedAt == task.modifiedAt && stored.completedAt == null)
-                    .also { if (it) taskDao.delete(task.id) }
-            }
+        if (db.withTransaction { shopping.undo(entered) }) onChanged()
+    }
+
+    /**
+     * Puts [lines] on a shopping list, where each good stands once: one that is there takes the new
+     * quantity over, and one that was bought comes back. Null if there is no such list.
+     */
+    suspend fun addGoods(listId: Long, lines: List<String>): GoodsEntered? = withContext(NonCancellable) {
+        db.withTransaction { shopping.add(listId, lines, clock().toInstant()) }?.also { onChanged() }
+    }
+
+    /** Changes an entry of a shopping list. Null when it is gone. A null [department] is not touched. */
+    suspend fun saveGoods(id: Long, listId: Long, title: String, department: Department?): GoodsEntered? =
+        withContext(NonCancellable) {
+            db.withTransaction { shopping.save(id, listId, title, department, clock().toInstant()) }
+                ?.also { onChanged() }
         }
-        if (deleted > 0) onChanged()
+
+    /** All goods that have ever been entered, the forgotten ones too. */
+    val goods: Flow<List<Good>> = db.goods().all().map { rows -> rows.map { it.toGood() } }
+
+    /** The good is not suggested any more until it is entered again. */
+    suspend fun forgetGood(key: String): Unit = db.goods().forget(key)
+
+    suspend fun setDepartments(listId: Long, order: List<Department>): Unit = withContext(NonCancellable) {
+        if (listDao.setDepartments(listId, order.stored()) > 0) onChanged()
     }
 
     /**
@@ -349,7 +373,8 @@ class TaskRepository(
     suspend fun undoDelete(deleted: DeletedTask): Unit = withContext(NonCancellable) {
         val task = deleted.task
         val restored = db.withTransaction {
-            (listDao.exists(task.listId) && taskDao.get(task.id) == null && !taskDao.exists(task.uid))
+            (listDao.exists(task.listId) && taskDao.get(task.id) == null && !taskDao.exists(task.uid) &&
+                !shopping.hasTwin(task))
                 .also { if (it) insert(inPlace(task)) }
         }
         if (restored) onChanged()
@@ -384,6 +409,7 @@ class TaskRepository(
             val result = checkOffTask(task, clock(), ::newUid)
             update(result.task)
             val copyId = result.doneCopy?.let { insert(it) }
+            shopping.bought(task, clock().toInstant())
             UndoToken(before = task, after = result.task, copyId = copyId)
         }
         if (token != null) onChanged()
@@ -402,7 +428,7 @@ class TaskRepository(
             val restored =
                 if (token.after.snoozedUntil != null) unsnoozed(current, token)
                 else inPlace(undone(current, token, defaultTime))
-            update(restored)
+            if (restored.completedAt != null || !shopping.joinTwin(restored, clock().toInstant())) update(restored)
             val copyDeleted = token.copyId != null && taskDao.delete(token.copyId) > 0
             copyDeleted || restored != current
         }
@@ -473,7 +499,8 @@ class TaskRepository(
         val changed = db.withTransaction {
             val task = taskDao.get(id)?.toTask()
             if (task?.completedAt == null) return@withTransaction false
-            update(inPlace(reopenTask(task, clock(), defaultTime)))
+            val open = inPlace(reopenTask(task, clock(), defaultTime))
+            if (!shopping.joinTwin(open, clock().toInstant())) update(open)
             true
         }
         if (changed) onChanged()
@@ -539,8 +566,8 @@ class TaskRepository(
         onChanged()
     }
 
-    private suspend fun insertList(name: String): Long =
-        listDao.insert(TaskList(uid = newUid(), name = name, createdAt = clock().toInstant()).toEntity())
+    private suspend fun insertList(name: String, kind: ListKind = ListKind.TASKS): Long =
+        listDao.insert(TaskList(uid = newUid(), name = name, createdAt = clock().toInstant(), kind = kind).toEntity())
 
     /** The reminder's moment has come, so it must not be shown any more. */
     private fun isHandled(task: Task, defaultTime: LocalTime, now: ZonedDateTime): Boolean {
