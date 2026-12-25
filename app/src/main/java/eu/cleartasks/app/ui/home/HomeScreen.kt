@@ -3,6 +3,7 @@ package eu.cleartasks.app.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -449,10 +451,16 @@ private fun LazyListScope.listItems(
 
     item(key = "done") { DoneHeader(state.done.size, unfolded, onUnfold) }
     if (!unfolded) return
-    taskItems(state.done, rows)
+    taskItems(state.done, rows, within = CardPlace(first = false, last = false))
     item(key = "clear done") {
-        TextButton(onClick = onClearDone, modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(stringResource(R.string.clear_done))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(CARD_MARGIN)
+                .background(clearColors.card, CardPlace(first = false).shape())
+                .padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
+        ) {
+            TextButton(onClick = onClearDone) { Text(stringResource(R.string.clear_done)) }
         }
     }
 }
@@ -463,7 +471,10 @@ private fun DoneHeader(count: Int, unfolded: Boolean, onUnfold: (Boolean) -> Uni
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
+            .padding(top = 12.dp)
+            .padding(CARD_MARGIN)
+            .clip(CardPlace(last = !unfolded).shape())
+            .background(clearColors.card)
             .clickable(role = Role.Button) { onUnfold(!unfolded) }
             .semantics {
                 heading()
@@ -474,21 +485,22 @@ private fun DoneHeader(count: Int, unfolded: Boolean, onUnfold: (Boolean) -> Uni
                     expand { onUnfold(true); true }
                 }
             }
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 20.dp),
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Text(
+            text = stringResource(R.string.done_count, count),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleSmall,
+            color = clearColors.body,
+        )
         Icon(
             painter = painterResource(R.drawable.ic_chevron),
             contentDescription = null,
             modifier = Modifier.rotate(chevronRotation(unfolded, LocalLayoutDirection.current)),
             tint = clearColors.body,
-        )
-        Text(
-            text = stringResource(R.string.done_count, count),
-            style = MaterialTheme.typography.titleSmall,
-            color = clearColors.body,
         )
     }
 }

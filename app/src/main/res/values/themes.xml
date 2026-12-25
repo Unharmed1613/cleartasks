@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Window colour before Compose draws: "page" in ui/theme/Theme.kt. -->
-    <color name="page">#EAF2F8</color>
+    <color name="page">#FFFFFF</color>
     <style name="Theme.ClearTasks" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
     </style>

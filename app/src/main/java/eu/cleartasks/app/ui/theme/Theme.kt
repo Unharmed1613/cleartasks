@@ -18,7 +18,9 @@ import eu.cleartasks.app.core.ListColor
 data class ClearColors(
     /** Screen background. */
     val page: Color,
-    /** Rows, sheets, dialogs. */
+    /** The cards the tasks lie on, darker than the page in light and dark. */
+    val card: Color,
+    /** Sheets, dialogs. */
     val raised: Color,
     /** Quiet areas. */
     val soft: Color,
@@ -40,7 +42,8 @@ data class ClearColors(
 )
 
 private val LightColors = ClearColors(
-    page = Color(0xFFEAF2F8),
+    page = Color(0xFFFFFFFF),
+    card = Color(0xFFEAF2F8),
     raised = Color(0xFFFFFFFF),
     soft = Color(0xFFD5E6F5),
     tint = Color(0xFFC3D8E9),
@@ -63,7 +66,8 @@ private val LightColors = ClearColors(
 )
 
 private val DarkColors = ClearColors(
-    page = Color(0xFF00070D),
+    page = Color(0xFF132431),
+    card = Color(0xFF081521),
     raised = Color(0xFF142C3E),
     soft = Color(0xFF0B1F2E),
     tint = Color(0xFF23445D),
@@ -101,7 +105,7 @@ fun ClearTasksTheme(
     val colors = if (darkTheme) DarkColors else LightColors
     val base = if (darkTheme) darkColorScheme() else lightColorScheme()
     CompositionLocalProvider(LocalClearColors provides colors) {
-        val scrim = if (darkTheme) colors.page else colors.heading
+        val scrim = if (darkTheme) colors.onAction else colors.heading
         MaterialTheme(colorScheme = base.with(colors, scrim), content = content)
     }
 }

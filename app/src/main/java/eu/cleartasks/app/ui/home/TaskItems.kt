@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -103,7 +103,8 @@ internal class Rows(
 
 /**
  * [due] writes the due date of a row; null leaves it out. [noteLine] is that of [TaskRow].
- * With [dragging] the rows can be moved.
+ * With [dragging] the rows can be moved. The rows share a card, which [within] says more about
+ * where something else lies on it too.
  */
 internal fun LazyListScope.taskItems(
     tasks: List<Task>,
@@ -111,9 +112,14 @@ internal fun LazyListScope.taskItems(
     due: (Due) -> String? = rows.write::due,
     noteLine: (Task) -> String? = { null },
     dragging: Dragging? = null,
+    within: CardPlace = CardPlace(),
     list: (Task) -> TaskList? = { null },
 ) {
-    items(tasks, key = { it.id }) { task ->
+    itemsIndexed(tasks, key = { _, task -> task.id }) { index, task ->
+        val place = CardPlace(
+            first = index == 0 && within.first,
+            last = index == tasks.lastIndex && within.last,
+        )
         val done = task.completedAt != null
         val toggle = { if (done) rows.viewModel.reopen(task) else rows.viewModel.checkOff(task) }
         val delete = { rows.viewModel.delete(task.id) }
@@ -131,6 +137,7 @@ internal fun LazyListScope.taskItems(
             // The row that is held follows the finger, not its place in the list.
             modifier = (if (dragging?.held == task.id) Modifier.animateItem(placementSpec = null) else Modifier.animateItem())
                 .then(if (dragging == null) Modifier else Modifier.movedBy(dragging, task.id)),
+            place = place,
         ) {
             TaskRow(
                 task = task,
@@ -143,6 +150,7 @@ internal fun LazyListScope.taskItems(
                 onDelete = delete,
                 noteLine = noteLine(task),
                 lifted = dragging?.held == task.id,
+                place = place,
                 onMoveUp = dragging?.neighbour(task, below = false)?.let { { dragging.step(task, below = false) } },
                 onMoveDown = dragging?.neighbour(task, below = true)?.let { { dragging.step(task, below = true) } },
                 unfolded = task.id in rows.unfolded,
@@ -202,7 +210,7 @@ internal fun SectionTitle(title: String, color: Color = clearColors.heading) {
     Text(
         text = title,
         modifier = Modifier
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
+            .padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 8.dp)
             .semantics { heading() },
         style = MaterialTheme.typography.titleSmall,
         color = color,

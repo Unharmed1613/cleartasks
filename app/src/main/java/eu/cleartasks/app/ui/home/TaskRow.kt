@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -51,8 +52,17 @@ import eu.cleartasks.app.core.subtaskCount
 import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.ui.theme.clearColors
 
-internal val TASK_ROW_MARGIN = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-internal val TASK_ROW_SHAPE = RoundedCornerShape(12.dp)
+internal val CARD_MARGIN = PaddingValues(horizontal = 12.dp)
+
+/** Where a row lies on the card it shares with its neighbours: only the ends of a card are round. */
+data class CardPlace(val first: Boolean = true, val last: Boolean = true)
+
+@Composable
+internal fun CardPlace.shape(): Shape {
+    val top by animateDpAsState(if (first) 16.dp else 0.dp)
+    val bottom by animateDpAsState(if (last) 16.dp else 0.dp)
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
 
 /**
  * One task: the circle that checks it off or opens it again, and beside it the text, which opens
@@ -61,6 +71,7 @@ internal val TASK_ROW_SHAPE = RoundedCornerShape(12.dp)
  * where they are given. A row that is [lifted] is held by the finger.
  * [due] is the due date as written, [listName] and [listColor] the list where rows of several
  * lists are mixed, [noteLine] what stands below the title in place of the note's first line.
+ * [place] is where the row lies on its card.
  * [unfolded] says whether the subtasks show, which [onUnfold] changes; [onTag] gets the tag that was tapped.
  */
 @Composable
@@ -76,6 +87,7 @@ fun TaskRow(
     listColor: ListColor? = null,
     noteLine: String? = null,
     lifted: Boolean = false,
+    place: CardPlace = CardPlace(),
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
     unfolded: Boolean = false,
@@ -88,9 +100,10 @@ fun TaskRow(
         .mapNotNull { (label, act) -> act?.let { CustomAccessibilityAction(stringResource(label)) { it(); true } } }
     val elevation by animateDpAsState(if (lifted) 6.dp else 0.dp)
     Surface(
-        modifier = modifier.fillMaxWidth().padding(TASK_ROW_MARGIN),
-        shape = TASK_ROW_SHAPE,
-        color = clearColors.raised,
+        modifier = modifier.fillMaxWidth().padding(CARD_MARGIN),
+        // Held by the finger, it is a card of its own.
+        shape = (if (lifted) CardPlace() else place).shape(),
+        color = clearColors.card,
         shadowElevation = elevation,
     ) {
         Column {
@@ -242,7 +255,7 @@ private fun CheckCircle(title: String, done: Boolean, onToggle: () -> Unit) {
 @Composable
 internal fun CircleMark(done: Boolean, size: Dp) {
     val ring = clearColors.mark
-    val tick = clearColors.raised
+    val tick = clearColors.card
     Canvas(Modifier.size(size)) {
         val line = 2.dp.toPx()
         if (!done) {

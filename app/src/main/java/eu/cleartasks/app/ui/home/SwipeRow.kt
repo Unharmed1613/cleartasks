@@ -45,6 +45,7 @@ fun SwipeRow(
     done: Boolean,
     onAction: (SwipeAction) -> Unit,
     modifier: Modifier = Modifier,
+    place: CardPlace = CardPlace(),
     content: @Composable () -> Unit,
 ) {
     // Not saved: a task brought back by undo would still be swiped away.
@@ -64,7 +65,12 @@ fun SwipeRow(
     SwipeToDismissBox(
         state = state,
         backgroundContent = {
-            Behind(actionOf(state.dismissDirection), done, atStart = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd)
+            Behind(
+                action = actionOf(state.dismissDirection),
+                done = done,
+                atStart = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd,
+                place = place,
+            )
         },
         modifier = modifier,
         enableDismissFromStartToEnd = fromStart != SwipeAction.NONE,
@@ -85,7 +91,7 @@ fun SwipeRow(
 
 /** What shows behind the row while it moves, on the side that it leaves free. */
 @Composable
-private fun Behind(action: SwipeAction, done: Boolean, atStart: Boolean) {
+private fun Behind(action: SwipeAction, done: Boolean, atStart: Boolean, place: CardPlace) {
     if (action == SwipeAction.NONE) return
     val deletes = action == SwipeAction.DELETE
     val label = when {
@@ -97,8 +103,8 @@ private fun Behind(action: SwipeAction, done: Boolean, atStart: Boolean) {
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .padding(TASK_ROW_MARGIN)
-            .background(if (deletes) clearColors.error else clearColors.tint, TASK_ROW_SHAPE)
+            .padding(CARD_MARGIN)
+            .background(if (deletes) clearColors.error else clearColors.tint, place.shape())
             .padding(horizontal = 20.dp)
             // Nothing a screen reader could reach; it has the actions of the row.
             .clearAndSetSemantics {},
