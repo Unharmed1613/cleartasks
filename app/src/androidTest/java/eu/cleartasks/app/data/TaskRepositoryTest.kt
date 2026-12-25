@@ -1303,4 +1303,40 @@ class TaskRepositoryTest {
         assertEquals(other, stored(other.id))
         assertEquals(listOf(TagCount("Haus", 2)), repository.tags.first())
     }
+
+    private fun lines(list: Long, vararg titles: String) = titles.map { draft(list, title = it) }
+
+    @Test
+    fun linesKeepTheirOrder() = runBlocking {
+        for (order in SortOrder.entries) {
+            val list = repository.addList("L$order")
+            tagged(list, "Z")
+            repository.setSortOrder(list, order)
+            changes = 0
+            val entered = repository.addTasks(lines(list, "A", "B", "C"))
+            assertEquals(3, entered.count)
+            assertEquals(1, changes)
+            val shown = repository.tasks(list).first().sortedFor(order, Collator.getInstance(), now.toLocalDateTime())
+            assertEquals("$order", listOf("A", "B", "C"), shown.map { it.title } - "Z")
+            if (order == SortOrder.MANUAL) assertEquals(listOf("A", "B", "C", "Z"), shown.map { it.title })
+        }
+    }
+
+    @Test
+    fun linesAreTakenBackTogetherExceptThoseChangedSince() = runBlocking {
+        val list = repository.addList("Home")
+        val entered = repository.addTasks(lines(list, "A", "B", "C", "D").map { it.copy(tags = listOf("neu")) })
+        now = now.plusMinutes(1)
+        val (_, b, c) = repository.tasks(list).first()
+        repository.save(b.copy(title = "B2"))
+        repository.checkOff(c.id, null)
+        changes = 0
+
+        repository.undoEntered(entered)
+
+        assertEquals(listOf("B2", "C"), repository.tasks(list).first().map { it.title })
+        assertEquals(1, changes)
+        repository.undoEntered(entered)
+        assertEquals(1, changes)
+    }
 }

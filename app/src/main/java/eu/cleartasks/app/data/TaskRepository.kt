@@ -46,6 +46,11 @@ class UndoToken internal constructor(
 /** What [TaskRepository.undoDelete] needs to bring a task back. */
 class DeletedTask internal constructor(internal val task: Task)
 
+/** What entering has done, for taking it back with [TaskRepository.undoEntered]. */
+class Entered internal constructor(internal val added: List<Task>) {
+    val count: Int get() = added.size
+}
+
 /** All lists and tasks as an iCalendar file; [count] is the number of tasks. */
 data class ExportedTasks(val text: String, val count: Int)
 
@@ -209,6 +214,37 @@ class TaskRepository(
         }
         if (changed) onChanged()
         id
+    }
+
+    /** Inserts new tasks of one list, which stand there in this order. */
+    suspend fun addTasks(tasks: List<Task>): Entered = withContext(NonCancellable) {
+        val defaultTime = settings.defaultReminderTime.first()
+        val added = db.withTransaction {
+            val now = clock()
+            val names = this@TaskRepository.tags.first().map { it.name }.toMutableList()
+            val last = tasks.lastOrNull()?.let { onTop(it).position }
+            tasks.mapIndexed { index, task ->
+                val tags = unifyTags(task.tags, names)
+                names += tags
+                val placed = task.copy(position = last?.let { it - tasks.lastIndex + index }, tags = tags)
+                val id = insert(withReminderOf(null, placed, defaultTime, now).copy(modifiedAt = now.toInstant()))
+                taskDao.get(id)!!.toTask()
+            }
+        }
+        if (added.isNotEmpty()) onChanged()
+        Entered(added)
+    }
+
+    /** Takes back what was entered; what has been changed since stays. */
+    suspend fun undoEntered(entered: Entered): Unit = withContext(NonCancellable) {
+        val deleted = db.withTransaction {
+            entered.added.count { task ->
+                val stored = taskDao.get(task.id)?.toTask()
+                (stored?.modifiedAt == task.modifiedAt && stored.completedAt == null)
+                    .also { if (it) taskDao.delete(task.id) }
+            }
+        }
+        if (deleted > 0) onChanged()
     }
 
     /**

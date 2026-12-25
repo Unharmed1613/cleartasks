@@ -230,4 +230,13 @@ class QuickAddTest {
         instrumentation.runOnMainSync { activity.finish() }
         instrumentation.removeMonitor(monitor)
     }
+
+    @Test
+    fun severalLinesAreSavedAndEndIt() = launch { scenario ->
+        type("Eins $mark\nZwei $mark")
+        waitFor(context.getString(R.string.lines_pasted, 2))
+        save()
+        scenario.waitForEnd()
+        assertEquals(listOf(lastList, lastList), listOf("Eins $mark", "Zwei $mark").map { find(it)!!.listId })
+    }
 }

@@ -296,4 +296,9 @@
     <string name="merge">Combinar</string>
     <string name="merge_tags_text">¿Combinar «%1$s» con «%2$s»? Tareas con «%1$s»: %3$d</string>
     <string name="delete_tag_text">¿Eliminar la etiqueta «%1$s»? Las tareas que la tienen se conservan: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Líneas pegadas: %1$d</string>
+    <string name="one_task">Una sola tarea</string>
+    <string name="lines_full">Como máximo %1$d líneas a la vez</string>
 </resources>

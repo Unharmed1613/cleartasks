@@ -70,8 +70,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -90,6 +92,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.MAX_LINES
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.limitNote
 import eu.cleartasks.app.ui.DueWords
@@ -97,10 +100,10 @@ import eu.cleartasks.app.ui.chevronRotation
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
 import eu.cleartasks.app.ui.theme.clearColors
-import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.flow.first
 
 private enum class Picker { DATE, TIME, RECURRENCE, TAGS }
 
@@ -212,12 +215,15 @@ private fun SheetContent(
             style = MaterialTheme.typography.titleLarge,
             color = clearColors.heading,
         )
-        TitleField(viewModel, editor)
+        val drafts = viewModel.lineDrafts
+        editor.lines?.let { LinesChoice(it.size, editor.asOne, viewModel::chooseOneTask) }
+        if (drafts == null) TitleField(viewModel, editor)
+        else LinesPreview(drafts, rememberDueWriter(viewModel.today()))
         PhraseChip(viewModel, draft)
         TagChips(draft.tags, viewModel::removeTag)
         DueChips(viewModel, draft, onPick)
         MoreChoices(viewModel, editor, draft.tags.isNotEmpty(), onTags = { onPick(Picker.TAGS) })
-        SubtaskFields(viewModel, draft.subtasks, scroll)
+        if (drafts == null) SubtaskFields(viewModel, draft.subtasks, scroll)
         if (draft.date != null) {
             RemindSwitch(draft.remind) { on -> viewModel.change { it.copy(remind = on) } }
         }
@@ -300,8 +306,7 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
     OutlinedTextField(
         value = field.copy(text = title),
         onValueChange = { typed ->
-            field = typed
-            viewModel.change { it.copy(title = typed.text) }
+            if (viewModel.typeTitle(typed.text)) field = typed
         },
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
         // A label, not a placeholder: it still names the field to a screen reader once text is typed.
@@ -318,6 +323,14 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
         // Of its own, so that the keyboard stays for the next task.
         keyboardActions = KeyboardActions(onDone = { viewModel.enter() }),
     )
+    if (viewModel.tooManyLines) {
+        Text(
+            text = stringResource(R.string.lines_full, MAX_LINES),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodyMedium,
+            color = clearColors.error,
+        )
+    }
     if (field.selection.collapsed) {
         OfferedTags(viewModel, title, field.selection.end) { text, cursor ->
             field = TextFieldValue(text, TextRange(cursor))
@@ -370,13 +383,15 @@ private fun MoreChoices(viewModel: EditViewModel, editor: Editor, hasTags: Boole
             selected = draft.important,
             icon = if (draft.important) R.drawable.ic_star else R.drawable.ic_star_outline,
         ) { viewModel.change { it.copy(important = !it.important) } }
-        Choice(stringResource(R.string.note), editor.noteOpen) {
-            viewModel.toggleNote()
-            focusNote = viewModel.editor?.noteOpen == true
+        if (!editor.severalTasks) {
+            Choice(stringResource(R.string.note), editor.noteOpen) {
+                viewModel.toggleNote()
+                focusNote = viewModel.editor?.noteOpen == true
+            }
         }
         Choice(stringResource(R.string.tags), hasTags, onClick = onTags)
     }
-    if (!editor.noteOpen) return
+    if (!editor.noteOpen || editor.severalTasks) return
 
     val focus = remember { FocusRequester() }
     LaunchedEffect(focusNote) {

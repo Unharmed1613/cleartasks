@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -78,6 +79,7 @@ internal fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState,
         is CheckedOff -> shown.nextDue?.let { stringResource(R.string.next_time, write.due(it)) }
             ?: stringResource(R.string.checked_off)
         is Deleted -> stringResource(R.string.deleted)
+        is TasksAdded -> shown.entered.count.let { pluralStringResource(R.plurals.import_new, it, it) }
         is OrderHint -> stringResource(R.string.sort_manual_hint)
     }
     val undo = if (shown is Undoable) stringResource(R.string.undo) else null

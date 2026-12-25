@@ -158,6 +158,10 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     }
     EditSheet(edit, onDelete = home::delete)
 
+    LaunchedEffect(edit.added) {
+        edit.added?.let(home::announce)
+        edit.addedShown()
+    }
     LaunchedEffect(edit.reminderSaved) {
         if (edit.reminderSaved) {
             permissions.start()

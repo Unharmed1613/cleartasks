@@ -828,6 +828,100 @@ class EditSheetTest {
         assertEquals(listOf("Bald", "Haus"), restored.result!!.tags)
     }
 
+    private fun waitForTitles(vararg titles: String) = compose.waitUntil(5_000) { tasks().map { it.title } == titles.toList() }
+
+    @Test
+    fun severalLinesBecomeSeveralTasks() {
+        add()
+        titleField().performTextInput("- Oma morgen #Familie\n- Post\n\n- Bad")
+        waitFor(text(R.string.lines_pasted, 3))
+        compose.onNodeWithText(context.resources.getQuantityString(R.plurals.import_new, 3, 3)).assertIsSelected()
+        compose.onNodeWithText("Oma").performScrollTo().assertIsDisplayed()
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        click(R.string.important)
+        compose.runOnUiThread { model.addTag("Haus") }
+        click(R.string.save)
+
+        waitForTitles("Oma", "Post", "Bad")
+        val (oma, post) = tasks()
+        assertEquals(today.plusDays(1), oma.due?.date)
+        assertEquals(listOf("Haus", "Familie"), oma.tags)
+        assertEquals(null, post.due)
+        assertEquals(listOf("Haus"), post.tags)
+        assertEquals(true, tasks().all { it.important })
+        assertEquals(3, model.added!!.entered.count)
+        assertEquals(true, model.reminderSaved)
+    }
+
+    @Test
+    fun aLineWithADateOfItsOwnGoesBeforeThatOfTheSheet() {
+        add(HomeTab.Today)
+        titleField().performTextInput("A\nB morgen")
+        click(R.string.save)
+        waitForTitles("A", "B")
+        assertEquals(listOf(today, today.plusDays(1)), tasks().map { it.due?.date })
+    }
+
+    @Test
+    fun severalLinesCanBeOneTask() {
+        add()
+        compose.runOnUiThread {
+            model.change { it.copy(note = "Notiz") }
+            model.toggleNote()
+            model.typeSubtask(model.addSubtask()!!, "Schritt")
+        }
+        titleField(0).performTextInput("- Oma\n- Post")
+        waitFor(text(R.string.lines_pasted, 2))
+        // Neither note nor subtasks for several.
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        click(R.string.one_task)
+        compose.waitForIdle()
+        titleField(0).assert(hasText("- Oma - Post"))
+        click(R.string.save)
+        waitForTitles("- Oma - Post")
+        assertEquals("Notiz", tasks().single().note)
+        assertEquals("Schritt", tasks().single().subtasks.single().title)
+        assertNull(model.added)
+    }
+
+    private fun titleField(index: Int) = compose.onAllNodes(hasSetTextAction())[index]
+
+    @Test
+    fun tooManyLinesAreNotTaken() {
+        add()
+        titleField().performTextInput("Oma")
+        titleField().performTextInput((1..101).joinToString("\n") { "Z$it" })
+        waitFor(text(R.string.lines_full, 100))
+        titleField().assert(hasText("Oma"))
+        titleField().performTextInput((1..99).joinToString("") { "\nZ$it" })
+        waitFor(text(R.string.lines_pasted, 100))
+    }
+
+    @Test
+    fun aStoredTaskStaysOneTask() {
+        val task = stored(title = "Oma")
+        open(task.id)
+        titleField().performTextInput("\nPost")
+        click(R.string.save)
+        waitForTitles("Oma Post")
+    }
+
+    @Test
+    fun linesSurviveBeingPacked() {
+        add()
+        titleField().performTextInput("Oma\nPost")
+        waitFor(text(R.string.lines_pasted, 2))
+        click(R.string.one_task)
+        compose.waitForIdle()
+        val restored = EditViewModel(
+            repository, settings, { now },
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
+        )
+        assertEquals(model.editor, restored.editor)
+        assertEquals(listOf("Oma", "Post"), restored.editor!!.lines)
+        assertEquals(true, restored.editor!!.asOne)
+    }
+
     private fun parcelled(value: Any): Any {
         val parcel = Parcel.obtain()
         parcel.writeValue(value)

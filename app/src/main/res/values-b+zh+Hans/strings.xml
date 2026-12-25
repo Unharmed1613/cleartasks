@@ -246,4 +246,9 @@
     <string name="merge">合并</string>
     <string name="merge_tags_text">将“%1$s”合并到“%2$s”？带有“%1$s”的任务：%3$d</string>
     <string name="delete_tag_text">删除标签“%1$s”？带有它的任务会保留：%2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">已粘贴行数：%1$d</string>
+    <string name="one_task">一个任务</string>
+    <string name="lines_full">一次最多 %1$d 行</string>
 </resources>

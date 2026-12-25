@@ -296,4 +296,9 @@
     <string name="merge">Fusionner</string>
     <string name="merge_tags_text">Fusionner « %1$s » avec « %2$s » ? Tâches avec « %1$s » : %3$d</string>
     <string name="delete_tag_text">Supprimer le tag « %1$s » ? Les tâches concernées sont conservées : %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Lignes collées : %1$d</string>
+    <string name="one_task">Une seule tâche</string>
+    <string name="lines_full">%1$d lignes au maximum à la fois</string>
 </resources>

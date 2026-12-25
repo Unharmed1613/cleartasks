@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import eu.cleartasks.app.core.MAX_LINES
 import eu.cleartasks.app.core.MAX_SUBTASKS
 import eu.cleartasks.app.core.MAX_TAGS
 import eu.cleartasks.app.core.ReadTitle
@@ -24,9 +25,12 @@ import eu.cleartasks.app.core.phrases.texts
 import eu.cleartasks.app.core.readTitle
 import eu.cleartasks.app.core.splitLines
 import eu.cleartasks.app.core.tagKey
+import eu.cleartasks.app.core.taskLines
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.ui.home.HomeTab
+import eu.cleartasks.app.ui.home.TasksAdded
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -47,6 +51,8 @@ private const val REMINDER_KEY = "reminderSaved"
  * for a new task, null for none, and [next] the task to open once the user has agreed to discard the changes.
  * [ignored] holds date texts that stay in the title: those the user took back, and those that were
  * in a stored title already; [ignoredTags] does so for the keys of tags. [noteOpen] says whether the field for the note is there.
+ * [lines] are the several lines pasted into the title of a new task, null where there were none;
+ * each becomes a task unless the user wants them [asOne].
  */
 data class Editor(
     val draft: EditDraft,
@@ -57,8 +63,11 @@ data class Editor(
     val ignored: Set<String> = emptySet(),
     val noteOpen: Boolean = draft.note.isNotEmpty(),
     val ignoredTags: Set<String> = emptySet(),
+    val lines: List<String>? = null,
+    val asOne: Boolean = false,
 ) {
     val isNew: Boolean get() = draft.taskId == 0L
+    val severalTasks: Boolean get() = lines != null && !asOne
     val changed: Boolean get() = draft.differsFrom(original)
 }
 
@@ -100,6 +109,10 @@ class EditViewModel(
     var savedIn by mutableStateOf<String?>(null)
         private set
 
+    /** The tasks that several lines have become, until that has been said. */
+    var added by mutableStateOf<TasksAdded?>(null)
+        private set
+
     val lists: Flow<List<TaskList>> = repository.lists
 
     /** One time for all that the sheet shows and saves, so that both agree over midnight. */
@@ -107,18 +120,30 @@ class EditViewModel(
 
     /** What is recognized in the title of the open sheet right now. */
     val read: ReadTitle? by derivedStateOf {
-        editor?.let { editor ->
-            readTitle(
-                title = editor.draft.title,
-                language = language(),
-                now = now.toLocalDateTime(),
-                chosen = editor.draft.date.takeUnless { editor.draft.datePreset },
-                ignored = editor.ignored,
-                // A preset may be from before midnight.
-                earliest = maxOf(editor.draft.date?.takeIf { editor.draft.datePreset } ?: today(), today()),
-                ignoredTags = editor.ignoredTags,
-                chosenTags = editor.draft.tags,
-            )
+        editor?.takeUnless { it.severalTasks }?.let { editor ->
+            read(editor.draft.title, editor.draft, editor.ignored, editor.ignoredTags)
+        }
+    }
+
+    private fun read(
+        title: String, draft: EditDraft, ignored: Set<String> = emptySet(), ignoredTags: Set<String> = emptySet(),
+    ): ReadTitle = readTitle(
+        title = title,
+        language = language(),
+        now = now.toLocalDateTime(),
+        chosen = draft.date.takeUnless { draft.datePreset },
+        ignored = ignored,
+        // A preset may be from before midnight.
+        earliest = maxOf(draft.date?.takeIf { draft.datePreset } ?: today(), today()),
+        ignoredTags = ignoredTags,
+        chosenTags = draft.tags,
+    )
+
+    /** What each of the pasted lines will be saved as; null while there is one task only. */
+    val lineDrafts: List<EditDraft>? by derivedStateOf {
+        editor?.takeIf { it.severalTasks }?.let { editor ->
+            val shared = editor.draft.copy(note = "", subtasks = emptyList())
+            editor.lines?.map { line -> shared.withRead(read(line, shared)) }
         }
     }
 
@@ -179,6 +204,32 @@ class EditViewModel(
 
     fun change(change: (EditDraft) -> EditDraft) {
         editor = editor?.let { it.copy(draft = change(it.draft)) }
+    }
+
+    /** Pasted into the title were more lines than are taken at once. */
+    var tooManyLines by mutableStateOf(false)
+        private set
+
+    /** What is in the field of the title now; false if it was not taken. */
+    fun typeTitle(text: String): Boolean {
+        val lines = if (editor?.isNew == true && text.any { it == '\n' || it == '\r' }) taskLines(text) else emptyList()
+        tooManyLines = lines.size > MAX_LINES
+        if (tooManyLines) return false
+        editor = editor?.let { editor ->
+            val changed = editor.copy(draft = editor.draft.copy(title = text))
+            when {
+                lines.size > 1 ->
+                    changed.copy(draft = changed.draft.copy(title = cleanTitle(text)), lines = lines, asOne = false)
+                // With the text gone there is nothing left to choose about.
+                text.isBlank() -> changed.copy(lines = null, asOne = false)
+                else -> changed
+            }
+        }
+        return true
+    }
+
+    fun chooseOneTask(asOne: Boolean) {
+        editor = editor?.copy(asOne = asOne)
     }
 
     /** Shows the field for the note, or takes it away again as long as nothing is in it. */
@@ -285,8 +336,9 @@ class EditViewModel(
 
     fun save() {
         val current = toStore() ?: return
+        val lines = lineDrafts
         editor = null
-        store(current)
+        if (lines == null) store(current) else store(lines)
     }
 
     /** The open sheet with the date phrase applied; null while there is nothing to save. */
@@ -325,6 +377,10 @@ class EditViewModel(
         reminderSaved = false
     }
 
+    fun addedShown() {
+        added = null
+    }
+
     fun savedInShown() {
         savedIn = null
     }
@@ -340,6 +396,34 @@ class EditViewModel(
         }
     }
 
+    private fun store(drafts: List<EditDraft>) {
+        saving = true
+        viewModelScope.launch {
+            added = withContext(NonCancellable) {
+                val now = clock().toInstant()
+                val list = listWith(drafts.first().listId)
+                TasksAdded(repository.addTasks(drafts.map { newTask(it, now).copy(listId = list.id) }), list.id)
+            }
+            if (drafts.any { it.date != null && it.remind }) reminderSaved = true
+            saving = false
+        }
+    }
+
+    /** A restored draft may name a list that is gone by now. */
+    private suspend fun listWith(id: Long): TaskList =
+        repository.lists.first().let { lists -> lists.firstOrNull { it.id == id } ?: lists.first() }
+
+    private fun newTask(draft: EditDraft, now: Instant): Task {
+        val blank = Task(
+            uid = UUID.randomUUID().toString(),
+            listId = draft.listId,
+            title = cleanTitle(draft.title),
+            createdAt = now,
+            modifiedAt = now,
+        )
+        return draft.applyTo(blank, original = EditDraft(listId = draft.listId), now)
+    }
+
     /**
      * Writes onto the task as it is now and returns its list; null for a task that was deleted or
      * checked off, which stays as it is.
@@ -347,22 +431,13 @@ class EditViewModel(
     private suspend fun write(draft: EditDraft, original: EditDraft): TaskList? {
         val now = clock().toInstant()
         val task = if (draft.taskId == 0L) {
-            val blank = Task(
-                uid = UUID.randomUUID().toString(),
-                listId = draft.listId,
-                title = cleanTitle(draft.title),
-                createdAt = now,
-                modifiedAt = now,
-            )
-            draft.applyTo(blank, original = EditDraft(listId = draft.listId), now)
+            newTask(draft, now)
         } else {
             val stored = repository.task(draft.taskId)
             if (stored == null || stored.completedAt != null) return null
             draft.applyTo(stored, original, now)
         }
-        val lists = repository.lists.first()
-        // A restored draft may name a list that is gone by now.
-        val list = lists.firstOrNull { it.id == task.listId } ?: lists.first()
+        val list = listWith(task.listId)
         repository.save(task.copy(listId = list.id))
         return list
     }

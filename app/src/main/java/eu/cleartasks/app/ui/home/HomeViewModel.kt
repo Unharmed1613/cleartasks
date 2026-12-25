@@ -20,6 +20,7 @@ import eu.cleartasks.app.core.sortedFor
 import eu.cleartasks.app.core.todaySections
 import eu.cleartasks.app.core.upcomingSections
 import eu.cleartasks.app.data.DeletedTask
+import eu.cleartasks.app.data.Entered
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.UndoToken
@@ -87,6 +88,9 @@ data class CheckedOff(val token: UndoToken, val nextDue: Due?) : Undoable {
 data class Deleted(val task: DeletedTask) : Undoable {
     override val listId get() = task.task.listId
 }
+
+/** Several tasks at once. */
+data class TasksAdded(val entered: Entered, override val listId: Long) : Undoable
 
 private const val DOUBLE_TAP_MILLIS = 600L
 
@@ -177,6 +181,11 @@ class HomeViewModel(
         }
     }
 
+    /** Something was done elsewhere that is to be announced here. */
+    fun announce(done: Undoable) {
+        last.value = done
+    }
+
     /** Takes [shown] back, unless something newer has taken its place. */
     fun undo(shown: Undoable) {
         if (!last.compareAndSet(shown, null)) return
@@ -185,6 +194,7 @@ class HomeViewModel(
             when (shown) {
                 is CheckedOff -> repository.undo(shown.token)
                 is Deleted -> repository.undoDelete(shown.task)
+                is TasksAdded -> repository.undoEntered(shown.entered)
             }
         }
     }

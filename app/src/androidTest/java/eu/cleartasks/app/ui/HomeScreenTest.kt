@@ -55,10 +55,12 @@ import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.ui.home.HomeScreen
 import eu.cleartasks.app.ui.home.HomeViewModel
+import eu.cleartasks.app.ui.home.TasksAdded
 import eu.cleartasks.app.ui.home.Undoable
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import java.io.File
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -875,5 +877,20 @@ class HomeScreenTest {
         compose.mainClock.advanceTimeBy(60_000)
         compose.waitUntil(5_000) { heading(R.string.overdue) == 1 }
         assertEquals(0, heading(R.string.today))
+    }
+
+    @Test
+    fun tasksFromSeveralLinesAreTakenBackTogether() {
+        show()
+        val now = Instant.now()
+        val entered = runBlocking {
+            repository.addTasks(
+                listOf("Eins", "Zwei").map { Task(uid = it, listId = list, title = it, createdAt = now, modifiedAt = now) },
+            )
+        }
+        compose.runOnUiThread { shown!!.announce(TasksAdded(entered, list)) }
+        waitFor(context.resources.getQuantityString(R.plurals.import_new, 2, 2))
+        compose.onNodeWithText(context.getString(R.string.undo)).performClick()
+        compose.waitUntil(5_000) { tasks().isEmpty() }
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -28,9 +29,9 @@ import eu.cleartasks.app.ui.home.HomeTab
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import eu.cleartasks.app.widget.choice
 import eu.cleartasks.app.widget.putChoice
+import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.ZonedDateTime
 
 private const val PRESET_KEY = "preset"
 private const val OPENED_KEY = "opened"
@@ -119,8 +120,15 @@ private fun QuickAdd(asked: Intent?, onOpened: () -> Unit, onDone: () -> Unit) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         edit.savedInShown()
     }
+    val count = edit.added?.entered?.count
+    val several = count?.let { pluralStringResource(R.plurals.import_new, it, it) }
+    LaunchedEffect(several) {
+        if (several == null) return@LaunchedEffect
+        Toast.makeText(context, several, Toast.LENGTH_SHORT).show()
+        edit.addedShown()
+    }
 
-    val done = asked == null && edit.editor == null && !edit.saving && savedIn == null && !edit.reminderSaved &&
+    val done = asked == null && edit.editor == null && !edit.saving && savedIn == null && count == null && !edit.reminderSaved &&
         !permissions.pending && permissions.question == null
     LaunchedEffect(done) { if (done) onDone() }
 }

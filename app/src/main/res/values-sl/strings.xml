@@ -321,4 +321,9 @@
     <string name="merge">Združi</string>
     <string name="merge_tags_text">Želite združiti „%1$s“ z „%2$s“? Opravila z „%1$s“: %3$d</string>
     <string name="delete_tag_text">Želite izbrisati oznako „%1$s“? Opravila z njo ostanejo: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Prilepljene vrstice: %1$d</string>
+    <string name="one_task">Eno opravilo</string>
+    <string name="lines_full">Največ %1$d vrstic naenkrat</string>
 </resources>

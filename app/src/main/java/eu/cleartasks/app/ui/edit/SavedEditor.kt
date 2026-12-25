@@ -23,6 +23,8 @@ fun Editor.toBundle() = Bundle().also {
     it.putStringArrayList("ignored", ArrayList(ignored))
     it.putBoolean("noteOpen", noteOpen)
     it.putStringArrayList("ignoredTags", ArrayList(ignoredTags))
+    lines?.let { lines -> it.putStringArrayList("lines", ArrayList(lines)) }
+    it.putBoolean("asOne", asOne)
 }
 
 /** Null for anything this version cannot read: better no sheet than half a task. */
@@ -41,8 +43,10 @@ fun Bundle.toEditor(): Editor? = runCatching {
         // Version 1.0 saved none of what follows, nor the last three of a draft.
         ignored = getStringArrayList("ignored").orEmpty().toSet(),
         noteOpen = getBoolean("noteOpen"),
-        // Up to version 1.3 there were no tags.
+        // Up to version 1.3 there were neither tags nor lines.
         ignoredTags = getStringArrayList("ignoredTags").orEmpty().toSet(),
+        lines = getStringArrayList("lines"),
+        asOne = getBoolean("asOne"),
     )
 }.getOrNull()
 

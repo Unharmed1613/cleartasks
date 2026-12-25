@@ -271,4 +271,9 @@
     <string name="merge">मिलाएँ</string>
     <string name="merge_tags_text">“%1$s” को “%2$s” में मिलाएँ? “%1$s” वाले टास्क: %3$d</string>
     <string name="delete_tag_text">टैग “%1$s” हटाएँ? इसके टास्क बने रहेंगे: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">चिपकाई गई पंक्तियाँ: %1$d</string>
+    <string name="one_task">एक ही टास्क</string>
+    <string name="lines_full">एक बार में ज़्यादा से ज़्यादा %1$d पंक्तियाँ</string>
 </resources>
