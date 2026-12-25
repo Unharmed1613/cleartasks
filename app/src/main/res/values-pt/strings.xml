@@ -209,9 +209,9 @@
         <item quantity="other">%1$d subtarefas viram tarefas comuns</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d tarefa perde anexos ou algumas etiquetas</item>
-        <item quantity="many">%1$d de tarefas perdem anexos ou algumas etiquetas</item>
-        <item quantity="other">%1$d tarefas perdem anexos ou algumas etiquetas</item>
+        <item quantity="one">%1$d tarefa perde anexos ou algumas tags</item>
+        <item quantity="many">%1$d de tarefas perdem anexos ou algumas tags</item>
+        <item quantity="other">%1$d tarefas perdem anexos ou algumas tags</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d lembrete perde seu próprio horário</item>
@@ -239,7 +239,7 @@
     <string name="not_a_calendar">Este não é um arquivo iCalendar.</string>
     <string name="incomplete_file">O arquivo está incompleto.</string>
     <string name="no_tasks_in_file">Não há tarefas no arquivo.</string>
-    <string name="file_too_large">O arquivo tem mais de 10 MB.</string>
+    <string name="file_too_large">O arquivo tem mais de 30 MB.</string>
     <string name="read_failed">Não é possível ler o arquivo.</string>
     <string name="permissions">Permissões</string>
     <string name="notifications">Notificações</string>
@@ -262,8 +262,8 @@
     <!-- The end of a recurrence -->
     <string name="ends">Termina</string>
     <string name="ends_never">Nunca</string>
-    <string name="ends_on_date">Numa data</string>
-    <string name="ends_after_count">Após várias vezes</string>
+    <string name="ends_on_date">Em uma data</string>
+    <string name="ends_after_count">Após certo número de vezes</string>
     <string name="ends_count">Número de vezes</string>
     <string name="ends_count_range">Um número de 1 a 999</string>
     <string name="until_date">até %1$s</string>
@@ -275,14 +275,14 @@
 
     <!-- Headings in a list sorted by due date -->
     <string name="this_week">Esta semana</string>
-    <string name="due_later">Mais tarde</string>
+    <string name="due_later">Depois</string>
     <string name="no_date">Sem data</string>
 
     <!-- Subtasks -->
     <string name="add_subtask">Adicionar subtarefa</string>
     <string name="subtask">Subtarefa</string>
     <string name="delete_subtask">Excluir subtarefa: %1$s</string>
-    <string name="subtasks_done">Subtarefas: %1$d de %2$d concluídas</string>
+    <string name="subtasks_done">Subtarefas: %1$d de %2$d feitas</string>
     <string name="subtasks_full">No máximo %1$d subtarefas</string>
 
     <!-- Tags -->
@@ -330,6 +330,6 @@
     <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
     <string name="import_subtasks">Subtarefas novas ou atualizadas: %1$d</string>
     <string name="import_goods">Produtos memorizados, novos ou atualizados: %1$d</string>
-    <string name="lost_subtask_details">Subtarefas que perdem a data, a nota, as etiquetas ou a estrela: %1$d</string>
+    <string name="lost_subtask_details">Subtarefas que perdem a data, a nota, as tags ou a estrela: %1$d</string>
     <string name="lost_goods_details">Itens de compras que mantêm só o título: %1$d</string>
 </resources>

@@ -191,7 +191,7 @@
     <string name="not_a_calendar">这不是 iCalendar 文件。</string>
     <string name="incomplete_file">文件不完整。</string>
     <string name="no_tasks_in_file">文件中没有任务。</string>
-    <string name="file_too_large">文件大于 10 MB。</string>
+    <string name="file_too_large">文件大于 30 MB。</string>
     <string name="read_failed">无法读取文件。</string>
     <string name="permissions">权限</string>
     <string name="notifications">通知</string>
@@ -237,7 +237,7 @@
 
     <!-- Tags -->
     <string name="tags">标签</string>
-    <string name="new_tag">新标签</string>
+    <string name="new_tag">新建标签</string>
     <string name="remove_tag">移除标签</string>
 
     <!-- Tags in the search. The names come with their #. -->
@@ -256,7 +256,7 @@
     <string name="kind_shopping">购物</string>
     <string name="shopping_list">购物清单</string>
     <string name="empty_shopping">点按 + 添加要买的东西。</string>
-    <string name="add_goods">新物品</string>
+    <string name="add_goods">新建物品</string>
     <string name="edit_goods">编辑物品</string>
     <string name="goods_hint">需要买什么？</string>
     <string name="goods_merged">已在清单中：%1$s</string>
@@ -279,7 +279,7 @@
 
     <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
     <string name="import_subtasks">新增或更新的子任务：%1$d</string>
-    <string name="import_goods">已记住的商品，新增或更新：%1$d</string>
+    <string name="import_goods">已记住的物品，新增或更新：%1$d</string>
     <string name="lost_subtask_details">将失去日期、备注、标签或星标的子任务：%1$d</string>
     <string name="lost_goods_details">只保留标题的购物条目：%1$d</string>
 </resources>

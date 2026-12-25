@@ -9,7 +9,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 
-const val MAX_IMPORT_BYTES = 10 * 1024 * 1024
+const val MAX_IMPORT_BYTES = 30 * 1024 * 1024
 
 /** The files the user picks in Android's dialogs. Whatever goes wrong is thrown. */
 interface Documents {

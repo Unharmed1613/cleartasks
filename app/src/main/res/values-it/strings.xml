@@ -209,9 +209,9 @@
         <item quantity="other">%1$d sottoattività diventano attività normali</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d attività perde allegati o alcune etichette</item>
-        <item quantity="many">%1$d di attività perdono allegati o alcune etichette</item>
-        <item quantity="other">%1$d attività perdono allegati o alcune etichette</item>
+        <item quantity="one">%1$d attività perde allegati o alcuni tag</item>
+        <item quantity="many">%1$d di attività perdono allegati o alcuni tag</item>
+        <item quantity="other">%1$d attività perdono allegati o alcuni tag</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d promemoria perde il proprio orario</item>
@@ -239,7 +239,7 @@
     <string name="not_a_calendar">Questo non è un file iCalendar.</string>
     <string name="incomplete_file">Il file è incompleto.</string>
     <string name="no_tasks_in_file">Nel file non ci sono attività.</string>
-    <string name="file_too_large">Il file supera i 10 MB.</string>
+    <string name="file_too_large">Il file supera i 30 MB.</string>
     <string name="read_failed">Impossibile leggere il file.</string>
     <string name="permissions">Autorizzazioni</string>
     <string name="notifications">Notifiche</string>
@@ -263,10 +263,10 @@
     <string name="ends">Termina</string>
     <string name="ends_never">Mai</string>
     <string name="ends_on_date">In una data</string>
-    <string name="ends_after_count">Dopo un numero di volte</string>
+    <string name="ends_after_count">Dopo un certo numero di volte</string>
     <string name="ends_count">Numero di volte</string>
     <string name="ends_count_range">Un numero da 1 a 999</string>
-    <string name="until_date">fino al %1$s</string>
+    <string name="until_date">fine: %1$s</string>
     <plurals name="times_left">
         <item quantity="one">ancora %1$d volta</item>
         <item quantity="many">ancora %1$d di volte</item>
@@ -279,11 +279,11 @@
     <string name="no_date">Senza data</string>
 
     <!-- Subtasks -->
-    <string name="add_subtask">Aggiungi attività secondaria</string>
-    <string name="subtask">Attività secondaria</string>
-    <string name="delete_subtask">Elimina attività secondaria: %1$s</string>
-    <string name="subtasks_done">Attività secondarie: %1$d di %2$d completate</string>
-    <string name="subtasks_full">Al massimo %1$d attività secondarie</string>
+    <string name="add_subtask">Aggiungi sottoattività</string>
+    <string name="subtask">Sottoattività</string>
+    <string name="delete_subtask">Elimina sottoattività: %1$s</string>
+    <string name="subtasks_done">Sottoattività: %1$d di %2$d fatte</string>
+    <string name="subtasks_full">Al massimo %1$d sottoattività</string>
 
     <!-- Tags -->
     <string name="tags">Tag</string>
@@ -330,6 +330,6 @@
     <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
     <string name="import_subtasks">Sottoattività nuove o aggiornate: %1$d</string>
     <string name="import_goods">Prodotti memorizzati, nuovi o aggiornati: %1$d</string>
-    <string name="lost_subtask_details">Sottoattività che perdono data, nota, etichette o stella: %1$d</string>
+    <string name="lost_subtask_details">Sottoattività che perdono data, nota, tag o stella: %1$d</string>
     <string name="lost_goods_details">Voci della spesa che conservano solo il titolo: %1$d</string>
 </resources>

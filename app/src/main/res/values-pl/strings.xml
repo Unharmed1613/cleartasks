@@ -263,7 +263,7 @@
     <string name="not_a_calendar">To nie jest plik iCalendar.</string>
     <string name="incomplete_file">Plik jest niekompletny.</string>
     <string name="no_tasks_in_file">W pliku nie ma zadań.</string>
-    <string name="file_too_large">Plik jest większy niż 10 MB.</string>
+    <string name="file_too_large">Plik jest większy niż 30 MB.</string>
     <string name="read_failed">Nie można odczytać pliku.</string>
     <string name="permissions">Uprawnienia</string>
     <string name="notifications">Powiadomienia</string>
@@ -307,7 +307,7 @@
     <string name="add_subtask">Dodaj podzadanie</string>
     <string name="subtask">Podzadanie</string>
     <string name="delete_subtask">Usuń podzadanie: %1$s</string>
-    <string name="subtasks_done">Podzadania: ukończono %1$d z %2$d</string>
+    <string name="subtasks_done">Podzadania: zrobiono %1$d z %2$d</string>
     <string name="subtasks_full">Maksymalnie %1$d podzadań</string>
 
     <!-- Tags -->

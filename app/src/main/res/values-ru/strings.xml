@@ -263,7 +263,7 @@
     <string name="not_a_calendar">Это не файл iCalendar.</string>
     <string name="incomplete_file">Файл неполный.</string>
     <string name="no_tasks_in_file">В файле нет задач.</string>
-    <string name="file_too_large">Файл больше 10 МБ.</string>
+    <string name="file_too_large">Файл больше 30 МБ.</string>
     <string name="read_failed">Не удалось прочитать файл.</string>
     <string name="permissions">Разрешения</string>
     <string name="notifications">Уведомления</string>
@@ -287,7 +287,7 @@
     <string name="ends">Заканчивается</string>
     <string name="ends_never">Никогда</string>
     <string name="ends_on_date">В определённый день</string>
-    <string name="ends_after_count">После нескольких раз</string>
+    <string name="ends_after_count">После нескольких повторов</string>
     <string name="ends_count">Сколько раз</string>
     <string name="ends_count_range">Число от 1 до 999</string>
     <string name="until_date">до %1$s</string>

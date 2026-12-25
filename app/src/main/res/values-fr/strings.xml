@@ -209,9 +209,9 @@
         <item quantity="other">%1$d sous-tâches deviendront des tâches ordinaires</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d tâche perdra des pièces jointes ou certaines étiquettes</item>
-        <item quantity="many">%1$d de tâches perdront des pièces jointes ou certaines étiquettes</item>
-        <item quantity="other">%1$d tâches perdront des pièces jointes ou certaines étiquettes</item>
+        <item quantity="one">%1$d tâche perdra des pièces jointes ou certains tags</item>
+        <item quantity="many">%1$d de tâches perdront des pièces jointes ou certains tags</item>
+        <item quantity="other">%1$d tâches perdront des pièces jointes ou certains tags</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d rappel perdra sa propre heure</item>
@@ -239,7 +239,7 @@
     <string name="not_a_calendar">Ce n’est pas un fichier iCalendar.</string>
     <string name="incomplete_file">Le fichier est incomplet.</string>
     <string name="no_tasks_in_file">Le fichier ne contient aucune tâche.</string>
-    <string name="file_too_large">Le fichier dépasse 10 Mo.</string>
+    <string name="file_too_large">Le fichier dépasse 30 Mo.</string>
     <string name="read_failed">Impossible de lire le fichier.</string>
     <string name="permissions">Autorisations</string>
     <string name="notifications">Notifications</string>
@@ -263,7 +263,7 @@
     <string name="ends">Se termine</string>
     <string name="ends_never">Jamais</string>
     <string name="ends_on_date">À une date</string>
-    <string name="ends_after_count">Après un nombre de fois</string>
+    <string name="ends_after_count">Après un certain nombre de fois</string>
     <string name="ends_count">Nombre de fois</string>
     <string name="ends_count_range">Un nombre de 1 à 999</string>
     <string name="until_date">jusqu’au %1$s</string>
@@ -294,7 +294,7 @@
     <string name="rename">Renommer</string>
     <string name="rename_tag">Renommer le tag</string>
     <string name="merge">Fusionner</string>
-    <string name="merge_tags_text">Fusionner « %1$s » avec « %2$s » ? Tâches avec « %1$s » : %3$d</string>
+    <string name="merge_tags_text">Fusionner « %1$s » dans « %2$s » ? Tâches avec « %1$s » : %3$d</string>
     <string name="delete_tag_text">Supprimer le tag « %1$s » ? Les tâches concernées sont conservées : %2$d</string>
 
     <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
@@ -330,6 +330,6 @@
     <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
     <string name="import_subtasks">Sous-tâches nouvelles ou mises à jour : %1$d</string>
     <string name="import_goods">Produits mémorisés, nouveaux ou mis à jour : %1$d</string>
-    <string name="lost_subtask_details">Sous-tâches qui perdront leur date, note, étiquettes ou étoile : %1$d</string>
+    <string name="lost_subtask_details">Sous-tâches qui perdront leur date, note, tags ou étoile : %1$d</string>
     <string name="lost_goods_details">Articles de courses dont seul le titre sera conservé : %1$d</string>
 </resources>

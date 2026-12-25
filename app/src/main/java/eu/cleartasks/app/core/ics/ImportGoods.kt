@@ -7,7 +7,7 @@ import eu.cleartasks.app.core.shopping.departmentOf
 import eu.cleartasks.app.core.shopping.goodsKey
 import java.time.Instant
 
-/** The goods to store so that the app knows what the file does. Of a known good the version entered last counts. */
+/** The goods to store so that the app knows what the file does. A known good keeps its department and stays forgotten or not. */
 internal fun changedGoods(read: List<Good>, stored: List<Good>, now: Instant): List<Good> {
     val known = stored.associateBy { it.key }
     return read.mapNotNull { good ->
@@ -16,7 +16,8 @@ internal fun changedGoods(read: List<Good>, stored: List<Good>, now: Instant): L
         val newer = good.enteredAt.isAfter(old.enteredAt, now)
         val winner = if (newer) good else old
         winner.copy(
-            department = winner.department ?: old.department ?: good.department,
+            department = old.department ?: good.department,
+            forgotten = old.forgotten,
             boughtAt = if (good.boughtAt?.isAfter(old.boughtAt, now) == true) good.boughtAt else old.boughtAt,
         ).takeIf { it != old }
     }

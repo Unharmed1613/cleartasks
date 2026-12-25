@@ -215,7 +215,7 @@
     <string name="not_a_calendar">Bu bir iCalendar dosyası değil.</string>
     <string name="incomplete_file">Dosya eksik.</string>
     <string name="no_tasks_in_file">Dosyada görev yok.</string>
-    <string name="file_too_large">Dosya 10 MB’tan büyük.</string>
+    <string name="file_too_large">Dosya 30 MB’tan büyük.</string>
     <string name="read_failed">Dosya okunamıyor.</string>
     <string name="permissions">İzinler</string>
     <string name="notifications">Bildirimler</string>
@@ -269,8 +269,8 @@
     <string name="rename">Yeniden adlandır</string>
     <string name="rename_tag">Etiketi yeniden adlandır</string>
     <string name="merge">Birleştir</string>
-    <string name="merge_tags_text">“%1$s”, “%2$s” ile birleştirilsin mi? “%1$s” etiketli görevler: %3$d</string>
-    <string name="delete_tag_text">“%1$s” etiketi silinsin mi? Bu etiketli görevler kalır: %2$d</string>
+    <string name="merge_tags_text">“%1$s” etiketi “%2$s” etiketine dahil edilsin mi? “%1$s” etiketli görevler: %3$d</string>
+    <string name="delete_tag_text">“%1$s” etiketi silinsin mi? Bu etiketi taşıyan görevler kalır: %2$d</string>
 
     <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
     <string name="lines_pasted">Yapıştırılan satır: %1$d</string>
@@ -295,10 +295,10 @@
     <string name="department_chilled">Soğuk ürünler</string>
     <string name="department_frozen">Dondurulmuş</string>
     <string name="department_pantry">Temel gıda</string>
-    <string name="department_breakfast_sweets">Kahvaltı ve tatlılar</string>
+    <string name="department_breakfast_sweets">Kahvaltılık ve tatlılar</string>
     <string name="department_drinks">İçecekler</string>
     <string name="department_drugstore">Kişisel bakım</string>
-    <string name="department_household">Ev</string>
+    <string name="department_household">Ev gereçleri</string>
     <string name="department_baby_pet">Bebek ve evcil hayvan</string>
     <string name="department_other">Diğer</string>
 

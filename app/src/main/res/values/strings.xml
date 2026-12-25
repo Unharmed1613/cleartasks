@@ -241,7 +241,7 @@
     <string name="not_a_calendar">This is not an iCalendar file.</string>
     <string name="incomplete_file">The file is incomplete.</string>
     <string name="no_tasks_in_file">There are no tasks in the file.</string>
-    <string name="file_too_large">The file is larger than 10 MB.</string>
+    <string name="file_too_large">The file is larger than 30 MB.</string>
     <string name="read_failed">The file cannot be read.</string>
     <string name="permissions">Permissions</string>
     <string name="notifications">Notifications</string>

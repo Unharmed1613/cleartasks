@@ -191,7 +191,7 @@
     <string name="not_a_calendar">Ini bukan file iCalendar.</string>
     <string name="incomplete_file">File tidak lengkap.</string>
     <string name="no_tasks_in_file">Tidak ada tugas di dalam file.</string>
-    <string name="file_too_large">Ukuran file lebih dari 10 MB.</string>
+    <string name="file_too_large">Ukuran file lebih dari 30 MB.</string>
     <string name="read_failed">File tidak dapat dibaca.</string>
     <string name="permissions">Izin</string>
     <string name="notifications">Notifikasi</string>
@@ -214,9 +214,9 @@
     <!-- The end of a recurrence -->
     <string name="ends">Berakhir</string>
     <string name="ends_never">Tidak pernah</string>
-    <string name="ends_on_date">Pada tanggal</string>
+    <string name="ends_on_date">Pada tanggal tertentu</string>
     <string name="ends_after_count">Setelah beberapa kali</string>
-    <string name="ends_count">Jumlah</string>
+    <string name="ends_count">Jumlah pengulangan</string>
     <string name="ends_count_range">Angka dari 1 sampai 999</string>
     <string name="until_date">sampai %1$s</string>
     <plurals name="times_left">
@@ -244,7 +244,7 @@
     <string name="rename">Ganti nama</string>
     <string name="rename_tag">Ganti nama tag</string>
     <string name="merge">Gabungkan</string>
-    <string name="merge_tags_text">Gabungkan “%1$s” dengan “%2$s”? Tugas dengan “%1$s”: %3$d</string>
+    <string name="merge_tags_text">Gabungkan “%1$s” ke “%2$s”? Tugas dengan “%1$s”: %3$d</string>
     <string name="delete_tag_text">Hapus tag “%1$s”? Tugas dengan tag ini tetap ada: %2$d</string>
 
     <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
@@ -257,7 +257,7 @@
     <string name="shopping_list">Daftar belanja</string>
     <string name="empty_shopping">Ketuk + untuk menambahkan barang.</string>
     <string name="add_goods">Barang baru</string>
-    <string name="edit_goods">Ubah barang</string>
+    <string name="edit_goods">Edit barang</string>
     <string name="goods_hint">Apa yang dibutuhkan?</string>
     <string name="goods_merged">Sudah ada di daftar: %1$s</string>
     <string name="forget">Lupakan</string>
@@ -274,7 +274,7 @@
     <string name="department_drinks">Minuman</string>
     <string name="department_drugstore">Kesehatan &amp; kecantikan</string>
     <string name="department_household">Rumah tangga</string>
-    <string name="department_baby_pet">Bayi &amp; hewan</string>
+    <string name="department_baby_pet">Bayi &amp; peliharaan</string>
     <string name="department_other">Lainnya</string>
 
     <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->

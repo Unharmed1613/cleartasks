@@ -142,13 +142,17 @@ class ImportGoodsTest {
     }
 
     @Test
-    fun `new goods come, of known ones the version entered last counts`() {
+    fun `new goods come, a known one keeps its department and stays forgotten or not`() {
         val old = good("Milch", Department.DRINKS, enteredAt = noon, boughtAt = later)
         val file = listOf(good("Milch", Department.CHILLED, enteredAt = later, boughtAt = noon, forgotten = true), good("Brot"))
         val plan = plan(goods = file, haveGoods = listOf(old))
-        assertEquals(listOf(file[0].copy(boughtAt = later), file[1]), plan.goods)
+        assertEquals(listOf(old.copy(enteredAt = later), file[1]), plan.goods)
         assertFalse(plan.changesNothing)
         assertTrue(plan(goods = file, haveGoods = plan.goods).changesNothing)
+
+        val forgotten = good("Milch", Department.DRINKS, forgotten = true)
+        val again = plan(goods = listOf(good("Milch", enteredAt = later)), haveGoods = listOf(forgotten))
+        assertEquals(listOf(forgotten.copy(enteredAt = later)), again.goods)
 
         // An older one still knows a department or a purchase that is missing.
         val gaps = plan(goods = listOf(good("Milch", Department.CHILLED, boughtAt = noon)), haveGoods = listOf(good("Milch", enteredAt = later)))

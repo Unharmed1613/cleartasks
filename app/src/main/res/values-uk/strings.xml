@@ -263,7 +263,7 @@
     <string name="not_a_calendar">Це не файл iCalendar.</string>
     <string name="incomplete_file">Файл неповний.</string>
     <string name="no_tasks_in_file">У файлі немає завдань.</string>
-    <string name="file_too_large">Файл більший за 10 МБ.</string>
+    <string name="file_too_large">Файл більший за 30 МБ.</string>
     <string name="read_failed">Не вдалося прочитати файл.</string>
     <string name="permissions">Дозволи</string>
     <string name="notifications">Сповіщення</string>
@@ -287,7 +287,7 @@
     <string name="ends">Закінчується</string>
     <string name="ends_never">Ніколи</string>
     <string name="ends_on_date">У певний день</string>
-    <string name="ends_after_count">Після кількох разів</string>
+    <string name="ends_after_count">Після кількох повторень</string>
     <string name="ends_count">Скільки разів</string>
     <string name="ends_count_range">Число від 1 до 999</string>
     <string name="until_date">до %1$s</string>
@@ -354,7 +354,7 @@
 
     <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
     <string name="import_subtasks">Нові або оновлені підзавдання: %1$d</string>
-    <string name="import_goods">Запам’ятовані товари, нові або оновлені: %1$d</string>
+    <string name="import_goods">Запам’ятані товари, нові або оновлені: %1$d</string>
     <string name="lost_subtask_details">Підзавдання, які втратять дату, нотатку, теги або зірочку: %1$d</string>
     <string name="lost_goods_details">Записи покупок, від яких залишиться лише назва: %1$d</string>
 </resources>

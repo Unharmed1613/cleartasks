@@ -883,6 +883,34 @@ class EditSheetTest {
         assertNull(model.added)
     }
 
+    @Test
+    fun severalLinesAreGoneOnceTheirOneTaskIsEdited() {
+        add()
+        titleField().performTextInput("Milch kaufen\nZahnarzt anrufen morgen\nMüll")
+        waitFor(text(R.string.lines_pasted, 3))
+        // To and fro without an edit changes nothing.
+        compose.runOnUiThread { model.chooseOneTask(true) }
+        compose.runOnUiThread { model.chooseOneTask(false) }
+        assertEquals(listOf("Milch kaufen", "Zahnarzt anrufen", "Müll"), model.lineDrafts!!.map { it.title })
+
+        compose.runOnUiThread {
+            model.chooseOneTask(true)
+            model.typeTitle("Mi")
+            model.chooseOneTask(false)
+        }
+        compose.waitForIdle()
+        assertNull(model.lineDrafts)
+        click(R.string.save)
+        waitForTitles("Mi")
+    }
+
+    @Test
+    fun bulletsArePastedIntoSubtasksWithoutTheirSigns() {
+        add()
+        compose.runOnUiThread { model.typeSubtask(model.addSubtask()!!, "- Koffer\n- Pass") }
+        assertEquals(listOf("Koffer", "Pass"), model.editor!!.draft.subtasks.map { it.title })
+    }
+
     private fun titleField(index: Int) = compose.onAllNodes(hasSetTextAction())[index]
 
     @Test

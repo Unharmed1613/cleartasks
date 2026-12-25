@@ -151,6 +151,17 @@ class DataSectionTest {
         )
     }
 
+    /** So much 5,000 tasks with notes and 20,000 subtasks write. */
+    @Test
+    fun aLargeExportCanBeReadAgain() {
+        val note = "DESCRIPTION:Eine lange Notiz" + "\r\n  mit einer Zeile, die umbrochen wurde, wie es die App auch tut".repeat(50)
+        documents.content = calendar(*Array(5_000) { "UID:$it\r\nSUMMARY:Aufgabe $it\r\n$note" }).toByteArray()
+        assertTrue(documents.content!!.size > 15_000_000)
+        show()
+        compose.runOnUiThread { model.read(Uri.EMPTY) }
+        compose.waitUntil(30_000) { there(text(R.string.import_title)) }
+    }
+
     @Test
     fun exportingWritesAReadableFileAndSaysHowMany() {
         add("Brief")

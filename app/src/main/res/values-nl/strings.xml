@@ -215,7 +215,7 @@
     <string name="not_a_calendar">Dit is geen iCalendar-bestand.</string>
     <string name="incomplete_file">Het bestand is onvolledig.</string>
     <string name="no_tasks_in_file">Er staan geen taken in het bestand.</string>
-    <string name="file_too_large">Het bestand is groter dan 10 MB.</string>
+    <string name="file_too_large">Het bestand is groter dan 30 MB.</string>
     <string name="read_failed">Het bestand kan niet worden gelezen.</string>
     <string name="permissions">Rechten</string>
     <string name="notifications">Meldingen</string>
@@ -241,7 +241,7 @@
     <string name="ends_on_date">Op een datum</string>
     <string name="ends_after_count">Na een aantal keer</string>
     <string name="ends_count">Aantal keer</string>
-    <string name="ends_count_range">Een getal van 1 tot 999</string>
+    <string name="ends_count_range">Een getal van 1 tot en met 999</string>
     <string name="until_date">tot en met %1$s</string>
     <plurals name="times_left">
         <item quantity="one">nog %1$d keer</item>
@@ -257,7 +257,7 @@
     <string name="add_subtask">Subtaak toevoegen</string>
     <string name="subtask">Subtaak</string>
     <string name="delete_subtask">Subtaak verwijderen: %1$s</string>
-    <string name="subtasks_done">Subtaken: %1$d van %2$d klaar</string>
+    <string name="subtasks_done">Subtaken: %1$d van %2$d voltooid</string>
     <string name="subtasks_full">Maximaal %1$d subtaken</string>
 
     <!-- Tags -->

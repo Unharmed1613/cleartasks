@@ -28,7 +28,6 @@ import eu.cleartasks.app.core.shopping.Department
 import eu.cleartasks.app.core.shopping.Good
 import eu.cleartasks.app.core.shopping.splitQuantity
 import eu.cleartasks.app.core.shopping.suggestGoods
-import eu.cleartasks.app.core.splitLines
 import eu.cleartasks.app.core.tagKey
 import eu.cleartasks.app.core.taskLines
 import eu.cleartasks.app.data.GoodsEntered
@@ -166,7 +165,7 @@ class EditViewModel(
     val lineDrafts: List<EditDraft>? by derivedStateOf {
         editor?.takeIf { it.severalTasks }?.let { editor ->
             val shared = editor.draft.copy(note = "", subtasks = emptyList())
-            editor.lines?.map { line -> shared.withRead(read(line, shared)) }
+            editor.lines?.map { line -> shared.copy(title = line).withRead(read(line, shared)) }
         }
     }
 
@@ -276,8 +275,8 @@ class EditViewModel(
             when {
                 lines.size > 1 ->
                     changed.copy(draft = changed.draft.copy(title = cleanTitle(text)), lines = lines, asOne = false)
-                // With the text gone there is nothing left to choose about.
-                text.isBlank() -> changed.copy(lines = null, asOne = false)
+                // The lines do not know what is typed into their one task, so there is nothing left to choose about.
+                text != editor.draft.title -> changed.copy(lines = null, asOne = false)
                 else -> changed
             }
         }
@@ -345,7 +344,7 @@ class EditViewModel(
     fun typeSubtask(uid: String, text: String): String? {
         val rows = editor?.draft?.subtasks ?: return null
         val at = rows.indexOfFirst { it.uid == uid }.takeIf { it >= 0 } ?: return null
-        val lines = if (text.any { it == '\n' || it == '\r' }) splitLines(text).ifEmpty { listOf("") } else listOf(text)
+        val lines = if (text.any { it == '\n' || it == '\r' }) taskLines(text).ifEmpty { listOf("") } else listOf(text)
         if (rows.size - 1 + lines.size > MAX_SUBTASKS) {
             tooManySubtasks = true
             return null

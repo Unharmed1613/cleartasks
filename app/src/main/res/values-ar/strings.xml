@@ -311,7 +311,7 @@
     <string name="not_a_calendar">هذا ليس ملف iCalendar.</string>
     <string name="incomplete_file">الملف غير مكتمل.</string>
     <string name="no_tasks_in_file">لا توجد مهام في الملف.</string>
-    <string name="file_too_large">حجم الملف أكبر من 10 ميغابايت.</string>
+    <string name="file_too_large">حجم الملف أكبر من 30 ميغابايت.</string>
     <string name="read_failed">تعذّرت قراءة الملف.</string>
     <string name="permissions">الأذونات</string>
     <string name="notifications">الإشعارات</string>
@@ -341,8 +341,8 @@
     <string name="until_date">حتى %1$s</string>
     <plurals name="times_left">
         <item quantity="zero">%1$d مرة متبقية</item>
-        <item quantity="one">مرة واحدة متبقية (%1$d)</item>
-        <item quantity="two">مرتان متبقيتان (%1$d)</item>
+        <item quantity="one">مرة واحدة متبقية</item>
+        <item quantity="two">مرتان متبقيتان</item>
         <item quantity="few">%1$d مرات متبقية</item>
         <item quantity="many">%1$d مرة متبقية</item>
         <item quantity="other">%1$d مرة متبقية</item>
@@ -369,7 +369,7 @@
     <string name="rename">إعادة التسمية</string>
     <string name="rename_tag">إعادة تسمية الوسم</string>
     <string name="merge">دمج</string>
-    <string name="merge_tags_text">دمج «%1$s» مع «%2$s»؟ المهام التي تحمل «%1$s»: %3$d</string>
+    <string name="merge_tags_text">دمج «%1$s» في «%2$s»؟ المهام التي تحمل «%1$s»: %3$d</string>
     <string name="delete_tag_text">حذف الوسم «%1$s»؟ ستبقى المهام التي تحمله: %2$d</string>
 
     <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
@@ -398,13 +398,13 @@
     <string name="department_breakfast_sweets">فطور وحلويات</string>
     <string name="department_drinks">مشروبات</string>
     <string name="department_drugstore">صحة وجمال</string>
-    <string name="department_household">منزل</string>
-    <string name="department_baby_pet">أطفال وحيوانات</string>
+    <string name="department_household">مستلزمات منزلية</string>
+    <string name="department_baby_pet">رضّع وحيوانات أليفة</string>
     <string name="department_other">أخرى</string>
 
     <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
     <string name="import_subtasks">المهام الفرعية الجديدة أو المحدَّثة: %1$d</string>
-    <string name="import_goods">المنتجات المحفوظة، الجديدة أو المحدَّثة: %1$d</string>
+    <string name="import_goods">الأغراض المحفوظة، الجديدة أو المحدَّثة: %1$d</string>
     <string name="lost_subtask_details">المهام الفرعية التي ستفقد التاريخ أو الملاحظة أو الوسوم أو النجمة: %1$d</string>
     <string name="lost_goods_details">عناصر التسوّق التي سيبقى منها العنوان فقط: %1$d</string>
 </resources>

@@ -215,7 +215,7 @@
     <string name="not_a_calendar">यह iCalendar फ़ाइल नहीं है।</string>
     <string name="incomplete_file">फ़ाइल अधूरी है।</string>
     <string name="no_tasks_in_file">फ़ाइल में कोई टास्क नहीं है।</string>
-    <string name="file_too_large">फ़ाइल 10 MB से बड़ी है।</string>
+    <string name="file_too_large">फ़ाइल 30 MB से बड़ी है।</string>
     <string name="read_failed">फ़ाइल पढ़ी नहीं जा सकती।</string>
     <string name="permissions">अनुमतियाँ</string>
     <string name="notifications">सूचनाएँ</string>
@@ -249,16 +249,16 @@
     </plurals>
 
     <!-- Headings in a list sorted by due date -->
-    <string name="this_week">इस सप्ताह</string>
+    <string name="this_week">इस हफ़्ते</string>
     <string name="due_later">बाद में</string>
     <string name="no_date">कोई तारीख नहीं</string>
 
     <!-- Subtasks -->
-    <string name="add_subtask">उप-कार्य जोड़ें</string>
-    <string name="subtask">उप-कार्य</string>
-    <string name="delete_subtask">उप-कार्य हटाएँ: %1$s</string>
-    <string name="subtasks_done">उप-कार्य: %2$d में से %1$d पूरे</string>
-    <string name="subtasks_full">ज़्यादा से ज़्यादा %1$d उप-कार्य</string>
+    <string name="add_subtask">सब-टास्क जोड़ें</string>
+    <string name="subtask">सब-टास्क</string>
+    <string name="delete_subtask">सब-टास्क हटाएँ: %1$s</string>
+    <string name="subtasks_done">सब-टास्क: %2$d में से %1$d पूरे</string>
+    <string name="subtasks_full">ज़्यादा से ज़्यादा %1$d सब-टास्क</string>
 
     <!-- Tags -->
     <string name="tags">टैग</string>
@@ -282,7 +282,7 @@
     <string name="shopping_list">ख़रीदारी की सूची</string>
     <string name="empty_shopping">कुछ जोड़ने के लिए + पर टैप करें।</string>
     <string name="add_goods">नई चीज़</string>
-    <string name="edit_goods">चीज़ बदलें</string>
+    <string name="edit_goods">चीज़ में बदलाव करें</string>
     <string name="goods_hint">क्या चाहिए?</string>
     <string name="goods_merged">पहले से सूची में: %1$s</string>
     <string name="forget">भूल जाएँ</string>
@@ -299,12 +299,12 @@
     <string name="department_drinks">पेय</string>
     <string name="department_drugstore">सेहत और सुंदरता</string>
     <string name="department_household">घर का सामान</string>
-    <string name="department_baby_pet">शिशु और पालतू</string>
+    <string name="department_baby_pet">शिशु और पालतू पशु</string>
     <string name="department_other">अन्य</string>
 
     <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
     <string name="import_subtasks">नए या अपडेट किए गए सब-टास्क: %1$d</string>
-    <string name="import_goods">याद रखे गए सामान, नए या अपडेट किए गए: %1$d</string>
+    <string name="import_goods">याद रखी गई चीज़ें, नई या अपडेट की गई: %1$d</string>
     <string name="lost_subtask_details">सब-टास्क जिनकी तारीख, नोट, टैग या तारा नहीं रहेगा: %1$d</string>
     <string name="lost_goods_details">ख़रीदारी की प्रविष्टियाँ जिनका सिर्फ़ शीर्षक रहेगा: %1$d</string>
 </resources>
