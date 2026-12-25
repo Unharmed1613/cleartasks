@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -15,7 +16,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -41,6 +42,11 @@ import eu.cleartasks.app.ui.home.HomeScreen
 import eu.cleartasks.app.ui.home.HomeTab
 import eu.cleartasks.app.ui.home.HomeViewModel
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
+import java.io.File
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -54,11 +60,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.util.UUID
 
 /** Managing and sorting lists on the main screen, over a database in memory. */
 @RunWith(AndroidJUnit4::class)
@@ -87,12 +88,17 @@ class ListsTest {
 
     @After
     fun tearDown() {
+        // It would go on reading.
+        compose.runOnUiThread { models.forEach { it.viewModelScope.cancel() } }
         db.close()
         scope.cancel()
         file.delete()
     }
 
+    private val models = mutableListOf<HomeViewModel>()
+
     private fun viewModel() = HomeViewModel(repository, settings, { now }, "Aufgaben")
+        .also { models += it }
 
     private fun show() {
         model = viewModel()

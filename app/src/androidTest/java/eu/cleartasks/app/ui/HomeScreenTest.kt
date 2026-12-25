@@ -39,6 +39,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -111,12 +112,17 @@ class HomeScreenTest {
 
     @After
     fun tearDown() {
+        // It would go on reading.
+        compose.runOnUiThread { models.forEach { it.viewModelScope.cancel() } }
         db.close()
         scope.cancel()
         file.delete()
     }
 
+    private val models = mutableListOf<HomeViewModel>()
+
     private fun viewModel() = HomeViewModel(repository, settings, { now }, "Aufgaben") { elapsed }
+        .also { models += it }
 
     private var shown by mutableStateOf<HomeViewModel?>(null)
 

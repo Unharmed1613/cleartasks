@@ -146,10 +146,11 @@ class HomeViewModel(
             .combine(now) { (lists, tab, tasks), now ->
                 stateOf(lists, tab, tasks, now.toLocalDateTime())
             }
+            // Sorting a long list with many subtasks takes longer than a frame. Right before stateIn
+            // this would change the state from another thread too.
+            .flowOn(Dispatchers.Default)
             .combine(settings.swipeRight) { state, action -> state.copy(swipeRight = action) }
             .combine(settings.swipeLeft) { state, action -> state.copy(swipeLeft = action) }
-            // Sorting a long list with many subtasks takes longer than a frame.
-            .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 
     init {
