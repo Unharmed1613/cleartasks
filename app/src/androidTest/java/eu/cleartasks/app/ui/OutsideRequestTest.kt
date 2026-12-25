@@ -1,11 +1,10 @@
 package eu.cleartasks.app.ui
 
 import android.content.Intent
-import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -19,13 +18,13 @@ import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.widget.openTabIntent
+import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.UUID
 
 /** What a widget starts the app with. */
 @RunWith(AndroidJUnit4::class)
@@ -61,7 +60,9 @@ class OutsideRequestTest {
     private fun waitFor(text: String) = compose.waitUntil(5_000) { there(text) }
 
     /** The sheet has chips named like the tabs, so it must be closed. */
-    private fun tab(name: String): SemanticsNodeInteraction = compose.onNode(isSelectable() and hasText(name))
+    private fun waitForTab(name: String) = compose.waitUntil(5_000) {
+        compose.onAllNodes(isSelectable() and hasText(name) and isSelected()).fetchSemanticsNodes().isNotEmpty()
+    }
 
     private fun launch(intent: Intent, test: (ActivityScenario<MainActivity>) -> Unit) =
         ActivityScenario.launch<MainActivity>(intent).use {
@@ -87,18 +88,18 @@ class OutsideRequestTest {
 
     @Test
     fun theHeadingOpensItsTabFromEverywhere() = launch(openTabIntent(context, toList.copy(list))) { scenario ->
-        tab(name).assertIsSelected()
+        waitForTab(name)
 
         compose.onNodeWithContentDescription(text(R.string.search)).performClick()
         waitForSheet()
         scenario.ask(openTabIntent(context, WidgetChoice.Today))
-        tab(text(R.string.tab_today)).assertIsSelected()
+        waitForTab(text(R.string.tab_today))
 
         compose.tapButton(text(R.string.more_options))
         compose.onNodeWithText(text(R.string.data)).performClick()
         waitFor(text(R.string.export_data))
         scenario.ask(openTabIntent(context, toList.copy(otherList)))
-        tab(other).assertIsSelected()
+        waitForTab(other)
     }
 
     @Test
@@ -112,6 +113,6 @@ class OutsideRequestTest {
 
     @Test
     fun aDeletedListOpensOnlyTheApp() = launch(openTabIntent(context, toList.copy(Long.MAX_VALUE))) {
-        tab(other).assertIsSelected()
+        waitForTab(other)
     }
 }
