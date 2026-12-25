@@ -1027,7 +1027,7 @@ class EditFromOutsideTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithContentDescription(add).performClick()
+            compose.tapButton(add)
             waitFor(add)
             compose.onNode(hasSetTextAction()).performTextInput("Halb fertig")
 
@@ -1045,7 +1045,7 @@ class EditFromOutsideTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithContentDescription(add).performClick()
+            compose.tapButton(add)
             waitFor(add)
             compose.onNode(hasSetTextAction()).performTextInput("Trash tomorrow")
             compose.onNodeWithContentDescription(undo).performClick()
@@ -1156,7 +1156,7 @@ class EditFromOutsideTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithContentDescription(add).performClick()
+            compose.tapButton(add)
             waitFor(add)
             compose.onNode(hasSetTextAction()).performTextInput("Entwurf")
 

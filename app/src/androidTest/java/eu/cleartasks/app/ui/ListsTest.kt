@@ -18,7 +18,6 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -132,7 +131,7 @@ class ListsTest {
     private fun tab(name: String) = compose.onNode(isSelectable() and hasText(name))
 
     private fun openMenu() {
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+        compose.tapButton(text(R.string.more_options))
     }
 
     private fun choose(entry: Int) {

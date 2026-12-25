@@ -339,7 +339,7 @@ class SettingsNavigationTest {
             compose.waitForIdle()
             val top = compose.onNodeWithText("Zeile 35").fetchSemanticsNode().positionInRoot.y
 
-            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+            compose.tapButton(text(R.string.more_options))
             compose.onNodeWithText(text(R.string.settings)).performClick()
             waitFor(text(R.string.reminder_time))
             compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
@@ -363,7 +363,7 @@ class SettingsNavigationTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             waitFor("Zeile 10")
             compose.onNode(isSelectable() and hasText(text(R.string.tab_today))).performScrollTo().performClick()
-            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+            compose.tapButton(text(R.string.more_options))
             compose.onNodeWithText(text(R.string.settings)).performClick()
             waitFor(text(R.string.reminder_time))
 
@@ -380,7 +380,7 @@ class SettingsNavigationTest {
     fun theInfoLeadsBackToWhereItWasOpened() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             waitFor("Zeile 10")
-            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+            compose.tapButton(text(R.string.more_options))
             compose.onNodeWithText(text(R.string.info)).performClick()
             waitFor(SOURCE_URL)
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text(R.string.license_apache)))
@@ -409,7 +409,7 @@ class SettingsNavigationTest {
     fun theLicenceTextCanBeReadOffline() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             waitFor("Zeile 10")
-            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+            compose.tapButton(text(R.string.more_options))
             compose.onNodeWithText(text(R.string.settings)).performClick()
             waitFor(text(R.string.reminder_time))
             compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
@@ -443,7 +443,7 @@ class SettingsNavigationTest {
         compose.onNode(hasScrollAction()).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
 
     private fun openSettings() {
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+        compose.tapButton(text(R.string.more_options))
         compose.onNodeWithText(text(R.string.settings)).performClick()
         waitFor(text(R.string.reminder_time))
         compose.waitForIdle()

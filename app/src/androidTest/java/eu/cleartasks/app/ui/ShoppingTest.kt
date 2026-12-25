@@ -17,7 +17,6 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -122,7 +121,7 @@ class ShoppingTest {
     private fun waitForOpen(list: Long, vararg titles: String) = compose.waitUntil(5_000) { open(list) == titles.toList() }
     private fun field() = compose.onNode(hasSetTextAction())
     private fun menu(id: Int) {
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+        compose.tapButton(text(R.string.more_options))
         compose.onNodeWithText(text(id)).performClick()
     }
 
@@ -146,7 +145,7 @@ class ShoppingTest {
     }
 
     private fun plus() {
-        compose.onNodeWithContentDescription(text(R.string.add_goods)).performClick()
+        compose.tapButton(text(R.string.add_goods))
         waitFor(text(R.string.goods_hint))
     }
 
@@ -293,7 +292,7 @@ class ShoppingTest {
         val shop = shop(goods = arrayOf("Brot", "Äpfel"))
         val (produce, bakery) = text(R.string.department_produce) to text(R.string.department_bakery)
         assertEquals(listOf(produce, bakery), order(bakery, produce))
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+        compose.tapButton(text(R.string.more_options))
         compose.onAllNodes(hasText(text(R.string.sort))).assertCountEquals(0)
         compose.onNodeWithText(text(R.string.order_departments)).performClick()
         waitFor(text(R.string.department_other))
@@ -314,7 +313,7 @@ class ShoppingTest {
     @Test
     fun theLastListForTasksCannotBeDeleted() {
         val shop = shop()
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+        compose.tapButton(text(R.string.more_options))
         compose.onNodeWithText(text(R.string.delete_list)).assertIsEnabled().performClick()
         compose.onNodeWithText(text(R.string.delete)).performClick()
         compose.waitUntil(5_000) { runBlocking { repository.lists.first() }.none { it.id == shop } }
@@ -323,7 +322,7 @@ class ShoppingTest {
         shop("Markt")
         compose.runOnUiThread { home.select(HomeTab.OfList(list)) }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+        compose.tapButton(text(R.string.more_options))
         compose.onNodeWithText(text(R.string.delete_list)).assertIsNotEnabled()
     }
 
@@ -333,7 +332,7 @@ class ShoppingTest {
         compose.runOnUiThread { home.select(HomeTab.Today) }
         waitFor(text(R.string.empty_today))
         assertFalse(there("Milch"))
-        compose.onNodeWithContentDescription(text(R.string.add_task)).performClick()
+        compose.tapButton(text(R.string.add_task))
         waitFor(text(R.string.title_hint))
         assertEquals(list, edit.editor!!.draft.listId)
         compose.onNodeWithText(text(R.string.list_choice, "Privat")).performScrollTo().performClick()

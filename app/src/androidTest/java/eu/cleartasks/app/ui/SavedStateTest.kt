@@ -93,7 +93,7 @@ class SavedStateTest {
     }
 
     private fun menu(id: Int) {
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+        compose.tapButton(text(R.string.more_options))
         tap(id)
     }
 
@@ -177,7 +177,7 @@ class SavedStateTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithContentDescription(add).performClick()
+            compose.tapButton(add)
             waitFor(add)
             compose.onNode(hasSetTextAction()).performTextInput("Entwurf")
             tap(R.string.pick_time)
@@ -269,7 +269,7 @@ class SavedStateTest {
                 snapshot(scenario)
                 tap(R.string.ok)
                 val add = text(R.string.add_goods)
-                compose.onNodeWithContentDescription(add).performClick()
+                compose.tapButton(add)
                 waitFor(text(R.string.goods_hint))
                 compose.onNode(hasSetTextAction()).performTextInput("Milch\nBrot")
                 scenario.recreate()
