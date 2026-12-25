@@ -84,7 +84,7 @@ private fun QuickAdd(asked: Intent?, onOpened: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as App
     val edit = viewModel {
-        EditViewModel(app.repository, app.settings, ZonedDateTime::now, createSavedStateHandle(), closesOnEnter = true)
+        EditViewModel(app.repository, app.settings, ZonedDateTime::now, createSavedStateHandle(), closesOnEnter = true, anyList = true)
     }
     val permissions = viewModel {
         PermissionViewModel(app.settings, SystemPermissions(app), createSavedStateHandle())
@@ -120,6 +120,14 @@ private fun QuickAdd(asked: Intent?, onOpened: () -> Unit, onDone: () -> Unit) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         edit.savedInShown()
     }
+    // While the sheet is open it is said there.
+    val merged = edit.merged?.takeIf { edit.editor == null }
+    val there = merged?.let { stringResource(R.string.goods_merged, it.goods.merged.joinToString(", ")) }
+    LaunchedEffect(merged) {
+        if (merged == null) return@LaunchedEffect
+        Toast.makeText(context, there, Toast.LENGTH_SHORT).show()
+        edit.mergedShown()
+    }
     val count = edit.added?.entered?.count
     val several = count?.let { pluralStringResource(R.plurals.import_new, it, it) }
     LaunchedEffect(several) {
@@ -128,7 +136,7 @@ private fun QuickAdd(asked: Intent?, onOpened: () -> Unit, onDone: () -> Unit) {
         edit.addedShown()
     }
 
-    val done = asked == null && edit.editor == null && !edit.saving && savedIn == null && count == null && !edit.reminderSaved &&
+    val done = asked == null && edit.editor == null && !edit.saving && savedIn == null && count == null && merged == null && !edit.reminderSaved &&
         !permissions.pending && permissions.question == null
     LaunchedEffect(done) { if (done) onDone() }
 }

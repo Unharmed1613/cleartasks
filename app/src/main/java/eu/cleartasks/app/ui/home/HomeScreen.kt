@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -67,17 +68,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.DueSection
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.ui.chevronRotation
 import eu.cleartasks.app.ui.lists.ColorDialog
 import eu.cleartasks.app.ui.lists.DeleteListDialog
+import eu.cleartasks.app.ui.lists.DepartmentsDialog
 import eu.cleartasks.app.ui.lists.ListAction
 import eu.cleartasks.app.ui.lists.ListDialog
 import eu.cleartasks.app.ui.lists.ListDialogSaver
 import eu.cleartasks.app.ui.lists.NameDialog
+import eu.cleartasks.app.ui.lists.NewListDialog
 import eu.cleartasks.app.ui.lists.SortDialog
 import eu.cleartasks.app.ui.theme.clearColors
+import eu.cleartasks.app.ui.title
 
 /** Room below the last row, so that it can be scrolled above the plus button. */
 private val BUTTON_SPACE = 88.dp
@@ -123,7 +128,8 @@ fun HomeScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddTask) {
-                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_task))
+                val label = if (state.list?.kind == ListKind.SHOPPING) R.string.add_goods else R.string.add_task
+                Icon(painterResource(R.drawable.ic_add), stringResource(label))
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -143,7 +149,7 @@ fun HomeScreen(
                 val listState = rememberLazyListState()
                 // Read here, not inside the list: the list must not see new rows before
                 // KeepPosition has.
-                val sortOrder = state.lists.firstOrNull { tab == HomeTab.OfList(it.id) }?.sortOrder
+                val sortOrder = state.list?.takeIf { it.kind == ListKind.TASKS }?.sortOrder
                 val dragging = rememberDragging(listState, state.open, viewModel::move)
                     .takeIf { sortOrder == SortOrder.MANUAL }
                 val current = if (dragging == null) state else state.copy(open = dragging.arranged(state.open))
@@ -207,12 +213,10 @@ private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeVi
     // Restored after the process was killed, it has to wait for the lists.
     if (dialog == null || state.tab == null) return
     if (dialog.action == ListAction.NEW) {
-        NameDialog(
-            title = R.string.new_list,
-            initial = "",
-            onConfirm = {
+        NewListDialog(
+            onConfirm = { name, kind ->
                 onClose()
-                viewModel.addList(it)
+                viewModel.addList(name, kind)
             },
             onCancel = onClose,
         )
@@ -232,6 +236,11 @@ private fun ListDialogs(dialog: ListDialog?, state: HomeState, viewModel: HomeVi
                 viewModel.setSortOrder(list.id, it)
             },
             onCancel = onClose,
+        )
+        ListAction.DEPARTMENTS -> DepartmentsDialog(
+            order = list.departments,
+            onOrder = { viewModel.setDepartments(list.id, it) },
+            onClose = onClose,
         )
         ListAction.RENAME -> NameDialog(
             title = R.string.rename_list,
@@ -298,7 +307,8 @@ private fun Header(
                 }
                 HomeMenu(
                     onList = state.tab is HomeTab.OfList,
-                    canDelete = state.lists.size > 1,
+                    shopping = state.list?.kind == ListKind.SHOPPING,
+                    canDelete = state.list?.kind == ListKind.SHOPPING || state.lists.count { it.kind == ListKind.TASKS } > 1,
                     onAction = onAction,
                     onSettings = onSettings,
                     onInfo = onInfo,
@@ -310,6 +320,7 @@ private fun Header(
         val names = listOf(stringResource(R.string.tab_today), stringResource(R.string.tab_upcoming)) +
             state.lists.map { it.name }
         val colors = listOf(null, null) + state.lists.map { it.color }
+        val shopping = listOf(false, false) + state.lists.map { it.kind == ListKind.SHOPPING }
         val selected = tabs.indexOf(tab).coerceAtLeast(0)
         PrimaryScrollableTabRow(
             selectedTabIndex = selected,
@@ -337,6 +348,13 @@ private fun Header(
                         // A very long name leaves its neighbours in sight.
                         Row(Modifier.widthIn(max = 240.dp), verticalAlignment = Alignment.CenterVertically) {
                             colors[index]?.let { ColorDot(it, Modifier.padding(end = 6.dp)) }
+                            if (shopping[index]) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_cart),
+                                    contentDescription = stringResource(R.string.shopping_list),
+                                    modifier = Modifier.padding(end = 6.dp).size(18.dp),
+                                )
+                            }
                             Text(
                                 text = names[index],
                                 overflow = TextOverflow.Ellipsis,
@@ -403,8 +421,15 @@ private fun LazyListScope.listItems(
     onClearDone: () -> Unit,
 ) {
     val state = rows.state
-    if (state.open.isEmpty()) item(key = "empty") { Hint(R.string.empty_list) }
-    if (state.dueSections.isEmpty()) taskItems(state.open, rows, dragging = dragging)
+    if (state.open.isEmpty()) {
+        val shopping = state.list?.kind == ListKind.SHOPPING
+        item(key = "empty") { Hint(if (shopping) R.string.empty_shopping else R.string.empty_list) }
+    }
+    state.departments.forEach { (department, tasks) ->
+        item(key = "department $department") { SectionTitle(stringResource(department.title)) }
+        taskItems(tasks, rows)
+    }
+    if (state.dueSections.isEmpty() && state.departments.isEmpty()) taskItems(state.open, rows, dragging = dragging)
     state.dueSections.forEach { (section, tasks) ->
         item(key = "due $section") {
             SectionTitle(

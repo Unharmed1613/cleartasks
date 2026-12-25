@@ -326,4 +326,29 @@
     <string name="lines_pasted">Вставлено рядків: %1$d</string>
     <string name="one_task">Одне завдання</string>
     <string name="lines_full">Не більше %1$d рядків за раз</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Покупки</string>
+    <string name="shopping_list">Список покупок</string>
+    <string name="empty_shopping">Торкніться +, щоб додати покупку.</string>
+    <string name="add_goods">Нова покупка</string>
+    <string name="edit_goods">Змінити покупку</string>
+    <string name="goods_hint">Що потрібно купити?</string>
+    <string name="goods_merged">Уже у списку: %1$s</string>
+    <string name="forget">Забути</string>
+    <string name="department">Відділ</string>
+    <string name="department_choice">Відділ: %1$s</string>
+    <string name="order_departments">Порядок відділів</string>
+    <string name="department_produce">Овочі та фрукти</string>
+    <string name="department_bakery">Хліб і випічка</string>
+    <string name="department_meat_fish">М’ясо та риба</string>
+    <string name="department_chilled">Молочне та охолоджене</string>
+    <string name="department_frozen">Заморожене</string>
+    <string name="department_pantry">Бакалія</string>
+    <string name="department_breakfast_sweets">Сніданок і солодощі</string>
+    <string name="department_drinks">Напої</string>
+    <string name="department_drugstore">Гігієна та краса</string>
+    <string name="department_household">Для дому</string>
+    <string name="department_baby_pet">Діти та тварини</string>
+    <string name="department_other">Інше</string>
 </resources>

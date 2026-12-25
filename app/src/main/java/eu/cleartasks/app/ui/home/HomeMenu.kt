@@ -25,6 +25,7 @@ import eu.cleartasks.app.ui.theme.clearColors
 @Composable
 fun HomeMenu(
     onList: Boolean,
+    shopping: Boolean,
     canDelete: Boolean,
     onAction: (ListAction) -> Unit,
     onSettings: () -> Unit,
@@ -55,7 +56,8 @@ fun HomeMenu(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (onList) {
-                Entry(ListAction.SORT, R.string.sort)
+                if (shopping) Entry(ListAction.DEPARTMENTS, R.string.order_departments)
+                else Entry(ListAction.SORT, R.string.sort)
                 Entry(ListAction.RENAME, R.string.rename_list)
                 Entry(ListAction.COLOR, R.string.list_color)
                 Entry(ListAction.DELETE, R.string.delete_list, enabled = canDelete)

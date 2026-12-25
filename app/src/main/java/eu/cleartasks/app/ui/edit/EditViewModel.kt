@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.MAX_LINES
 import eu.cleartasks.app.core.MAX_SUBTASKS
 import eu.cleartasks.app.core.MAX_TAGS
@@ -23,11 +24,17 @@ import eu.cleartasks.app.core.phrases.DatePhrase
 import eu.cleartasks.app.core.phrases.phraseTexts
 import eu.cleartasks.app.core.phrases.texts
 import eu.cleartasks.app.core.readTitle
+import eu.cleartasks.app.core.shopping.Department
+import eu.cleartasks.app.core.shopping.Good
+import eu.cleartasks.app.core.shopping.splitQuantity
+import eu.cleartasks.app.core.shopping.suggestGoods
 import eu.cleartasks.app.core.splitLines
 import eu.cleartasks.app.core.tagKey
 import eu.cleartasks.app.core.taskLines
+import eu.cleartasks.app.data.GoodsEntered
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
+import eu.cleartasks.app.ui.home.GoodsMerged
 import eu.cleartasks.app.ui.home.HomeTab
 import eu.cleartasks.app.ui.home.TasksAdded
 import java.time.Instant
@@ -53,6 +60,8 @@ private const val REMINDER_KEY = "reminderSaved"
  * in a stored title already; [ignoredTags] does so for the keys of tags. [noteOpen] says whether the field for the note is there.
  * [lines] are the several lines pasted into the title of a new task, null where there were none;
  * each becomes a task unless the user wants them [asOne].
+ * [kind] is that of the chosen list. For a shopping list only title, list and department count; the rest
+ * waits in the draft. [sortedInto] is the department that the stored entry has.
  */
 data class Editor(
     val draft: EditDraft,
@@ -65,10 +74,13 @@ data class Editor(
     val ignoredTags: Set<String> = emptySet(),
     val lines: List<String>? = null,
     val asOne: Boolean = false,
+    val kind: ListKind = ListKind.TASKS,
+    val sortedInto: Department? = null,
 ) {
     val isNew: Boolean get() = draft.taskId == 0L
-    val severalTasks: Boolean get() = lines != null && !asOne
-    val changed: Boolean get() = draft.differsFrom(original)
+    val severalTasks: Boolean get() = kind == ListKind.TASKS && lines != null && !asOne
+    val changed: Boolean
+        get() = if (isNew && kind == ListKind.SHOPPING) draft.canSave else draft.differsFrom(original)
 }
 
 class EditViewModel(
@@ -79,6 +91,8 @@ class EditViewModel(
     private val language: () -> String = { Locale.getDefault().language },
     /** Whether enter in the title of a new task saves it and is done, rather than on to the next. */
     private val closesOnEnter: Boolean = false,
+    /** Whether a new task can become an entry of a shopping list and the other way round. */
+    private val anyList: Boolean = false,
 ) : ViewModel() {
     // Compose state rather than a flow: a text field must see its own input at once.
     private var state by mutableStateOf(saved.get<Bundle>(KEY)?.toEditor())
@@ -88,6 +102,7 @@ class EditViewModel(
         get() = state
         private set(value) {
             state = value
+            if (value == null) merged = null
             saved[KEY] = value?.toBundle()
         }
 
@@ -101,9 +116,10 @@ class EditViewModel(
             saved[REMINDER_KEY] = value
         }
 
+    private var storing by mutableStateOf(0)
+
     /** Something from the sheet is being stored. */
-    var saving by mutableStateOf(false)
-        private set
+    val saving: Boolean get() = storing > 0
 
     /** The name of the list the last task has gone to, until that has been said. */
     var savedIn by mutableStateOf<String?>(null)
@@ -113,14 +129,21 @@ class EditViewModel(
     var added by mutableStateOf<TasksAdded?>(null)
         private set
 
+    /** The goods entered last that were on the list already, until the sheet closes or that has been said. */
+    var merged by mutableStateOf<GoodsMerged?>(null)
+        private set
+
     val lists: Flow<List<TaskList>> = repository.lists
+
+    /** All goods ever entered. */
+    val goods: Flow<List<Good>> = repository.goods
 
     /** One time for all that the sheet shows and saves, so that both agree over midnight. */
     private var now by mutableStateOf(clock())
 
     /** What is recognized in the title of the open sheet right now. */
     val read: ReadTitle? by derivedStateOf {
-        editor?.takeUnless { it.severalTasks }?.let { editor ->
+        editor?.takeUnless { it.severalTasks || it.kind == ListKind.SHOPPING }?.let { editor ->
             read(editor.draft.title, editor.draft, editor.ignored, editor.ignoredTags)
         }
     }
@@ -175,11 +198,13 @@ class EditViewModel(
 
     private suspend fun showNew(tab: HomeTab, free: () -> Boolean) {
         val lists = repository.lists.first()
-        val last = settings.lastListId.first()
-        val lastListId = lists.firstOrNull { it.id == last }?.id ?: lists.firstOrNull()?.id
+        val forTasks = lists.filter { it.kind == ListKind.TASKS }
+        val last = settings.lastTaskListId.first()
+        val lastListId = forTasks.firstOrNull { it.id == last }?.id ?: forTasks.firstOrNull()?.id
         if (!free() || lastListId == null) return
         now = clock()
-        editor = Editor(newDraft(tab, lastListId, today()), presetDays = tab.presetDays)
+        val draft = newDraft(tab, lastListId, today())
+        editor = Editor(draft, presetDays = tab.presetDays, kind = lists.kindOf(draft.listId))
     }
 
     /** The sheet for a stored task; nothing happens for one that is done or gone. */
@@ -187,6 +212,7 @@ class EditViewModel(
         viewModelScope.launch {
             val task = repository.task(taskId)
             if (task == null || task.completedAt != null) return@launch
+            val kind = repository.lists.first().kindOf(task.listId)
             val current = editor
             now = clock()
             editor = when {
@@ -195,6 +221,8 @@ class EditViewModel(
                         draft = task.toDraft(),
                         ignored = phraseTexts(task.title, language(), now.toLocalDateTime()),
                         ignoredTags = findTags(task.title).map { tagKey(it.name) }.toSet(),
+                        kind = kind,
+                        sortedInto = task.department,
                     )
                 current.draft.taskId == taskId -> current
                 else -> current.copy(askingDiscard = true, next = taskId)
@@ -206,6 +234,29 @@ class EditViewModel(
         editor = editor?.let { it.copy(draft = change(it.draft)) }
     }
 
+    private fun List<TaskList>.kindOf(id: Long) = firstOrNull { it.id == id }?.kind ?: ListKind.TASKS
+
+    /** Those of [lists] that the task can go to. */
+    fun choicesOf(lists: List<TaskList>): List<TaskList> {
+        val editor = editor ?: return emptyList()
+        return if (anyList && editor.isNew) lists else lists.filter { it.kind == editor.kind }
+    }
+
+    /** The text stays, in a list of the other kind too. */
+    fun chooseList(list: TaskList) {
+        val before = editor ?: return
+        val lines = before.lines.takeIf { before.severalTasks }
+        val chosen = before.copy(draft = before.draft.copy(listId = list.id), kind = list.kind)
+        merged = null
+        editor = when {
+            list.kind == before.kind -> chosen
+            lines != null -> chosen.copy(draft = chosen.draft.copy(title = lines.joinToString("\n")), lines = null)
+            else -> chosen
+        }
+        // Several goods are several tasks there.
+        if (list.kind != before.kind) editor?.draft?.title?.let(::typeTitle)
+    }
+
     /** Pasted into the title were more lines than are taken at once. */
     var tooManyLines by mutableStateOf(false)
         private set
@@ -215,6 +266,11 @@ class EditViewModel(
         val lines = if (editor?.isNew == true && text.any { it == '\n' || it == '\r' }) taskLines(text) else emptyList()
         tooManyLines = lines.size > MAX_LINES
         if (tooManyLines) return false
+        if (editor?.kind == ListKind.SHOPPING) {
+            // Several lines stay lines in the field.
+            change { it.copy(title = text) }
+            return true
+        }
         editor = editor?.let { editor ->
             val changed = editor.copy(draft = editor.draft.copy(title = text))
             when {
@@ -323,11 +379,12 @@ class EditViewModel(
 
     /** Enter in the title: a new task is saved and makes way for the next one, unless [closesOnEnter]. */
     fun enter() {
+        if (editor?.kind == ListKind.SHOPPING) return storeGoods(close = editor?.isNew != true)
         val current = toStore() ?: return
         if (current.isNew && !closesOnEnter) {
             now = clock()
             val next = newDraft(current.draft.listId, current.presetDays, today())
-            editor = Editor(next, presetDays = current.presetDays)
+            editor = Editor(next, presetDays = current.presetDays, kind = current.kind)
         } else {
             editor = null
         }
@@ -335,10 +392,73 @@ class EditViewModel(
     }
 
     fun save() {
+        if (editor?.kind == ListKind.SHOPPING) return storeGoods(close = true)
         val current = toStore() ?: return
         val lines = lineDrafts
         editor = null
         if (lines == null) store(current) else store(lines)
+    }
+
+    /** The [goods] that what is being typed may become. */
+    fun suggestions(goods: List<Good>): List<Good> =
+        editor?.takeIf { it.isNew && it.kind == ListKind.SHOPPING }
+            ?.let { suggestGoods(goods, it.draft.title, language()) }.orEmpty()
+
+    /** Enters a good that was suggested, with the quantity that has been typed. */
+    fun take(good: Good) {
+        val quantity = splitQuantity(editor?.draft?.title ?: return, language()).quantity
+        storeGoods(close = false, text = listOfNotNull(quantity, good.name).joinToString(" "))
+    }
+
+    fun forget(good: Good) {
+        viewModelScope.launch { repository.forgetGood(good.key) }
+    }
+
+    fun undoMerged() {
+        val goods = merged?.goods ?: return
+        merged = null
+        viewModelScope.launch { repository.undoEntered(goods.entered) }
+    }
+
+    fun mergedShown() {
+        merged = null
+    }
+
+    /** Puts [text] on the shopping list; unless it is to [close], the sheet makes room for the next good. */
+    private fun storeGoods(close: Boolean, text: String? = editor?.draft?.title) {
+        val current = editor ?: return
+        val blank = text.isNullOrBlank()
+        if (blank && !(close && current.isNew)) return
+        editor = if (close) null
+            else current.copy(draft = current.draft.copy(title = ""), lines = null, asOne = false)
+        merged = null
+        if (text == null || blank) return
+        storing++
+        viewModelScope.launch {
+            val (list, goods) = withContext(NonCancellable) { writeGoods(current.draft, text) }
+            if (goods != null && goods.merged.isNotEmpty()) merged = GoodsMerged(goods, list.id)
+            else if (close) savedIn = list.name
+            // The list was gone: the next good goes where this one went.
+            editor?.takeIf { it.isNew && it.draft.listId == current.draft.listId && list.id != it.draft.listId }
+                ?.let { chooseList(list) }
+            storing--
+        }
+    }
+
+    /** What was typed for a list that is gone goes to another shopping list, or else to one for tasks. */
+    private suspend fun writeGoods(draft: EditDraft, text: String): Pair<TaskList, GoodsEntered?> {
+        val lists = repository.lists.first()
+        val named = lists.firstOrNull { it.id == draft.listId && it.kind == ListKind.SHOPPING }
+        if (draft.taskId != 0L) {
+            return (named ?: lists.first()) to repository.saveGoods(draft.taskId, draft.listId, text, draft.department)
+        }
+        val lines = taskLines(text)
+        val list = named ?: lists.firstOrNull { it.kind == ListKind.SHOPPING }
+        if (list != null) repository.addGoods(list.id, lines)?.let { return list to it }
+        val home = lists.first { it.kind == ListKind.TASKS }
+        val now = clock().toInstant()
+        repository.addTasks(lines.map { newTask(EditDraft(title = it, listId = home.id), now) })
+        return home to null
     }
 
     /** The open sheet with the date phrase applied; null while there is nothing to save. */
@@ -386,18 +506,18 @@ class EditViewModel(
     }
 
     private fun store(editor: Editor) {
-        saving = true
+        storing++
         viewModelScope.launch {
             // The sheet is gone already, so what it held must get through.
             val list = withContext(NonCancellable) { write(editor.draft, editor.original) }
             savedIn = list?.name
             if (list != null && editor.draft.date != null && editor.draft.remind) reminderSaved = true
-            saving = false
+            storing--
         }
     }
 
     private fun store(drafts: List<EditDraft>) {
-        saving = true
+        storing++
         viewModelScope.launch {
             added = withContext(NonCancellable) {
                 val now = clock().toInstant()
@@ -405,13 +525,14 @@ class EditViewModel(
                 TasksAdded(repository.addTasks(drafts.map { newTask(it, now).copy(listId = list.id) }), list.id)
             }
             if (drafts.any { it.date != null && it.remind }) reminderSaved = true
-            saving = false
+            storing--
         }
     }
 
     /** A restored draft may name a list that is gone by now. */
     private suspend fun listWith(id: Long): TaskList =
-        repository.lists.first().let { lists -> lists.firstOrNull { it.id == id } ?: lists.first() }
+        repository.lists.first().filter { it.kind == ListKind.TASKS }
+            .let { lists -> lists.firstOrNull { it.id == id } ?: lists.first() }
 
     private fun newTask(draft: EditDraft, now: Instant): Task {
         val blank = Task(

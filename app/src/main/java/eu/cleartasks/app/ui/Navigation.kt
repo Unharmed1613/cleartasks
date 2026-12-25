@@ -162,6 +162,12 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
         edit.added?.let(home::announce)
         edit.addedShown()
     }
+    // In the open sheet it is said there.
+    LaunchedEffect(edit.merged, edit.editor == null) {
+        if (edit.editor != null) return@LaunchedEffect
+        edit.merged?.let(home::announce)
+        edit.mergedShown()
+    }
     LaunchedEffect(edit.reminderSaved) {
         if (edit.reminderSaved) {
             permissions.start()

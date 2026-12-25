@@ -2,7 +2,6 @@ package eu.cleartasks.app.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Parcel
 import android.view.KeyEvent
 import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
@@ -920,16 +919,6 @@ class EditSheetTest {
         assertEquals(model.editor, restored.editor)
         assertEquals(listOf("Oma", "Post"), restored.editor!!.lines)
         assertEquals(true, restored.editor!!.asOne)
-    }
-
-    private fun parcelled(value: Any): Any {
-        val parcel = Parcel.obtain()
-        parcel.writeValue(value)
-        parcel.setDataPosition(0)
-        @Suppress("DEPRECATION")
-        val read = parcel.readValue(javaClass.classLoader)!!
-        parcel.recycle()
-        return read
     }
 
     private fun pressBack() {

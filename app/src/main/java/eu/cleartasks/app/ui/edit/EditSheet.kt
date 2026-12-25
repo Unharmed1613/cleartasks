@@ -92,6 +92,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.MAX_LINES
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.limitNote
@@ -147,7 +148,15 @@ fun EditSheet(viewModel: EditViewModel, onDelete: (taskId: Long) -> Unit) {
             properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
         ) {
             BackHandler(onBack = viewModel::close)
-            SheetContent(
+            if (editor.kind == ListKind.SHOPPING) {
+                GoodsContent(
+                    viewModel,
+                    editor,
+                    lists,
+                    onDelete = { viewModel.delete()?.let(onDelete) },
+                    modifier = Modifier.padding(top = if (low) 8.dp else 0.dp),
+                )
+            } else SheetContent(
                 viewModel,
                 editor,
                 result,
@@ -227,17 +236,22 @@ private fun SheetContent(
         if (draft.date != null) {
             RemindSwitch(draft.remind) { on -> viewModel.change { it.copy(remind = on) } }
         }
-        ListChoice(lists, draft.listId) { id -> viewModel.change { it.copy(listId = id) } }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (!editor.isNew) {
-                TextButton(onClick = onDelete) {
-                    Text(stringResource(R.string.delete), color = clearColors.error)
-                }
+        ListChoice(viewModel.choicesOf(lists), draft.listId, viewModel::chooseList)
+        LastRow(editor.isNew, canSave = draft.canSave, viewModel::save, onDelete)
+    }
+}
+
+@Composable
+internal fun LastRow(isNew: Boolean, canSave: Boolean, onSave: () -> Unit, onDelete: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        if (!isNew) {
+            TextButton(onClick = onDelete) {
+                Text(stringResource(R.string.delete), color = clearColors.error)
             }
-            Spacer(Modifier.weight(1f))
-            Button(onClick = viewModel::save, enabled = draft.canSave) {
-                Text(stringResource(R.string.save))
-            }
+        }
+        Spacer(Modifier.weight(1f))
+        Button(onClick = onSave, enabled = canSave) {
+            Text(stringResource(R.string.save))
         }
     }
 }
@@ -293,16 +307,7 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
     // Holds the cursor; a stored title starts with it at the end.
     var field by remember { mutableStateOf(TextFieldValue(title, TextRange(title.length))) }
     val focus = remember { FocusRequester() }
-    // The window of the sheet: the keyboard only opens once that one has the focus.
-    val window = LocalWindowInfo.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    if (editor.isNew) {
-        LaunchedEffect(Unit) {
-            snapshotFlow { window.isWindowFocused }.first { it }
-            focus.requestFocus()
-            keyboard?.show()
-        }
-    }
+    if (editor.isNew) FocusAtOnce(focus)
     OutlinedTextField(
         value = field.copy(text = title),
         onValueChange = { typed ->
@@ -323,20 +328,36 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
         // Of its own, so that the keyboard stays for the next task.
         keyboardActions = KeyboardActions(onDone = { viewModel.enter() }),
     )
-    if (viewModel.tooManyLines) {
-        Text(
-            text = stringResource(R.string.lines_full, MAX_LINES),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.bodyMedium,
-            color = clearColors.error,
-        )
-    }
+    if (viewModel.tooManyLines) TooManyLines()
     if (field.selection.collapsed) {
         OfferedTags(viewModel, title, field.selection.end) { text, cursor ->
             field = TextFieldValue(text, TextRange(cursor))
             viewModel.change { it.copy(title = text) }
         }
     }
+}
+
+/** Opens the keyboard for a field of the sheet. */
+@Composable
+internal fun FocusAtOnce(focus: FocusRequester) {
+    // The window of the sheet: the keyboard only opens once that one has the focus.
+    val window = LocalWindowInfo.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) {
+        snapshotFlow { window.isWindowFocused }.first { it }
+        focus.requestFocus()
+        keyboard?.show()
+    }
+}
+
+@Composable
+internal fun TooManyLines() {
+    Text(
+        text = stringResource(R.string.lines_full, MAX_LINES),
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.bodyMedium,
+        color = clearColors.error,
+    )
 }
 
 @Composable
@@ -437,7 +458,7 @@ private fun RemindSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (Long) -> Unit) {
+internal fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (TaskList) -> Unit) {
     var open by remember { mutableStateOf(false) }
     // A list that is gone shows as the first one, which is where saving puts the task.
     val list = lists.firstOrNull { it.id == selected } ?: lists.firstOrNull() ?: return
@@ -459,7 +480,7 @@ private fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (Long) -
                     text = { Text(it.name) },
                     onClick = {
                         open = false
-                        onSelect(it.id)
+                        onSelect(it)
                     },
                 )
             }

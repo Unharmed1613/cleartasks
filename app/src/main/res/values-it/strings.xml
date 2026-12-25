@@ -301,4 +301,29 @@
     <string name="lines_pasted">Righe incollate: %1$d</string>
     <string name="one_task">Una sola attività</string>
     <string name="lines_full">Al massimo %1$d righe alla volta</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Spesa</string>
+    <string name="shopping_list">Lista della spesa</string>
+    <string name="empty_shopping">Tocca + per aggiungere qualcosa da comprare.</string>
+    <string name="add_goods">Nuovo articolo</string>
+    <string name="edit_goods">Modifica articolo</string>
+    <string name="goods_hint">Che cosa serve?</string>
+    <string name="goods_merged">Già nella lista: %1$s</string>
+    <string name="forget">Dimentica</string>
+    <string name="department">Reparto</string>
+    <string name="department_choice">Reparto: %1$s</string>
+    <string name="order_departments">Ordina i reparti</string>
+    <string name="department_produce">Frutta e verdura</string>
+    <string name="department_bakery">Pane e forno</string>
+    <string name="department_meat_fish">Carne e pesce</string>
+    <string name="department_chilled">Banco frigo</string>
+    <string name="department_frozen">Surgelati</string>
+    <string name="department_pantry">Dispensa</string>
+    <string name="department_breakfast_sweets">Colazione e dolci</string>
+    <string name="department_drinks">Bevande</string>
+    <string name="department_drugstore">Igiene e bellezza</string>
+    <string name="department_household">Casa</string>
+    <string name="department_baby_pet">Bimbi e animali</string>
+    <string name="department_other">Altro</string>
 </resources>

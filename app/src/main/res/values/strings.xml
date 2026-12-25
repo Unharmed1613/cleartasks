@@ -303,4 +303,29 @@
     <string name="lines_pasted">Lines pasted: %1$d</string>
     <string name="one_task">One task</string>
     <string name="lines_full">At most %1$d lines at once</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Shopping</string>
+    <string name="shopping_list">Shopping list</string>
+    <string name="empty_shopping">Tap + to add something to buy.</string>
+    <string name="add_goods">New item</string>
+    <string name="edit_goods">Edit item</string>
+    <string name="goods_hint">What do you need?</string>
+    <string name="goods_merged">Already on the list: %1$s</string>
+    <string name="forget">Forget</string>
+    <string name="department">Department</string>
+    <string name="department_choice">Department: %1$s</string>
+    <string name="order_departments">Order departments</string>
+    <string name="department_produce">Fruit &amp; vegetables</string>
+    <string name="department_bakery">Bread &amp; bakery</string>
+    <string name="department_meat_fish">Meat &amp; fish</string>
+    <string name="department_chilled">Chilled</string>
+    <string name="department_frozen">Frozen</string>
+    <string name="department_pantry">Pantry</string>
+    <string name="department_breakfast_sweets">Breakfast &amp; sweets</string>
+    <string name="department_drinks">Drinks</string>
+    <string name="department_drugstore">Health &amp; beauty</string>
+    <string name="department_household">Household</string>
+    <string name="department_baby_pet">Baby &amp; pets</string>
+    <string name="department_other">Other</string>
 </resources>

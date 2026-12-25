@@ -326,4 +326,29 @@
     <string name="lines_pasted">Prilepljene vrstice: %1$d</string>
     <string name="one_task">Eno opravilo</string>
     <string name="lines_full">Največ %1$d vrstic naenkrat</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Nakupi</string>
+    <string name="shopping_list">Nakupovalni seznam</string>
+    <string name="empty_shopping">Dotaknite se +, da kaj dodate.</string>
+    <string name="add_goods">Nov izdelek</string>
+    <string name="edit_goods">Uredi izdelek</string>
+    <string name="goods_hint">Kaj potrebujete?</string>
+    <string name="goods_merged">Že na seznamu: %1$s</string>
+    <string name="forget">Pozabi</string>
+    <string name="department">Oddelek</string>
+    <string name="department_choice">Oddelek: %1$s</string>
+    <string name="order_departments">Razvrsti oddelke</string>
+    <string name="department_produce">Sadje in zelenjava</string>
+    <string name="department_bakery">Kruh in pecivo</string>
+    <string name="department_meat_fish">Meso in ribe</string>
+    <string name="department_chilled">Hladilnik</string>
+    <string name="department_frozen">Zamrznjeno</string>
+    <string name="department_pantry">Shramba</string>
+    <string name="department_breakfast_sweets">Zajtrk in sladkarije</string>
+    <string name="department_drinks">Pijače</string>
+    <string name="department_drugstore">Drogerija</string>
+    <string name="department_household">Gospodinjstvo</string>
+    <string name="department_baby_pet">Otroci in živali</string>
+    <string name="department_other">Drugo</string>
 </resources>

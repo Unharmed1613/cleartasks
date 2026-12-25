@@ -79,6 +79,7 @@ internal fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState,
         is CheckedOff -> shown.nextDue?.let { stringResource(R.string.next_time, write.due(it)) }
             ?: stringResource(R.string.checked_off)
         is Deleted -> stringResource(R.string.deleted)
+        is GoodsMerged -> stringResource(R.string.goods_merged, shown.goods.merged.joinToString(", "))
         is TasksAdded -> shown.entered.count.let { pluralStringResource(R.plurals.import_new, it, it) }
         is OrderHint -> stringResource(R.string.sort_manual_hint)
     }

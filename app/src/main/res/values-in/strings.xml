@@ -251,4 +251,29 @@
     <string name="lines_pasted">Baris ditempel: %1$d</string>
     <string name="one_task">Satu tugas</string>
     <string name="lines_full">Paling banyak %1$d baris sekaligus</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Belanja</string>
+    <string name="shopping_list">Daftar belanja</string>
+    <string name="empty_shopping">Ketuk + untuk menambahkan barang.</string>
+    <string name="add_goods">Barang baru</string>
+    <string name="edit_goods">Ubah barang</string>
+    <string name="goods_hint">Apa yang dibutuhkan?</string>
+    <string name="goods_merged">Sudah ada di daftar: %1$s</string>
+    <string name="forget">Lupakan</string>
+    <string name="department">Bagian</string>
+    <string name="department_choice">Bagian: %1$s</string>
+    <string name="order_departments">Urutkan bagian</string>
+    <string name="department_produce">Buah &amp; sayur</string>
+    <string name="department_bakery">Roti &amp; kue</string>
+    <string name="department_meat_fish">Daging &amp; ikan</string>
+    <string name="department_chilled">Produk dingin</string>
+    <string name="department_frozen">Makanan beku</string>
+    <string name="department_pantry">Bahan pokok</string>
+    <string name="department_breakfast_sweets">Sarapan &amp; camilan</string>
+    <string name="department_drinks">Minuman</string>
+    <string name="department_drugstore">Kesehatan &amp; kecantikan</string>
+    <string name="department_household">Rumah tangga</string>
+    <string name="department_baby_pet">Bayi &amp; hewan</string>
+    <string name="department_other">Lainnya</string>
 </resources>

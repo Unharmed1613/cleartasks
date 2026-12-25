@@ -284,4 +284,29 @@
     <string name="lines_pasted">Eingefügte Zeilen: %1$d</string>
     <string name="one_task">Eine Aufgabe</string>
     <string name="lines_full">Höchstens %1$d Zeilen auf einmal</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Einkauf</string>
+    <string name="shopping_list">Einkaufsliste</string>
+    <string name="empty_shopping">Tippe auf +, um etwas einzutragen.</string>
+    <string name="add_goods">Neuer Eintrag</string>
+    <string name="edit_goods">Eintrag ändern</string>
+    <string name="goods_hint">Was wird gebraucht?</string>
+    <string name="goods_merged">Schon auf der Liste: %1$s</string>
+    <string name="forget">Vergessen</string>
+    <string name="department">Abteilung</string>
+    <string name="department_choice">Abteilung: %1$s</string>
+    <string name="order_departments">Abteilungen ordnen</string>
+    <string name="department_produce">Obst &amp; Gemüse</string>
+    <string name="department_bakery">Brot &amp; Backwaren</string>
+    <string name="department_meat_fish">Fleisch &amp; Fisch</string>
+    <string name="department_chilled">Kühlregal</string>
+    <string name="department_frozen">Tiefkühl</string>
+    <string name="department_pantry">Vorräte</string>
+    <string name="department_breakfast_sweets">Frühstück &amp; Süßes</string>
+    <string name="department_drinks">Getränke</string>
+    <string name="department_drugstore">Drogerie</string>
+    <string name="department_household">Haushalt</string>
+    <string name="department_baby_pet">Baby &amp; Tier</string>
+    <string name="department_other">Sonstiges</string>
 </resources>

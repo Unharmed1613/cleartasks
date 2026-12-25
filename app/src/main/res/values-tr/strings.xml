@@ -276,4 +276,29 @@
     <string name="lines_pasted">Yapıştırılan satır: %1$d</string>
     <string name="one_task">Tek görev</string>
     <string name="lines_full">Tek seferde en fazla %1$d satır</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Alışveriş</string>
+    <string name="shopping_list">Alışveriş listesi</string>
+    <string name="empty_shopping">Bir şey eklemek için + simgesine dokunun.</string>
+    <string name="add_goods">Yeni ürün</string>
+    <string name="edit_goods">Ürünü düzenle</string>
+    <string name="goods_hint">Ne gerekiyor?</string>
+    <string name="goods_merged">Zaten listede: %1$s</string>
+    <string name="forget">Unut</string>
+    <string name="department">Reyon</string>
+    <string name="department_choice">Reyon: %1$s</string>
+    <string name="order_departments">Reyonları sırala</string>
+    <string name="department_produce">Meyve ve sebze</string>
+    <string name="department_bakery">Ekmek ve unlu mamuller</string>
+    <string name="department_meat_fish">Et ve balık</string>
+    <string name="department_chilled">Soğuk ürünler</string>
+    <string name="department_frozen">Dondurulmuş</string>
+    <string name="department_pantry">Temel gıda</string>
+    <string name="department_breakfast_sweets">Kahvaltı ve tatlılar</string>
+    <string name="department_drinks">İçecekler</string>
+    <string name="department_drugstore">Kişisel bakım</string>
+    <string name="department_household">Ev</string>
+    <string name="department_baby_pet">Bebek ve evcil hayvan</string>
+    <string name="department_other">Diğer</string>
 </resources>

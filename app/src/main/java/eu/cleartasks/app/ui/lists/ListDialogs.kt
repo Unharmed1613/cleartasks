@@ -1,24 +1,35 @@
 package eu.cleartasks.app.ui.lists
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -26,23 +37,23 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.ListColor
-import eu.cleartasks.app.ui.ChoiceDialog
-import eu.cleartasks.app.ui.ColorDot
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.cleanTitle
+import eu.cleartasks.app.ui.ChoiceDialog
+import eu.cleartasks.app.ui.ColorDot
 import kotlinx.coroutines.flow.first
 
 /** What the menu of the main screen offers to do with lists. */
-enum class ListAction { SORT, RENAME, COLOR, DELETE, NEW }
+enum class ListAction { SORT, DEPARTMENTS, RENAME, COLOR, DELETE, NEW }
 
 /** The open dialog. [listId] is the list it is about, null for a new one. */
 data class ListDialog(val action: ListAction, val listId: Long?)
@@ -63,6 +74,7 @@ fun NameDialog(
     onConfirm: (String) -> Unit,
     onCancel: () -> Unit,
     valid: (String) -> Boolean = { cleanTitle(it).isNotEmpty() },
+    below: @Composable () -> Unit = {},
 ) {
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
@@ -83,24 +95,52 @@ fun NameDialog(
                 focus.requestFocus()
                 keyboard?.show()
             }
-            OutlinedTextField(
-                value = field,
-                onValueChange = { field = it },
-                modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                label = { Text(stringResource(R.string.list_name)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Sentences,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { confirm() }),
-            )
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = field,
+                    onValueChange = { field = it },
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                    label = { Text(stringResource(R.string.list_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { confirm() }),
+                )
+                below()
+            }
         },
         confirmButton = {
             TextButton(onClick = confirm, enabled = ready) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** Asks for the name and the kind of a new list. The kind stays as it is from then on. */
+@Composable
+fun NewListDialog(onConfirm: (String, ListKind) -> Unit, onCancel: () -> Unit) {
+    // By name, like all that is saved here.
+    var kindName by rememberSaveable { mutableStateOf(ListKind.TASKS.name) }
+    val kind = ListKind.entries.firstOrNull { it.name == kindName } ?: ListKind.TASKS
+    NameDialog(R.string.new_list, initial = "", onConfirm = { onConfirm(it, kind) }, onCancel = onCancel, below = {
+        Column(Modifier.padding(top = 8.dp).selectableGroup()) {
+            listOf(ListKind.TASKS to R.string.first_list, ListKind.SHOPPING to R.string.kind_shopping).forEach { (it, label) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(selected = it == kind, role = Role.RadioButton) { kindName = it.name }
+                        .heightIn(min = 48.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = it == kind, onClick = null)
+                    Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    })
 }
 
 /** The five orders, with [current] marked; choosing one closes the dialog. */

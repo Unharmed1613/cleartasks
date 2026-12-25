@@ -276,4 +276,29 @@
     <string name="lines_pasted">Geplakte regels: %1$d</string>
     <string name="one_task">Eén taak</string>
     <string name="lines_full">Hoogstens %1$d regels tegelijk</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Boodschappen</string>
+    <string name="shopping_list">Boodschappenlijst</string>
+    <string name="empty_shopping">Tik op + om iets toe te voegen.</string>
+    <string name="add_goods">Nieuw item</string>
+    <string name="edit_goods">Item bewerken</string>
+    <string name="goods_hint">Wat heb je nodig?</string>
+    <string name="goods_merged">Staat al op de lijst: %1$s</string>
+    <string name="forget">Vergeten</string>
+    <string name="department">Afdeling</string>
+    <string name="department_choice">Afdeling: %1$s</string>
+    <string name="order_departments">Afdelingen ordenen</string>
+    <string name="department_produce">Groente &amp; fruit</string>
+    <string name="department_bakery">Brood &amp; gebak</string>
+    <string name="department_meat_fish">Vlees &amp; vis</string>
+    <string name="department_chilled">Koeling</string>
+    <string name="department_frozen">Diepvries</string>
+    <string name="department_pantry">Voorraadkast</string>
+    <string name="department_breakfast_sweets">Ontbijt &amp; zoet</string>
+    <string name="department_drinks">Dranken</string>
+    <string name="department_drugstore">Drogisterij</string>
+    <string name="department_household">Huishouden</string>
+    <string name="department_baby_pet">Baby &amp; dier</string>
+    <string name="department_other">Overig</string>
 </resources>

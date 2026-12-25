@@ -276,4 +276,29 @@
     <string name="lines_pasted">चिपकाई गई पंक्तियाँ: %1$d</string>
     <string name="one_task">एक ही टास्क</string>
     <string name="lines_full">एक बार में ज़्यादा से ज़्यादा %1$d पंक्तियाँ</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">ख़रीदारी</string>
+    <string name="shopping_list">ख़रीदारी की सूची</string>
+    <string name="empty_shopping">कुछ जोड़ने के लिए + पर टैप करें।</string>
+    <string name="add_goods">नई चीज़</string>
+    <string name="edit_goods">चीज़ बदलें</string>
+    <string name="goods_hint">क्या चाहिए?</string>
+    <string name="goods_merged">पहले से सूची में: %1$s</string>
+    <string name="forget">भूल जाएँ</string>
+    <string name="department">विभाग</string>
+    <string name="department_choice">विभाग: %1$s</string>
+    <string name="order_departments">विभाग क्रम से लगाएँ</string>
+    <string name="department_produce">फल और सब्ज़ियाँ</string>
+    <string name="department_bakery">ब्रेड और बेकरी</string>
+    <string name="department_meat_fish">मांस और मछली</string>
+    <string name="department_chilled">ठंडे उत्पाद</string>
+    <string name="department_frozen">फ़्रोज़न</string>
+    <string name="department_pantry">किराना</string>
+    <string name="department_breakfast_sweets">नाश्ता और मिठाई</string>
+    <string name="department_drinks">पेय</string>
+    <string name="department_drugstore">सेहत और सुंदरता</string>
+    <string name="department_household">घर का सामान</string>
+    <string name="department_baby_pet">शिशु और पालतू</string>
+    <string name="department_other">अन्य</string>
 </resources>

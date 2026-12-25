@@ -301,4 +301,29 @@
     <string name="lines_pasted">Lignes collées : %1$d</string>
     <string name="one_task">Une seule tâche</string>
     <string name="lines_full">%1$d lignes au maximum à la fois</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Courses</string>
+    <string name="shopping_list">Liste de courses</string>
+    <string name="empty_shopping">Appuyez sur + pour ajouter un article.</string>
+    <string name="add_goods">Nouvel article</string>
+    <string name="edit_goods">Modifier l’article</string>
+    <string name="goods_hint">De quoi avez-vous besoin ?</string>
+    <string name="goods_merged">Déjà sur la liste : %1$s</string>
+    <string name="forget">Oublier</string>
+    <string name="department">Rayon</string>
+    <string name="department_choice">Rayon : %1$s</string>
+    <string name="order_departments">Ordonner les rayons</string>
+    <string name="department_produce">Fruits et légumes</string>
+    <string name="department_bakery">Pain et viennoiseries</string>
+    <string name="department_meat_fish">Viandes et poissons</string>
+    <string name="department_chilled">Produits frais</string>
+    <string name="department_frozen">Surgelés</string>
+    <string name="department_pantry">Épicerie</string>
+    <string name="department_breakfast_sweets">Petit-déjeuner et douceurs</string>
+    <string name="department_drinks">Boissons</string>
+    <string name="department_drugstore">Hygiène et beauté</string>
+    <string name="department_household">Maison</string>
+    <string name="department_baby_pet">Bébé et animaux</string>
+    <string name="department_other">Divers</string>
 </resources>

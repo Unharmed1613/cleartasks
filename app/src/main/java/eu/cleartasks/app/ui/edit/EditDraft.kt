@@ -15,6 +15,7 @@ import eu.cleartasks.app.core.phrases.DatePhrase
 import eu.cleartasks.app.core.phrases.titleWithout
 import eu.cleartasks.app.core.reanchored
 import eu.cleartasks.app.core.recurrenceFrom
+import eu.cleartasks.app.core.shopping.Department
 import eu.cleartasks.app.core.subtaskDrafts
 import eu.cleartasks.app.core.tagKey
 import eu.cleartasks.app.ui.home.HomeTab
@@ -39,6 +40,8 @@ data class EditDraft(
     val note: String = "",
     val subtasks: List<SubtaskDraft> = emptyList(),
     val tags: List<String> = emptyList(),
+    /** Of an entry on a shopping list; null as long as the user has not chosen another one. */
+    val department: Department? = null,
 ) {
     val canSave: Boolean get() = cleanTitle(title).isNotEmpty()
 

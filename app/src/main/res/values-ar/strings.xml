@@ -376,4 +376,29 @@
     <string name="lines_pasted">عدد الأسطر الملصقة: %1$d</string>
     <string name="one_task">مهمة واحدة</string>
     <string name="lines_full">%1$d سطر كحد أقصى في المرة الواحدة</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">تسوّق</string>
+    <string name="shopping_list">قائمة تسوّق</string>
+    <string name="empty_shopping">اضغط على + لإضافة غرض.</string>
+    <string name="add_goods">غرض جديد</string>
+    <string name="edit_goods">تعديل الغرض</string>
+    <string name="goods_hint">ماذا تحتاج؟</string>
+    <string name="goods_merged">موجود في القائمة: %1$s</string>
+    <string name="forget">نسيان</string>
+    <string name="department">القسم</string>
+    <string name="department_choice">القسم: %1$s</string>
+    <string name="order_departments">ترتيب الأقسام</string>
+    <string name="department_produce">فواكه وخضروات</string>
+    <string name="department_bakery">خبز ومخبوزات</string>
+    <string name="department_meat_fish">لحوم وأسماك</string>
+    <string name="department_chilled">مبرّدات</string>
+    <string name="department_frozen">مجمّدات</string>
+    <string name="department_pantry">مواد تموينية</string>
+    <string name="department_breakfast_sweets">فطور وحلويات</string>
+    <string name="department_drinks">مشروبات</string>
+    <string name="department_drugstore">صحة وجمال</string>
+    <string name="department_household">منزل</string>
+    <string name="department_baby_pet">أطفال وحيوانات</string>
+    <string name="department_other">أخرى</string>
 </resources>
