@@ -101,9 +101,9 @@ fun TaskRow(
     val elevation by animateDpAsState(if (lifted) 6.dp else 0.dp)
     Surface(
         modifier = modifier.fillMaxWidth().padding(CARD_MARGIN),
-        // Held by the finger, it is a card of its own.
+        // Held by the finger, it is a card of its own that stands out from the one below.
         shape = (if (lifted) CardPlace() else place).shape(),
-        color = clearColors.card,
+        color = if (lifted) clearColors.raised else clearColors.card,
         shadowElevation = elevation,
     ) {
         Column {
