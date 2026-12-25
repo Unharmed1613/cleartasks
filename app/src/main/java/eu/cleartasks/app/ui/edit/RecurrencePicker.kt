@@ -37,8 +37,10 @@ import androidx.compose.ui.unit.dp
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.ui.enumerated
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 
@@ -63,14 +65,15 @@ private fun frequencyText(frequency: Frequency, interval: Int): String {
     return pluralStringResource(every, interval, interval)
 }
 
-/** A rule in a few words, with the weekdays of a weekly one. */
+/** A rule in a few words, with the weekdays of a weekly one and the end. */
 @Composable
 fun recurrenceText(rule: Recurrence): String {
+    val end = rule.end?.let { " · ${endText(it)}" }.orEmpty()
     val text = frequencyText(rule.frequency, rule.interval)
-    if (rule.frequency != Frequency.WEEKLY) return text
+    if (rule.frequency != Frequency.WEEKLY) return text + end
     val days = inWeekOrder().filter { it in rule.weekdays }
     val locale = LocalConfiguration.current.locales[0]
-    return "$text: " + enumerated(days.map { it.getDisplayName(TextStyle.SHORT, locale) }, locale)
+    return "$text: " + enumerated(days.map { it.getDisplayName(TextStyle.SHORT, locale) }, locale) + end
 }
 
 private fun bitOf(day: DayOfWeek): Int = 1 shl day.ordinal
@@ -83,14 +86,14 @@ private fun inWeekOrder(): List<DayOfWeek> {
 }
 
 /**
- * Asks how a task repeats. [defaultDay] is preselected for a weekly rule; at least one day stays
- * chosen.
+ * Asks how a task due on [due] repeats. Its weekday is preselected for a weekly rule; at least one
+ * day stays chosen.
  */
 @Composable
 fun RecurrenceDialog(
     current: Recurrence?,
-    defaultDay: DayOfWeek,
-    onConfirm: (frequency: Frequency?, interval: Int, weekdays: Set<DayOfWeek>) -> Unit,
+    due: LocalDate,
+    onConfirm: (frequency: Frequency?, interval: Int, weekdays: Set<DayOfWeek>, end: RecurrenceEnd?) -> Unit,
     onCancel: () -> Unit,
 ) {
     var frequencyName by rememberSaveable { mutableStateOf(current?.frequency?.name) }
@@ -98,9 +101,10 @@ fun RecurrenceDialog(
     var interval by rememberSaveable { mutableStateOf((current?.interval ?: 1).toString()) }
     // One bit per chosen weekday: a number survives a rotation without further ado.
     var days by rememberSaveable {
-        mutableIntStateOf(current?.weekdays.orEmpty().ifEmpty { setOf(defaultDay) }.sumOf(::bitOf))
+        mutableIntStateOf(current?.weekdays.orEmpty().ifEmpty { setOf(due.dayOfWeek) }.sumOf(::bitOf))
     }
     val count = interval.toIntOrNull()?.takeIf { it in 1..99 }
+    val end = rememberEndChoice(current?.end, due)
 
     AlertDialog(
         onDismissRequest = onCancel,
@@ -109,19 +113,7 @@ fun RecurrenceDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Column(Modifier.selectableGroup()) {
                     (listOf(null) + Frequency.entries).forEach { option ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .selectable(selected = option == frequency, role = Role.RadioButton) {
-                                    frequencyName = option?.name
-                                }
-                                .heightIn(min = 48.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = option == frequency, onClick = null)
-                            Text(stringResource(nameOf(option)), style = MaterialTheme.typography.bodyLarge)
-                        }
+                        RadioRow(stringResource(nameOf(option)), option == frequency) { frequencyName = option?.name }
                     }
                 }
                 val chosen = frequency ?: return@Column
@@ -155,16 +147,33 @@ fun RecurrenceDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
+                RecurrenceEndFields(end, due)
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
-                    onConfirm(frequency, count ?: 1, DayOfWeek.entries.filter { days and bitOf(it) != 0 }.toSet())
+                    val weekdays = DayOfWeek.entries.filter { days and bitOf(it) != 0 }.toSet()
+                    onConfirm(frequency, count ?: 1, weekdays, end.value)
                 },
-                enabled = frequency == null || count != null,
+                enabled = frequency == null || count != null && end.valid,
             ) { Text(stringResource(R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@Composable
+internal fun RadioRow(text: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
 }

@@ -3,6 +3,7 @@ package eu.cleartasks.app.ui.edit
 import android.os.Bundle
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -58,6 +59,11 @@ private fun EditDraft.toBundle() = Bundle().also {
         // 0 stands for none: no month and no day of one has that number.
         it.putInt("monthDay", rule.monthDay ?: 0)
         it.putInt("month", rule.month ?: 0)
+        when (val end = rule.end) {
+            null -> Unit
+            is RecurrenceEnd.OnDate -> it.putString("endDate", end.date.toString())
+            is RecurrenceEnd.AfterCount -> it.putInt("endCount", end.count)
+        }
     }
 }
 
@@ -74,6 +80,9 @@ private fun Bundle.toDraft() = EditDraft(
             weekdays = getStringArrayList("weekdays")!!.map(DayOfWeek::valueOf).toSet(),
             monthDay = getInt("monthDay").takeIf { it != 0 },
             month = getInt("month").takeIf { it != 0 },
+            // Up to version 1.3 no rule had an end.
+            end = getString("endDate")?.let { RecurrenceEnd.OnDate(LocalDate.parse(it)) }
+                ?: getInt("endCount").takeIf { it != 0 }?.let { RecurrenceEnd.AfterCount(it) },
         )
     },
     remind = getBoolean("remind"),

@@ -330,4 +330,21 @@
     <string name="libraries">المكتبات</string>
     <string name="license_apache">ترخيص Apache 2.0</string>
     <string name="license_bsd">ترخيص BSD ثلاثي البنود</string>
+
+    <!-- The end of a recurrence -->
+    <string name="ends">ينتهي</string>
+    <string name="ends_never">أبدًا</string>
+    <string name="ends_on_date">في تاريخ محدد</string>
+    <string name="ends_after_count">بعد عدد من المرات</string>
+    <string name="ends_count">عدد المرات</string>
+    <string name="ends_count_range">رقم من 1 إلى 999</string>
+    <string name="until_date">حتى %1$s</string>
+    <plurals name="times_left">
+        <item quantity="zero">%1$d مرة متبقية</item>
+        <item quantity="one">مرة واحدة متبقية (%1$d)</item>
+        <item quantity="two">مرتان متبقيتان (%1$d)</item>
+        <item quantity="few">%1$d مرات متبقية</item>
+        <item quantity="many">%1$d مرة متبقية</item>
+        <item quantity="other">%1$d مرة متبقية</item>
+    </plurals>
 </resources>

@@ -162,9 +162,9 @@ fun EditSheet(viewModel: EditViewModel, onDelete: (taskId: Long) -> Unit) {
             Picker.TIME -> TimeDialog(viewModel, result, close)
             Picker.RECURRENCE -> RecurrenceDialog(
                 current = result.recurrence,
-                defaultDay = (result.date ?: viewModel.today()).dayOfWeek,
-                onConfirm = { frequency, interval, weekdays ->
-                    viewModel.changeDue { it.withRecurrence(frequency, interval, weekdays, viewModel.today()) }
+                due = result.date ?: viewModel.today(),
+                onConfirm = { frequency, interval, weekdays, end ->
+                    viewModel.changeDue { it.withRecurrence(frequency, interval, weekdays, viewModel.today(), end) }
                     close()
                 },
                 onCancel = close,

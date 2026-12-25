@@ -282,4 +282,19 @@
     <string name="libraries">Бібліотеки</string>
     <string name="license_apache">Apache License 2.0</string>
     <string name="license_bsd">Ліцензія BSD 3-Clause</string>
+
+    <!-- The end of a recurrence -->
+    <string name="ends">Закінчується</string>
+    <string name="ends_never">Ніколи</string>
+    <string name="ends_on_date">У певний день</string>
+    <string name="ends_after_count">Після кількох разів</string>
+    <string name="ends_count">Скільки разів</string>
+    <string name="ends_count_range">Число від 1 до 999</string>
+    <string name="until_date">до %1$s</string>
+    <plurals name="times_left">
+        <item quantity="one">ще %1$d раз</item>
+        <item quantity="few">ще %1$d рази</item>
+        <item quantity="many">ще %1$d разів</item>
+        <item quantity="other">ще %1$d разу</item>
+    </plurals>
 </resources>

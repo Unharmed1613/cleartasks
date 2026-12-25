@@ -210,4 +210,16 @@
     <string name="libraries">Pustaka</string>
     <string name="license_apache">Lisensi Apache 2.0</string>
     <string name="license_bsd">Lisensi BSD 3-Klausul</string>
+
+    <!-- The end of a recurrence -->
+    <string name="ends">Berakhir</string>
+    <string name="ends_never">Tidak pernah</string>
+    <string name="ends_on_date">Pada tanggal</string>
+    <string name="ends_after_count">Setelah beberapa kali</string>
+    <string name="ends_count">Jumlah</string>
+    <string name="ends_count_range">Angka dari 1 sampai 999</string>
+    <string name="until_date">sampai %1$s</string>
+    <plurals name="times_left">
+        <item quantity="other">%1$d kali lagi</item>
+    </plurals>
 </resources>

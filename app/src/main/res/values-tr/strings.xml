@@ -234,4 +234,17 @@
     <string name="libraries">Kitaplıklar</string>
     <string name="license_apache">Apache Lisansı 2.0</string>
     <string name="license_bsd">3 Maddeli BSD Lisansı</string>
+
+    <!-- The end of a recurrence -->
+    <string name="ends">Bitiş</string>
+    <string name="ends_never">Hiçbir zaman</string>
+    <string name="ends_on_date">Belirli bir tarihte</string>
+    <string name="ends_after_count">Belirli sayıda tekrardan sonra</string>
+    <string name="ends_count">Tekrar sayısı</string>
+    <string name="ends_count_range">1 ile 999 arasında bir sayı</string>
+    <string name="until_date">%1$s tarihine kadar</string>
+    <plurals name="times_left">
+        <item quantity="one">%1$d kez daha</item>
+        <item quantity="other">%1$d kez daha</item>
+    </plurals>
 </resources>

@@ -140,4 +140,25 @@ class CheckOffTest {
         assertEquals("Milch Brot", cleanTitle("  Milch\nBrot "))
         assertEquals("Milch Brot", cleanTitle("Milch\r\nBrot\n"))
     }
+
+    @Test
+    fun `the last time a recurring task is done like a one-off one`() {
+        val task = task(due("2026-12-21"), Recurrence(Frequency.DAILY, end = RecurrenceEnd.AfterCount(1)))
+
+        val result = checkOff(task, now) { "new" }
+
+        assertNull(result.doneCopy)
+        assertEquals(
+            task.copy(recurrence = null, completedAt = now.toInstant(), modifiedAt = now.toInstant()), result.task,
+        )
+        // Opened again it is a one-off task.
+        assertNull(reopen(result.task, now, nine).recurrence)
+    }
+
+    @Test
+    fun `the task that moves on has one time less`() {
+        val task = task(due("2026-12-21"), Recurrence(Frequency.DAILY, end = RecurrenceEnd.AfterCount(2)))
+
+        assertEquals(RecurrenceEnd.AfterCount(1), checkOff(task, now) { "new" }.task.recurrence?.end)
+    }
 }

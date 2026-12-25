@@ -1,14 +1,15 @@
 package eu.cleartasks.app.core
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
-import org.junit.Test
 import java.time.DayOfWeek
 import java.time.DayOfWeek.MONDAY
 import java.time.DayOfWeek.THURSDAY
 import java.time.DayOfWeek.TUESDAY
 import java.time.LocalDate
 import java.time.LocalTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Test
 
 class RecurrenceTest {
     private val weeklyMonday = Recurrence(Frequency.WEEKLY, weekdays = setOf(MONDAY))
@@ -181,4 +182,36 @@ class RecurrenceTest {
         date("2026-12-22"),
         firstMatchingDate(setOf<DayOfWeek>(TUESDAY), date("2026-12-22")),
     )
+
+    private val overdue = Due(date("2026-12-20"))
+    private val christmas = date("2026-12-25").atTime(12, 0)
+
+    @Test
+    fun `a count goes down once per check-off, whatever was skipped`() {
+        assertEquals(
+            Due(date("2026-12-26")) to daily.copy(end = RecurrenceEnd.AfterCount(2)),
+            daily.copy(end = RecurrenceEnd.AfterCount(3)).advanced(overdue, christmas),
+        )
+        assertNull(daily.copy(end = RecurrenceEnd.AfterCount(1)).advanced(overdue, christmas))
+    }
+
+    @Test
+    fun `the end date still counts, the day after does not`() {
+        fun until(text: String) = daily.copy(end = RecurrenceEnd.OnDate(date(text))).advanced(overdue, christmas)
+
+        assertEquals(Due(date("2026-12-26")), until("2026-12-26")?.first)
+        assertNull(until("2026-12-25"))
+        // Due after the end: this is the last time.
+        assertNull(until("2026-12-01"))
+    }
+
+    @Test
+    fun `without an end the rule stays as it is`() =
+        assertEquals(Due(date("2026-12-26")) to daily, daily.advanced(overdue, christmas))
+
+    @Test
+    fun `reanchored keeps the end`() {
+        val end = RecurrenceEnd.AfterCount(4)
+        assertEquals(end, monthly31.copy(end = end).reanchored(date("2027-03-15")).end)
+    }
 }

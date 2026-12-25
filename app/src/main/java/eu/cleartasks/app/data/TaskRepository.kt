@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.ListColor
+import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
@@ -17,16 +18,16 @@ import eu.cleartasks.app.core.moved
 import eu.cleartasks.app.core.placedAsShown
 import eu.cleartasks.app.core.reminderAt
 import eu.cleartasks.app.core.reopen as reopenTask
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import java.text.Collator
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.UUID
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /** What [TaskRepository.undo] needs to take a check-off or a snooze back. */
 class UndoToken internal constructor(
@@ -336,6 +337,7 @@ class TaskRepository(
         val before = token.before
         var task = current.copy(
             completedAt = before.completedAt,
+            recurrence = countedBack(current.recurrence, token),
             // An edit since the check-off is the last change, and stays that. Stored are milliseconds.
             modifiedAt =
                 if (current.modifiedAt.toEpochMilli() == token.after.modifiedAt.toEpochMilli()) before.modifiedAt
@@ -352,6 +354,17 @@ class TaskRepository(
             if (current.remind == before.remind) before.reminded
             else before.shown || isHandled(task, defaultTime, clock())
         return task.copy(reminded = reminded)
+    }
+
+    /** The end of the rule as it was before the check-off, unless it has been changed since. */
+    private fun countedBack(current: Recurrence?, token: UndoToken): Recurrence? {
+        val after = token.after.recurrence
+        return when {
+            current == after -> token.before.recurrence
+            current != null && after != null && current.end == after.end ->
+                current.copy(end = token.before.recurrence?.end)
+            else -> current
+        }
     }
 
     suspend fun reopen(id: Long): Unit = withContext(NonCancellable) {

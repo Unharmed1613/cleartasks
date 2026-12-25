@@ -234,4 +234,17 @@
     <string name="libraries">Bibliotheken</string>
     <string name="license_apache">Apache License 2.0</string>
     <string name="license_bsd">BSD-3-Clause-licentie</string>
+
+    <!-- The end of a recurrence -->
+    <string name="ends">Eindigt</string>
+    <string name="ends_never">Nooit</string>
+    <string name="ends_on_date">Op een datum</string>
+    <string name="ends_after_count">Na een aantal keer</string>
+    <string name="ends_count">Aantal keer</string>
+    <string name="ends_count_range">Een getal van 1 tot 999</string>
+    <string name="until_date">tot en met %1$s</string>
+    <plurals name="times_left">
+        <item quantity="one">nog %1$d keer</item>
+        <item quantity="other">nog %1$d keer</item>
+    </plurals>
 </resources>

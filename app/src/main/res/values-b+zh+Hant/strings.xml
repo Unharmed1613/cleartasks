@@ -210,4 +210,16 @@
     <string name="libraries">程式庫</string>
     <string name="license_apache">Apache 授權條款 2.0</string>
     <string name="license_bsd">BSD 三條款授權條款</string>
+
+    <!-- The end of a recurrence -->
+    <string name="ends">結束</string>
+    <string name="ends_never">永不</string>
+    <string name="ends_on_date">在指定日期</string>
+    <string name="ends_after_count">重複若干次後</string>
+    <string name="ends_count">次數</string>
+    <string name="ends_count_range">1 到 999 之間的數字</string>
+    <string name="until_date">直到%1$s</string>
+    <plurals name="times_left">
+        <item quantity="other">還有 %1$d 次</item>
+    </plurals>
 </resources>

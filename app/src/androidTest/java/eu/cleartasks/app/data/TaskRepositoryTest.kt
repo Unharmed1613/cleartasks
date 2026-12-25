@@ -9,6 +9,7 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Subtask
 import eu.cleartasks.app.core.Task
@@ -1113,5 +1114,49 @@ class TaskRepositoryTest {
         repository.snooze(task.id, task.due, now.toInstant().plusSeconds(3600))!!
 
         assertEquals(task.subtasks, stored(task.id).subtasks)
+    }
+
+    private suspend fun ending(count: Int, due: Due = due("2026-12-22", "18:00")): Task {
+        val list = repository.addList("Home")
+        val rule = weekly.copy(end = RecurrenceEnd.AfterCount(count))
+        return stored(repository.save(draft(list, due = due, recurrence = rule)))
+    }
+
+    @Test
+    fun undoBringsTheEndOfARecurrenceBack() = runBlocking {
+        for (count in listOf(1, 3)) {
+            val before = ending(count)
+            val token = repository.checkOff(before.id, before.due)!!
+            assertEquals(count == 1, stored(before.id).completedAt != null)
+
+            repository.undo(token)
+
+            assertEquals(listOf(before), tasksOf(before.listId))
+        }
+    }
+
+    @Test
+    fun undoCountsBackEvenIfTheDueDateHasMoved() = runBlocking {
+        val before = ending(3)
+        val token = repository.checkOff(before.id, before.due)!!
+        val moved = stored(before.id)
+        repository.save(moved.copy(due = due("2027-01-08")))
+
+        repository.undo(token)
+
+        assertEquals(due("2027-01-08"), stored(before.id).due)
+        assertEquals(RecurrenceEnd.AfterCount(3), stored(before.id).recurrence?.end)
+    }
+
+    @Test
+    fun undoKeepsAnEndChangedSince() = runBlocking {
+        val before = ending(3)
+        val token = repository.checkOff(before.id, before.due)!!
+        repository.save(stored(before.id).copy(recurrence = weekly.copy(end = RecurrenceEnd.AfterCount(50))))
+
+        repository.undo(token)
+
+        assertEquals(RecurrenceEnd.AfterCount(50), stored(before.id).recurrence?.end)
+        assertEquals(before.due, stored(before.id).due)
     }
 }

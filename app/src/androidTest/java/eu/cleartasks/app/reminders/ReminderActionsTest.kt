@@ -15,10 +15,19 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
+import java.io.File
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,14 +44,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.util.UUID
 
 /** The buttons of a reminder, with real notifications over a database in memory. */
 @RunWith(AndroidJUnit4::class)
@@ -282,5 +283,16 @@ class ReminderActionsTest {
         await("reminder-undo", there = false)
         assertEquals(done, repository.task(task.id))
         assertNull(posted("reminder").firstOrNull())
+    }
+
+    @Test
+    fun theLastTimeSaysDoneWithoutADate() = runBlocking {
+        val before = shown(Recurrence(Frequency.DAILY, end = RecurrenceEnd.AfterCount(1)))
+
+        actions.done(before.id, noon)
+
+        assertTrue(undoText(), undoText().startsWith(context.getString(R.string.checked_off)))
+        actions.undo(before.id)
+        assertEquals(listOf(before), tasks())
     }
 }

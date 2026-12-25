@@ -234,4 +234,17 @@
     <string name="libraries">लाइब्रेरी</string>
     <string name="license_apache">Apache लाइसेंस 2.0</string>
     <string name="license_bsd">BSD 3-Clause लाइसेंस</string>
+
+    <!-- The end of a recurrence -->
+    <string name="ends">समाप्ति</string>
+    <string name="ends_never">कभी नहीं</string>
+    <string name="ends_on_date">किसी तारीख को</string>
+    <string name="ends_after_count">कुछ बार के बाद</string>
+    <string name="ends_count">कितनी बार</string>
+    <string name="ends_count_range">1 से 999 तक की संख्या</string>
+    <string name="until_date">%1$s तक</string>
+    <plurals name="times_left">
+        <item quantity="one">%1$d बार और</item>
+        <item quantity="other">%1$d बार और</item>
+    </plurals>
 </resources>

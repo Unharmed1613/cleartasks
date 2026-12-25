@@ -14,17 +14,20 @@ fun reminderAt(task: Task, defaultTime: LocalTime): LocalDateTime? {
 /** [task] is what the checked-off task has become, [doneCopy] the record a recurring one leaves. */
 data class CheckOffResult(val task: Task, val doneCopy: Task?)
 
-/** A recurring task stays open and moves to its next date; any other task is done. */
+/**
+ * A recurring task stays open and moves to its next date. Any other task is done, and so is a
+ * recurring one without a next date, which is a one-off task from then on.
+ */
 fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResult {
     val instant = now.toInstant()
     val done = task.copy(completedAt = instant, modifiedAt = instant, snoozedUntil = null)
-    val recurrence = task.recurrence
-    val due = task.due
-    if (recurrence == null || due == null) return CheckOffResult(done, doneCopy = null)
+    val (due, recurrence) = task.due?.let { task.recurrence?.advanced(it, now.toLocalDateTime()) }
+        ?: return CheckOffResult(done.copy(recurrence = null), doneCopy = null)
 
     return CheckOffResult(
         task = task.copy(
-            due = recurrence.nextDue(due, now.toLocalDateTime()),
+            due = due,
+            recurrence = recurrence,
             reminded = false,
             shown = false,
             modifiedAt = instant,

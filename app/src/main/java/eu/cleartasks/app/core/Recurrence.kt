@@ -73,6 +73,20 @@ fun Recurrence.nextDue(due: Due, now: LocalDateTime): Due = generateSequence(0L)
     .map { Due(it, due.time) }
     .first { if (it.time == null) it.date > now.toLocalDate() else it.date.atTime(it.time) > now }
 
+/**
+ * The next due date and the rule from then on, or null when there is none left. Dates that were
+ * skipped do not count.
+ */
+fun Recurrence.advanced(due: Due, now: LocalDateTime): Pair<Due, Recurrence>? {
+    val next = nextDue(due, now)
+    return when (end) {
+        null -> next to this
+        is RecurrenceEnd.OnDate -> if (next.date > end.date) null else next to this
+        is RecurrenceEnd.AfterCount ->
+            if (end.count == 1) null else next to copy(end = RecurrenceEnd.AfterCount(end.count - 1))
+    }
+}
+
 /** The rule's dates in the day, week, month or year that lies [offset] periods after that of [from]. */
 private fun Recurrence.datesInPeriod(from: LocalDate, offset: Long): Sequence<LocalDate> =
     when (frequency) {

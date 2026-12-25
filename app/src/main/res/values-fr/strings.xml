@@ -258,4 +258,18 @@
     <string name="libraries">Bibliothèques</string>
     <string name="license_apache">Apache License 2.0</string>
     <string name="license_bsd">Licence BSD à 3 clauses</string>
+
+    <!-- The end of a recurrence -->
+    <string name="ends">Se termine</string>
+    <string name="ends_never">Jamais</string>
+    <string name="ends_on_date">À une date</string>
+    <string name="ends_after_count">Après un nombre de fois</string>
+    <string name="ends_count">Nombre de fois</string>
+    <string name="ends_count_range">Un nombre de 1 à 999</string>
+    <string name="until_date">jusqu’au %1$s</string>
+    <plurals name="times_left">
+        <item quantity="one">encore %1$d fois</item>
+        <item quantity="many">encore %1$d de fois</item>
+        <item quantity="other">encore %1$d fois</item>
+    </plurals>
 </resources>

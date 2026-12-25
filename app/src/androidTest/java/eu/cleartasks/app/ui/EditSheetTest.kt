@@ -1,6 +1,5 @@
 package eu.cleartasks.app.ui
 
-import androidx.compose.ui.test.assertTextContains
 import android.content.Intent
 import android.os.Bundle
 import android.os.Parcel
@@ -16,6 +15,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -47,6 +47,7 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
@@ -57,6 +58,13 @@ import eu.cleartasks.app.ui.edit.EditSheet
 import eu.cleartasks.app.ui.edit.EditViewModel
 import eu.cleartasks.app.ui.home.HomeTab
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -70,13 +78,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.util.UUID
 
 /** The sheet on its own, over a database in memory and a clock that stands still. */
 @RunWith(AndroidJUnit4::class)
@@ -651,6 +652,49 @@ class EditSheetTest {
         val restored = EditViewModel(repository, settings, { now }, SavedStateHandle(mapOf("editor" to state)))
 
         assertNull(restored.editor)
+    }
+
+    private fun pickEnd(kind: Int) {
+        add(HomeTab.Today)
+        titleField().performTextInput("Tablette")
+        click(R.string.repeat)
+        compose.onNodeWithText(text(R.string.daily)).performClick()
+        compose.onNodeWithText(text(kind)).performScrollTo().performClick()
+    }
+
+    @Test
+    fun aRecurrenceEndsAfterANumberOfTimes() {
+        pickEnd(R.string.ends_after_count)
+        val count = compose.onNode(hasSetTextAction() and hasText(text(R.string.ends_count)))
+        count.performScrollTo().performTextReplacement("0")
+        compose.onNodeWithText(text(R.string.ok)).assertIsNotEnabled()
+        count.performTextReplacement("3")
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+        click(R.string.save)
+
+        assertEquals(Recurrence(Frequency.DAILY, end = RecurrenceEnd.AfterCount(3)), oneTask().recurrence)
+    }
+
+    @Test
+    fun aRecurrenceEndsOnADate() {
+        pickEnd(R.string.ends_on_date)
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+        click(R.string.save)
+
+        assertEquals(Recurrence(Frequency.DAILY, end = RecurrenceEnd.OnDate(today)), oneTask().recurrence)
+    }
+
+    @Test
+    fun theEndSurvivesBeingPacked() {
+        add(HomeTab.Today)
+        for (end in listOf(RecurrenceEnd.OnDate(today), RecurrenceEnd.AfterCount(7), null)) {
+            compose.runOnUiThread { model.change { it.withRecurrence(Frequency.DAILY, 1, emptySet(), today, end) } }
+            val restored = EditViewModel(
+                repository, settings, { now },
+                SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
+            )
+            assertEquals(end, restored.editor!!.draft.recurrence!!.end)
+        }
     }
 
     private fun parcelled(value: Any): Any {

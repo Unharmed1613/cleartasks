@@ -144,7 +144,9 @@ class HomeViewModel(
 
         viewModelScope.launch {
             val token = repository.checkOff(task.id, task.due) ?: return@launch
-            val nextDue = if (task.recurrence == null) null else repository.task(task.id)?.due
+            val nextDue = if (task.recurrence == null) null
+                // The last time leaves it done, with the date it had.
+                else repository.task(task.id)?.takeIf { it.completedAt == null }?.due
             last.value = CheckedOff(token, nextDue)
         }
     }

@@ -3,6 +3,7 @@ package eu.cleartasks.app.ui.edit
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.cleanNote
 import eu.cleartasks.app.core.cleanTitle
@@ -50,6 +51,7 @@ data class EditDraft(
         interval: Int,
         weekdays: Set<DayOfWeek>,
         today: LocalDate,
+        end: RecurrenceEnd? = recurrence?.end,
     ): EditDraft {
         if (frequency == null) return copy(recurrence = null)
         val date = date
@@ -60,8 +62,8 @@ data class EditDraft(
             }
         val days = if (frequency == Frequency.WEEKLY) weekdays.ifEmpty { setOf(date.dayOfWeek) } else emptySet()
         val count = interval.coerceIn(1, 99)
-        val rule = recurrence?.takeIf { it.frequency == frequency }?.copy(interval = count, weekdays = days)
-            ?: recurrenceFrom(frequency, count, days, date)
+        val rule = recurrence?.takeIf { it.frequency == frequency }?.copy(interval = count, weekdays = days, end = end)
+            ?: recurrenceFrom(frequency, count, days, date).copy(end = end)
         return copy(date = date, recurrence = rule, datePreset = false)
     }
 
@@ -97,19 +99,22 @@ data class EditDraft(
     /**
      * [stored], the task as it is now, with what this draft says. [original] is the draft the sheet
      * opened with: a due date or time the user has left alone does not undo one that has moved on
-     * since, and a rule keeps its day as long as neither date nor frequency was changed.
+     * since, a rule keeps its day as long as neither date nor frequency was changed, and its
+     * end as long as that was left alone.
      */
     fun applyTo(stored: Task, original: EditDraft): Task {
         val date = if (date != original.date) date else stored.due?.date
         val time = if (time != original.time) time else stored.due?.time
         val rule = recurrence?.let { rule ->
             val old = stored.recurrence
-            when {
+            val placed = when {
                 date == null -> null
                 this.date != original.date -> rule
                 old?.frequency == rule.frequency -> rule.copy(monthDay = old.monthDay, month = old.month)
                 else -> rule.reanchored(date)
             }
+            // Checking off has counted down meanwhile.
+            if (old != null && rule.end == original.recurrence?.end) placed?.copy(end = old.end) else placed
         }
         return stored.copy(
             listId = listId,

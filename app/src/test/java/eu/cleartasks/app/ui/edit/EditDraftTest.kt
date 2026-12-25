@@ -3,19 +3,20 @@ package eu.cleartasks.app.ui.edit
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.phrases.findDatePhrase
 import eu.cleartasks.app.ui.home.HomeTab
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.TimeZone
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class EditDraftTest {
     /** A Tuesday. */
@@ -305,5 +306,40 @@ class EditDraftTest {
             EditDraft(listId = 3, date = today.plusDays(1), datePreset = true),
             newDraft(HomeTab.Upcoming, 3, today),
         )
+    }
+
+    private val tenTimes = RecurrenceEnd.AfterCount(10)
+
+    @Test
+    fun theEndStaysUntilItIsChanged() {
+        val ending = empty.withRecurrence(Frequency.WEEKLY, 1, setOf(DayOfWeek.MONDAY), today, tenTimes)
+        assertEquals(tenTimes, ending.recurrence?.end)
+
+        assertEquals(tenTimes, ending.withDate(today.plusDays(3)).recurrence?.end)
+        assertEquals(tenTimes, ending.withRecurrence(Frequency.WEEKLY, 2, emptySet(), today).recurrence?.end)
+        assertEquals(tenTimes, ending.withRecurrence(Frequency.DAILY, 1, emptySet(), today).recurrence?.end)
+        assertNull(ending.withRecurrence(Frequency.WEEKLY, 1, emptySet(), today, end = null).recurrence?.end)
+        assertNull(ending.withRecurrence(null, 1, emptySet(), today).recurrence)
+    }
+
+    @Test
+    fun anotherEndIsAChange() {
+        val original = monthly31().toDraft()
+        val ending = original.withRecurrence(Frequency.MONTHLY, 1, emptySet(), today, tenTimes)
+
+        assertTrue(ending.differsFrom(original))
+        assertEquals(tenTimes, ending.applyTo(monthly31(), original).recurrence?.end)
+    }
+
+    @Test
+    fun aCountThatWentDownMeanwhileIsNotPutBack() {
+        fun endingAfter(count: Int) = monthly31().let {
+            it.copy(recurrence = it.recurrence!!.copy(end = RecurrenceEnd.AfterCount(count)))
+        }
+        val original = endingAfter(3).toDraft()
+
+        val saved = original.copy(title = "Other").applyTo(endingAfter(2), original)
+
+        assertEquals(RecurrenceEnd.AfterCount(2), saved.recurrence?.end)
     }
 }
