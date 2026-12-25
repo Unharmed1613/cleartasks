@@ -14,11 +14,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 
-/**
- * The rows of the permissions: null where there is nothing to set on this device, otherwise
- * whether it is allowed.
- */
-data class PermissionRows(val notifications: Boolean?, val exactAlarms: Boolean?)
+/** Whether each is allowed; [exactAlarms] is null where the device leaves no choice about them. */
+data class PermissionRows(val notifications: Boolean, val exactAlarms: Boolean?)
 
 class SettingsViewModel(
     private val repository: TaskRepository,
@@ -73,12 +70,8 @@ class SettingsViewModel(
         cleanUpQuestion = null
     }
 
-    private fun read(): PermissionRows {
-        val notifications = states.notificationsOn
-        return PermissionRows(
-            // Below Android 13 they are on unless the user has switched them off.
-            notifications = notifications.takeIf { states.notificationsAreAsked || !it },
-            exactAlarms = states.exactAlarmsOn.takeIf { states.exactAlarmsAreAChoice },
-        )
-    }
+    private fun read() = PermissionRows(
+        notifications = states.notificationsOn,
+        exactAlarms = states.exactAlarmsOn.takeIf { states.exactAlarmsAreAChoice },
+    )
 }

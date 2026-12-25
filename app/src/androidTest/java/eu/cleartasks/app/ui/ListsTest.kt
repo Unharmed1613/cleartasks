@@ -292,18 +292,21 @@ class ListsTest {
 
     private fun top(id: Int) = compose.onNodeWithText(text(id)).fetchSemanticsNode().positionInRoot.y
 
+    private fun assertOrder(vararg ids: Int) = ids.toList().zipWithNext { above, below ->
+        assertTrue("${text(above)} above ${text(below)}", top(above) < top(below))
+    }
+
     @Test
-    fun infoIsTheLastEntryInListsAndToday() {
+    fun thePagesOfTheAppFollowTheListsInListsAndToday() {
         show()
         openMenu()
-        assertTrue(top(R.string.info) > top(R.string.settings))
-        assertTrue(top(R.string.settings) > top(R.string.new_list))
+        assertOrder(R.string.new_list, R.string.settings, R.string.permissions, R.string.data, R.string.info)
         compose.onNodeWithText(text(R.string.info)).performClick()
 
         tab(text(R.string.tab_today)).performClick()
         waitFor(text(R.string.empty_today))
         openMenu()
-        assertTrue(top(R.string.info) > top(R.string.settings))
+        assertOrder(R.string.new_list, R.string.settings, R.string.permissions, R.string.data, R.string.info)
     }
 
     @Test

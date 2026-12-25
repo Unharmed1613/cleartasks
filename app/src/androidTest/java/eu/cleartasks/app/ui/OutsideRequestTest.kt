@@ -95,7 +95,7 @@ class OutsideRequestTest {
         tab(text(R.string.tab_today)).assertIsSelected()
 
         compose.tapButton(text(R.string.more_options))
-        compose.onNodeWithText(text(R.string.settings)).performClick()
+        compose.onNodeWithText(text(R.string.data)).performClick()
         waitFor(text(R.string.export_data))
         scenario.ask(openTabIntent(context, toList.copy(otherList)))
         tab(other).assertIsSelected()

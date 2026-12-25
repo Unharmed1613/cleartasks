@@ -20,14 +20,17 @@ import eu.cleartasks.app.ui.edit.EditSheet
 import eu.cleartasks.app.ui.edit.EditViewModel
 import eu.cleartasks.app.ui.edit.PermissionQuestions
 import eu.cleartasks.app.ui.edit.PermissionViewModel
+import eu.cleartasks.app.ui.home.AppPage
 import eu.cleartasks.app.ui.home.HomeScreen
 import eu.cleartasks.app.ui.home.HomeTab
 import eu.cleartasks.app.ui.home.HomeViewModel
 import eu.cleartasks.app.ui.search.SearchScreen
 import eu.cleartasks.app.ui.search.SearchViewModel
+import eu.cleartasks.app.ui.settings.DataScreen
 import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.InfoScreen
 import eu.cleartasks.app.ui.settings.LicenseScreen
+import eu.cleartasks.app.ui.settings.PermissionsScreen
 import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
 import eu.cleartasks.app.ui.settings.SystemDocuments
@@ -35,7 +38,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
-private enum class Screen { HOME, SEARCH, SETTINGS, INFO, APACHE_LICENSE, BSD_LICENSE }
+private enum class Screen { HOME, SEARCH, SETTINGS, PERMISSIONS, DATA, INFO, APACHE_LICENSE, BSD_LICENSE }
 
 /** What the app is asked for from outside, by a tap on a reminder or on a widget. */
 sealed interface OutsideRequest {
@@ -80,16 +83,10 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     fun show(next: Screen) {
         screenName = next.name
     }
-    // Where the info was opened, which its way back leads to.
-    var infoFrom by rememberSaveable { mutableStateOf(Screen.SETTINGS.name) }
-    fun showInfo() {
-        infoFrom = screenName
-        show(Screen.INFO)
-    }
     // Keeps what each screen has of its own, such as how far it is scrolled, while another shows.
     val screens = rememberSaveableStateHolder()
     fun showHome() {
-        // Opened again, the search is empty, and the settings and what lies behind them start at the top.
+        // Opened again, the search is empty, and the pages of the menu and what lies behind them start at the top.
         search.clear()
         data.cancelImport()
         (Screen.entries - Screen.HOME).forEach { screens.removeState(it.name) }
@@ -119,8 +116,16 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
                 home,
                 onAddTask = { edit.add(home.state.value.tab) },
                 onOpenTask = edit::open,
-                onOpenSettings = { show(Screen.SETTINGS) },
-                onOpenInfo = ::showInfo,
+                onOpenPage = { page ->
+                    show(
+                        when (page) {
+                            AppPage.SETTINGS -> Screen.SETTINGS
+                            AppPage.PERMISSIONS -> Screen.PERMISSIONS
+                            AppPage.DATA -> Screen.DATA
+                            AppPage.INFO -> Screen.INFO
+                        },
+                    )
+                },
                 onSearch = { show(Screen.SEARCH) },
                 onTag = { name ->
                     search.showTag(name)
@@ -133,14 +138,11 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
                 onOpenTask = edit::open,
                 onBack = ::showHome,
             )
-            Screen.SETTINGS -> SettingsScreen(
-                settings,
-                data,
-                onBack = ::showHome,
-                onInfo = ::showInfo,
-            )
+            Screen.SETTINGS -> SettingsScreen(settings, onBack = ::showHome)
+            Screen.PERMISSIONS -> PermissionsScreen(settings, onBack = ::showHome)
+            Screen.DATA -> DataScreen(data, settings, onBack = ::showHome)
             Screen.INFO -> InfoScreen(
-                onBack = { if (infoFrom == Screen.HOME.name) showHome() else show(Screen.SETTINGS) },
+                onBack = ::showHome,
                 onApacheLicense = { show(Screen.APACHE_LICENSE) },
                 onBsdLicense = { show(Screen.BSD_LICENSE) },
             )

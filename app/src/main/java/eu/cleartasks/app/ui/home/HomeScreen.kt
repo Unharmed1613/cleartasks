@@ -95,8 +95,7 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onAddTask: () -> Unit,
     onOpenTask: (taskId: Long) -> Unit,
-    onOpenSettings: () -> Unit = {},
-    onOpenInfo: () -> Unit = {},
+    onOpenPage: (AppPage) -> Unit = {},
     onSearch: () -> Unit = {},
     onTag: (String) -> Unit = {},
 ) {
@@ -121,7 +120,7 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            Header(state, viewModel::select, onSearch, onOpenSettings, onOpenInfo) { action ->
+            Header(state, viewModel::select, onSearch, onOpenPage) { action ->
                 val listId = (state.tab as? HomeTab.OfList)?.listId
                 dialog = ListDialog(action, listId.takeIf { action != ListAction.NEW })
             }
@@ -277,8 +276,7 @@ private fun Header(
     state: HomeState,
     onSelect: (HomeTab) -> Unit,
     onSearch: () -> Unit,
-    onSettings: () -> Unit,
-    onInfo: () -> Unit,
+    onPage: (AppPage) -> Unit,
     onAction: (ListAction) -> Unit,
 ) {
     // Opaque, because the rows scroll on behind it.
@@ -310,8 +308,7 @@ private fun Header(
                     shopping = state.list?.kind == ListKind.SHOPPING,
                     canDelete = state.list?.kind == ListKind.SHOPPING || state.lists.count { it.kind == ListKind.TASKS } > 1,
                     onAction = onAction,
-                    onSettings = onSettings,
-                    onInfo = onInfo,
+                    onPage = onPage,
                 )
             }
         }

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
@@ -138,6 +137,12 @@ class SavedStateTest {
         }
     }
 
+    private fun leavePage(scenario: ActivityScenario<MainActivity>) {
+        compose.waitForIdle()
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
     @Test
     fun onlyClassesWithStableNamesAreSaved() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -166,12 +171,19 @@ class SavedStateTest {
             tap(R.string.reminder_time)
             snapshot(scenario)
             tap(R.string.cancel)
-            waitFor(text(R.string.info))
-            compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
+            leavePage(scenario)
+            menu(R.string.permissions)
+            waitFor(text(R.string.notifications))
             snapshot(scenario)
-            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            compose.waitForIdle()
-            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            leavePage(scenario)
+            menu(R.string.data)
+            tap(R.string.clean_up)
+            snapshot(scenario)
+            tap(R.string.cancel)
+            leavePage(scenario)
+            menu(R.string.info)
+            snapshot(scenario)
+            leavePage(scenario)
 
             val add = text(R.string.add_task)
             compose.waitUntil(5_000) {

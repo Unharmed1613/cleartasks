@@ -24,7 +24,7 @@ Version 1.4 is built and not yet released. It has:
 - Done tasks can delete themselves after 7, 30 or 90 days, if you want that
 - Light and dark, in 17 languages: Arabic, Chinese (simplified and traditional), Dutch, English, French, German, Hindi, Indonesian, Italian, Polish, Portuguese, Russian, Slovenian, Spanish, Turkish, Ukrainian
 
-To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import in the settings. The exported file is not encrypted.
+To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import under Data in the menu. The exported file is not encrypted.
 
 Kotlin and Jetpack Compose, Android 8.0 and newer. The domain language is in [GLOSSARY.md](GLOSSARY.md), design decisions in [docs/adr](docs/adr).
 

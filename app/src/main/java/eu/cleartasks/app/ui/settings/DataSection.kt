@@ -30,7 +30,6 @@ internal fun DataSection(viewModel: DataViewModel, snackbar: SnackbarHostState) 
     val export = rememberLauncherForActivityResult(CreateDocument("text/calendar")) { it?.let(viewModel::export) }
     val import = rememberLauncherForActivityResult(OpenDocument()) { it?.let(viewModel::read) }
 
-    SectionHeading(R.string.data)
     SettingRow(
         title = stringResource(R.string.export_data),
         hint = stringResource(R.string.export_hint),

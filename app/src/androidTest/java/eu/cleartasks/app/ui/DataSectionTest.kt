@@ -23,10 +23,10 @@ import eu.cleartasks.app.core.ics.readIcs
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
+import eu.cleartasks.app.ui.settings.DataScreen
 import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.Documents
 import eu.cleartasks.app.ui.settings.MAX_IMPORT_BYTES
-import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import kotlinx.coroutines.CoroutineScope
@@ -103,7 +103,7 @@ class DataSectionTest {
     }
 
     private fun show() = compose.setContent {
-        ClearTasksTheme(darkTheme = false) { SettingsScreen(settings, model, onBack = {}, onInfo = {}) }
+        ClearTasksTheme(darkTheme = false) { DataScreen(model, settings, onBack = {}) }
     }
 
     private fun text(id: Int) = context.getString(id)
@@ -267,7 +267,7 @@ class DataSectionTest {
     fun thePreviewSurvivesANewActivity() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
-            ClearTasksTheme(darkTheme = false) { SettingsScreen(settings, model, onBack = {}, onInfo = {}) }
+            ClearTasksTheme(darkTheme = false) { DataScreen(model, settings, onBack = {}) }
         }
         open(mixed)
         waitFor(text(R.string.import_title))
