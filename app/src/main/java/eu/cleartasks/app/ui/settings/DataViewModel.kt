@@ -70,6 +70,13 @@ class DataViewModel(
             message = DataMessage.TooLarge
             return@work
         }
+        preview(bytes) { documents.name(uri) }
+    }
+
+    /** The same for a backup. Its lists have names of their own. */
+    fun readBackup(bytes: ByteArray) = work(DataMessage.ReadFailed) { preview(bytes) { null } }
+
+    private suspend fun preview(bytes: ByteArray, fileName: suspend () -> String?) {
         val now = clock()
         val result = withContext(Dispatchers.Default) { readIcs(icsText(bytes), now.zone, now.toInstant()) }
         when (result) {
@@ -77,7 +84,7 @@ class DataViewModel(
             IcsResult.Incomplete -> message = DataMessage.Incomplete
             IcsResult.NoTasks -> message = DataMessage.NoTasks
             is IcsResult.Ok -> {
-                val name = cleanTitle(documents.name(uri).orEmpty().substringBeforeLast('.')).ifEmpty { unnamed }
+                val name = cleanTitle(fileName().orEmpty().substringBeforeLast('.')).ifEmpty { unnamed }
                 file = result.file to name
                 preview = repository.previewImport(result.file, name)
             }

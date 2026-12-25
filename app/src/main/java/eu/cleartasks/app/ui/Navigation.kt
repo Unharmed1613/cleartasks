@@ -25,6 +25,7 @@ import eu.cleartasks.app.ui.home.HomeTab
 import eu.cleartasks.app.ui.home.HomeViewModel
 import eu.cleartasks.app.ui.search.SearchScreen
 import eu.cleartasks.app.ui.search.SearchViewModel
+import eu.cleartasks.app.ui.settings.BackupViewModel
 import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.InfoScreen
 import eu.cleartasks.app.ui.settings.LicenseScreen
@@ -41,6 +42,7 @@ private enum class Screen { HOME, SEARCH, SETTINGS, INFO, APACHE_LICENSE, BSD_LI
 sealed interface OutsideRequest {
     data class OpenTab(val choice: WidgetChoice) : OutsideRequest
     data class OpenTask(val id: Long) : OutsideRequest
+    data object OpenSettings : OutsideRequest
 }
 
 /** Null when the list is gone. */
@@ -73,6 +75,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     }
     val unnamed = stringResource(R.string.import_list)
     val data = viewModel { DataViewModel(app.repository, SystemDocuments(app), ZonedDateTime::now, unnamed) }
+    val backup = viewModel { BackupViewModel(app.backups) }
     val search = viewModel { SearchViewModel(app.repository, createSavedStateHandle()) }
     // By name: saved state is read by later versions too, where R8 has named the classes anew.
     var screenName by rememberSaveable { mutableStateOf(Screen.HOME.name) }
@@ -104,6 +107,14 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
                 home.select(tab)
                 edit.leave()
             }
+            OutsideRequest.OpenSettings -> {
+                edit.leave()
+                // Left as it is where it shows already: a preview may be open in it.
+                if (screen != Screen.SETTINGS) {
+                    showHome()
+                    show(Screen.SETTINGS)
+                }
+            }
             is OutsideRequest.OpenTask ->
                 app.repository.task(request.id)?.takeIf { it.completedAt == null }?.let { task ->
                     showHome()
@@ -132,6 +143,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
             Screen.SETTINGS -> SettingsScreen(
                 settings,
                 data,
+                backup,
                 onBack = ::showHome,
                 onInfo = ::showInfo,
             )

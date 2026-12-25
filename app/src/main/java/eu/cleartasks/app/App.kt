@@ -4,6 +4,15 @@ import android.app.Application
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
+import eu.cleartasks.app.backup.Backups
+import eu.cleartasks.app.backup.KeystoreSealer
+import eu.cleartasks.app.backup.KoofrKeys
+import eu.cleartasks.app.backup.KoofrSignIn
+import eu.cleartasks.app.backup.KoofrTransport
+import eu.cleartasks.app.backup.LinkStore
+import eu.cleartasks.app.backup.SystemBackups
+import eu.cleartasks.app.backup.installId
+import eu.cleartasks.app.backup.linkFile
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
@@ -35,7 +44,15 @@ class App : Application() {
 
     val repository: TaskRepository by lazy {
         val db = Room.databaseBuilder(this, TasksDb::class.java, "tasks.db").build()
-        TaskRepository(db, settings, ::now, onChanged = ::refresh)
+        TaskRepository(db, settings, ::now, onChanged = ::changed)
+    }
+
+    val backups: Backups by lazy {
+        val signIn = KoofrSignIn(KoofrKeys.REGISTERED, packageName, KoofrTransport, System::currentTimeMillis)
+        Backups(
+            LinkStore(linkFile(this), KeystoreSealer), signIn, KoofrTransport, { installId(this) },
+            repository::exportIcs, ::now, SystemBackups(this, notifier),
+        )
     }
 
     private val notifier by lazy { Notifier(this) }
@@ -59,6 +76,14 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         scope.launch { refresh() }
+    }
+
+    private suspend fun changed() {
+        try {
+            refresh()
+        } finally {
+            backups.changed()
+        }
     }
 
     /** Brings everything outside of the app in line with the stored tasks and the time, and cleans up. */

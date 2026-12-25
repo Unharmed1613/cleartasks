@@ -4,12 +4,13 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import eu.cleartasks.app.backup.MAX_BACKUP_BYTES
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
 
-const val MAX_IMPORT_BYTES = 10 * 1024 * 1024
+const val MAX_IMPORT_BYTES = MAX_BACKUP_BYTES
 
 /** The files the user picks in Android's dialogs. Whatever goes wrong is thrown. */
 interface Documents {

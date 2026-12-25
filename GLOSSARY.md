@@ -92,11 +92,19 @@ _Avoid_: Popup, overlay, quick entry
 
 **Export**:
 Writing all **Lists** and **Tasks** into one iCalendar file at a place the user picks. The file is not encrypted.
-_Avoid_: Backup, save
+_Avoid_: Save
 
 **Import**:
 Adding the **Lists** and **Tasks** of an iCalendar file, after a preview. Of a Task that is already there the version changed last stays. Nothing is ever deleted.
 _Avoid_: Restore, load
+
+**Backup**:
+A file with the content of an **Export** that the app itself puts into the user's own Koofr, one for each day with changes; the last 7 of each installation are kept. Off until the user connects Koofr. It goes one way only and is no **Sync**.
+_Avoid_: Cloud copy, snapshot
+
+**Restore**:
+Picking a **Backup** and running it through the **Import**, with its preview. It adds what is missing, **Tasks** deleted since included, and takes back no later change.
+_Avoid_: Recover, roll back
 
 ## Sync
 

@@ -60,7 +60,11 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun SettingsScreen(
-    viewModel: SettingsViewModel, data: DataViewModel, onBack: () -> Unit, onInfo: () -> Unit,
+    viewModel: SettingsViewModel,
+    data: DataViewModel,
+    backup: BackupViewModel,
+    onBack: () -> Unit,
+    onInfo: () -> Unit,
 ) {
     // Counts the returns, so that a changed 12 or 24 hour setting is picked up too.
     var returns by remember { mutableIntStateOf(0) }
@@ -97,6 +101,7 @@ fun SettingsScreen(
                 }
             }
             DataSection(data, snackbar)
+            BackupSection(backup, snackbar, enabled = !data.busy, onRead = data::readBackup)
             CleanUpSetting(viewModel)
             SettingRow(title = stringResource(R.string.info), onClick = onInfo)
         }

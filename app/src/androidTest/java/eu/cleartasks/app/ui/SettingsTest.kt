@@ -50,6 +50,7 @@ import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.reminders.ACTION_OPEN_TODAY
 import eu.cleartasks.app.reminders.openExactAlarmSettings
 import eu.cleartasks.app.reminders.openNotificationSettings
+import eu.cleartasks.app.ui.settings.BackupViewModel
 import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.PRIVACY_URL
 import eu.cleartasks.app.ui.settings.SOURCE_URL
@@ -92,6 +93,7 @@ class SettingsScreenTest {
     private lateinit var db: TasksDb
     private lateinit var settings: Settings
     private lateinit var model: SettingsViewModel
+    private lateinit var backup: BackupViewModel
     private lateinit var data: DataViewModel
 
     @Before
@@ -100,6 +102,7 @@ class SettingsScreenTest {
         settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         val repository = TaskRepository(db, settings, ZonedDateTime::now, onChanged = { changes++ })
         model = SettingsViewModel(repository, settings, states, refreshReminders = { refreshes++ })
+        backup = BackupViewModel(fakeBackups(repository))
         data = DataViewModel(repository, FakeDocuments(), ZonedDateTime::now, "Import")
     }
 
@@ -112,7 +115,7 @@ class SettingsScreenTest {
 
     private fun show() {
         compose.setContent {
-            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, data, onBack = {}, onInfo = {}) }
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, data, backup, onBack = {}, onInfo = {}) }
         }
     }
 
@@ -140,7 +143,7 @@ class SettingsScreenTest {
     fun theReminderTimeCanBeTypedEvenAfterRestoring() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
-            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, data, onBack = {}, onInfo = {}) }
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, data, backup, onBack = {}, onInfo = {}) }
         }
         waitFor("9:00")
         compose.onNodeWithText(text(R.string.reminder_time)).performClick()
@@ -516,10 +519,17 @@ class SettingsNavigationTest {
         }
     }
 
+    /** The internet is for the backup in Koofr alone (ADR 0006); a new permission needs a decision. */
     @Test
-    fun theAppNeverAsksForTheInternet() {
+    fun theAppAsksForThesePermissionsOnly() {
         val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
 
-        assertFalse(info.requestedPermissions.orEmpty().contains(android.Manifest.permission.INTERNET))
+        assertEquals(
+            setOf(
+                "INTERNET", "ACCESS_NETWORK_STATE", "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "SCHEDULE_EXACT_ALARM",
+            ).map { "android.permission.$it" }.toSet(),
+            // Libraries add one of the app's own.
+            info.requestedPermissions.orEmpty().filterNot { it.startsWith(context.packageName) }.toSet(),
+        )
     }
 }

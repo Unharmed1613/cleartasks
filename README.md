@@ -1,6 +1,6 @@
 # cleartasks
 
-A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online if you turn on CalDAV sync with your own server (planned for version 2.0).
+A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online for what you turn on: the backup in your own Koofr and, planned for version 2.0, CalDAV sync with your own server.
 
 Version 1.3 is built and not yet released. It has:
 
@@ -17,10 +17,11 @@ Version 1.3 is built and not yet released. It has:
 - Search through titles and notes
 - A color for each list
 - Export and import as an iCalendar file (.ics), also from other task apps
+- Automatic backup to your own Koofr, off until you connect it (coming with version 1.5)
 - Done tasks can delete themselves after 7, 30 or 90 days, if you want that
 - Light and dark, in 17 languages: Arabic, Chinese (simplified and traditional), Dutch, English, French, German, Hindi, Indonesian, Italian, Polish, Portuguese, Russian, Slovenian, Spanish, Turkish, Ukrainian
 
-To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import in the settings. The exported file is not encrypted.
+To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import in the settings, or with the backup in Koofr. Neither file is encrypted by cleartasks.
 
 Kotlin and Jetpack Compose, Android 8.0 and newer. The domain language is in [GLOSSARY.md](GLOSSARY.md), design decisions in [docs/adr](docs/adr).
 

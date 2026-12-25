@@ -23,6 +23,7 @@ import eu.cleartasks.app.core.ics.readIcs
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
+import eu.cleartasks.app.ui.settings.BackupViewModel
 import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.Documents
 import eu.cleartasks.app.ui.settings.MAX_IMPORT_BYTES
@@ -83,6 +84,7 @@ class DataSectionTest {
     private lateinit var repository: TaskRepository
     private lateinit var settings: SettingsViewModel
     private lateinit var model: DataViewModel
+    private val backup by lazy { BackupViewModel(fakeBackups(repository)) }
     private var list = 0L
 
     @Before
@@ -103,7 +105,7 @@ class DataSectionTest {
     }
 
     private fun show() = compose.setContent {
-        ClearTasksTheme(darkTheme = false) { SettingsScreen(settings, model, onBack = {}, onInfo = {}) }
+        ClearTasksTheme(darkTheme = false) { SettingsScreen(settings, model, backup, onBack = {}, onInfo = {}) }
     }
 
     private fun text(id: Int) = context.getString(id)
@@ -256,7 +258,7 @@ class DataSectionTest {
     fun thePreviewSurvivesANewActivity() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
-            ClearTasksTheme(darkTheme = false) { SettingsScreen(settings, model, onBack = {}, onInfo = {}) }
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(settings, model, backup, onBack = {}, onInfo = {}) }
         }
         open(mixed)
         waitFor(text(R.string.import_title))
@@ -291,7 +293,7 @@ class DataSectionTest {
         waitFor(count(R.plurals.clean_up_text, 1))
         compose.onNodeWithText(text(R.string.cancel)).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText(text(R.string.clean_up_off)).assertExists()
+        compose.onNode(hasText(text(R.string.clean_up)) and hasText(text(R.string.clean_up_off))).assertExists()
         assertEquals(3, tasks().size)
 
         chooseCleanUp(7)

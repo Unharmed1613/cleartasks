@@ -18,6 +18,9 @@ import eu.cleartasks.app.widget.ACTION_OPEN_TAB
 import eu.cleartasks.app.widget.choice
 import kotlinx.coroutines.launch
 
+/** The action of the intent that starts [MainActivity] on the settings. */
+const val ACTION_OPEN_SETTINGS = "eu.cleartasks.app.OPEN_SETTINGS"
+
 class MainActivity : ComponentActivity() {
     /** What a reminder or a widget asked for, until it has been done. */
     private var request by mutableStateOf<OutsideRequest?>(null)
@@ -44,6 +47,7 @@ class MainActivity : ComponentActivity() {
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         when {
             intent.action == ACTION_OPEN_TODAY -> request = OutsideRequest.OpenTab(WidgetChoice.Today)
+            intent.action == ACTION_OPEN_SETTINGS -> request = OutsideRequest.OpenSettings
             intent.action == ACTION_OPEN_TAB -> request = OutsideRequest.OpenTab(intent.choice)
             intent.hasExtra(EXTRA_TASK_ID) ->
                 request = OutsideRequest.OpenTask(intent.getLongExtra(EXTRA_TASK_ID, 0))
@@ -54,6 +58,9 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         val app = application as App
-        app.scope.launch { app.refresh() }
+        app.scope.launch {
+            app.refresh()
+            app.backups.started()
+        }
     }
 }

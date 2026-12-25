@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import eu.cleartasks.app.ACTION_OPEN_SETTINGS
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
@@ -34,6 +35,10 @@ private const val EXTRA_DUE = "eu.cleartasks.app.DUE"
 private const val UNDO_TAG = "reminder-undo"
 private const val UNDO_GROUP = "reminder-undo"
 private const val UNDO_MILLIS = 10_000L
+
+/** What the user is told about backups; quieter than a reminder. */
+private const val BACKUP_CHANNEL = "backup"
+private const val BACKUP_TAG = "backup"
 
 open class Notifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
@@ -78,6 +83,28 @@ open class Notifier(private val context: Context) {
             .build()
         manager.notify(UNDO_TAG, taskId.toInt(), notification)
     }
+
+    /** Says that backups have not worked for days; false when notifications are off. */
+    @SuppressLint("MissingPermission")
+    fun showBackupLate(): Boolean {
+        if (!manager.areNotificationsEnabled()) return false
+        manager.createNotificationChannel(
+            NotificationChannel(
+                BACKUP_CHANNEL, context.getString(R.string.backup), NotificationManager.IMPORTANCE_DEFAULT,
+            ),
+        )
+        val notification = Notification.Builder(context, BACKUP_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.backup_late_title))
+            .setContentText(context.getString(R.string.backup_late_text))
+            .setContentIntent(open(0) { setAction(ACTION_OPEN_SETTINGS) })
+            .setAutoCancel(true)
+            .build()
+        manager.notify(BACKUP_TAG, 0, notification)
+        return true
+    }
+
+    fun cancelBackupLate() = manager.cancel(BACKUP_TAG, 0)
 
     fun cancelReminder(taskId: Long) = manager.cancel(TAG, taskId.toInt())
 
