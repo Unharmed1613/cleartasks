@@ -40,7 +40,7 @@ class BackupNamesTest {
         val list = TaskList(id = 1, uid = "l", name = "Privat", createdAt = made)
         // A note that looks like the line that is left out.
         val task = Task(uid = "a", listId = 1, title = "Brief", note = "x\nDTSTAMP:1", createdAt = made, modifiedAt = made)
-        fun print(task: Task, now: Instant) = fingerprint(writeIcs(listOf(list), listOf(task), LocalTime.of(9, 0), now))
+        fun print(task: Task, now: Instant) = fingerprint(writeIcs(listOf(list), listOf(task), emptyList(), LocalTime.of(9, 0), now))
 
         assertEquals(print(task, made), print(task, made.plusSeconds(90)))
         assertNotEquals(print(task, made), print(task.copy(note = "x\nDTSTAMP:2"), made))

@@ -5,12 +5,14 @@ import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Build
 import android.view.KeyEvent
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -18,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.App
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.quickadd.QuickAddActivity
@@ -25,6 +28,8 @@ import eu.cleartasks.app.quickadd.quickAddIntent
 import eu.cleartasks.app.reminders.SystemPermissions
 import eu.cleartasks.app.widget.ACTION_QUICK_ADD
 import eu.cleartasks.app.widget.WidgetTapActivity
+import java.time.LocalDate
+import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -37,8 +42,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.LocalDate
-import java.util.UUID
 
 /** The sheet for a new task over other apps, as the tile, the shortcut and the widget open it. */
 @RunWith(AndroidJUnit4::class)
@@ -229,5 +232,71 @@ class QuickAddTest {
         assertChosen(last)
         instrumentation.runOnMainSync { activity.finish() }
         instrumentation.removeMonitor(monitor)
+    }
+
+    @Test
+    fun severalLinesAreSavedAndEndIt() = launch { scenario ->
+        type("Eins $mark\nZwei $mark")
+        waitFor(context.getString(R.string.lines_pasted, 2))
+        save()
+        scenario.waitForEnd()
+        assertEquals(listOf(lastList, lastList), listOf("Eins $mark", "Zwei $mark").map { find(it)!!.listId })
+    }
+
+    private fun shop() = runBlocking { app.repository.addList("Markt $mark", ListKind.SHOPPING) }
+
+    private fun choose(from: String, to: String) {
+        compose.onNodeWithText(context.getString(R.string.list_choice, from)).performScrollTo().performClick()
+        compose.onNodeWithText(to).performScrollTo().performClick()
+        assertChosen(to)
+    }
+
+    @Test
+    fun severalGoodsOneAfterTheOther() {
+        val shop = shop()
+        try {
+            launch(WidgetChoice.OfList(shop)) { scenario ->
+                waitFor(text(R.string.goods_hint))
+                type("Milch $mark")
+                compose.onNode(hasSetTextAction()).performImeAction()
+                type("Brot $mark")
+                compose.onNode(hasSetTextAction()).performImeAction()
+                compose.waitUntil(5_000) { find("Brot $mark") != null }
+                assertTrue(scenario.state.isAtLeast(Lifecycle.State.STARTED))
+                type("Tee $mark")
+                save()
+                scenario.waitForEnd()
+            }
+            assertEquals(
+                listOf(shop, shop, shop), listOf("Milch", "Brot", "Tee").map { find("$it $mark")!!.listId },
+            )
+        } finally {
+            runBlocking { app.repository.deleteList(shop) }
+        }
+    }
+
+    @Test
+    fun whatIsChosenRestsWhileTheListIsAShoppingList() {
+        val shop = shop()
+        try {
+            launch(WidgetChoice.OfList(list)) { scenario ->
+                type("Kuchen $mark morgen")
+                compose.onNodeWithText(text(R.string.important)).performClick()
+                choose(name, "Markt $mark")
+                waitFor(text(R.string.goods_hint))
+                compose.onNode(hasSetTextAction() and hasText("Kuchen $mark morgen")).assertExists()
+                compose.onAllNodes(hasText(text(R.string.important))).assertCountEquals(0)
+                scenario.recreate()
+                waitFor(text(R.string.goods_hint))
+                choose("Markt $mark", name)
+                save()
+                scenario.waitForEnd()
+            }
+            val task = find("Kuchen $mark")!!
+            assertTrue(task.important)
+            assertEquals(LocalDate.now().plusDays(1), task.due?.date)
+        } finally {
+            runBlocking { app.repository.deleteList(shop) }
+        }
     }
 }

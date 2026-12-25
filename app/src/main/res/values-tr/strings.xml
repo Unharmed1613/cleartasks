@@ -227,8 +227,8 @@
         <item quantity="other">%1$d alt görev normal görev olacak</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d görev etiketlerini veya eklerini kaybedecek</item>
-        <item quantity="other">%1$d görev etiketlerini veya eklerini kaybedecek</item>
+        <item quantity="one">%1$d görev eklerini veya bazı etiketlerini kaybedecek</item>
+        <item quantity="other">%1$d görev eklerini veya bazı etiketlerini kaybedecek</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d hatırlatıcı kendi saatini kaybedecek</item>
@@ -252,7 +252,7 @@
     <string name="not_a_calendar">Bu bir iCalendar dosyası değil.</string>
     <string name="incomplete_file">Dosya eksik.</string>
     <string name="no_tasks_in_file">Dosyada görev yok.</string>
-    <string name="file_too_large">Dosya 10 MB’tan büyük.</string>
+    <string name="file_too_large">Dosya 30 MB’tan büyük.</string>
     <string name="read_failed">Dosya okunamıyor.</string>
     <string name="permissions">İzinler</string>
     <string name="notifications">Bildirimler</string>
@@ -289,4 +289,59 @@
     <string name="this_week">Bu hafta</string>
     <string name="due_later">Daha sonra</string>
     <string name="no_date">Tarihsiz</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Alt görev ekle</string>
+    <string name="subtask">Alt görev</string>
+    <string name="delete_subtask">Alt görevi sil: %1$s</string>
+    <string name="subtasks_done">Alt görevler: %1$d / %2$d tamamlandı</string>
+    <string name="subtasks_full">En fazla %1$d alt görev</string>
+
+    <!-- Tags -->
+    <string name="tags">Etiketler</string>
+    <string name="new_tag">Yeni etiket</string>
+    <string name="remove_tag">Etiketi kaldır</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Yeniden adlandır</string>
+    <string name="rename_tag">Etiketi yeniden adlandır</string>
+    <string name="merge">Birleştir</string>
+    <string name="merge_tags_text">“%1$s” etiketi “%2$s” etiketine dahil edilsin mi? “%1$s” etiketli görevler: %3$d</string>
+    <string name="delete_tag_text">“%1$s” etiketi silinsin mi? Bu etiketi taşıyan görevler kalır: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Yapıştırılan satır: %1$d</string>
+    <string name="one_task">Tek görev</string>
+    <string name="lines_full">Tek seferde en fazla %1$d satır</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Alışveriş</string>
+    <string name="shopping_list">Alışveriş listesi</string>
+    <string name="empty_shopping">Bir şey eklemek için + simgesine dokunun.</string>
+    <string name="add_goods">Yeni ürün</string>
+    <string name="edit_goods">Ürünü düzenle</string>
+    <string name="goods_hint">Ne gerekiyor?</string>
+    <string name="goods_merged">Zaten listede: %1$s</string>
+    <string name="forget">Unut</string>
+    <string name="department">Reyon</string>
+    <string name="department_choice">Reyon: %1$s</string>
+    <string name="order_departments">Reyonları sırala</string>
+    <string name="department_produce">Meyve ve sebze</string>
+    <string name="department_bakery">Ekmek ve unlu mamuller</string>
+    <string name="department_meat_fish">Et ve balık</string>
+    <string name="department_chilled">Soğuk ürünler</string>
+    <string name="department_frozen">Dondurulmuş</string>
+    <string name="department_pantry">Temel gıda</string>
+    <string name="department_breakfast_sweets">Kahvaltılık ve tatlılar</string>
+    <string name="department_drinks">İçecekler</string>
+    <string name="department_drugstore">Kişisel bakım</string>
+    <string name="department_household">Ev gereçleri</string>
+    <string name="department_baby_pet">Bebek ve evcil hayvan</string>
+    <string name="department_other">Diğer</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Yeni veya güncellenen alt görevler: %1$d</string>
+    <string name="import_goods">Hatırlanan ürünler, yeni veya güncellenen: %1$d</string>
+    <string name="lost_subtask_details">Tarihini, notunu, etiketlerini veya yıldızını kaybedecek alt görevler: %1$d</string>
+    <string name="lost_goods_details">Yalnızca başlığı kalacak alışveriş girdileri: %1$d</string>
 </resources>

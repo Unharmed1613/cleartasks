@@ -265,10 +265,10 @@
         <item quantity="other">%1$d підзавдання стане звичайним завданням</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d завдання втратить теги або вкладення</item>
-        <item quantity="few">%1$d завдання втратять теги або вкладення</item>
-        <item quantity="many">%1$d завдань втратять теги або вкладення</item>
-        <item quantity="other">%1$d завдання втратить теги або вкладення</item>
+        <item quantity="one">%1$d завдання втратить вкладення або деякі теги</item>
+        <item quantity="few">%1$d завдання втратять вкладення або деякі теги</item>
+        <item quantity="many">%1$d завдань втратять вкладення або деякі теги</item>
+        <item quantity="other">%1$d завдання втратить вкладення або деякі теги</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d нагадування втратить власний час</item>
@@ -300,7 +300,7 @@
     <string name="not_a_calendar">Це не файл iCalendar.</string>
     <string name="incomplete_file">Файл неповний.</string>
     <string name="no_tasks_in_file">У файлі немає завдань.</string>
-    <string name="file_too_large">Файл більший за 10 МБ.</string>
+    <string name="file_too_large">Файл більший за 30 МБ.</string>
     <string name="read_failed">Не вдалося прочитати файл.</string>
     <string name="permissions">Дозволи</string>
     <string name="notifications">Сповіщення</string>
@@ -324,7 +324,7 @@
     <string name="ends">Закінчується</string>
     <string name="ends_never">Ніколи</string>
     <string name="ends_on_date">У певний день</string>
-    <string name="ends_after_count">Після кількох разів</string>
+    <string name="ends_after_count">Після кількох повторень</string>
     <string name="ends_count">Скільки разів</string>
     <string name="ends_count_range">Число від 1 до 999</string>
     <string name="until_date">до %1$s</string>
@@ -339,4 +339,59 @@
     <string name="this_week">Цього тижня</string>
     <string name="due_later">Пізніше</string>
     <string name="no_date">Без дати</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Додати підзавдання</string>
+    <string name="subtask">Підзавдання</string>
+    <string name="delete_subtask">Видалити підзавдання: %1$s</string>
+    <string name="subtasks_done">Підзавдання: виконано %1$d з %2$d</string>
+    <string name="subtasks_full">Не більше ніж %1$d підзавдань</string>
+
+    <!-- Tags -->
+    <string name="tags">Теги</string>
+    <string name="new_tag">Новий тег</string>
+    <string name="remove_tag">Прибрати тег</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Перейменувати</string>
+    <string name="rename_tag">Перейменувати тег</string>
+    <string name="merge">Об’єднати</string>
+    <string name="merge_tags_text">Об’єднати «%1$s» з «%2$s»? Завдання з «%1$s»: %3$d</string>
+    <string name="delete_tag_text">Видалити тег «%1$s»? Завдання з ним залишаться: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Вставлено рядків: %1$d</string>
+    <string name="one_task">Одне завдання</string>
+    <string name="lines_full">Не більше %1$d рядків за раз</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Покупки</string>
+    <string name="shopping_list">Список покупок</string>
+    <string name="empty_shopping">Торкніться +, щоб додати покупку.</string>
+    <string name="add_goods">Нова покупка</string>
+    <string name="edit_goods">Змінити покупку</string>
+    <string name="goods_hint">Що потрібно купити?</string>
+    <string name="goods_merged">Уже у списку: %1$s</string>
+    <string name="forget">Забути</string>
+    <string name="department">Відділ</string>
+    <string name="department_choice">Відділ: %1$s</string>
+    <string name="order_departments">Порядок відділів</string>
+    <string name="department_produce">Овочі та фрукти</string>
+    <string name="department_bakery">Хліб і випічка</string>
+    <string name="department_meat_fish">М’ясо та риба</string>
+    <string name="department_chilled">Молочне та охолоджене</string>
+    <string name="department_frozen">Заморожене</string>
+    <string name="department_pantry">Бакалія</string>
+    <string name="department_breakfast_sweets">Сніданок і солодощі</string>
+    <string name="department_drinks">Напої</string>
+    <string name="department_drugstore">Гігієна та краса</string>
+    <string name="department_household">Для дому</string>
+    <string name="department_baby_pet">Діти та тварини</string>
+    <string name="department_other">Інше</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Нові або оновлені підзавдання: %1$d</string>
+    <string name="import_goods">Запам’ятані товари, нові або оновлені: %1$d</string>
+    <string name="lost_subtask_details">Підзавдання, які втратять дату, нотатку, теги або зірочку: %1$d</string>
+    <string name="lost_goods_details">Записи покупок, від яких залишиться лише назва: %1$d</string>
 </resources>

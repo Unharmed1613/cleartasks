@@ -222,7 +222,7 @@ private fun OpenPage(viewModel: BackupViewModel) {
 @Composable
 private fun ShowMessage(viewModel: BackupViewModel, snackbar: SnackbarHostState) {
     val context = LocalContext.current
-    // Whatever the answer: without the permission a notice about failed backups stays in the settings.
+    // Whatever the answer: without the permission a notice about failed backups stays on the data page.
     val ask = rememberLauncherForActivityResult(RequestPermission()) {}
     val current by viewModel.message.collectAsStateWithLifecycle()
     val message = current ?: return

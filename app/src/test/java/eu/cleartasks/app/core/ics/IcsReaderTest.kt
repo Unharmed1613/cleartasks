@@ -3,21 +3,28 @@ package eu.cleartasks.app.core.ics
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.ListColor
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.MAX_NOTE_LENGTH
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.SortOrder
+import eu.cleartasks.app.core.Subtask
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import eu.cleartasks.app.core.shopping.Department
+import eu.cleartasks.app.core.shopping.Good
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class IcsReaderTest {
     private val zone = ZoneId.of("Europe/Berlin")
@@ -67,7 +74,7 @@ class IcsReaderTest {
             Task(id = 4, uid = "t4", listId = 1, title = "Nur ein Titel", position = -7, createdAt = stamp, modifiedAt = stamp),
         )
 
-        val file = file(writeIcs(lists, tasks, LocalTime.of(9, 0), now))
+        val file = file(writeIcs(lists, tasks, emptyList(), LocalTime.of(9, 0), now))
 
         assertEquals(lists.map { IcsList(it.uid, it.name, it.color, it.sortOrder) }, file.lists)
         assertEquals(
@@ -138,12 +145,12 @@ class IcsReaderTest {
     fun `what cannot be taken over is counted`() {
         fun losses(lines: String) = todo(lines).losses
         assertEquals(mapOf(Loss.RECURRENCE to 1), losses("RRULE:FREQ=DAILY"))
-        assertEquals(mapOf(Loss.RECURRENCE to 1), losses("DUE:20261224\nRRULE:FREQ=DAILY;COUNT=3"))
+        assertEquals(mapOf(Loss.RECURRENCE to 1), losses("DUE:20261224\nRRULE:FREQ=DAILY;COUNT=0"))
         assertEquals(mapOf(Loss.RECURRENCE to 1), losses("DUE:20261224\nRDATE:20261225"))
         assertEquals(mapOf(Loss.EXCEPTION to 1), losses("DUE:20261224\nRRULE:FREQ=DAILY\nEXDATE:20261225"))
-        assertEquals(mapOf(Loss.SUBTASK to 1), losses("RELATED-TO:x"))
-        assertEquals(emptyMap<Loss, Int>(), losses("RELATED-TO;RELTYPE=CHILD:x"))
-        assertEquals(mapOf(Loss.TAGS to 1), losses("CATEGORIES:a\nCATEGORIES:b\nATTACH:https://example.org"))
+        assertEquals(mapOf(Loss.TAGS to 1), losses("CATEGORIES:a\nCATEGORIES:12\nATTACH:https://example.org"))
+        assertEquals(mapOf(Loss.TAGS to 1), losses("CATEGORIES:" + (1..11).joinToString(",") { "t$it" }))
+        assertEquals(emptyMap<Loss, Int>(), losses("CATEGORIES:" + (1..10).joinToString(",") { "t$it" } + ",T1, "))
 
         val long = todo("DESCRIPTION:" + "x".repeat(12_000))
         assertEquals(MAX_NOTE_LENGTH, long.tasks.single().note.length)
@@ -233,21 +240,25 @@ class IcsReaderTest {
         assertEquals(listOf(true, false, false), file.tasks.map { it.important })
         assertEquals(listOf(true, false, false), file.tasks.map { it.remind })
         assertEquals(Recurrence(Frequency.WEEKLY, 2, setOf(DayOfWeek.SUNDAY)), file.tasks[2].recurrence)
-        assertEquals(mapOf(Loss.SUBTASK to 1, Loss.TAGS to 1), file.losses)
+        assertEquals(listOf(listOf("Besorgung", "Stadt"), emptyList(), emptyList()), file.tasks.map { it.tags })
+        assertEquals(listOf(null, "4358124096712234567", null), file.tasks.map { it.parentUid })
+        assertEquals(emptyMap<Loss, Int>(), file.losses)
+        assertFalse(file.complete)
     }
 
     @Test
     fun `a file in the style of Nextcloud`() {
         val file = sample("nextcloud")
         assertEquals("Haushalt", file.calendarName)
-        assertEquals(listOf("Heizung ablesen", "Filter wechseln"), file.tasks.map { it.title })
-        assertEquals(listOf(due("2027-01-04", "09:00"), null), file.tasks.map { it.due })
+        assertEquals(listOf("Heizung ablesen", "Filter wechseln", "Filter kaufen"), file.tasks.map { it.title })
+        assertEquals(listOf(due("2027-01-04", "09:00"), null, null), file.tasks.map { it.due })
+        assertEquals(listOf(null, null, "0b1f2c1e-6a5a-4a57-9d1c-1d7c0a4be002"), file.tasks.map { it.parentUid })
         assertEquals(
             "Zählerstand notieren und an die Hausverwaltung schicken, Formular liegt im Flur",
             file.tasks[0].note,
         )
         // Without a zone it is the time of the phone.
-        assertEquals(listOf(null, Instant.parse("2026-12-05T11:00:00Z")), file.tasks.map { it.completedAt })
+        assertEquals(listOf(null, Instant.parse("2026-12-05T11:00:00Z"), null), file.tasks.map { it.completedAt })
         assertEquals(mapOf(Loss.RECURRENCE to 1, Loss.ALARM_TIME to 1), file.losses)
     }
 
@@ -269,5 +280,79 @@ class IcsReaderTest {
             assertNull(value, one("X-CLEARTASKS-POSITION:$value").position)
         }
         assertNull(one("PRIORITY:0").position)
+    }
+
+    @Test
+    fun `whose subtask it is`() {
+        assertEquals("a,b", one("RELATED-TO;RELTYPE=PARENT:a\\,b").parentUid)
+        assertEquals("x", one("RELATED-TO:x").parentUid)
+        assertEquals("y", one("RELATED-TO;RELTYPE=SIBLING:x\nRELATED-TO:y").parentUid)
+        assertNull(one("RELATED-TO;RELTYPE=CHILD:x").parentUid)
+        assertNull(one("RELATED-TO: ").parentUid)
+        assertEquals(3, one("X-CLEARTASKS-SUBPOSITION:3").subPosition)
+    }
+
+    @Test
+    fun `tags as the app can have them`() {
+        assertEquals(listOf("Garten", "Im_Haus", "a1"), one("CATEGORIES:Garten,Im Haus\nCATEGORIES:garten,#a1,7").tags)
+        assertEquals(listOf("ab"), one("CATEGORIES:a\\,b").tags)
+    }
+
+    @Test
+    fun `what version 1_4 writes comes back`() {
+        val at = Instant.parse("2026-12-20T08:00:00Z")
+        val order = Department.entries.reversed()
+        val lists = listOf(
+            TaskList(1, "l1", "Aufgaben", createdAt = at),
+            TaskList(2, "l2", "Einkauf", createdAt = at, kind = ListKind.SHOPPING, departments = order),
+        )
+        val rule = Recurrence(Frequency.DAILY, end = RecurrenceEnd.OnDate(LocalDate.parse("2027-01-31")))
+        val subtasks = listOf(Subtask("s1", "Eins", at, at, at), Subtask("s2", "Zwei", null, at, at))
+        val tasks = listOf(
+            Task(1, "t1", 1, "Packen", due("2026-12-24", "18:00"), rule, createdAt = at, modifiedAt = at, subtasks = subtasks, tags = listOf("Reise")),
+            Task(2, "e1", 2, "2 l Milch", createdAt = at, modifiedAt = at, department = Department.CHILLED),
+        )
+        val goods = listOf(
+            Good("milch", "Milch", null, at, at.plusSeconds(3)),
+            Good("creme, rot", "Crème, rot", Department.BABY_PET, at, null, forgotten = true),
+        )
+
+        val file = file(writeIcs(lists, tasks, goods, LocalTime.of(9, 0), now))
+
+        assertTrue(file.complete)
+        assertEquals(goods, file.goods)
+        assertEquals(listOf(ListKind.TASKS to Department.entries.toList(), ListKind.SHOPPING to order), file.lists.map { it.kind to it.departments })
+        assertEquals(listOf(null, "t1", "t1", null), file.tasks.map { it.parentUid })
+        assertEquals(listOf(null, 0, 1, null), file.tasks.map { it.subPosition })
+        assertEquals(listOf(at, null), file.tasks.slice(1..2).map { it.completedAt })
+        assertEquals(rule to listOf("Reise"), file.tasks[0].let { it.recurrence to it.tags })
+        assertEquals(Department.CHILLED, file.tasks[3].department)
+        assertEquals(emptyMap<Loss, Int>(), file.losses)
+    }
+
+    @Test
+    fun `goods and lists with nonsense in them`() {
+        fun calendar(line: String) = file("BEGIN:VCALENDAR\nX-CLEARTASKS-LISTDEF;X-UID=l:Leer\n$line\nEND:VCALENDAR")
+        assertEquals(emptyList<Good>(), calendar("X-CLEARTASKS-GOOD:Milch").goods)
+        assertEquals(emptyList<Good>(), calendar("X-CLEARTASKS-GOOD;X-ENTERED=20261220T080000Z: ").goods)
+        assertEquals(null, calendar("X-CLEARTASKS-GOOD;X-DEPARTMENT=FOO;X-ENTERED=20261220T080000Z:Milch").goods.single().department)
+        assertFalse(calendar("X-CLEARTASKS-FORMAT:1").complete)
+        assertFalse(calendar("X-CLEARTASKS-FORMAT:zwei").complete)
+        // A later format is understood as far as it goes.
+        assertTrue(calendar("X-CLEARTASKS-FORMAT:3").complete)
+        val list = calendar("X-CLEARTASKS-LISTDEF;X-UID=m;X-KIND=SHOPPING;X-DEPARTMENTS=\"DRINKS,FOO,DRINKS\":Markt").lists[1]
+        assertEquals(listOf(Department.DRINKS) + (Department.entries - Department.DRINKS), list.departments)
+    }
+
+    @Test
+    fun `files of version 1_2 and 1_3`() {
+        for (version in listOf("1.2", "1.3")) {
+            val file = sample("cleartasks-$version")
+            assertEquals(listOf("Müll rausbringen", "Steuer abgeben", "Milch"), file.tasks.map { it.title })
+            assertEquals(listOf(ListKind.TASKS, ListKind.TASKS), file.lists.map { it.kind })
+            assertEquals(emptyMap<Loss, Int>(), file.losses)
+            assertFalse(file.complete)
+        }
+        assertEquals(listOf(-1L, -2L, null), sample("cleartasks-1.3").tasks.map { it.position })
     }
 }

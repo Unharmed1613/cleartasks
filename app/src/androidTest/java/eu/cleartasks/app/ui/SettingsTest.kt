@@ -4,18 +4,13 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.provider.Settings as SystemSettings
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.semantics.ScrollAxisRange
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -28,8 +23,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -50,10 +43,9 @@ import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.reminders.ACTION_OPEN_TODAY
 import eu.cleartasks.app.reminders.openExactAlarmSettings
 import eu.cleartasks.app.reminders.openNotificationSettings
-import eu.cleartasks.app.ui.settings.BackupViewModel
-import eu.cleartasks.app.ui.settings.DataViewModel
 import eu.cleartasks.app.ui.settings.PRIVACY_URL
 import eu.cleartasks.app.ui.settings.SOURCE_URL
+import eu.cleartasks.app.ui.settings.PermissionsScreen
 import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
 import eu.cleartasks.app.ui.settings.openPage
@@ -67,7 +59,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -93,8 +84,6 @@ class SettingsScreenTest {
     private lateinit var db: TasksDb
     private lateinit var settings: Settings
     private lateinit var model: SettingsViewModel
-    private lateinit var backup: BackupViewModel
-    private lateinit var data: DataViewModel
 
     @Before
     fun setUp() {
@@ -102,8 +91,6 @@ class SettingsScreenTest {
         settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         val repository = TaskRepository(db, settings, ZonedDateTime::now, onChanged = { changes++ })
         model = SettingsViewModel(repository, settings, states, refreshReminders = { refreshes++ })
-        backup = BackupViewModel(fakeBackups(repository))
-        data = DataViewModel(repository, FakeDocuments(), ZonedDateTime::now, "Import")
     }
 
     @After
@@ -115,7 +102,13 @@ class SettingsScreenTest {
 
     private fun show() {
         compose.setContent {
-            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, data, backup, onBack = {}, onInfo = {}) }
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, onBack = {}) }
+        }
+    }
+
+    private fun showPermissions() {
+        compose.setContent {
+            ClearTasksTheme(darkTheme = false) { PermissionsScreen(model, onBack = {}) }
         }
     }
 
@@ -143,7 +136,7 @@ class SettingsScreenTest {
     fun theReminderTimeCanBeTypedEvenAfterRestoring() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
-            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, data, backup, onBack = {}, onInfo = {}) }
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, onBack = {}) }
         }
         waitFor("9:00")
         compose.onNodeWithText(text(R.string.reminder_time)).performClick()
@@ -205,7 +198,7 @@ class SettingsScreenTest {
     @Test
     fun theStatesAreReadAgainOnEveryReturn() {
         states.exactAlarmsOn = true
-        show()
+        showPermissions()
         compose.onNode(hasText(text(R.string.notifications)) and hasText(text(R.string.not_allowed)))
             .assertIsDisplayed()
         compose.onNode(hasText(text(R.string.exact_alarms)) and hasText(text(R.string.allowed)))
@@ -226,15 +219,15 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun onOldDevicesThereIsNothingToSet() {
+    fun onOldDevicesOnlyNotificationsAreListed() {
         states.notificationsAreAsked = false
         states.notificationsOn = true
         states.exactAlarmsAreAChoice = false
 
-        show()
+        showPermissions()
 
-        compose.onNodeWithText(text(R.string.permissions)).assertDoesNotExist()
-        compose.onNodeWithText(text(R.string.notifications)).assertDoesNotExist()
+        compose.onNode(hasText(text(R.string.notifications)) and hasText(text(R.string.allowed)))
+            .assertIsDisplayed()
         compose.onNodeWithText(text(R.string.exact_alarms)).assertDoesNotExist()
     }
 
@@ -243,7 +236,7 @@ class SettingsScreenTest {
         states.notificationsAreAsked = false
         states.exactAlarmsAreAChoice = false
 
-        show()
+        showPermissions()
 
         compose.onNode(hasText(text(R.string.notifications)) and hasText(text(R.string.not_allowed)))
             .assertIsDisplayed()
@@ -334,30 +327,56 @@ class SettingsNavigationTest {
         compose.waitForIdle()
     }
 
+    private fun openPage(page: Int, shows: String) {
+        compose.tapButton(text(R.string.more_options))
+        compose.onNodeWithText(text(page)).performScrollTo().performClick()
+        waitFor(shows)
+        compose.waitForIdle()
+    }
+
     @Test
-    fun toSettingsAndInfoAndBackToTheSamePlace() {
+    fun toEveryPageAndBackToTheSamePlace() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             waitFor("Zeile 10")
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Zeile 35"))
             compose.waitForIdle()
             val top = compose.onNodeWithText("Zeile 35").fetchSemanticsNode().positionInRoot.y
 
-            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
-            compose.onNodeWithText(text(R.string.settings)).performClick()
-            waitFor(text(R.string.reminder_time))
-            compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
-            waitFor(SOURCE_URL)
+            listOf(
+                R.string.settings to text(R.string.reminder_time),
+                R.string.permissions to text(R.string.notifications),
+                R.string.data to text(R.string.export_data),
+                R.string.info to SOURCE_URL,
+            ).forEach { (page, shows) ->
+                openPage(page, shows)
+                back(scenario)
+
+                waitFor("Zeile 35")
+                compose.onNode(isSelectable() and hasText(name)).assertIsSelected()
+                assertEquals(top, compose.onNodeWithText("Zeile 35").fetchSemanticsNode().positionInRoot.y, 1f)
+            }
+        }
+    }
+
+    @Test
+    fun theSettingsHoldNeitherPermissionsNorDataNorInfo() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitFor("Zeile 10")
+            openPage(R.string.settings, text(R.string.reminder_time))
+
+            listOf(R.string.notifications, R.string.exact_alarms, R.string.export_data, R.string.clean_up, R.string.info)
+                .forEach { compose.onNodeWithText(text(it)).assertDoesNotExist() }
+        }
+    }
+
+    @Test
+    fun theInfoShowsTheVersionAndThePrivacyPolicy() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitFor("Zeile 10")
+            openPage(R.string.info, SOURCE_URL)
             compose.onNodeWithText(text(R.string.version, BuildConfig.VERSION_NAME)).assertIsDisplayed()
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(PRIVACY_URL, substring = true))
             compose.onNodeWithText(text(R.string.privacy_policy), substring = true).assertIsDisplayed()
-
-            back(scenario)
-            waitFor(text(R.string.reminder_time))
-            back(scenario)
-
-            waitFor("Zeile 35")
-            compose.onNode(isSelectable() and hasText(name)).assertIsSelected()
-            assertEquals(top, compose.onNodeWithText("Zeile 35").fetchSemanticsNode().positionInRoot.y, 1f)
         }
     }
 
@@ -366,9 +385,7 @@ class SettingsNavigationTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             waitFor("Zeile 10")
             compose.onNode(isSelectable() and hasText(text(R.string.tab_today))).performScrollTo().performClick()
-            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
-            compose.onNodeWithText(text(R.string.settings)).performClick()
-            waitFor(text(R.string.reminder_time))
+            openPage(R.string.settings, text(R.string.reminder_time))
 
             compose.onNodeWithContentDescription(text(R.string.back)).performClick()
 
@@ -379,93 +396,13 @@ class SettingsNavigationTest {
         }
     }
 
-    @Test
-    fun theInfoLeadsBackToWhereItWasOpened() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            waitFor("Zeile 10")
-            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
-            compose.onNodeWithText(text(R.string.info)).performClick()
-            waitFor(SOURCE_URL)
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text(R.string.license_apache)))
-            compose.onNodeWithText(text(R.string.license_apache)).performClick()
-            compose.waitUntil(5_000) {
-                compose.onAllNodes(hasText("TERMS AND CONDITIONS", substring = true)).fetchSemanticsNodes().isNotEmpty()
-            }
-            scenario.recreate()
-            back(scenario)
-            waitFor(SOURCE_URL)
-
-            back(scenario)
-
-            waitFor("Zeile 10")
-            openSettings()
-            compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
-            waitFor(SOURCE_URL)
-            scenario.recreate()
-            waitFor(SOURCE_URL)
-            back(scenario)
-            waitFor(text(R.string.reminder_time))
-        }
-    }
-
-    @Test
-    fun theLicenceTextCanBeReadOffline() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            waitFor("Zeile 10")
-            compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
-            compose.onNodeWithText(text(R.string.settings)).performClick()
-            waitFor(text(R.string.reminder_time))
-            compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
-            waitFor(SOURCE_URL)
-
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text(R.string.license_apache)))
-            compose.onNodeWithText(text(R.string.license_apache)).performClick()
-            compose.waitUntil(5_000) {
-                compose.onAllNodes(hasText("TERMS AND CONDITIONS", substring = true)).fetchSemanticsNodes().isNotEmpty()
-            }
-
-            back(scenario)
-            waitFor(SOURCE_URL)
-        }
-    }
-
-    /** Sideways, so that the settings are taller than the window and can be scrolled. */
-    private fun sideways(scenario: ActivityScenario<MainActivity>) {
-        scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
-        compose.waitUntil(5_000) {
-            var landscape = false
-            scenario.onActivity {
-                landscape = it.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-            }
-            landscape
-        }
-        waitFor("Zeile 10")
-    }
-
-    private fun settingsScroll(): ScrollAxisRange =
-        compose.onNode(hasScrollAction()).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
-
-    private fun openSettings() {
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
-        compose.onNodeWithText(text(R.string.settings)).performClick()
-        waitFor(text(R.string.reminder_time))
-        compose.waitForIdle()
-    }
-
     private val licenceStart = hasText("Apache License", substring = true) and hasText("Version 2.0", substring = true)
 
-    /** From the main screen to the licence, scrolling the settings down on the way. */
+    /** From the main screen through the info, scrolled down on the way, into the middle of the licence. */
     private fun openLicense() {
-        openSettings()
-        licenseFromSettings()
-    }
-
-    private fun licenseFromSettings() {
-        compose.onNode(hasScrollAction()).performTouchInput { swipeUp() }
-        compose.waitForIdle()
-        settingsScroll().let { assertTrue("not scrolled: ${it.value()} of ${it.maxValue()}", it.value() > 0f) }
-        compose.onNodeWithText(text(R.string.info)).performClick()
-        waitFor(SOURCE_URL)
+        openPage(R.string.info, SOURCE_URL)
+        // At the top each time the info is opened anew.
+        compose.onNodeWithText(text(R.string.version, BuildConfig.VERSION_NAME)).assertIsDisplayed()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text(R.string.license_apache)))
         compose.onNodeWithText(text(R.string.license_apache)).performClick()
         compose.waitUntil(5_000) {
@@ -478,31 +415,38 @@ class SettingsNavigationTest {
         compose.onNode(licenceStart).assertIsNotDisplayed()
     }
 
-    private fun assertAllAtTheTop() {
-        openSettings()
-        assertEquals(0f, settingsScroll().value())
-        // Straight on: leaving by Back here would clear the states itself.
-        licenseFromSettings()
+    @Test
+    fun theLicenceLeadsBackThroughTheInfoEvenAfterRecreating() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            waitFor("Zeile 10")
+            openLicense()
+            scenario.recreate()
+            back(scenario)
+            waitFor(text(R.string.license_apache))
+
+            back(scenario)
+
+            waitFor("Zeile 10")
+        }
     }
 
     @Test
-    fun theSettingsOpenedAgainStartAtTheTop() {
+    fun theInfoAndTheLicenceOpenedAgainStartAtTheTop() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            sideways(scenario)
+            waitFor("Zeile 10")
             openLicense()
-            back(scenario)
             back(scenario)
             back(scenario)
             waitFor("Zeile 10")
 
-            assertAllAtTheTop()
+            openLicense()
         }
     }
 
     @Test
     fun leftThroughTheSummaryOfTheRemindersTheyStartAtTheTopToo() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            sideways(scenario)
+            waitFor("Zeile 10")
             openLicense()
 
             scenario.onActivity {
@@ -515,7 +459,7 @@ class SettingsNavigationTest {
                 compose.onAllNodes(hasContentDescription(text(R.string.add_task))).fetchSemanticsNodes().isNotEmpty()
             }
 
-            assertAllAtTheTop()
+            openLicense()
         }
     }
 

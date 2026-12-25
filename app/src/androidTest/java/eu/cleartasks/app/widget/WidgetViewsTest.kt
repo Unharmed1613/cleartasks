@@ -15,18 +15,19 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.Subtask
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.WidgetContent
 import eu.cleartasks.app.core.WidgetRow
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
 
 /** The widget as real views. The day is Tuesday, 22 December 2026. */
 @RunWith(AndroidJUnit4::class)
@@ -139,5 +140,18 @@ class WidgetViewsTest {
         assertEquals("Rückgängig: Müll", view.says(R.id.row_circle))
         // The home screen reuses the views of other rows, and what is not set anew stays.
         assertEquals("Erledigt · Rückgängig", view.says(R.id.row_due))
+    }
+
+    @Test
+    fun aRowSaysHowManySubtasksAreDone() {
+        val subtasks = listOf(null, Instant.EPOCH).map { Subtask("$it", "a", it, Instant.EPOCH, Instant.EPOCH) }
+        val dated = row(WidgetRow(task.copy(subtasks = subtasks), overdue = true, null, null, justDone = false))
+        assertTrue(dated.text(R.id.row_overdue)!!.endsWith(" · ↻ · 1/2"))
+        assertTrue(dated.says(R.id.row_overdue)!!.endsWith("wiederholt sich, Unteraufgaben: 1 von 2 erledigt"))
+
+        val plain = task.copy(subtasks = subtasks, due = null, recurrence = null)
+        val undated = row(WidgetRow(plain, overdue = false, null, null, justDone = false))
+        assertEquals("1/2", undated.text(R.id.row_due))
+        assertEquals(null, undated.text(R.id.row_overdue))
     }
 }

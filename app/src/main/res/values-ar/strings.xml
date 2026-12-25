@@ -303,12 +303,12 @@
         <item quantity="other">ستصبح %1$d مهمة فرعية مهام عادية</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="zero">لن تفقد أي مهمة وسومها أو مرفقاتها</item>
-        <item quantity="one">ستفقد مهمة واحدة وسومها أو مرفقاتها</item>
-        <item quantity="two">ستفقد مهمتان وسومهما أو مرفقاتهما</item>
-        <item quantity="few">ستفقد %1$d مهام وسومها أو مرفقاتها</item>
-        <item quantity="many">ستفقد %1$d مهمة وسومها أو مرفقاتها</item>
-        <item quantity="other">ستفقد %1$d مهمة وسومها أو مرفقاتها</item>
+        <item quantity="zero">لن تفقد أي مهمة مرفقاتها أو بعض وسومها</item>
+        <item quantity="one">ستفقد مهمة واحدة مرفقاتها أو بعض وسومها</item>
+        <item quantity="two">ستفقد مهمتان مرفقاتهما أو بعض وسومهما</item>
+        <item quantity="few">ستفقد %1$d مهام مرفقاتها أو بعض وسومها</item>
+        <item quantity="many">ستفقد %1$d مهمة مرفقاتها أو بعض وسومها</item>
+        <item quantity="other">ستفقد %1$d مهمة مرفقاتها أو بعض وسومها</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="zero">لن يفقد أي تذكير وقته الخاص</item>
@@ -348,7 +348,7 @@
     <string name="not_a_calendar">هذا ليس ملف iCalendar.</string>
     <string name="incomplete_file">الملف غير مكتمل.</string>
     <string name="no_tasks_in_file">لا توجد مهام في الملف.</string>
-    <string name="file_too_large">حجم الملف أكبر من 10 ميغابايت.</string>
+    <string name="file_too_large">حجم الملف أكبر من 30 ميغابايت.</string>
     <string name="read_failed">تعذّرت قراءة الملف.</string>
     <string name="permissions">الأذونات</string>
     <string name="notifications">الإشعارات</string>
@@ -378,8 +378,8 @@
     <string name="until_date">حتى %1$s</string>
     <plurals name="times_left">
         <item quantity="zero">%1$d مرة متبقية</item>
-        <item quantity="one">مرة واحدة متبقية (%1$d)</item>
-        <item quantity="two">مرتان متبقيتان (%1$d)</item>
+        <item quantity="one">مرة واحدة متبقية</item>
+        <item quantity="two">مرتان متبقيتان</item>
         <item quantity="few">%1$d مرات متبقية</item>
         <item quantity="many">%1$d مرة متبقية</item>
         <item quantity="other">%1$d مرة متبقية</item>
@@ -389,4 +389,59 @@
     <string name="this_week">هذا الأسبوع</string>
     <string name="due_later">لاحقًا</string>
     <string name="no_date">بدون تاريخ</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">إضافة مهمة فرعية</string>
+    <string name="subtask">مهمة فرعية</string>
+    <string name="delete_subtask">حذف المهمة الفرعية: %1$s</string>
+    <string name="subtasks_done">المهام الفرعية: اكتمل %1$d من %2$d</string>
+    <string name="subtasks_full">%1$d مهمة فرعية كحد أقصى</string>
+
+    <!-- Tags -->
+    <string name="tags">الوسوم</string>
+    <string name="new_tag">وسم جديد</string>
+    <string name="remove_tag">إزالة الوسم</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">إعادة التسمية</string>
+    <string name="rename_tag">إعادة تسمية الوسم</string>
+    <string name="merge">دمج</string>
+    <string name="merge_tags_text">دمج «%1$s» في «%2$s»؟ المهام التي تحمل «%1$s»: %3$d</string>
+    <string name="delete_tag_text">حذف الوسم «%1$s»؟ ستبقى المهام التي تحمله: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">عدد الأسطر الملصقة: %1$d</string>
+    <string name="one_task">مهمة واحدة</string>
+    <string name="lines_full">%1$d سطر كحد أقصى في المرة الواحدة</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">تسوّق</string>
+    <string name="shopping_list">قائمة تسوّق</string>
+    <string name="empty_shopping">اضغط على + لإضافة غرض.</string>
+    <string name="add_goods">غرض جديد</string>
+    <string name="edit_goods">تعديل الغرض</string>
+    <string name="goods_hint">ماذا تحتاج؟</string>
+    <string name="goods_merged">موجود في القائمة: %1$s</string>
+    <string name="forget">نسيان</string>
+    <string name="department">القسم</string>
+    <string name="department_choice">القسم: %1$s</string>
+    <string name="order_departments">ترتيب الأقسام</string>
+    <string name="department_produce">فواكه وخضروات</string>
+    <string name="department_bakery">خبز ومخبوزات</string>
+    <string name="department_meat_fish">لحوم وأسماك</string>
+    <string name="department_chilled">مبرّدات</string>
+    <string name="department_frozen">مجمّدات</string>
+    <string name="department_pantry">مواد تموينية</string>
+    <string name="department_breakfast_sweets">فطور وحلويات</string>
+    <string name="department_drinks">مشروبات</string>
+    <string name="department_drugstore">صحة وجمال</string>
+    <string name="department_household">مستلزمات منزلية</string>
+    <string name="department_baby_pet">رضّع وحيوانات أليفة</string>
+    <string name="department_other">أخرى</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">المهام الفرعية الجديدة أو المحدَّثة: %1$d</string>
+    <string name="import_goods">الأغراض المحفوظة، الجديدة أو المحدَّثة: %1$d</string>
+    <string name="lost_subtask_details">المهام الفرعية التي ستفقد التاريخ أو الملاحظة أو الوسوم أو النجمة: %1$d</string>
+    <string name="lost_goods_details">عناصر التسوّق التي سيبقى منها العنوان فقط: %1$d</string>
 </resources>

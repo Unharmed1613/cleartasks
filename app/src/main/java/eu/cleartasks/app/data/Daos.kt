@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /** Queries that change rows return how many they changed. */
@@ -13,8 +14,14 @@ interface ListDao {
     @Query("SELECT * FROM lists ORDER BY createdAt, id")
     fun all(): Flow<List<ListEntity>>
 
-    @Query("SELECT COUNT(*) FROM lists")
-    suspend fun count(): Int
+    @Query("SELECT COUNT(*) FROM lists WHERE kind = 'TASKS'")
+    suspend fun countForTasks(): Int
+
+    @Query("SELECT kind FROM lists WHERE id = :id")
+    suspend fun kind(id: Long): String?
+
+    @Query("UPDATE lists SET departments = :departments WHERE id = :id AND departments != :departments")
+    suspend fun setDepartments(id: Long, departments: String): Int
 
     @Query("SELECT EXISTS(SELECT 1 FROM lists WHERE id = :id)")
     suspend fun exists(id: Long): Boolean
@@ -41,6 +48,8 @@ interface ListDao {
     suspend fun delete(id: Long): Int
 }
 
+private const val OF_TASK_LISTS = "listId IN (SELECT id FROM lists WHERE kind = 'TASKS')"
+
 @Dao
 interface TaskDao {
     @Transaction
@@ -54,6 +63,10 @@ interface TaskDao {
     @Transaction
     @Query("SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL ORDER BY id")
     fun openWithDue(): Flow<List<TaskWithSubtasks>>
+
+    /** As they are stored, for each task that has any. */
+    @Query("SELECT tags FROM tasks WHERE tags != ''")
+    fun tags(): Flow<List<String>>
 
     @Transaction
     @Query("SELECT * FROM tasks WHERE id = :id")
@@ -122,9 +135,24 @@ interface TaskDao {
     @Query("UPDATE tasks SET position = :position WHERE id = :id")
     suspend fun setPosition(id: Long, position: Long?)
 
-    @Query("SELECT COUNT(*) FROM tasks WHERE completedAt < :moment")
+    @Query("SELECT COUNT(*) FROM tasks WHERE completedAt < :moment AND $OF_TASK_LISTS")
     suspend fun countDoneBefore(moment: Long): Int
 
-    @Query("DELETE FROM tasks WHERE completedAt < :moment")
+    @Query("DELETE FROM tasks WHERE completedAt < :moment AND $OF_TASK_LISTS")
     suspend fun deleteDoneBefore(moment: Long): Int
+}
+
+@Dao
+interface GoodDao {
+    @Query("SELECT * FROM goods")
+    fun all(): Flow<List<GoodEntity>>
+
+    @Upsert
+    suspend fun put(good: GoodEntity)
+
+    @Query("DELETE FROM goods WHERE `key` = :key")
+    suspend fun delete(key: String)
+
+    @Query("UPDATE goods SET forgotten = 1 WHERE `key` = :key")
+    suspend fun forget(key: String)
 }

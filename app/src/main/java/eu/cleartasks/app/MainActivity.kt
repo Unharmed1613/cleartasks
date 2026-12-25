@@ -18,8 +18,8 @@ import eu.cleartasks.app.widget.ACTION_OPEN_TAB
 import eu.cleartasks.app.widget.choice
 import kotlinx.coroutines.launch
 
-/** The action of the intent that starts [MainActivity] on the settings. */
-const val ACTION_OPEN_SETTINGS = "eu.cleartasks.app.OPEN_SETTINGS"
+/** The action of the intent that starts [MainActivity] on the data page. */
+const val ACTION_OPEN_DATA = "eu.cleartasks.app.OPEN_DATA"
 
 class MainActivity : ComponentActivity() {
     /** What a reminder or a widget asked for, until it has been done. */
@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         when {
             intent.action == ACTION_OPEN_TODAY -> request = OutsideRequest.OpenTab(WidgetChoice.Today)
-            intent.action == ACTION_OPEN_SETTINGS -> request = OutsideRequest.OpenSettings
+            intent.action == ACTION_OPEN_DATA -> request = OutsideRequest.OpenData
             intent.action == ACTION_OPEN_TAB -> request = OutsideRequest.OpenTab(intent.choice)
             intent.hasExtra(EXTRA_TASK_ID) ->
                 request = OutsideRequest.OpenTask(intent.getLongExtra(EXTRA_TASK_ID, 0))

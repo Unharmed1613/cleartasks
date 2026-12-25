@@ -30,7 +30,6 @@ internal fun DataSection(viewModel: DataViewModel, snackbar: SnackbarHostState) 
     val export = rememberLauncherForActivityResult(CreateDocument("text/calendar")) { it?.let(viewModel::export) }
     val import = rememberLauncherForActivityResult(OpenDocument()) { it?.let(viewModel::read) }
 
-    SectionHeading(R.string.data)
     SettingRow(
         title = stringResource(R.string.export_data),
         hint = stringResource(R.string.export_hint),
@@ -77,22 +76,24 @@ private fun ImportDialog(plan: ImportPlan, onConfirm: () -> Unit, onCancel: () -
         else -> R.string.import_nothing_new
     }
     val changes = listOf(
-        R.plurals.import_new to plan.inserts.size,
-        R.plurals.import_updated to plan.updates.size,
-        R.plurals.import_unchanged to plan.unchanged,
-        R.plurals.import_new_lists to plan.newLists.size,
-        R.plurals.import_cleaned_up to plan.cleanedUp,
-    ).filter { (_, count) -> !nothing && count > 0 }
-    val losses = Loss.entries.mapNotNull { loss -> plan.losses[loss]?.let { loss.text to it } }
+        plan.inserts.size to @Composable { count: Int -> countText(R.plurals.import_new, count) },
+        plan.updatedTasks to @Composable { count: Int -> countText(R.plurals.import_updated, count) },
+        plan.unchanged to @Composable { count: Int -> countText(R.plurals.import_unchanged, count) },
+        plan.subtasks to @Composable { count: Int -> stringResource(R.string.import_subtasks, count) },
+        plan.newLists.size to @Composable { count: Int -> countText(R.plurals.import_new_lists, count) },
+        plan.goods.size to @Composable { count: Int -> stringResource(R.string.import_goods, count) },
+        plan.cleanedUp to @Composable { count: Int -> countText(R.plurals.import_cleaned_up, count) },
+    ).filter { (count) -> !nothing && count > 0 }
+    val losses = Loss.entries.mapNotNull { loss -> plan.losses[loss]?.let { loss to it } }
 
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp)) {
-                changes.forEach { (text, count) -> Line(text, count) }
-                losses.forEachIndexed { index, (text, count) ->
-                    Line(text, count, Modifier.padding(top = if (index == 0 && !nothing) 12.dp else 0.dp))
+                changes.forEach { (count, text) -> Line(text(count)) }
+                losses.forEachIndexed { index, (loss, count) ->
+                    Line(loss.text(count), Modifier.padding(top = if (index == 0 && !nothing) 12.dp else 0.dp))
                 }
             }
         },
@@ -108,23 +109,28 @@ private fun ImportDialog(plan: ImportPlan, onConfirm: () -> Unit, onCancel: () -
 }
 
 @Composable
-private fun Line(text: Int, count: Int, modifier: Modifier = Modifier) {
-    Text(pluralStringResource(text, count, count), modifier, style = MaterialTheme.typography.bodyLarge)
+private fun Line(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, style = MaterialTheme.typography.bodyLarge)
 }
 
-private val Loss.text: Int
-    get() = when (this) {
-        Loss.RECURRENCE -> R.plurals.lost_recurrences
-        Loss.UNTITLED -> R.plurals.lost_untitled
-        Loss.UNREADABLE -> R.plurals.lost_unreadable
-        Loss.EXCEPTION -> R.plurals.lost_exceptions
-        Loss.SUBTASK -> R.plurals.lost_subtasks
-        Loss.TAGS -> R.plurals.lost_tags
-        Loss.ALARM_TIME -> R.plurals.lost_alarm_times
-        Loss.NOTE_CUT -> R.plurals.lost_note_ends
-        Loss.TIME_ZONE -> R.plurals.lost_time_zones
-        Loss.EVENT -> R.plurals.lost_events
-    }
+@Composable
+private fun countText(id: Int, count: Int): String = pluralStringResource(id, count, count)
+
+@Composable
+private fun Loss.text(count: Int): String = when (this) {
+    Loss.RECURRENCE -> countText(R.plurals.lost_recurrences, count)
+    Loss.UNTITLED -> countText(R.plurals.lost_untitled, count)
+    Loss.UNREADABLE -> countText(R.plurals.lost_unreadable, count)
+    Loss.EXCEPTION -> countText(R.plurals.lost_exceptions, count)
+    Loss.SUBTASK -> countText(R.plurals.lost_subtasks, count)
+    Loss.SUBTASK_DETAILS -> stringResource(R.string.lost_subtask_details, count)
+    Loss.GOODS_DETAILS -> stringResource(R.string.lost_goods_details, count)
+    Loss.TAGS -> countText(R.plurals.lost_tags, count)
+    Loss.ALARM_TIME -> countText(R.plurals.lost_alarm_times, count)
+    Loss.NOTE_CUT -> countText(R.plurals.lost_note_ends, count)
+    Loss.TIME_ZONE -> countText(R.plurals.lost_time_zones, count)
+    Loss.EVENT -> countText(R.plurals.lost_events, count)
+}
 
 @Composable
 private fun DataMessage.text(): String = when (this) {

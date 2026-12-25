@@ -12,7 +12,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** What the settings say once. */
+/** What the data page says once. */
 enum class BackupMessage { CONNECTED, NOT_CONNECTED, NOTHING_TO_SAVE, SAVED, NOT_SAVED, NO_BACKUPS, NOT_READ }
 
 /** [ASKING]: the user first has to say whether to restore one of the backups that are there. */
@@ -122,7 +122,7 @@ class Backups(
             system.cancelScheduled()
             system.cancelWarning()
         } catch (_: IOException) {
-            // Still connected, as the settings show.
+            // Still connected, as the data page shows.
         }
     }
 

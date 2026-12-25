@@ -246,9 +246,9 @@
         <item quantity="other">%1$d subtareas pasan a ser tareas normales</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d tarea pierde sus etiquetas o archivos adjuntos</item>
-        <item quantity="many">%1$d de tareas pierden sus etiquetas o archivos adjuntos</item>
-        <item quantity="other">%1$d tareas pierden sus etiquetas o archivos adjuntos</item>
+        <item quantity="one">%1$d tarea pierde archivos adjuntos o algunas etiquetas</item>
+        <item quantity="many">%1$d de tareas pierden archivos adjuntos o algunas etiquetas</item>
+        <item quantity="other">%1$d tareas pierden archivos adjuntos o algunas etiquetas</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d recordatorio pierde su propia hora</item>
@@ -276,7 +276,7 @@
     <string name="not_a_calendar">Este no es un archivo iCalendar.</string>
     <string name="incomplete_file">El archivo está incompleto.</string>
     <string name="no_tasks_in_file">No hay tareas en el archivo.</string>
-    <string name="file_too_large">El archivo ocupa más de 10 MB.</string>
+    <string name="file_too_large">El archivo ocupa más de 30 MB.</string>
     <string name="read_failed">No se puede leer el archivo.</string>
     <string name="permissions">Permisos</string>
     <string name="notifications">Notificaciones</string>
@@ -300,7 +300,7 @@
     <string name="ends">Termina</string>
     <string name="ends_never">Nunca</string>
     <string name="ends_on_date">En una fecha</string>
-    <string name="ends_after_count">Después de varias veces</string>
+    <string name="ends_after_count">Después de cierto número de veces</string>
     <string name="ends_count">Número de veces</string>
     <string name="ends_count_range">Un número del 1 al 999</string>
     <string name="until_date">hasta el %1$s</string>
@@ -314,4 +314,59 @@
     <string name="this_week">Esta semana</string>
     <string name="due_later">Más adelante</string>
     <string name="no_date">Sin fecha</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Añadir subtarea</string>
+    <string name="subtask">Subtarea</string>
+    <string name="delete_subtask">Eliminar subtarea: %1$s</string>
+    <string name="subtasks_done">Subtareas: %1$d de %2$d hechas</string>
+    <string name="subtasks_full">Como máximo %1$d subtareas</string>
+
+    <!-- Tags -->
+    <string name="tags">Etiquetas</string>
+    <string name="new_tag">Nueva etiqueta</string>
+    <string name="remove_tag">Quitar etiqueta</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Cambiar nombre</string>
+    <string name="rename_tag">Cambiar nombre de la etiqueta</string>
+    <string name="merge">Combinar</string>
+    <string name="merge_tags_text">¿Integrar «%1$s» en «%2$s»? Tareas con «%1$s»: %3$d</string>
+    <string name="delete_tag_text">¿Eliminar la etiqueta «%1$s»? Las tareas que la tienen se conservan: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Líneas pegadas: %1$d</string>
+    <string name="one_task">Una sola tarea</string>
+    <string name="lines_full">Como máximo %1$d líneas a la vez</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Compras</string>
+    <string name="shopping_list">Lista de compras</string>
+    <string name="empty_shopping">Toca + para añadir algo que comprar.</string>
+    <string name="add_goods">Nuevo artículo</string>
+    <string name="edit_goods">Editar artículo</string>
+    <string name="goods_hint">¿Qué hace falta?</string>
+    <string name="goods_merged">Ya en la lista: %1$s</string>
+    <string name="forget">Olvidar</string>
+    <string name="department">Sección</string>
+    <string name="department_choice">Sección: %1$s</string>
+    <string name="order_departments">Ordenar secciones</string>
+    <string name="department_produce">Fruta y verdura</string>
+    <string name="department_bakery">Pan y bollería</string>
+    <string name="department_meat_fish">Carne y pescado</string>
+    <string name="department_chilled">Refrigerados</string>
+    <string name="department_frozen">Congelados</string>
+    <string name="department_pantry">Despensa</string>
+    <string name="department_breakfast_sweets">Desayuno y dulces</string>
+    <string name="department_drinks">Bebidas</string>
+    <string name="department_drugstore">Higiene y belleza</string>
+    <string name="department_household">Hogar</string>
+    <string name="department_baby_pet">Bebé y mascotas</string>
+    <string name="department_other">Otros</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Subtareas nuevas o actualizadas: %1$d</string>
+    <string name="import_goods">Productos recordados, nuevos o actualizados: %1$d</string>
+    <string name="lost_subtask_details">Subtareas que pierden su fecha, nota, etiquetas o estrella: %1$d</string>
+    <string name="lost_goods_details">Entradas de compras que solo conservan su título: %1$d</string>
 </resources>

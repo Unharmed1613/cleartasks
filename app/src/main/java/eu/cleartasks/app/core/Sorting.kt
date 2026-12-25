@@ -1,5 +1,6 @@
 package eu.cleartasks.app.core
 
+import eu.cleartasks.app.core.shopping.byDepartment
 import java.text.Collator
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -20,6 +21,13 @@ internal val importantFirst: Comparator<Task> = compareByDescending { it.importa
 /** Important tasks first; [order] holds among them and among the others. */
 fun List<Task>.sortedFor(order: SortOrder, collator: Collator, now: LocalDateTime): List<Task> =
     sortedWith(importantFirst.then(order.comparator(collator, now)))
+
+/** The open tasks of [list] as it shows them; a shopping list goes by its departments. */
+fun List<Task>.shownIn(list: TaskList, collator: Collator, now: LocalDateTime, language: String): List<Task> =
+    when (list.kind) {
+        ListKind.TASKS -> sortedFor(list.sortOrder, collator, now)
+        ListKind.SHOPPING -> byDepartment(list.departments, collator, language).flatMap { (_, tasks) -> tasks }
+    }
 
 internal fun SortOrder.comparator(collator: Collator, now: LocalDateTime): Comparator<Task> = when (this) {
     SortOrder.DUE -> byDueSeen(now)

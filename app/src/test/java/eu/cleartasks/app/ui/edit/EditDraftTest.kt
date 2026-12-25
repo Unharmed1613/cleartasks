@@ -4,8 +4,11 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
+import eu.cleartasks.app.core.Subtask
+import eu.cleartasks.app.core.SubtaskDraft
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.phrases.findDatePhrase
+import eu.cleartasks.app.core.readTitle
 import eu.cleartasks.app.ui.home.HomeTab
 import java.time.DayOfWeek
 import java.time.Instant
@@ -76,7 +79,7 @@ class EditDraftTest {
         val stored = monthly31()
         val original = stored.toDraft()
 
-        val task = original.copy(important = true, note = " a\nb \n").applyTo(stored, original)
+        val task = original.copy(important = true, note = " a\nb \n").applyTo(stored, original, noon)
 
         assertTrue(task.important)
         assertEquals("a\nb", task.note)
@@ -198,7 +201,7 @@ class EditDraftTest {
         val stored = monthly31()
         val original = stored.toDraft()
 
-        val saved = original.copy(title = " New\ntitle ").applyTo(stored, original)
+        val saved = original.copy(title = " New\ntitle ").applyTo(stored, original, noon)
 
         assertEquals(stored.copy(title = "New title"), saved)
     }
@@ -208,7 +211,7 @@ class EditDraftTest {
         val stored = monthly31()
         val original = stored.toDraft()
 
-        val saved = original.withDate(today).withDate(original.date).applyTo(stored, original)
+        val saved = original.withDate(today).withDate(original.date).applyTo(stored, original, noon)
 
         assertEquals(31, saved.recurrence!!.monthDay)
     }
@@ -239,7 +242,7 @@ class EditDraftTest {
         val original = monthly31().toDraft()
         val moved = monthly31(due = "2027-03-31")
 
-        val saved = original.copy(title = "New").applyTo(moved, original)
+        val saved = original.copy(title = "New").applyTo(moved, original, noon)
 
         assertEquals(moved.copy(title = "New"), saved)
     }
@@ -249,7 +252,7 @@ class EditDraftTest {
         val original = monthly31().toDraft()
         val moved = monthly31(due = "2027-03-31")
 
-        val saved = original.withTime(LocalTime.NOON, today).applyTo(moved, original)
+        val saved = original.withTime(LocalTime.NOON, today).applyTo(moved, original, noon)
 
         assertEquals(Due(date("2027-03-31"), LocalTime.NOON), saved.due)
     }
@@ -259,7 +262,7 @@ class EditDraftTest {
         val original = monthly31().toDraft()
 
         val saved = original.withDate(date("2027-03-15"))
-            .applyTo(monthly31(due = "2027-03-31"), original)
+            .applyTo(monthly31(due = "2027-03-31"), original, noon)
 
         assertEquals(Due(date("2027-03-15")), saved.due)
         assertEquals(15, saved.recurrence!!.monthDay)
@@ -270,7 +273,7 @@ class EditDraftTest {
         val original = monthly31().toDraft()
 
         val saved = original.withRecurrence(Frequency.YEARLY, 1, emptySet(), today)
-            .applyTo(monthly31(due = "2027-03-31"), original)
+            .applyTo(monthly31(due = "2027-03-31"), original, noon)
 
         assertEquals(Recurrence(Frequency.YEARLY, monthDay = 31, month = 3), saved.recurrence)
     }
@@ -279,7 +282,7 @@ class EditDraftTest {
     fun aTaskWithoutADateIsNotRemindedOf() {
         val original = monthly31().toDraft()
 
-        val saved = original.withDate(null).applyTo(monthly31(), original)
+        val saved = original.withDate(null).applyTo(monthly31(), original, noon)
 
         assertNull(saved.due)
         assertNull(saved.recurrence)
@@ -308,6 +311,7 @@ class EditDraftTest {
         )
     }
 
+    private val noon = Instant.parse("2026-12-22T11:00:00Z")
     private val tenTimes = RecurrenceEnd.AfterCount(10)
 
     @Test
@@ -328,7 +332,7 @@ class EditDraftTest {
         val ending = original.withRecurrence(Frequency.MONTHLY, 1, emptySet(), today, tenTimes)
 
         assertTrue(ending.differsFrom(original))
-        assertEquals(tenTimes, ending.applyTo(monthly31(), original).recurrence?.end)
+        assertEquals(tenTimes, ending.applyTo(monthly31(), original, noon).recurrence?.end)
     }
 
     @Test
@@ -338,8 +342,55 @@ class EditDraftTest {
         }
         val original = endingAfter(3).toDraft()
 
-        val saved = original.copy(title = "Other").applyTo(endingAfter(2), original)
+        val saved = original.copy(title = "Other").applyTo(endingAfter(2), original, noon)
 
         assertEquals(RecurrenceEnd.AfterCount(2), saved.recurrence?.end)
+    }
+
+    @Test
+    fun subtasksAreCarriedIntoTheTaskAndBlankOnesAreNoChange() {
+        val subtask = Subtask("a", "Passport", null, Instant.EPOCH, Instant.EPOCH)
+        val stored = monthly31().copy(subtasks = listOf(subtask))
+        val original = stored.toDraft()
+        assertEquals(listOf(SubtaskDraft("a", "Passport")), original.subtasks)
+
+        val blank = original.copy(subtasks = original.subtasks + SubtaskDraft("b", "  "))
+        assertEquals(false, blank.differsFrom(original))
+
+        val typed = original.copy(subtasks = original.subtasks + SubtaskDraft("b", " Bag"))
+        assertTrue(typed.differsFrom(original))
+        val now = Instant.parse("2026-12-22T11:00:00Z")
+        assertEquals(
+            listOf(subtask, Subtask("b", "Bag", null, now, now)), typed.applyTo(stored, original, now).subtasks,
+        )
+        assertTrue(original.copy(subtasks = emptyList()).differsFrom(original))
+    }
+
+    private fun read(title: String) = readTitle(title, "de", today.atTime(12, 0))
+
+    @Test
+    fun whatIsReadInTheTitleGoesIntoTheDraft() {
+        val title = "Oma morgen anrufen #Familie #Oma"
+        val draft = empty.copy(title = title, tags = listOf("Anruf", "oma"))
+
+        val result = draft.withRead(read(title))
+
+        assertEquals("Oma anrufen", result.title)
+        assertEquals(today.plusDays(1), result.date)
+        assertEquals(listOf("Anruf", "oma", "Familie"), result.tags)
+        assertEquals(empty.copy(title = "Oma"), empty.copy(title = "Oma").withRead(read("Oma")))
+    }
+
+    @Test
+    fun tagsLeftAloneStayAsTheyAreStoredNow() {
+        val original = monthly31().copy(tags = listOf("Haus")).toDraft()
+        val renamed = monthly31().copy(tags = listOf("Heim"))
+
+        assertEquals(listOf("Heim"), original.copy(title = "x").applyTo(renamed, original, noon).tags)
+        val more = original.copy(tags = original.tags + "neu")
+        assertEquals(listOf("Haus", "neu"), more.applyTo(renamed, original, noon).tags)
+        assertTrue(more.differsFrom(original))
+        // Another order or spelling is none.
+        assertEquals(false, more.copy(tags = listOf("neu", "haus")).differsFrom(more))
     }
 }

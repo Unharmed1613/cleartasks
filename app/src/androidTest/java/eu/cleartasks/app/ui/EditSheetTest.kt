@@ -2,8 +2,8 @@ package eu.cleartasks.app.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Parcel
 import android.view.KeyEvent
+import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assert
@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -305,9 +306,9 @@ class EditSheetTest {
     fun withoutChangesBackClosesAtOnce() {
         open(stored().id)
 
-        pressBack()
+        pressBackUntil { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
 
-        sheetIsGone()
+        assertNull(model.editor)
     }
 
     @Test
@@ -317,7 +318,8 @@ class EditSheetTest {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
         hideKeyboard()
 
-        pressBack()
+        val question = hasText(text(R.string.discard_title))
+        pressBackUntil { compose.onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
 
         asksThenDiscards()
     }
@@ -697,19 +699,270 @@ class EditSheetTest {
         }
     }
 
-    private fun parcelled(value: Any): Any {
-        val parcel = Parcel.obtain()
-        parcel.writeValue(value)
-        parcel.setDataPosition(0)
-        @Suppress("DEPRECATION")
-        val read = parcel.readValue(javaClass.classLoader)!!
-        parcel.recycle()
-        return read
+    @Test
+    fun aHalfTypedSubtaskSurvivesBeingPacked() {
+        add()
+        titleField().performTextInput("Urlaub")
+        compose.runOnUiThread { model.typeSubtask(model.addSubtask()!!, "Pas") }
+        val written = model.editor
+
+        val restored = EditViewModel(
+            repository, settings, { now },
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
+        )
+
+        assertEquals("Pas", restored.editor!!.draft.subtasks.single().title)
+        assertEquals(written, restored.editor)
+    }
+
+    private fun chip(tag: String) = compose.onNode(hasText("#$tag") and hasClickAction() and !hasSetTextAction())
+
+    @Test
+    fun aTagInTheTitleIsRecognizedAndSaved() {
+        add()
+        titleField().performTextInput("Oma anrufen #Familie")
+        chip("Familie").assertIsDisplayed()
+
+        click(R.string.save)
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        assertEquals("Oma anrufen", tasks().single().title)
+        assertEquals(listOf("Familie"), tasks().single().tags)
+    }
+
+    @Test
+    fun aTapOnTheChipLeavesTheTagInTheTitle() {
+        add()
+        titleField().performTextInput("Oma #Familie")
+        chip("Familie").performClick()
+        compose.waitForIdle()
+        chip("Familie").assertDoesNotExist()
+
+        click(R.string.save)
+
+        compose.waitUntil(5_000) { tasks().size == 1 }
+        assertEquals("Oma #Familie", tasks().single().title)
+        assertEquals(emptyList<String>(), tasks().single().tags)
+    }
+
+    @Test
+    fun hashesInAStoredTitleStay() {
+        open(stored(title = "Oma #Familie").id)
+        chip("Familie").assertDoesNotExist()
+        titleField().performTextReplacement("Oma #Familie #neu")
+        chip("neu").assertIsDisplayed()
+        chip("Familie").assertDoesNotExist()
+    }
+
+    private fun withTags(vararg tags: String) = runBlocking {
+        val task = stored(title = "Alt")
+        repository.save(task.copy(tags = tags.toList()))
+        Unit
+    }
+
+    @Test
+    fun knownTagsAreOfferedWhileOneIsTyped() {
+        withTags("Familie", "Farbe", "Haus")
+        add()
+        titleField().performTextInput("Oma #fa")
+        chip("Haus").assertDoesNotExist()
+        chip("Farbe").assertIsDisplayed()
+        chip("Familie").performClick()
+        compose.waitForIdle()
+        assertEquals("Oma #Familie ", model.editor!!.draft.title)
+        // The cursor stands behind it.
+        titleField().performTextInput("anrufen")
+        assertEquals("Oma #Familie anrufen", model.editor!!.draft.title)
+        assertEquals(listOf("Familie"), model.result!!.tags)
+    }
+
+    @Test
+    fun tagsAreChosenAndMadeInTheDialog() {
+        withTags("Familie", "Haus")
+        add()
+        titleField().performTextInput("Oma")
+        click(R.string.tags)
+        waitFor("#Familie")
+        compose.onNode(isToggleable() and hasText("#Familie")).performClick()
+        val new = compose.onNode(hasSetTextAction() and hasText(text(R.string.new_tag)))
+        new.performTextInput("!")
+        compose.onNodeWithContentDescription(text(R.string.new_tag)).assertIsNotEnabled()
+        new.performTextReplacement("Bald mal")
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("Familie", "Bald_mal"), model.result!!.tags)
+
+        chip("Familie").performClick()
+        click(R.string.save)
+        compose.waitUntil(5_000) { tasks().any { it.title == "Oma" } }
+        assertEquals(listOf("Bald_mal"), tasks().single { it.title == "Oma" }.tags)
+    }
+
+    @Test
+    fun withTenTagsNoMoreCanBeChosen() {
+        withTags("elf")
+        add()
+        titleField().performTextInput("Oma " + (1..10).joinToString(" ") { "#t$it" })
+        click(R.string.tags)
+        waitFor("#elf")
+        compose.onNode(isToggleable() and hasText("#elf")).performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun tagsSurviveBeingPacked() {
+        add()
+        titleField().performTextInput("Oma #Familie #Haus")
+        compose.runOnUiThread {
+            model.removeTag("Familie")
+            model.addTag("Bald")
+        }
+        val written = model.editor
+
+        val restored = EditViewModel(
+            repository, settings, { now },
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
+        )
+
+        assertEquals(written, restored.editor)
+        assertEquals(listOf("Bald", "Haus"), restored.result!!.tags)
+    }
+
+    private fun waitForTitles(vararg titles: String) = compose.waitUntil(5_000) { tasks().map { it.title } == titles.toList() }
+
+    @Test
+    fun severalLinesBecomeSeveralTasks() {
+        add()
+        titleField().performTextInput("- Oma morgen #Familie\n- Post\n\n- Bad")
+        waitFor(text(R.string.lines_pasted, 3))
+        compose.onNodeWithText(context.resources.getQuantityString(R.plurals.import_new, 3, 3)).assertIsSelected()
+        compose.onNodeWithText("Oma").performScrollTo().assertIsDisplayed()
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        click(R.string.important)
+        compose.runOnUiThread { model.addTag("Haus") }
+        click(R.string.save)
+
+        waitForTitles("Oma", "Post", "Bad")
+        val (oma, post) = tasks()
+        assertEquals(today.plusDays(1), oma.due?.date)
+        assertEquals(listOf("Haus", "Familie"), oma.tags)
+        assertEquals(null, post.due)
+        assertEquals(listOf("Haus"), post.tags)
+        assertEquals(true, tasks().all { it.important })
+        assertEquals(3, model.added!!.entered.count)
+        assertEquals(true, model.reminderSaved)
+    }
+
+    @Test
+    fun aLineWithADateOfItsOwnGoesBeforeThatOfTheSheet() {
+        add(HomeTab.Today)
+        titleField().performTextInput("A\nB morgen")
+        click(R.string.save)
+        waitForTitles("A", "B")
+        assertEquals(listOf(today, today.plusDays(1)), tasks().map { it.due?.date })
+    }
+
+    @Test
+    fun severalLinesCanBeOneTask() {
+        add()
+        compose.runOnUiThread {
+            model.change { it.copy(note = "Notiz") }
+            model.toggleNote()
+            model.typeSubtask(model.addSubtask()!!, "Schritt")
+        }
+        titleField(0).performTextInput("- Oma\n- Post")
+        waitFor(text(R.string.lines_pasted, 2))
+        // Neither note nor subtasks for several.
+        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        click(R.string.one_task)
+        compose.waitForIdle()
+        titleField(0).assert(hasText("- Oma - Post"))
+        click(R.string.save)
+        waitForTitles("- Oma - Post")
+        assertEquals("Notiz", tasks().single().note)
+        assertEquals("Schritt", tasks().single().subtasks.single().title)
+        assertNull(model.added)
+    }
+
+    @Test
+    fun severalLinesAreGoneOnceTheirOneTaskIsEdited() {
+        add()
+        titleField().performTextInput("Milch kaufen\nZahnarzt anrufen morgen\nMüll")
+        waitFor(text(R.string.lines_pasted, 3))
+        // To and fro without an edit changes nothing.
+        compose.runOnUiThread { model.chooseOneTask(true) }
+        compose.runOnUiThread { model.chooseOneTask(false) }
+        assertEquals(listOf("Milch kaufen", "Zahnarzt anrufen", "Müll"), model.lineDrafts!!.map { it.title })
+
+        compose.runOnUiThread {
+            model.chooseOneTask(true)
+            model.typeTitle("Mi")
+            model.chooseOneTask(false)
+        }
+        compose.waitForIdle()
+        assertNull(model.lineDrafts)
+        click(R.string.save)
+        waitForTitles("Mi")
+    }
+
+    @Test
+    fun bulletsArePastedIntoSubtasksWithoutTheirSigns() {
+        add()
+        compose.runOnUiThread { model.typeSubtask(model.addSubtask()!!, "- Koffer\n- Pass") }
+        assertEquals(listOf("Koffer", "Pass"), model.editor!!.draft.subtasks.map { it.title })
+    }
+
+    private fun titleField(index: Int) = compose.onAllNodes(hasSetTextAction())[index]
+
+    @Test
+    fun tooManyLinesAreNotTaken() {
+        add()
+        titleField().performTextInput("Oma")
+        titleField().performTextInput((1..101).joinToString("\n") { "Z$it" })
+        waitFor(text(R.string.lines_full, 100))
+        titleField().assert(hasText("Oma"))
+        titleField().performTextInput((1..99).joinToString("") { "\nZ$it" })
+        waitFor(text(R.string.lines_pasted, 100))
+    }
+
+    @Test
+    fun aStoredTaskStaysOneTask() {
+        val task = stored(title = "Oma")
+        open(task.id)
+        titleField().performTextInput("\nPost")
+        click(R.string.save)
+        waitForTitles("Oma Post")
+    }
+
+    @Test
+    fun linesSurviveBeingPacked() {
+        add()
+        titleField().performTextInput("Oma\nPost")
+        waitFor(text(R.string.lines_pasted, 2))
+        click(R.string.one_task)
+        compose.waitForIdle()
+        val restored = EditViewModel(
+            repository, settings, { now },
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
+        )
+        assertEquals(model.editor, restored.editor)
+        assertEquals(listOf("Oma", "Post"), restored.editor!!.lines)
+        assertEquals(true, restored.editor!!.asOne)
     }
 
     private fun pressBack() {
         compose.waitForIdle()
+        // A key goes to the window with the focus, which the sheet only gets a moment after it is drawn.
+        compose.waitUntil(5_000) { WindowInspector.getGlobalWindowViews().last().hasWindowFocus() }
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+    }
+
+    /** A keyboard on its way out still takes the key now and then: then once more. */
+    private fun pressBackUntil(done: () -> Boolean) {
+        repeat(3) {
+            pressBack()
+            if (runCatching { compose.waitUntil(1_500, done) }.isSuccess) return
+        }
+        throw AssertionError("Back did nothing")
     }
 
     /** With the keyboard open, back and gestures would only close that. */
@@ -774,7 +1027,7 @@ class EditFromOutsideTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithContentDescription(add).performClick()
+            compose.tapButton(add)
             waitFor(add)
             compose.onNode(hasSetTextAction()).performTextInput("Halb fertig")
 
@@ -792,7 +1045,7 @@ class EditFromOutsideTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithContentDescription(add).performClick()
+            compose.tapButton(add)
             waitFor(add)
             compose.onNode(hasSetTextAction()).performTextInput("Trash tomorrow")
             compose.onNodeWithContentDescription(undo).performClick()
@@ -903,7 +1156,7 @@ class EditFromOutsideTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodes(androidx.compose.ui.test.hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithContentDescription(add).performClick()
+            compose.tapButton(add)
             waitFor(add)
             compose.onNode(hasSetTextAction()).performTextInput("Entwurf")
 

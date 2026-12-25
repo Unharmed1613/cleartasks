@@ -7,7 +7,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 /** The largest file that can be imported, and so the largest one worth backing up. */
-const val MAX_BACKUP_BYTES = 10 * 1024 * 1024
+const val MAX_BACKUP_BYTES = 30 * 1024 * 1024
 
 class HttpRequest(
     val method: String,

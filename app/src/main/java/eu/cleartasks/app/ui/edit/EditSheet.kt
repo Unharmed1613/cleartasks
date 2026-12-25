@@ -1,6 +1,7 @@
 package eu.cleartasks.app.ui.edit
 
 import android.text.format.DateFormat
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,11 +68,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -84,12 +88,15 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.ListKind
+import eu.cleartasks.app.core.MAX_LINES
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.limitNote
 import eu.cleartasks.app.ui.DueWords
@@ -97,12 +104,12 @@ import eu.cleartasks.app.ui.chevronRotation
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.dueText
 import eu.cleartasks.app.ui.theme.clearColors
-import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.flow.first
 
-private enum class Picker { DATE, TIME, RECURRENCE }
+private enum class Picker { DATE, TIME, RECURRENCE, TAGS }
 
 /**
  * The sheet for a new or a stored task, shown while the view model has one open. Deleting is left
@@ -144,7 +151,15 @@ fun EditSheet(viewModel: EditViewModel, onDelete: (taskId: Long) -> Unit) {
             properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
         ) {
             BackHandler(onBack = viewModel::close)
-            SheetContent(
+            if (editor.kind == ListKind.SHOPPING) {
+                GoodsContent(
+                    viewModel,
+                    editor,
+                    lists,
+                    onDelete = { viewModel.delete()?.let(onDelete) },
+                    modifier = Modifier.padding(top = if (low) 8.dp else 0.dp),
+                )
+            } else SheetContent(
                 viewModel,
                 editor,
                 result,
@@ -169,6 +184,7 @@ fun EditSheet(viewModel: EditViewModel, onDelete: (taskId: Long) -> Unit) {
                 },
                 onCancel = close,
             )
+            Picker.TAGS -> TagDialog(viewModel, close)
             null -> Unit
         }
         if (editor.askingDiscard) {
@@ -197,10 +213,11 @@ private fun SheetContent(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -210,24 +227,34 @@ private fun SheetContent(
             style = MaterialTheme.typography.titleLarge,
             color = clearColors.heading,
         )
-        TitleField(viewModel, editor)
+        val drafts = viewModel.lineDrafts
+        editor.lines?.let { LinesChoice(it.size, editor.asOne, viewModel::chooseOneTask) }
+        if (drafts == null) TitleField(viewModel, editor)
+        else LinesPreview(drafts, rememberDueWriter(viewModel.today()))
         PhraseChip(viewModel, draft)
+        TagChips(draft.tags, viewModel::removeTag)
         DueChips(viewModel, draft, onPick)
-        ImportantAndNote(viewModel, editor)
+        MoreChoices(viewModel, editor, draft.tags.isNotEmpty(), onTags = { onPick(Picker.TAGS) })
+        if (drafts == null) SubtaskFields(viewModel, draft.subtasks, scroll)
         if (draft.date != null) {
             RemindSwitch(draft.remind) { on -> viewModel.change { it.copy(remind = on) } }
         }
-        ListChoice(lists, draft.listId) { id -> viewModel.change { it.copy(listId = id) } }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (!editor.isNew) {
-                TextButton(onClick = onDelete) {
-                    Text(stringResource(R.string.delete), color = clearColors.error)
-                }
+        ListChoice(viewModel.choicesOf(lists), draft.listId, viewModel::chooseList)
+        LastRow(editor.isNew, canSave = draft.canSave, viewModel::save, onDelete)
+    }
+}
+
+@Composable
+internal fun LastRow(isNew: Boolean, canSave: Boolean, onSave: () -> Unit, onDelete: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        if (!isNew) {
+            TextButton(onClick = onDelete) {
+                Text(stringResource(R.string.delete), color = clearColors.error)
             }
-            Spacer(Modifier.weight(1f))
-            Button(onClick = viewModel::save, enabled = draft.canSave) {
-                Text(stringResource(R.string.save))
-            }
+        }
+        Spacer(Modifier.weight(1f))
+        Button(onClick = onSave, enabled = canSave) {
+            Text(stringResource(R.string.save))
         }
     }
 }
@@ -283,33 +310,64 @@ private fun TitleField(viewModel: EditViewModel, editor: Editor) {
     // Holds the cursor; a stored title starts with it at the end.
     var field by remember { mutableStateOf(TextFieldValue(title, TextRange(title.length))) }
     val focus = remember { FocusRequester() }
-    // The window of the sheet: the keyboard only opens once that one has the focus.
-    val window = LocalWindowInfo.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    if (editor.isNew) {
-        LaunchedEffect(Unit) {
-            snapshotFlow { window.isWindowFocused }.first { it }
-            focus.requestFocus()
-            keyboard?.show()
-        }
-    }
+    if (editor.isNew) FocusAtOnce(focus)
     OutlinedTextField(
         value = field.copy(text = title),
         onValueChange = { typed ->
-            field = typed
-            viewModel.change { it.copy(title = typed.text) }
+            if (viewModel.typeTitle(typed.text)) field = typed
         },
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
         // A label, not a placeholder: it still names the field to a screen reader once text is typed.
         label = { Text(stringResource(R.string.title_hint)) },
         singleLine = true,
-        visualTransformation = Highlight(viewModel.phrase?.parts.orEmpty(), clearColors.tint),
+        visualTransformation = Highlight(
+            parts = viewModel.read?.let { read -> read.phrase?.parts.orEmpty() + read.tags.map { it.range } }.orEmpty(),
+            color = clearColors.tint,
+        ),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,
         ),
         // Of its own, so that the keyboard stays for the next task.
         keyboardActions = KeyboardActions(onDone = { viewModel.enter() }),
+    )
+    if (viewModel.tooManyLines) TooManyLines()
+    if (field.selection.collapsed) {
+        OfferedTags(viewModel, title, field.selection.end) { text, cursor ->
+            field = TextFieldValue(text, TextRange(cursor))
+            viewModel.change { it.copy(title = text) }
+        }
+    }
+}
+
+/** Opens the keyboard for a field of the sheet. */
+@Composable
+internal fun FocusAtOnce(focus: FocusRequester) {
+    // The window of the sheet: asked for later, as after a rotation, the keyboard only opens once
+    // that one has the focus.
+    val window = LocalWindowInfo.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val view = LocalView.current
+    LaunchedEffect(Unit) {
+        // Unless the window asks for the keyboard and the field has the focus by the time the window
+        // gets it, Android first hides the keyboard, and showing it has to wait for that.
+        (view.parent as? DialogWindowProvider)?.window?.run {
+            val adjust = attributes.softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST
+            setSoftInputMode(adjust or WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        }
+        focus.requestFocus()
+        snapshotFlow { window.isWindowFocused }.first { it }
+        keyboard?.show()
+    }
+}
+
+@Composable
+internal fun TooManyLines() {
+    Text(
+        text = stringResource(R.string.lines_full, MAX_LINES),
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.bodyMedium,
+        color = clearColors.error,
     )
 }
 
@@ -347,7 +405,7 @@ private fun DueChips(viewModel: EditViewModel, draft: EditDraft, onPick: (Picker
 }
 
 @Composable
-private fun ImportantAndNote(viewModel: EditViewModel, editor: Editor) {
+private fun MoreChoices(viewModel: EditViewModel, editor: Editor, hasTags: Boolean, onTags: () -> Unit) {
     val draft = editor.draft
     // Only after a tap: a stored note opens without the keyboard.
     var focusNote by remember { mutableStateOf(false) }
@@ -357,12 +415,15 @@ private fun ImportantAndNote(viewModel: EditViewModel, editor: Editor) {
             selected = draft.important,
             icon = if (draft.important) R.drawable.ic_star else R.drawable.ic_star_outline,
         ) { viewModel.change { it.copy(important = !it.important) } }
-        Choice(stringResource(R.string.note), editor.noteOpen) {
-            viewModel.toggleNote()
-            focusNote = viewModel.editor?.noteOpen == true
+        if (!editor.severalTasks) {
+            Choice(stringResource(R.string.note), editor.noteOpen) {
+                viewModel.toggleNote()
+                focusNote = viewModel.editor?.noteOpen == true
+            }
         }
+        Choice(stringResource(R.string.tags), hasTags, onClick = onTags)
     }
-    if (!editor.noteOpen) return
+    if (!editor.noteOpen || editor.severalTasks) return
 
     val focus = remember { FocusRequester() }
     LaunchedEffect(focusNote) {
@@ -408,7 +469,7 @@ private fun RemindSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (Long) -> Unit) {
+internal fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (TaskList) -> Unit) {
     var open by remember { mutableStateOf(false) }
     // A list that is gone shows as the first one, which is where saving puts the task.
     val list = lists.firstOrNull { it.id == selected } ?: lists.firstOrNull() ?: return
@@ -430,7 +491,7 @@ private fun ListChoice(lists: List<TaskList>, selected: Long, onSelect: (Long) -
                     text = { Text(it.name) },
                     onClick = {
                         open = false
-                        onSelect(it.id)
+                        onSelect(it)
                     },
                 )
             }

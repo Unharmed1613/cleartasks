@@ -7,7 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import eu.cleartasks.app.ACTION_OPEN_SETTINGS
+import eu.cleartasks.app.ACTION_OPEN_DATA
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
@@ -97,7 +97,7 @@ open class Notifier(private val context: Context) {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.backup_late_title))
             .setContentText(context.getString(R.string.backup_late_text))
-            .setContentIntent(open(0) { setAction(ACTION_OPEN_SETTINGS) })
+            .setContentIntent(open(0) { setAction(ACTION_OPEN_DATA) })
             .setAutoCancel(true)
             .build()
         manager.notify(BACKUP_TAG, 0, notification)

@@ -265,10 +265,10 @@
         <item quantity="other">%1$d podzadania stanie się zwykłym zadaniem</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d zadanie straci tagi lub załączniki</item>
-        <item quantity="few">%1$d zadania stracą tagi lub załączniki</item>
-        <item quantity="many">%1$d zadań straci tagi lub załączniki</item>
-        <item quantity="other">%1$d zadania straci tagi lub załączniki</item>
+        <item quantity="one">%1$d zadanie straci załączniki lub niektóre tagi</item>
+        <item quantity="few">%1$d zadania stracą załączniki lub niektóre tagi</item>
+        <item quantity="many">%1$d zadań straci załączniki lub niektóre tagi</item>
+        <item quantity="other">%1$d zadania straci załączniki lub niektóre tagi</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d przypomnienie straci własną godzinę</item>
@@ -300,7 +300,7 @@
     <string name="not_a_calendar">To nie jest plik iCalendar.</string>
     <string name="incomplete_file">Plik jest niekompletny.</string>
     <string name="no_tasks_in_file">W pliku nie ma zadań.</string>
-    <string name="file_too_large">Plik jest większy niż 10 MB.</string>
+    <string name="file_too_large">Plik jest większy niż 30 MB.</string>
     <string name="read_failed">Nie można odczytać pliku.</string>
     <string name="permissions">Uprawnienia</string>
     <string name="notifications">Powiadomienia</string>
@@ -339,4 +339,59 @@
     <string name="this_week">W tym tygodniu</string>
     <string name="due_later">Później</string>
     <string name="no_date">Bez daty</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Dodaj podzadanie</string>
+    <string name="subtask">Podzadanie</string>
+    <string name="delete_subtask">Usuń podzadanie: %1$s</string>
+    <string name="subtasks_done">Podzadania: zrobiono %1$d z %2$d</string>
+    <string name="subtasks_full">Maksymalnie %1$d podzadań</string>
+
+    <!-- Tags -->
+    <string name="tags">Tagi</string>
+    <string name="new_tag">Nowy tag</string>
+    <string name="remove_tag">Usuń tag</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Zmień nazwę</string>
+    <string name="rename_tag">Zmień nazwę tagu</string>
+    <string name="merge">Połącz</string>
+    <string name="merge_tags_text">Połączyć „%1$s” z „%2$s”? Zadania z „%1$s”: %3$d</string>
+    <string name="delete_tag_text">Usunąć tag „%1$s”? Zadania z tym tagiem pozostaną: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Wklejone wiersze: %1$d</string>
+    <string name="one_task">Jedno zadanie</string>
+    <string name="lines_full">Najwyżej %1$d wierszy naraz</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Zakupy</string>
+    <string name="shopping_list">Lista zakupów</string>
+    <string name="empty_shopping">Dotknij +, aby coś dodać.</string>
+    <string name="add_goods">Nowy produkt</string>
+    <string name="edit_goods">Edytuj produkt</string>
+    <string name="goods_hint">Co jest potrzebne?</string>
+    <string name="goods_merged">Już na liście: %1$s</string>
+    <string name="forget">Zapomnij</string>
+    <string name="department">Dział</string>
+    <string name="department_choice">Dział: %1$s</string>
+    <string name="order_departments">Ułóż działy</string>
+    <string name="department_produce">Owoce i warzywa</string>
+    <string name="department_bakery">Pieczywo</string>
+    <string name="department_meat_fish">Mięso i ryby</string>
+    <string name="department_chilled">Nabiał i chłodnia</string>
+    <string name="department_frozen">Mrożonki</string>
+    <string name="department_pantry">Produkty suche</string>
+    <string name="department_breakfast_sweets">Śniadanie i słodycze</string>
+    <string name="department_drinks">Napoje</string>
+    <string name="department_drugstore">Drogeria</string>
+    <string name="department_household">Dom</string>
+    <string name="department_baby_pet">Dziecko i zwierzęta</string>
+    <string name="department_other">Inne</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Podzadania nowe lub zaktualizowane: %1$d</string>
+    <string name="import_goods">Zapamiętane produkty, nowe lub zaktualizowane: %1$d</string>
+    <string name="lost_subtask_details">Podzadania, które stracą datę, notatkę, tagi lub gwiazdkę: %1$d</string>
+    <string name="lost_goods_details">Pozycje zakupów, z których zostanie tylko tytuł: %1$d</string>
 </resources>

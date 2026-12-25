@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -78,6 +79,8 @@ internal fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState,
         is CheckedOff -> shown.nextDue?.let { stringResource(R.string.next_time, write.due(it)) }
             ?: stringResource(R.string.checked_off)
         is Deleted -> stringResource(R.string.deleted)
+        is GoodsMerged -> stringResource(R.string.goods_merged, shown.goods.merged.joinToString(", "))
+        is TasksAdded -> shown.entered.count.let { pluralStringResource(R.plurals.import_new, it, it) }
         is OrderHint -> stringResource(R.string.sort_manual_hint)
     }
     val undo = if (shown is Undoable) stringResource(R.string.undo) else null
@@ -93,6 +96,9 @@ internal class Rows(
     val write: DueWriter,
     val viewModel: HomeViewModel,
     val onOpenTask: (Long) -> Unit,
+    /** The tasks whose subtasks show. */
+    val unfolded: Set<Long>,
+    val onTag: (String) -> Unit,
 )
 
 /**
@@ -139,6 +145,10 @@ internal fun LazyListScope.taskItems(
                 lifted = dragging?.held == task.id,
                 onMoveUp = dragging?.neighbour(task, below = false)?.let { { dragging.step(task, below = false) } },
                 onMoveDown = dragging?.neighbour(task, below = true)?.let { { dragging.step(task, below = true) } },
+                unfolded = task.id in rows.unfolded,
+                onUnfold = { rows.viewModel.toggleUnfolded(task.id) },
+                onToggleSubtask = { rows.viewModel.toggleSubtask(task, it) },
+                onTag = rows.onTag,
             )
         }
     }

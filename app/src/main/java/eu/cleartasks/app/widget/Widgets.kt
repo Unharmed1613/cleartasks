@@ -9,13 +9,14 @@ import eu.cleartasks.app.core.widgetContent
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.reminders.AlarmSetter
+import java.text.Collator
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.text.Collator
-import java.time.LocalDate
-import java.time.ZonedDateTime
 
 /** The widgets on the home screen; tests bring their own. */
 interface WidgetHost {
@@ -64,7 +65,7 @@ class Widgets(
         alarm.set(alarmInstant(nextWidgetChange(open, time), now))
         ids.forEach { id ->
             val content = settings.widgetChoice(id).first()?.let {
-                widgetContent(it, lists, open, done, time, Collator.getInstance())
+                widgetContent(it, lists, open, done, time, Collator.getInstance(), Locale.getDefault().language)
             }
             host.show(id, content, now.toLocalDate())
         }

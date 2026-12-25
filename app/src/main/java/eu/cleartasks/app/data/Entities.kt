@@ -17,6 +17,8 @@ import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.parseRRule
 import eu.cleartasks.app.core.shopping.Department
 import eu.cleartasks.app.core.shopping.Good
+import eu.cleartasks.app.core.shopping.departmentNamed
+import eu.cleartasks.app.core.shopping.departmentsOf
 import eu.cleartasks.app.core.toRRule
 import java.time.Instant
 import java.time.LocalDate
@@ -117,14 +119,12 @@ fun TaskList.toEntity() = ListEntity(
     createdAt = createdAt.toEpochMilli(),
     color = color?.name,
     kind = kind.name,
-    departments = if (departments == Department.entries) "" else departments.joinToString(",") { it.name },
+    departments = departments.stored(),
 )
 
-private fun departmentOf(name: String?) = Department.entries.firstOrNull { it.name == name }
-
-/** The departments called [names], and after them the others in the usual order. */
-fun departmentsOf(names: String): List<Department> =
-    (names.split(",").mapNotNull(::departmentOf) + Department.entries).distinct()
+/** Empty for the usual order. */
+internal fun List<Department>.stored(): String =
+    if (this == Department.entries) "" else joinToString(",") { it.name }
 
 /** A colour that this version does not know is none. */
 fun ListEntity.toTaskList() = TaskList(
@@ -190,7 +190,7 @@ fun Good.toEntity() =
 fun GoodEntity.toGood() = Good(
     key = key,
     name = name,
-    department = departmentOf(department),
+    department = departmentNamed(department),
     enteredAt = Instant.ofEpochMilli(enteredAt),
     boughtAt = boughtAt?.let(Instant::ofEpochMilli),
     forgotten = forgotten,
@@ -214,6 +214,8 @@ fun TaskEntity.toTask() = Task(
     note = note,
     snoozedUntil = snoozedUntil?.let(Instant::ofEpochMilli),
     position = position,
-    tags = tags.split(" ").filter { it.isNotEmpty() },
-    department = departmentOf(department),
+    tags = tagsOf(tags),
+    department = departmentNamed(department),
 )
+
+internal fun tagsOf(stored: String): List<String> = stored.split(" ").filter { it.isNotEmpty() }

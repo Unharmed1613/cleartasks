@@ -34,17 +34,20 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.ListColor
+import eu.cleartasks.app.core.Subtask
 import eu.cleartasks.app.core.Task
+import eu.cleartasks.app.core.subtaskCount
 import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.ui.theme.clearColors
 
@@ -58,6 +61,7 @@ internal val TASK_ROW_SHAPE = RoundedCornerShape(12.dp)
  * where they are given. A row that is [lifted] is held by the finger.
  * [due] is the due date as written, [listName] and [listColor] the list where rows of several
  * lists are mixed, [noteLine] what stands below the title in place of the note's first line.
+ * [unfolded] says whether the subtasks show, which [onUnfold] changes; [onTag] gets the tag that was tapped.
  */
 @Composable
 fun TaskRow(
@@ -74,6 +78,10 @@ fun TaskRow(
     lifted: Boolean = false,
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
+    unfolded: Boolean = false,
+    onUnfold: () -> Unit = {},
+    onToggleSubtask: (Subtask) -> Unit = {},
+    onTag: (String) -> Unit = {},
 ) {
     val done = task.completedAt != null
     val actions = listOf(R.string.move_up to onMoveUp, R.string.move_down to onMoveDown, R.string.delete to onDelete)
@@ -85,52 +93,84 @@ fun TaskRow(
         color = clearColors.raised,
         shadowElevation = elevation,
     ) {
-        Row {
-            CheckCircle(task.title, done, onToggle)
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 56.dp)
-                    // A done task cannot be edited; its lines are still read as one.
-                    .then(
-                        if (done) Modifier.semantics(mergeDescendants = true) {}
-                        else Modifier.clickable(role = Role.Button, onClick = onOpen),
-                    )
-                    .semantics { customActions = actions }
-                    .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = task.title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (done) clearColors.body else clearColors.heading,
-                        textDecoration = if (done) TextDecoration.LineThrough else null,
-                    )
-                    val firstLine = task.note.lineSequence().firstOrNull { it.isNotBlank() }
-                    (noteLine ?: firstLine)?.let { line ->
+        Column {
+            Row {
+                CheckCircle(task.title, done, onToggle)
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        // A done task cannot be edited; its lines are still read as one.
+                        .then(
+                            if (done) Modifier.semantics(mergeDescendants = true) {}
+                            else Modifier.clickable(role = Role.Button, onClick = onOpen),
+                        )
+                        .semantics { customActions = actions }
+                        .padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
                         Text(
-                            text = line.trim(),
-                            modifier = Modifier.padding(top = 2.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = clearColors.body,
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1,
+                            text = task.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (done) clearColors.body else clearColors.heading,
+                            textDecoration = if (done) TextDecoration.LineThrough else null,
+                        )
+                        if (task.tags.isNotEmpty()) TagLine(task.tags, onTag)
+                        val firstLine = task.note.lineSequence().firstOrNull { it.isNotBlank() }
+                        (noteLine ?: firstLine)?.let { line ->
+                            Text(
+                                text = line.trim(),
+                                modifier = Modifier.padding(top = 2.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = clearColors.body,
+                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 1,
+                            )
+                        }
+                        val count = task.subtaskCount
+                        if (due != null || listName != null || count != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (due != null || listName != null) {
+                                    Box(Modifier.weight(1f, fill = false)) {
+                                        DueLine(due, overdue, listName, listColor, task.recurrence != null)
+                                    }
+                                }
+                                if (count != null) CountButton(
+                                    count = count,
+                                    unfolded = unfolded,
+                                    onUnfold = onUnfold,
+                                    // In line with the title where nothing stands before it.
+                                    modifier = Modifier.padding(start = if (due == null && listName == null) 0.dp else 8.dp),
+                                )
+                            }
+                        }
+                    }
+                    if (task.important) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_star),
+                            contentDescription = stringResource(R.string.important),
+                            modifier = Modifier.padding(start = 8.dp).size(20.dp),
+                            tint = clearColors.mark,
                         )
                     }
-                    if (due != null || listName != null) {
-                        DueLine(due, overdue, listName, listColor, task.recurrence != null)
-                    }
-                }
-                if (task.important) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_star),
-                        contentDescription = stringResource(R.string.important),
-                        modifier = Modifier.padding(start = 8.dp).size(20.dp),
-                        tint = clearColors.mark,
-                    )
                 }
             }
+            if (unfolded) SubtaskRows(task.subtasks, locked = done, onToggleSubtask)
+        }
+    }
+}
+
+@Composable
+private fun TagLine(tags: List<String>, onTag: (String) -> Unit) {
+    FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        tags.forEach { tag ->
+            Text(
+                text = "#$tag",
+                modifier = Modifier.clickable(role = Role.Button) { onTag(tag) },
+                style = MaterialTheme.typography.bodyMedium,
+                color = clearColors.mark,
+            )
         }
     }
 }
@@ -181,8 +221,6 @@ private fun DueLine(due: String?, overdue: Boolean, listName: String?, listColor
 /** A circle that is a checkbox named after its task, on a target of 56 dp. */
 @Composable
 private fun CheckCircle(title: String, done: Boolean, onToggle: () -> Unit) {
-    val ring = clearColors.mark
-    val tick = clearColors.raised
     Box(
         modifier = Modifier
             .size(56.dp)
@@ -197,20 +235,27 @@ private fun CheckCircle(title: String, done: Boolean, onToggle: () -> Unit) {
             .semantics { contentDescription = title },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(24.dp)) {
-            val line = 2.dp.toPx()
-            if (!done) {
-                drawCircle(ring, radius = (size.minDimension - line) / 2, style = Stroke(line))
-            } else {
-                drawCircle(ring)
-                val path = Path().apply {
-                    val at = { x: Float, y: Float -> Offset(size.width * x, size.height * y) }
-                    at(0.28f, 0.52f).let { moveTo(it.x, it.y) }
-                    at(0.44f, 0.68f).let { lineTo(it.x, it.y) }
-                    at(0.73f, 0.36f).let { lineTo(it.x, it.y) }
-                }
-                drawPath(path, tick, style = Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        CircleMark(done, 24.dp)
+    }
+}
+
+@Composable
+internal fun CircleMark(done: Boolean, size: Dp) {
+    val ring = clearColors.mark
+    val tick = clearColors.raised
+    Canvas(Modifier.size(size)) {
+        val line = 2.dp.toPx()
+        if (!done) {
+            drawCircle(ring, radius = (this.size.minDimension - line) / 2, style = Stroke(line))
+        } else {
+            drawCircle(ring)
+            val path = Path().apply {
+                val at = { x: Float, y: Float -> Offset(this@Canvas.size.width * x, this@Canvas.size.height * y) }
+                at(0.28f, 0.52f).let { moveTo(it.x, it.y) }
+                at(0.44f, 0.68f).let { lineTo(it.x, it.y) }
+                at(0.73f, 0.36f).let { lineTo(it.x, it.y) }
             }
+            drawPath(path, tick, style = Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }

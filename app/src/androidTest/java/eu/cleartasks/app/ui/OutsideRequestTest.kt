@@ -94,8 +94,8 @@ class OutsideRequestTest {
         scenario.ask(openTabIntent(context, WidgetChoice.Today))
         tab(text(R.string.tab_today)).assertIsSelected()
 
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
-        compose.onNodeWithText(text(R.string.settings)).performClick()
+        compose.tapButton(text(R.string.more_options))
+        compose.onNodeWithText(text(R.string.data)).performClick()
         waitFor(text(R.string.export_data))
         scenario.ask(openTabIntent(context, toList.copy(otherList)))
         tab(other).assertIsSelected()
@@ -103,7 +103,7 @@ class OutsideRequestTest {
 
     @Test
     fun theHeadingAsksBeforeAChangedDraftGoes() = open { scenario ->
-        compose.onNodeWithContentDescription(text(R.string.add_task)).performClick()
+        compose.tapButton(text(R.string.add_task))
         waitForSheet()
         compose.onNode(hasSetTextAction()).performTextInput("Entwurf")
         scenario.ask(openTabIntent(context, toList.copy(list)))

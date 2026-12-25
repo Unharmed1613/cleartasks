@@ -208,7 +208,7 @@
         <item quantity="other">%1$d 个子任务将变为普通任务</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="other">%1$d 个任务将失去标签或附件</item>
+        <item quantity="other">%1$d 个任务将失去附件或部分标签</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="other">%1$d 个提醒将失去单独设定的时间</item>
@@ -228,7 +228,7 @@
     <string name="not_a_calendar">这不是 iCalendar 文件。</string>
     <string name="incomplete_file">文件不完整。</string>
     <string name="no_tasks_in_file">文件中没有任务。</string>
-    <string name="file_too_large">文件大于 10 MB。</string>
+    <string name="file_too_large">文件大于 30 MB。</string>
     <string name="read_failed">无法读取文件。</string>
     <string name="permissions">权限</string>
     <string name="notifications">通知</string>
@@ -264,4 +264,59 @@
     <string name="this_week">本周</string>
     <string name="due_later">以后</string>
     <string name="no_date">无日期</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">添加子任务</string>
+    <string name="subtask">子任务</string>
+    <string name="delete_subtask">删除子任务：%1$s</string>
+    <string name="subtasks_done">子任务：已完成 %1$d/%2$d</string>
+    <string name="subtasks_full">最多 %1$d 个子任务</string>
+
+    <!-- Tags -->
+    <string name="tags">标签</string>
+    <string name="new_tag">新建标签</string>
+    <string name="remove_tag">移除标签</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">重命名</string>
+    <string name="rename_tag">重命名标签</string>
+    <string name="merge">合并</string>
+    <string name="merge_tags_text">将“%1$s”合并到“%2$s”？带有“%1$s”的任务：%3$d</string>
+    <string name="delete_tag_text">删除标签“%1$s”？带有它的任务会保留：%2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">已粘贴行数：%1$d</string>
+    <string name="one_task">一个任务</string>
+    <string name="lines_full">一次最多 %1$d 行</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">购物</string>
+    <string name="shopping_list">购物清单</string>
+    <string name="empty_shopping">点按 + 添加要买的东西。</string>
+    <string name="add_goods">新建物品</string>
+    <string name="edit_goods">编辑物品</string>
+    <string name="goods_hint">需要买什么？</string>
+    <string name="goods_merged">已在清单中：%1$s</string>
+    <string name="forget">不再建议</string>
+    <string name="department">分类</string>
+    <string name="department_choice">分类：%1$s</string>
+    <string name="order_departments">调整分类顺序</string>
+    <string name="department_produce">蔬菜水果</string>
+    <string name="department_bakery">面包糕点</string>
+    <string name="department_meat_fish">肉类水产</string>
+    <string name="department_chilled">冷藏食品</string>
+    <string name="department_frozen">冷冻食品</string>
+    <string name="department_pantry">粮油调料</string>
+    <string name="department_breakfast_sweets">早餐零食</string>
+    <string name="department_drinks">饮料</string>
+    <string name="department_drugstore">个人护理</string>
+    <string name="department_household">家居用品</string>
+    <string name="department_baby_pet">母婴宠物</string>
+    <string name="department_other">其他</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">新增或更新的子任务：%1$d</string>
+    <string name="import_goods">已记住的物品，新增或更新：%1$d</string>
+    <string name="lost_subtask_details">将失去日期、备注、标签或星标的子任务：%1$d</string>
+    <string name="lost_goods_details">只保留标题的购物条目：%1$d</string>
 </resources>

@@ -265,10 +265,10 @@
         <item quantity="other">%1$d podopravil bo postalo običajna opravila</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d opravilo bo izgubilo oznake ali priloge</item>
-        <item quantity="two">%1$d opravili bosta izgubili oznake ali priloge</item>
-        <item quantity="few">%1$d opravila bodo izgubila oznake ali priloge</item>
-        <item quantity="other">%1$d opravil bo izgubilo oznake ali priloge</item>
+        <item quantity="one">%1$d opravilo bo izgubilo priloge ali nekatere oznake</item>
+        <item quantity="two">%1$d opravili bosta izgubili priloge ali nekatere oznake</item>
+        <item quantity="few">%1$d opravila bodo izgubila priloge ali nekatere oznake</item>
+        <item quantity="other">%1$d opravil bo izgubilo priloge ali nekatere oznake</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d opomnik bo izgubil svojo uro</item>
@@ -300,7 +300,7 @@
     <string name="not_a_calendar">To ni datoteka iCalendar.</string>
     <string name="incomplete_file">Datoteka ni popolna.</string>
     <string name="no_tasks_in_file">V datoteki ni opravil.</string>
-    <string name="file_too_large">Datoteka je večja od 10 MB.</string>
+    <string name="file_too_large">Datoteka je večja od 30 MB.</string>
     <string name="read_failed">Datoteke ni mogoče prebrati.</string>
     <string name="permissions">Dovoljenja</string>
     <string name="notifications">Obvestila</string>
@@ -339,4 +339,59 @@
     <string name="this_week">Ta teden</string>
     <string name="due_later">Pozneje</string>
     <string name="no_date">Brez datuma</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Dodaj podopravilo</string>
+    <string name="subtask">Podopravilo</string>
+    <string name="delete_subtask">Izbriši podopravilo: %1$s</string>
+    <string name="subtasks_done">Podopravila: dokončano %1$d od %2$d</string>
+    <string name="subtasks_full">Največ %1$d podopravil</string>
+
+    <!-- Tags -->
+    <string name="tags">Oznake</string>
+    <string name="new_tag">Nova oznaka</string>
+    <string name="remove_tag">Odstrani oznako</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Preimenuj</string>
+    <string name="rename_tag">Preimenuj oznako</string>
+    <string name="merge">Združi</string>
+    <string name="merge_tags_text">Želite združiti oznako „%1$s“ z oznako „%2$s“? Opravila z oznako „%1$s“: %3$d</string>
+    <string name="delete_tag_text">Želite izbrisati oznako „%1$s“? Opravila z njo ostanejo: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Prilepljene vrstice: %1$d</string>
+    <string name="one_task">Eno opravilo</string>
+    <string name="lines_full">Največ %1$d vrstic naenkrat</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Nakupi</string>
+    <string name="shopping_list">Nakupovalni seznam</string>
+    <string name="empty_shopping">Dotaknite se +, da kaj dodate.</string>
+    <string name="add_goods">Nov izdelek</string>
+    <string name="edit_goods">Uredi izdelek</string>
+    <string name="goods_hint">Kaj potrebujete?</string>
+    <string name="goods_merged">Že na seznamu: %1$s</string>
+    <string name="forget">Pozabi</string>
+    <string name="department">Oddelek</string>
+    <string name="department_choice">Oddelek: %1$s</string>
+    <string name="order_departments">Razvrsti oddelke</string>
+    <string name="department_produce">Sadje in zelenjava</string>
+    <string name="department_bakery">Kruh in pecivo</string>
+    <string name="department_meat_fish">Meso in ribe</string>
+    <string name="department_chilled">Hlajeno</string>
+    <string name="department_frozen">Zamrznjeno</string>
+    <string name="department_pantry">Shramba</string>
+    <string name="department_breakfast_sweets">Zajtrk in sladkarije</string>
+    <string name="department_drinks">Pijače</string>
+    <string name="department_drugstore">Drogerija</string>
+    <string name="department_household">Gospodinjstvo</string>
+    <string name="department_baby_pet">Otroci in živali</string>
+    <string name="department_other">Drugo</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Podopravila, nova ali posodobljena: %1$d</string>
+    <string name="import_goods">Zapomnjeni izdelki, novi ali posodobljeni: %1$d</string>
+    <string name="lost_subtask_details">Podopravila, ki bodo izgubila datum, opombo, oznake ali zvezdico: %1$d</string>
+    <string name="lost_goods_details">Vnosi za nakup, od katerih ostane samo naslov: %1$d</string>
 </resources>

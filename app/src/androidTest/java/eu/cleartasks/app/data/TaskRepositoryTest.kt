@@ -8,17 +8,21 @@ import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.ListColor
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Subtask
+import eu.cleartasks.app.core.TagCount
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.ics.IcsFile
 import eu.cleartasks.app.core.ics.IcsList
 import eu.cleartasks.app.core.ics.IcsResult
 import eu.cleartasks.app.core.ics.IcsTask
+import eu.cleartasks.app.core.ics.Loss
 import eu.cleartasks.app.core.ics.readIcs
+import eu.cleartasks.app.core.shopping.Department
 import eu.cleartasks.app.core.sortedFor
 import java.io.File
 import java.text.Collator
@@ -1158,5 +1162,228 @@ class TaskRepositoryTest {
 
         assertEquals(RecurrenceEnd.AfterCount(50), stored(before.id).recurrence?.end)
         assertEquals(before.due, stored(before.id).due)
+    }
+
+    private fun Task.done() = subtasks.associate { it.title to (it.completedAt != null) }
+
+    @Test
+    fun aSubtaskIsCheckedOffAndOpenedAgain() = runBlocking {
+        val task = withSubtasks()
+        now = at("2026-12-22T13:00")
+
+        assertEquals(1, changesBy { assertTrue(repository.setSubtaskDone(task.id, "a", true)) })
+        // The last one leaves the task open.
+        assertEquals(mapOf("Bag" to true, "Passport" to true), stored(task.id).done())
+        assertNull(stored(task.id).completedAt)
+        assertEquals(now.toInstant(), stored(task.id).modifiedAt)
+        assertEquals(now.toInstant(), stored(task.id).subtasks.last().modifiedAt)
+        assertEquals(task.subtasks.first(), stored(task.id).subtasks.first())
+
+        assertEquals(0, changesBy { assertFalse(repository.setSubtaskDone(task.id, "a", true)) })
+        assertTrue(repository.setSubtaskDone(task.id, "a", false))
+        assertEquals(false, stored(task.id).done()["Passport"])
+    }
+
+    @Test
+    fun theSubtasksOfADoneTaskStay() = runBlocking {
+        val task = withSubtasks()
+        repository.checkOff(task.id, null)
+        val done = stored(task.id)
+        assertEquals(setOf(true), done.done().values.toSet())
+
+        assertEquals(0, changesBy { assertFalse(repository.setSubtaskDone(task.id, "a", false)) })
+        assertFalse(repository.setSubtaskDone(task.id, "gone", true))
+        assertFalse(repository.setSubtaskDone(999, "a", true))
+        assertEquals(done, stored(task.id))
+
+        repository.reopen(task.id)
+        assertEquals(done.subtasks, stored(task.id).subtasks)
+    }
+
+    @Test
+    fun undoBringsTheSubtasksBack() = runBlocking {
+        for (rule in listOf(null, weekly)) {
+            val task = withSubtasks(due("2026-12-22"), rule)
+            val token = repository.checkOff(task.id, task.due)!!
+
+            repository.undo(token)
+
+            assertEquals(listOf(task), tasksOf(task.listId))
+            repository.delete(task.id)
+        }
+    }
+
+    @Test
+    fun undoKeepsWhatHasChangedInTheSubtasksSince() = runBlocking {
+        val task = withSubtasks(due("2026-12-22"), weekly)
+        val token = repository.checkOff(task.id, task.due)!!
+        repository.setSubtaskDone(task.id, "a", true)
+        val moved = stored(task.id)
+        repository.save(
+            moved.copy(subtasks = listOf(moved.subtasks[0].copy(title = "Big bag"), moved.subtasks[1], subtask("c", "Key"))),
+        )
+
+        repository.undo(token)
+
+        assertEquals(mapOf("Big bag" to true, "Passport" to true, "Key" to false), stored(task.id).done())
+        assertEquals(1, tasksOf(task.listId).size)
+    }
+
+    @Test
+    fun anotherOrderOfSubtasksIsNoChangeOfTheTask() = runBlocking {
+        val task = withSubtasks()
+        now = at("2026-12-22T13:00")
+
+        assertEquals(1, changesBy { repository.save(task.copy(subtasks = task.subtasks.reversed())) })
+
+        assertEquals(task.copy(subtasks = task.subtasks.reversed()), stored(task.id))
+    }
+
+    @Test
+    fun movingToAnotherListTakesTheSubtasksAlong() = runBlocking {
+        val task = withSubtasks()
+        val other = repository.addList("Work")
+
+        repository.save(task.copy(listId = other))
+
+        assertEquals(task.subtasks, tasksOf(other).single().subtasks)
+    }
+
+    private suspend fun tagged(list: Long, title: String, vararg tags: String): Task =
+        stored(repository.save(draft(list, title = title).copy(tags = tags.toList())))
+
+    @Test
+    fun aTagIsSpelledAsItIsAlready() = runBlocking {
+        val list = repository.addList("Home")
+        tagged(list, "a", "Familie")
+        val other = tagged(list, "b", "familie", "Haus", "FAMILIE")
+
+        assertEquals(listOf("Familie", "Haus"), other.tags)
+        assertEquals(listOf(TagCount("Familie", 2), TagCount("Haus", 1)), repository.tags.first())
+
+        // Done ones count too.
+        repository.checkOff(other.id, null)
+        assertEquals(2, repository.tags.first().size)
+        repository.delete(other.id)
+        assertEquals(listOf(TagCount("Familie", 1)), repository.tags.first())
+    }
+
+    @Test
+    fun renamingATagJoinsItWithAnother() = runBlocking {
+        val list = repository.addList("Home")
+        val both = tagged(list, "both", "Familie", "Haus")
+        val one = tagged(list, "one", "Familie")
+        val other = tagged(list, "other", "Haus")
+        now = now.plusHours(1)
+
+        assertEquals(2, repository.renameTag("familie", "haus"))
+
+        assertEquals(listOf("Haus"), stored(both.id).tags)
+        assertEquals(listOf("Haus"), stored(one.id).tags)
+        assertEquals(now.toInstant(), stored(one.id).modifiedAt)
+        assertEquals(other, stored(other.id))
+        assertEquals(listOf(TagCount("Haus", 3)), repository.tags.first())
+    }
+
+    @Test
+    fun aTagCanChangeItsCaseAlone() = runBlocking {
+        val task = tagged(repository.addList("Home"), "a", "familie", "Haus")
+        assertEquals(1, repository.renameTag("familie", "Familie"))
+        assertEquals(listOf("Familie", "Haus"), stored(task.id).tags)
+        assertEquals(0, repository.renameTag("Familie", "Familie"))
+        assertEquals(0, repository.renameTag("Familie", "!"))
+        assertEquals(1, repository.renameTag("Familie", "Bald mal"))
+        assertEquals(listOf("Bald_mal", "Haus"), stored(task.id).tags)
+    }
+
+    @Test
+    fun deletingATagKeepsTheTasks() = runBlocking {
+        val list = repository.addList("Home")
+        val task = tagged(list, "a", "Familie", "Haus")
+        val other = tagged(list, "b", "Haus")
+        assertEquals(1, repository.deleteTag("FAMILIE"))
+        assertEquals(listOf("Haus"), stored(task.id).tags)
+        assertEquals(other, stored(other.id))
+        assertEquals(listOf(TagCount("Haus", 2)), repository.tags.first())
+    }
+
+    private fun lines(list: Long, vararg titles: String) = titles.map { draft(list, title = it) }
+
+    @Test
+    fun linesKeepTheirOrder() = runBlocking {
+        for (order in SortOrder.entries) {
+            val list = repository.addList("L$order")
+            tagged(list, "Z")
+            repository.setSortOrder(list, order)
+            changes = 0
+            val entered = repository.addTasks(lines(list, "A", "B", "C"))
+            assertEquals(3, entered.count)
+            assertEquals(1, changes)
+            val shown = repository.tasks(list).first().sortedFor(order, Collator.getInstance(), now.toLocalDateTime())
+            assertEquals("$order", listOf("A", "B", "C"), shown.map { it.title } - "Z")
+            if (order == SortOrder.MANUAL) assertEquals(listOf("A", "B", "C", "Z"), shown.map { it.title })
+        }
+    }
+
+    @Test
+    fun linesAreTakenBackTogetherExceptThoseChangedSince() = runBlocking {
+        val list = repository.addList("Home")
+        val entered = repository.addTasks(lines(list, "A", "B", "C", "D").map { it.copy(tags = listOf("neu")) })
+        now = now.plusMinutes(1)
+        val (_, b, c) = repository.tasks(list).first()
+        repository.save(b.copy(title = "B2"))
+        repository.checkOff(c.id, null)
+        changes = 0
+
+        repository.undoEntered(entered)
+
+        assertEquals(listOf("B2", "C"), repository.tasks(list).first().map { it.title })
+        assertEquals(1, changes)
+        repository.undoEntered(entered)
+        assertEquals(1, changes)
+    }
+
+    @Test
+    fun whatVersion14KnowsMovesToAnotherPhoneToo() = runBlocking {
+        val home = repository.addList("Home")
+        val shop = repository.addList("Shop", ListKind.SHOPPING)
+        repository.setDepartments(shop, Department.entries.reversed())
+        val at = now.toInstant()
+        val steps = listOf("c", "a", "b").map { Subtask(it, "Step $it", at.takeIf { _ -> it == "a" }, at, at) }
+        val until = Recurrence(Frequency.DAILY, end = RecurrenceEnd.OnDate(LocalDate.parse("2027-03-31")))
+        repository.save(draft(home, "Pack", due("2026-12-29", "18:00"), until).copy(subtasks = steps, tags = listOf("Trip", "x_1")))
+        repository.save(draft(home, "Water", due("2026-12-29"), weekly.copy(end = RecurrenceEnd.AfterCount(3))))
+        repository.addGoods(shop, listOf("2 l milk", "bread", "soap"))
+        val entries = all().filter { it.listId == shop }.associateBy { it.title }
+        repository.saveGoods(entries.getValue("soap").id, shop, "soap", Department.BABY_PET)
+        repository.checkOff(entries.getValue("bread").id, null)
+        repository.forgetGood("bread")
+
+        val exported = repository.exportIcs()
+        val goods = repository.goods.first().toSet()
+        db.clearAllTables()
+        val file = (readIcs(exported.text, now.zone, now.toInstant()) as IcsResult.Ok).file
+        val done = repository.importFile(file, "File")
+
+        assertEquals(emptyMap<Loss, Int>(), done.plan.losses)
+        assertEquals(listOf("c", "a", "b"), all().first { it.title == "Pack" }.subtasks.map { it.uid })
+        assertEquals(goods.map { it.key to it.forgotten }.toSet(), repository.goods.first().map { it.key to it.forgotten }.toSet())
+        assertEquals(exported.text, repository.exportIcs().text)
+        assertTrue(repository.previewImport(file, "File").changesNothing)
+        assertEquals(0, changesBy { repository.importFile(file, "File") })
+    }
+
+    @Test
+    fun aNewSubtaskFromAFileLeavesTheRestOfItsTaskAlone() = runBlocking {
+        val list = repository.addList("Home")
+        repository.save(draft(list, "Pack", due("2026-12-29"), weekly).copy(tags = listOf("Trip")))
+        val before = all().single()
+        val step = icsTask("s", title = "Socks").copy(parentUid = before.uid)
+
+        repository.importFile(icsFile(step), "File")
+
+        val after = all().single()
+        assertEquals(listOf("Socks"), after.subtasks.map { it.title })
+        assertEquals(before, after.copy(subtasks = emptyList()))
     }
 }

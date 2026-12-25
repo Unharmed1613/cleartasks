@@ -34,8 +34,8 @@ import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.ui.settings.BackupViewModel
+import eu.cleartasks.app.ui.settings.DataScreen
 import eu.cleartasks.app.ui.settings.DataViewModel
-import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import java.io.File
@@ -115,7 +115,7 @@ class BackupSectionTest {
                 }
             }
             CompositionLocalProvider(LocalContext provides (taking as Context)) {
-                ClearTasksTheme(darkTheme = false) { SettingsScreen(settings, data, model, onBack = {}, onInfo = {}) }
+                ClearTasksTheme(darkTheme = false) { DataScreen(data, model, settings, onBack = {}) }
             }
         }
     }

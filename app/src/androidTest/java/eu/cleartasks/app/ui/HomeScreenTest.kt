@@ -39,6 +39,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -55,10 +56,12 @@ import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.ui.home.HomeScreen
 import eu.cleartasks.app.ui.home.HomeViewModel
+import eu.cleartasks.app.ui.home.TasksAdded
 import eu.cleartasks.app.ui.home.Undoable
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import java.io.File
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -109,12 +112,17 @@ class HomeScreenTest {
 
     @After
     fun tearDown() {
+        // It would go on reading.
+        compose.runOnUiThread { models.forEach { it.viewModelScope.cancel() } }
         db.close()
         scope.cancel()
         file.delete()
     }
 
+    private val models = mutableListOf<HomeViewModel>()
+
     private fun viewModel() = HomeViewModel(repository, settings, { now }, "Aufgaben") { elapsed }
+        .also { models += it }
 
     private var shown by mutableStateOf<HomeViewModel?>(null)
 
@@ -875,5 +883,20 @@ class HomeScreenTest {
         compose.mainClock.advanceTimeBy(60_000)
         compose.waitUntil(5_000) { heading(R.string.overdue) == 1 }
         assertEquals(0, heading(R.string.today))
+    }
+
+    @Test
+    fun tasksFromSeveralLinesAreTakenBackTogether() {
+        show()
+        val now = Instant.now()
+        val entered = runBlocking {
+            repository.addTasks(
+                listOf("Eins", "Zwei").map { Task(uid = it, listId = list, title = it, createdAt = now, modifiedAt = now) },
+            )
+        }
+        compose.runOnUiThread { shown!!.announce(TasksAdded(entered, list)) }
+        waitFor(context.resources.getQuantityString(R.plurals.import_new, 2, 2))
+        compose.onNodeWithText(context.getString(R.string.undo)).performClick()
+        compose.waitUntil(5_000) { tasks().isEmpty() }
     }
 }

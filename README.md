@@ -2,10 +2,14 @@
 
 A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online for what you turn on: the backup in your own Koofr and, planned for version 2.0, CalDAV sync with your own server.
 
-Version 1.3 is built and not yet released. It has:
+Version 1.4 is built and not yet released. It has:
 
 - Several lists, for example Work and Personal, each with its own sort order, by due date, age or title, or in the order you drag them into
-- Due dates with reminders, repeating tasks
+- Subtasks, checked off one by one
+- Shopping lists that sort themselves by department, understand quantities and suggest what you bought before
+- Tags across all lists, typed as #tag in the title
+- Several tasks at once, by pasting a text with several lines
+- Due dates with reminders, repeating tasks that can end on a date or after a number of times
 - A Today view with everything due and overdue, an Upcoming view with the seven days after
 - Dates typed into the title, such as "Trash tomorrow 6 pm", in each of its languages
 - Important tasks at the top, and a note for each task
@@ -14,14 +18,14 @@ Version 1.3 is built and not yet released. It has:
 - Undo after checking off and deleting
 - A quick way to add a task over any app, from the quick settings, the app icon or the widget
 - A home screen widget for Today or a list, with checking off
-- Search through titles and notes
+- Search through titles, subtasks, notes and tags
 - A color for each list
 - Export and import as an iCalendar file (.ics), also from other task apps
 - Automatic backup to your own Koofr, off until you connect it (coming with version 1.5)
 - Done tasks can delete themselves after 7, 30 or 90 days, if you want that
 - Light and dark, in 17 languages: Arabic, Chinese (simplified and traditional), Dutch, English, French, German, Hindi, Indonesian, Italian, Polish, Portuguese, Russian, Slovenian, Spanish, Turkish, Ukrainian
 
-To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import in the settings, or with the backup in Koofr. Neither file is encrypted by cleartasks.
+To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import or with the backup in Koofr, both under Data in the menu. Neither file is encrypted by cleartasks.
 
 Kotlin and Jetpack Compose, Android 8.0 and newer. The domain language is in [GLOSSARY.md](GLOSSARY.md), design decisions in [docs/adr](docs/adr).
 

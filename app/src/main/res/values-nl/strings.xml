@@ -227,8 +227,8 @@
         <item quantity="other">%1$d subtaken worden gewone taken</item>
     </plurals>
     <plurals name="lost_tags">
-        <item quantity="one">%1$d taak verliest zijn tags of bijlagen</item>
-        <item quantity="other">%1$d taken verliezen hun tags of bijlagen</item>
+        <item quantity="one">%1$d taak verliest bijlagen of enkele tags</item>
+        <item quantity="other">%1$d taken verliezen bijlagen of enkele tags</item>
     </plurals>
     <plurals name="lost_alarm_times">
         <item quantity="one">%1$d herinnering verliest haar eigen tijd</item>
@@ -252,7 +252,7 @@
     <string name="not_a_calendar">Dit is geen iCalendar-bestand.</string>
     <string name="incomplete_file">Het bestand is onvolledig.</string>
     <string name="no_tasks_in_file">Er staan geen taken in het bestand.</string>
-    <string name="file_too_large">Het bestand is groter dan 10 MB.</string>
+    <string name="file_too_large">Het bestand is groter dan 30 MB.</string>
     <string name="read_failed">Het bestand kan niet worden gelezen.</string>
     <string name="permissions">Rechten</string>
     <string name="notifications">Meldingen</string>
@@ -278,7 +278,7 @@
     <string name="ends_on_date">Op een datum</string>
     <string name="ends_after_count">Na een aantal keer</string>
     <string name="ends_count">Aantal keer</string>
-    <string name="ends_count_range">Een getal van 1 tot 999</string>
+    <string name="ends_count_range">Een getal van 1 tot en met 999</string>
     <string name="until_date">tot en met %1$s</string>
     <plurals name="times_left">
         <item quantity="one">nog %1$d keer</item>
@@ -289,4 +289,59 @@
     <string name="this_week">Deze week</string>
     <string name="due_later">Later</string>
     <string name="no_date">Zonder datum</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Subtaak toevoegen</string>
+    <string name="subtask">Subtaak</string>
+    <string name="delete_subtask">Subtaak verwijderen: %1$s</string>
+    <string name="subtasks_done">Subtaken: %1$d van %2$d voltooid</string>
+    <string name="subtasks_full">Maximaal %1$d subtaken</string>
+
+    <!-- Tags -->
+    <string name="tags">Tags</string>
+    <string name="new_tag">Nieuwe tag</string>
+    <string name="remove_tag">Tag verwijderen</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Naam wijzigen</string>
+    <string name="rename_tag">Naam van tag wijzigen</string>
+    <string name="merge">Samenvoegen</string>
+    <string name="merge_tags_text">“%1$s” samenvoegen met “%2$s”? Taken met “%1$s”: %3$d</string>
+    <string name="delete_tag_text">Tag “%1$s” verwijderen? De taken met deze tag blijven: %2$d</string>
+
+    <!-- Several lines pasted into the title of a new task. The other choice is import_new. -->
+    <string name="lines_pasted">Geplakte regels: %1$d</string>
+    <string name="one_task">Eén taak</string>
+    <string name="lines_full">Hoogstens %1$d regels tegelijk</string>
+
+    <!-- Shopping lists: the two kinds of list, what a new list can be. -->
+    <string name="kind_shopping">Boodschappen</string>
+    <string name="shopping_list">Boodschappenlijst</string>
+    <string name="empty_shopping">Tik op + om iets toe te voegen.</string>
+    <string name="add_goods">Nieuw item</string>
+    <string name="edit_goods">Item bewerken</string>
+    <string name="goods_hint">Wat heb je nodig?</string>
+    <string name="goods_merged">Staat al op de lijst: %1$s</string>
+    <string name="forget">Vergeten</string>
+    <string name="department">Afdeling</string>
+    <string name="department_choice">Afdeling: %1$s</string>
+    <string name="order_departments">Afdelingen ordenen</string>
+    <string name="department_produce">Groente &amp; fruit</string>
+    <string name="department_bakery">Brood &amp; gebak</string>
+    <string name="department_meat_fish">Vlees &amp; vis</string>
+    <string name="department_chilled">Koeling</string>
+    <string name="department_frozen">Diepvries</string>
+    <string name="department_pantry">Voorraadkast</string>
+    <string name="department_breakfast_sweets">Ontbijt &amp; zoet</string>
+    <string name="department_drinks">Dranken</string>
+    <string name="department_drugstore">Drogisterij</string>
+    <string name="department_household">Huishouden</string>
+    <string name="department_baby_pet">Baby &amp; dier</string>
+    <string name="department_other">Overig</string>
+
+    <!-- The preview of an import. Remembered goods are what has been on a shopping list before. -->
+    <string name="import_subtasks">Subtaken, nieuw of bijgewerkt: %1$d</string>
+    <string name="import_goods">Onthouden producten, nieuw of bijgewerkt: %1$d</string>
+    <string name="lost_subtask_details">Subtaken die hun datum, notitie, tags of ster verliezen: %1$d</string>
+    <string name="lost_goods_details">Boodschappen die alleen hun titel houden: %1$d</string>
 </resources>

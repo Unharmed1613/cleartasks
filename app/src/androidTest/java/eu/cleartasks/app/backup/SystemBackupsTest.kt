@@ -89,7 +89,7 @@ class SystemBackupsTest {
 
     /** With an answer that nobody waits for, so nothing is asked of Koofr. */
     @Test
-    fun theBrowserLeadsBackToTheSettings() {
+    fun theBrowserLeadsBackToTheDataPage() {
         val app = context.applicationContext as App
         val before = app.backups.link.value
         ActivityScenario.launch(MainActivity::class.java).use {

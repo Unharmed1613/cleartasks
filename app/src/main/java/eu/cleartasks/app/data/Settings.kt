@@ -9,12 +9,13 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import eu.cleartasks.app.core.CleanUp
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.WidgetChoice
+import java.time.LocalTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import java.time.LocalTime
 
 /** A settings file that cannot be read starts over; without this the app would crash at every start. */
 val replaceDamagedSettings = ReplaceFileCorruptionHandler { emptyPreferences() }
@@ -23,6 +24,9 @@ class Settings(private val store: DataStore<Preferences>) {
     val defaultReminderTime: Flow<LocalTime> =
         read { prefs -> prefs[DEFAULT_REMINDER_TIME]?.let(LocalTime::parse) ?: LocalTime.of(9, 0) }
     val lastListId: Flow<Long?> = read { it[LAST_LIST_ID] }
+
+    /** Up to version 1.3 there was no other kind of list. */
+    val lastTaskListId: Flow<Long?> = read { it[LAST_TASK_LIST_ID] ?: it[LAST_LIST_ID] }
     val notificationsAsked: Flow<Boolean> = read { it[NOTIFICATIONS_ASKED] ?: false }
     val exactAlarmsExplained: Flow<Boolean> = read { it[EXACT_ALARMS_EXPLAINED] ?: false }
     val swipeRight: Flow<SwipeAction> = read { swipeAction(it[SWIPE_RIGHT]) ?: SwipeAction.DONE }
@@ -34,7 +38,10 @@ class Settings(private val store: DataStore<Preferences>) {
 
     suspend fun setDefaultReminderTime(time: LocalTime) = write(DEFAULT_REMINDER_TIME, time.toString())
 
-    suspend fun setLastListId(id: Long) = write(LAST_LIST_ID, id)
+    suspend fun setLastListId(id: Long, kind: ListKind = ListKind.TASKS) {
+        if (kind == ListKind.TASKS) write(LAST_TASK_LIST_ID, id)
+        write(LAST_LIST_ID, id)
+    }
 
     suspend fun setNotificationsAsked(asked: Boolean) = write(NOTIFICATIONS_ASKED, asked)
 
@@ -78,6 +85,7 @@ class Settings(private val store: DataStore<Preferences>) {
     private companion object {
         val DEFAULT_REMINDER_TIME = stringPreferencesKey("default_reminder_time")
         val LAST_LIST_ID = longPreferencesKey("last_list_id")
+        val LAST_TASK_LIST_ID = longPreferencesKey("last_task_list_id")
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val EXACT_ALARMS_EXPLAINED = booleanPreferencesKey("exact_alarms_explained")
         val SWIPE_RIGHT = stringPreferencesKey("swipe_right")

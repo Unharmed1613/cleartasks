@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +25,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -48,10 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.cleartasks.app.R
-import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.SwipeAction
-import eu.cleartasks.app.reminders.openExactAlarmSettings
-import eu.cleartasks.app.reminders.openNotificationSettings
 import eu.cleartasks.app.ui.ChoiceDialog
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.edit.ClockDialog
@@ -59,17 +53,10 @@ import eu.cleartasks.app.ui.theme.clearColors
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun SettingsScreen(
-    viewModel: SettingsViewModel,
-    data: DataViewModel,
-    backup: BackupViewModel,
-    onBack: () -> Unit,
-    onInfo: () -> Unit,
-) {
+fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     // Counts the returns, so that a changed 12 or 24 hour setting is picked up too.
     var returns by remember { mutableIntStateOf(0) }
-    LifecycleResumeEffect(viewModel) {
-        viewModel.onReturn()
+    LifecycleResumeEffect(Unit) {
         returns++
         onPauseOrDispose {}
     }
@@ -79,9 +66,7 @@ fun SettingsScreen(
     val pattern = remember(locale, returns) { deviceDuePatterns(context, locale).time }
     var picking by rememberSaveable { mutableStateOf(false) }
 
-    val snackbar = remember { SnackbarHostState() }
-
-    Subscreen(R.string.settings, onBack, snackbar) { padding ->
+    Subscreen(R.string.settings, onBack) { padding ->
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
             SettingRow(
                 title = stringResource(R.string.reminder_time),
@@ -90,20 +75,6 @@ fun SettingsScreen(
                 onClick = { if (time != null) picking = true },
             )
             SwipeSettings(viewModel)
-            val (notifications, exactAlarms) = viewModel.permissions
-            if (notifications != null || exactAlarms != null) {
-                SectionHeading(R.string.permissions)
-                notifications?.let {
-                    PermissionRow(R.string.notifications, it) { openNotificationSettings(context) }
-                }
-                exactAlarms?.let {
-                    PermissionRow(R.string.exact_alarms, it) { openExactAlarmSettings(context) }
-                }
-            }
-            DataSection(data, snackbar)
-            BackupSection(backup, snackbar, enabled = !data.busy, onRead = data::readBackup)
-            CleanUpSetting(viewModel)
-            SettingRow(title = stringResource(R.string.info), onClick = onInfo)
         }
     }
 
@@ -114,50 +85,6 @@ fun SettingsScreen(
             start = start,
             onConfirm = viewModel::setDefaultReminderTime,
             onClose = { picking = false },
-        )
-    }
-}
-
-/** After how long done tasks go by themselves. What would go at once is asked about first. */
-@Composable
-private fun CleanUpSetting(viewModel: SettingsViewModel) {
-    val current by viewModel.cleanUp.collectAsStateWithLifecycle(null)
-    var choosing by rememberSaveable { mutableStateOf(false) }
-    val label = @Composable { choice: CleanUp ->
-        choice.days?.let { pluralStringResource(R.plurals.clean_up_after, it, it) }
-            ?: stringResource(R.string.clean_up_off)
-    }
-    SettingRow(
-        title = stringResource(R.string.clean_up),
-        value = current?.let { label(it) },
-        onClick = { choosing = true },
-    )
-
-    val chosen = current
-    if (choosing && chosen != null) {
-        ChoiceDialog(
-            title = R.string.clean_up,
-            options = CleanUp.entries,
-            current = chosen,
-            label = label,
-            onChoose = {
-                choosing = false
-                viewModel.chooseCleanUp(it)
-            },
-            onCancel = { choosing = false },
-        )
-    }
-    viewModel.cleanUpQuestion?.let { (_, count) ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelCleanUp,
-            title = { Text(stringResource(R.string.clean_up_title)) },
-            text = { Text(pluralStringResource(R.plurals.clean_up_text, count, count)) },
-            confirmButton = {
-                TextButton(onClick = viewModel::confirmCleanUp) { Text(stringResource(R.string.delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = viewModel::cancelCleanUp) { Text(stringResource(R.string.cancel)) }
-            },
         )
     }
 }
@@ -203,15 +130,6 @@ private val SwipeAction.label: Int
         SwipeAction.DELETE -> R.string.delete
         SwipeAction.NONE -> R.string.nothing
     }
-
-@Composable
-private fun PermissionRow(title: Int, allowed: Boolean, onClick: () -> Unit) {
-    SettingRow(
-        title = stringResource(title),
-        value = stringResource(if (allowed) R.string.allowed else R.string.not_allowed),
-        onClick = onClick,
-    )
-}
 
 /** A screen reached from the main one: a title with a way back, on the page's colour. */
 @Composable

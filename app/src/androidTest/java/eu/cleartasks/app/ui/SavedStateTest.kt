@@ -13,7 +13,6 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
@@ -23,11 +22,16 @@ import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.App
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.ui.edit.EditDraft
 import eu.cleartasks.app.ui.edit.Editor
 import eu.cleartasks.app.ui.edit.toBundle
 import eu.cleartasks.app.ui.edit.toEditor
+import java.lang.reflect.Modifier
+import java.time.ZonedDateTime
+import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -36,9 +40,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.lang.reflect.Modifier
-import java.time.ZonedDateTime
-import java.util.UUID
 
 /**
  * State saved by one version is read by the next, and R8 names classes anew in every build. So it
@@ -91,7 +92,7 @@ class SavedStateTest {
     }
 
     private fun menu(id: Int) {
-        compose.onNodeWithContentDescription(text(R.string.more_options)).performClick()
+        compose.tapButton(text(R.string.more_options))
         tap(id)
     }
 
@@ -136,6 +137,12 @@ class SavedStateTest {
         }
     }
 
+    private fun leavePage(scenario: ActivityScenario<MainActivity>) {
+        compose.waitForIdle()
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
     @Test
     fun onlyClassesWithStableNamesAreSaved() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -149,6 +156,10 @@ class SavedStateTest {
             menu(R.string.sort)
             snapshot(scenario)
             tap(R.string.cancel)
+            menu(R.string.new_list)
+            tap(R.string.kind_shopping)
+            snapshot(scenario)
+            tap(R.string.cancel)
 
             compose.onNodeWithContentDescription(text(R.string.search)).performClick()
             compose.onNode(hasSetTextAction()).performTextInput("Fertig")
@@ -160,18 +171,25 @@ class SavedStateTest {
             tap(R.string.reminder_time)
             snapshot(scenario)
             tap(R.string.cancel)
-            waitFor(text(R.string.info))
-            compose.onNodeWithText(text(R.string.info)).performScrollTo().performClick()
+            leavePage(scenario)
+            menu(R.string.permissions)
+            waitFor(text(R.string.notifications))
             snapshot(scenario)
-            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-            compose.waitForIdle()
-            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            leavePage(scenario)
+            menu(R.string.data)
+            tap(R.string.clean_up)
+            snapshot(scenario)
+            tap(R.string.cancel)
+            leavePage(scenario)
+            menu(R.string.info)
+            snapshot(scenario)
+            leavePage(scenario)
 
             val add = text(R.string.add_task)
             compose.waitUntil(5_000) {
                 compose.onAllNodes(hasContentDescription(add)).fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithContentDescription(add).performClick()
+            compose.tapButton(add)
             waitFor(add)
             compose.onNode(hasSetTextAction()).performTextInput("Entwurf")
             tap(R.string.pick_time)
@@ -186,7 +204,10 @@ class SavedStateTest {
             tap(R.string.ok)
             snapshot(scenario)
         }
+        assertStable()
+    }
 
+    private fun assertStable() {
         // The walk itself must have reached what was on screen.
         assertTrue(found.toString(), "java.lang.String" in found && "java.lang.Boolean" in found)
         val unstable = found.filterKeys { name -> STABLE.none { name.startsWith(it) } }
@@ -246,6 +267,41 @@ class SavedStateTest {
         for (days in listOf(null, 0, 1)) {
             val editor = Editor(draft, presetDays = days)
             assertEquals(editor, editor.toBundle().toEditor())
+        }
+    }
+
+    @Test
+    fun theSheetForGoodsSurvivesTurningThePhone() {
+        val shop = runBlocking {
+            app.repository.addList("Markt", ListKind.SHOPPING).also { app.settings.setLastListId(it, ListKind.SHOPPING) }
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                menu(R.string.order_departments)
+                snapshot(scenario)
+                tap(R.string.ok)
+                val add = text(R.string.add_goods)
+                compose.tapButton(add)
+                waitFor(text(R.string.goods_hint))
+                compose.onNode(hasSetTextAction()).performTextInput("Milch\nBrot")
+                scenario.recreate()
+                waitFor(text(R.string.goods_hint))
+                compose.onNode(hasSetTextAction() and hasText("Milch\nBrot")).assertExists()
+                snapshot(scenario)
+                tap(R.string.save)
+                compose.waitUntil(5_000) { runBlocking { app.repository.tasks(shop).first() }.size == 2 }
+
+                val id = runBlocking { app.repository.tasks(shop).first() }.single { it.title == "Milch" }.id
+                tapText("Milch")
+                waitFor(text(R.string.edit_goods))
+                scenario.recreate()
+                waitFor(text(R.string.edit_goods))
+                tap(R.string.delete)
+                compose.waitUntil(5_000) { runBlocking { app.repository.task(id) } == null }
+            }
+            assertStable()
+        } finally {
+            runBlocking { app.repository.deleteList(shop) }
         }
     }
 }

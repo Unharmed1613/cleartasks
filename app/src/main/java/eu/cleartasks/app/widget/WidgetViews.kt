@@ -14,6 +14,7 @@ import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.core.WidgetContent
 import eu.cleartasks.app.core.WidgetRow
+import eu.cleartasks.app.core.subtaskCount
 import eu.cleartasks.app.quickadd.quickAddIntent
 import eu.cleartasks.app.reminders.ACTION_DONE
 import eu.cleartasks.app.reminders.ACTION_UNDO
@@ -102,15 +103,22 @@ internal fun rowViews(context: Context, row: WidgetRow, today: LocalDate): Remot
 
     // Two views for the two colours, one of which shows.
     views.show(R.id.row_overdue, row.overdue)
-    views.show(R.id.row_due, !row.overdue && row.task.due != null)
-    row.task.due?.let { due ->
-        val overdue = context.getString(R.string.overdue).takeIf { row.overdue }
-        val written = listOfNotNull(overdue, relativeDueText(context, due, today)).joinToString(" · ")
-        val repeats = row.task.recurrence != null
-        val id = if (row.overdue) R.id.row_overdue else R.id.row_due
-        views.setTextViewText(id, if (repeats) "$written · ↻" else written)
-        views.setContentDescription(id, if (repeats) "$written, ${context.getString(R.string.repeats)}" else written)
-    }
+    val count = row.task.subtaskCount
+    views.show(R.id.row_due, !row.overdue && (row.task.due != null || count != null))
+    val written = listOfNotNull(
+        context.getString(R.string.overdue).takeIf { row.overdue },
+        row.task.due?.let { relativeDueText(context, it, today) },
+    )
+    val repeats = row.task.recurrence != null
+    val id = if (row.overdue) R.id.row_overdue else R.id.row_due
+    val shown = written + listOfNotNull("↻".takeIf { repeats }, count?.let { "${it.done}/${it.all}" })
+    val spoken = listOfNotNull(
+        written.joinToString(" · ").ifEmpty { null },
+        context.getString(R.string.repeats).takeIf { repeats },
+        count?.let { context.getString(R.string.subtasks_done, it.done, it.all) },
+    )
+    views.setTextViewText(id, shown.joinToString(" · "))
+    views.setContentDescription(id, spoken.joinToString(", "))
     views.show(R.id.row_list_line, row.listName != null)
     views.setTextViewText(R.id.row_list, row.listName)
     views.dot(R.id.row_dot, row.listColor)
