@@ -18,6 +18,7 @@ import eu.cleartasks.app.core.moved
 import eu.cleartasks.app.core.placedAsShown
 import eu.cleartasks.app.core.reminderAt
 import eu.cleartasks.app.core.reopen as reopenTask
+import eu.cleartasks.app.core.undoneSubtasks
 import java.text.Collator
 import java.time.Instant
 import java.time.LocalTime
@@ -180,7 +181,12 @@ class TaskRepository(
 
             val placed =
                 if (stored?.listId == task.listId) task.copy(position = stored.position) else onTop(task)
-            val saved = withReminderOf(stored, placed, defaultTime, now).copy(modifiedAt = now.toInstant())
+            val reminding = withReminderOf(stored, placed, defaultTime, now)
+            // Another order of the subtasks alone does not count as a change, as with tasks.
+            val onlyMoved = stored != null && reminding.subtasks != stored.subtasks &&
+                reminding.copy(subtasks = stored.subtasks) == stored &&
+                reminding.subtasks.toSet() == stored.subtasks.toSet()
+            val saved = if (onlyMoved) reminding else reminding.copy(modifiedAt = now.toInstant())
             changed = true
             if (new) {
                 insert(saved)
@@ -338,6 +344,7 @@ class TaskRepository(
         var task = current.copy(
             completedAt = before.completedAt,
             recurrence = countedBack(current.recurrence, token),
+            subtasks = undoneSubtasks(current.subtasks, before.subtasks, token.after.subtasks),
             // An edit since the check-off is the last change, and stays that. Stored are milliseconds.
             modifiedAt =
                 if (current.modifiedAt.toEpochMilli() == token.after.modifiedAt.toEpochMilli()) before.modifiedAt
@@ -365,6 +372,24 @@ class TaskRepository(
                 current.copy(end = token.before.recurrence?.end)
             else -> current
         }
+    }
+
+    /**
+     * Checks a subtask off or opens it again, which counts as a change of its task too. False when
+     * that changes nothing: it is so already, one of the two is gone, or the task is done.
+     */
+    suspend fun setSubtaskDone(taskId: Long, uid: String, done: Boolean): Boolean = withContext(NonCancellable) {
+        val changed = db.withTransaction {
+            val task = taskDao.get(taskId)?.toTask()?.takeIf { it.completedAt == null } ?: return@withTransaction false
+            val subtask = task.subtasks.firstOrNull { it.uid == uid } ?: return@withTransaction false
+            if ((subtask.completedAt != null) == done) return@withTransaction false
+            val now = clock().toInstant()
+            val toggled = subtask.copy(completedAt = now.takeIf { done }, modifiedAt = now)
+            update(task.copy(modifiedAt = now, subtasks = task.subtasks.map { if (it == subtask) toggled else it }))
+            true
+        }
+        if (changed) onChanged()
+        changed
     }
 
     suspend fun reopen(id: Long): Unit = withContext(NonCancellable) {

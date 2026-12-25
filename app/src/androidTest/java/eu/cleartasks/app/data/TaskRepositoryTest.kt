@@ -1159,4 +1159,89 @@ class TaskRepositoryTest {
         assertEquals(RecurrenceEnd.AfterCount(50), stored(before.id).recurrence?.end)
         assertEquals(before.due, stored(before.id).due)
     }
+
+    private fun Task.done() = subtasks.associate { it.title to (it.completedAt != null) }
+
+    @Test
+    fun aSubtaskIsCheckedOffAndOpenedAgain() = runBlocking {
+        val task = withSubtasks()
+        now = at("2026-12-22T13:00")
+
+        assertEquals(1, changesBy { assertTrue(repository.setSubtaskDone(task.id, "a", true)) })
+        // The last one leaves the task open.
+        assertEquals(mapOf("Bag" to true, "Passport" to true), stored(task.id).done())
+        assertNull(stored(task.id).completedAt)
+        assertEquals(now.toInstant(), stored(task.id).modifiedAt)
+        assertEquals(now.toInstant(), stored(task.id).subtasks.last().modifiedAt)
+        assertEquals(task.subtasks.first(), stored(task.id).subtasks.first())
+
+        assertEquals(0, changesBy { assertFalse(repository.setSubtaskDone(task.id, "a", true)) })
+        assertTrue(repository.setSubtaskDone(task.id, "a", false))
+        assertEquals(false, stored(task.id).done()["Passport"])
+    }
+
+    @Test
+    fun theSubtasksOfADoneTaskStay() = runBlocking {
+        val task = withSubtasks()
+        repository.checkOff(task.id, null)
+        val done = stored(task.id)
+        assertEquals(setOf(true), done.done().values.toSet())
+
+        assertEquals(0, changesBy { assertFalse(repository.setSubtaskDone(task.id, "a", false)) })
+        assertFalse(repository.setSubtaskDone(task.id, "gone", true))
+        assertFalse(repository.setSubtaskDone(999, "a", true))
+        assertEquals(done, stored(task.id))
+
+        repository.reopen(task.id)
+        assertEquals(done.subtasks, stored(task.id).subtasks)
+    }
+
+    @Test
+    fun undoBringsTheSubtasksBack() = runBlocking {
+        for (rule in listOf(null, weekly)) {
+            val task = withSubtasks(due("2026-12-22"), rule)
+            val token = repository.checkOff(task.id, task.due)!!
+
+            repository.undo(token)
+
+            assertEquals(listOf(task), tasksOf(task.listId))
+            repository.delete(task.id)
+        }
+    }
+
+    @Test
+    fun undoKeepsWhatHasChangedInTheSubtasksSince() = runBlocking {
+        val task = withSubtasks(due("2026-12-22"), weekly)
+        val token = repository.checkOff(task.id, task.due)!!
+        repository.setSubtaskDone(task.id, "a", true)
+        val moved = stored(task.id)
+        repository.save(
+            moved.copy(subtasks = listOf(moved.subtasks[0].copy(title = "Big bag"), moved.subtasks[1], subtask("c", "Key"))),
+        )
+
+        repository.undo(token)
+
+        assertEquals(mapOf("Big bag" to true, "Passport" to true, "Key" to false), stored(task.id).done())
+        assertEquals(1, tasksOf(task.listId).size)
+    }
+
+    @Test
+    fun anotherOrderOfSubtasksIsNoChangeOfTheTask() = runBlocking {
+        val task = withSubtasks()
+        now = at("2026-12-22T13:00")
+
+        assertEquals(1, changesBy { repository.save(task.copy(subtasks = task.subtasks.reversed())) })
+
+        assertEquals(task.copy(subtasks = task.subtasks.reversed()), stored(task.id))
+    }
+
+    @Test
+    fun movingToAnotherListTakesTheSubtasksAlong() = runBlocking {
+        val task = withSubtasks()
+        val other = repository.addList("Work")
+
+        repository.save(task.copy(listId = other))
+
+        assertEquals(task.subtasks, tasksOf(other).single().subtasks)
+    }
 }

@@ -20,7 +20,9 @@ data class CheckOffResult(val task: Task, val doneCopy: Task?)
  */
 fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResult {
     val instant = now.toInstant()
-    val done = task.copy(completedAt = instant, modifiedAt = instant, snoozedUntil = null)
+    val done = task.copy(
+        completedAt = instant, modifiedAt = instant, snoozedUntil = null, subtasks = task.subtasks.allDone(instant),
+    )
     val (due, recurrence) = task.due?.let { task.recurrence?.advanced(it, now.toLocalDateTime()) }
         ?: return CheckOffResult(done.copy(recurrence = null), doneCopy = null)
 
@@ -32,8 +34,15 @@ fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResu
             shown = false,
             modifiedAt = instant,
             snoozedUntil = null,
+            subtasks = task.subtasks.allOpen(instant),
         ),
-        doneCopy = done.copy(id = 0, uid = newUid(), recurrence = null, createdAt = instant),
+        doneCopy = done.copy(
+            id = 0,
+            uid = newUid(),
+            recurrence = null,
+            createdAt = instant,
+            subtasks = done.subtasks.map { it.copy(uid = newUid()) },
+        ),
     )
 }
 

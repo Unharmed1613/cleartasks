@@ -161,4 +161,35 @@ class CheckOffTest {
 
         assertEquals(RecurrenceEnd.AfterCount(1), checkOff(task, now) { "new" }.task.recurrence?.end)
     }
+
+    private val passport = Subtask("a", "Passport", null, created, created)
+    private val bag = Subtask("b", "Bag", created, created, created)
+
+    @Test
+    fun `checking off takes the open subtasks along`() {
+        val task = task().copy(subtasks = listOf(passport, bag))
+
+        val done = checkOff(task, now) { "new" }.task
+
+        assertEquals(
+            listOf(passport.copy(completedAt = now.toInstant(), modifiedAt = now.toInstant()), bag), done.subtasks,
+        )
+        assertEquals(done.subtasks, reopen(done, now, nine).subtasks)
+    }
+
+    @Test
+    fun `a recurring task has all subtasks open again and its copy has them done`() {
+        val task = task(due("2026-12-21"), Recurrence(Frequency.DAILY)).copy(subtasks = listOf(passport, bag))
+        var uids = 0
+
+        val result = checkOff(task, now) { "new-${++uids}" }
+
+        assertEquals(
+            listOf(passport, bag.copy(completedAt = null, modifiedAt = now.toInstant())), result.task.subtasks,
+        )
+        val copy = result.doneCopy!!
+        assertEquals(listOf("Passport", "Bag"), copy.subtasks.map { it.title })
+        assertEquals(listOf(now.toInstant(), created), copy.subtasks.map { it.completedAt })
+        assertEquals(3, (copy.subtasks.map { it.uid } + copy.uid).filter { it.startsWith("new-") }.toSet().size)
+    }
 }
