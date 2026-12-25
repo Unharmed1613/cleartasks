@@ -292,12 +292,11 @@ class DutchRulesTest {
         "trein 18.47 spoor 5", "zondag 14.00 voetbal", "in mei naar oma", "maart 2027 verbouwing",
         "binnen 14 dagen retour", "over twee weken bellen", "nog 3 dagen", "donderdag en vrijdag vrij",
         "donderdag of vrijdag bellen", "de dag van morgen", "straat van 8 oktober", "om 8:00", "elke dag van de week",
-        "24 uurs deo", "24-uurs deo", "morgen vroeg 7:00 opstaan", "feest 1 april 20 personen",
+        "24 uurs deo", "24-uurs deo", "morgen vroeg 7:00 opstaan",
         "oppas vrijdagavond rond 8 uur", "eten rond 6 uur", "vrijdag vroeg 7:00 opstaan", "zaterdag de 26e markt",
         "dinsdag 5 januari", "tandarts woensdag 5 januari", "3 maart 2020 garantie", "elke 1e van de maand",
         "elk weekend", "elk kwartaal btw", "elke vrijdagmiddag borrel", "iedere 2e dinsdag", "voor 17:00 bellen",
         "vanaf 9:00 open", "volgende maand vakantie", "volgende week maandag", "zondag 27", "om 7 uur op",
         "boete 100 euro binnen 2 weken", "over 2 weken of 3 bellen", "over 1,5 uur", "werkt 10.15 1 kamer",
-        "kerstdiner 25 december 17 uur bij ma",
     )
 }

@@ -321,6 +321,5 @@ class SlovenianRulesTest {
         "na sredo mize položi prt", "sestanek na sredo prestavljen", "prestavi na petek",
         "v četrtek 24. december ob 18.00", "rok do 15. januarja", "pregled 5.1 ob 7.40", "bus 6 do 14:20",
         "zdravilo 3 dni", "zdravilo na 8 ur", "letna karta", "letno", "mesečno plačilo", "od jutri dieta",
-        "seja 5. april 14 h",
     )
 }

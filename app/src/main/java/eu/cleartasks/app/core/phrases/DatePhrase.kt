@@ -139,10 +139,17 @@ private fun matches(title: String, language: String, today: LocalDate): List<Mat
         if (taken.none { it.range.first <= match.range.last && match.range.first <= it.range.last }) taken += match
     }
     val understood = taken.filter { it.meaning != null }.sortedBy { it.range.first }
-    // A day that is left over because of a veto: without it a time alone would mean today.
-    val dayLost = spelled.last().first.strict && understood.none { it.kind != Kind.TIME } &&
-        taken.any { nothing -> nothing.meaning == null && found.any { it.namesADay && it.range within nothing.range } }
+    // Without the day a time alone would mean today.
+    val dayLost = understood.none { it.kind != Kind.TIME } && taken.any { it.losesADay(found, today) }
     return if (dayLost) emptyList() else understood
+}
+
+/** Whether this names a day other than [today] that is not understood. A veto on a time names none. */
+private fun Match.losesADay(found: List<Match>, today: LocalDate): Boolean {
+    if (meaning != null || kind == Kind.TIME) return false
+    if (kind == Kind.DAY) return true
+    val day = found.filter { it.namesADay && it.range within range }.minByOrNull { it.range.first }
+    return day != null && day.meaning != Meaning.Day(today)
 }
 
 private val Match.namesADay get() = meaning is Meaning.Day || meaning is Meaning.Repeat

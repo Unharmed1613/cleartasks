@@ -26,6 +26,21 @@ private val frequencies = mapOf(
     "monat" to Frequency.MONTHLY, "jahr" to Frequency.YEARLY,
 )
 
+/** Only right after a day: in "Schöner Abend 19 Uhr" it belongs to the title. */
+private val DAYTIME = "(?<=(?:heute|morgen|$WEEKDAY)[\\s\\u00a0])" +
+    "(früh|morgen|vormittag|mittag|nachmittag|abend|nacht)"
+private val dayParts = mapOf(
+    "früh" to DayPart.MORNING, "morgen" to DayPart.MORNING, "vormittag" to DayPart.MORNING,
+    "mittag" to DayPart.NOON, "nachmittag" to DayPart.AFTERNOON,
+    "abend" to DayPart.EVENING, "nacht" to DayPart.NIGHT,
+)
+
+private fun timeIn(daytime: String?, hour: String?, minute: String?): Meaning? {
+    val part = dayParts.getValue(daytime!!.lower())
+    // After midnight the night may belong to the day before.
+    return if (part == DayPart.NIGHT && hour!!.toInt() < 5) null else hourOf(hour, minute, part)
+}
+
 internal val germanRules = PhraseRules(
     rules = listOf(
         Rule(DAY, "heute") { _, today -> Meaning.Day(today) },
@@ -44,6 +59,17 @@ internal val germanRules = PhraseRules(
         },
         Rule(DAY, "(?:am )?(\\d{1,2})\\. ?$MONTH(?: (20\\d\\d))?") { (_, day, month, year), today ->
             dayOf(day!!.toInt(), months.indexOf(month!!.lower()) + 1, year?.toInt(), today)
+        },
+        // "Am 24. um 18 Uhr", "am 24.12", "am 1. Advent": a day, but which?
+        Rule(DAY, "am \\d{1,2}\\.(?:\\d{1,2})?") { _, _ -> null },
+        Rule(TIME, "$DAYTIME (?:um )?(\\d{1,2})(?:[:.](\\d\\d))? ?uhr(?! \\d)") { (_, daytime, hour, minute), _ ->
+            timeIn(daytime, hour, minute)
+        },
+        Rule(TIME, "$DAYTIME (?:um )?(\\d{1,2}) ?uhr (\\d\\d)(?! \\p{L})") { (_, daytime, hour, minute), _ ->
+            timeIn(daytime, hour, minute)
+        },
+        Rule(TIME, "$DAYTIME (?:um )?(\\d{1,2}):(\\d\\d)") { (_, daytime, hour, minute), _ ->
+            timeIn(daytime, hour, minute)
         },
         Rule(TIME, "(?:um )?(\\d{1,2})(?:[:.](\\d\\d))? ?uhr") { (_, hour, minute), _ -> timeOf(hour, minute) },
         // Before a word the second number may count something: "18 Uhr 30 Personen".
@@ -65,13 +91,11 @@ internal val germanRules = PhraseRules(
             onWeekdays(days!!, weekdays)
         },
         // Here "morgen" is the morning.
-        notADate("(?:guten|jeden|heute|am) morgen"),
+        Rule(TIME, "(?:guten|jeden|am) morgen") { _, _ -> null },
         notADate("zwischen \\d[\\d:.]*(?: uhr)? und \\d[\\d:.]*(?: uhr)?"),
         // "8 am Bahnhof" and "3 am 24.12" are no times in English.
         notADate("\\d{1,2}(?::\\d\\d)? am(?= [\\p{L}\\p{N}])"),
     ),
     daytimes = "früh|morgen|vormittag|mittag|nachmittag|abend|nacht",
     until = "bis",
-    // As it was before there were more languages.
-    strict = false,
 )

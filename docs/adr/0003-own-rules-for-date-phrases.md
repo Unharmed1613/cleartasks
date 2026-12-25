@@ -11,5 +11,5 @@ Every rule file fills the same structure (`PhraseRules`): patterns with what the
 - **No spaces between words.** In Chinese a phrase may start and end in the middle of a run of characters, so a language says whether it is `spaced`. Without spaces only digits have to end where a match ends, and nothing is put into the gap that a phrase leaves.
 - **Spelling.** Before matching, letters are brought to one form per language: digits of its own script, missing accents where no other word results, the Turkish I.
 - **When in doubt, nothing.** No native speaker checks the rules, so a word that can mean something else only counts with an addition that settles it, and full hours from 1 to 12 only with a part of the day.
-- **A lost day takes its time along.** Where a day is named but not understood, a time in the same title counts for nothing, as it would mean today. German and English stay as they were in 1.2 and still take the time.
+- **A lost day takes its time along.** Where a day is named but not understood, a time in the same title counts for nothing, as it would mean today.
 - **Two engines.** Android reads regular expressions with ICU, unit tests with the JVM. The tests of the rules are in `src/sharedTest` and run on both. They have to: a look-behind without a fixed limit passes on the JVM and crashes on Android.

@@ -131,8 +131,6 @@ internal val dutchRules = PhraseRules(
             "(?:voor|na|sinds|vanaf|tot|van|binnen|in|per|elke|iedere|om de|de|het|een|maximaal|minimaal|ongeveer|" +
                 "uiterlijk) $CLOCK",
         ),
-        // In English "december 17" is a date, here the hour may follow: "25 december 17 uur".
-        notADate("(?<=\\d\\x20)(?:april|september|november|december) \\d{1,2}"),
         notADate("tussen $CLOCK en $CLOCK"),
         notADate("tussen \\d{1,2} en $CLOCK"),
         // Several days without a word for "every".

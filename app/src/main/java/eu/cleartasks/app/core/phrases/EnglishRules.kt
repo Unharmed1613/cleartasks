@@ -16,6 +16,27 @@ private val months = listOf(
 private val MONTH = months.joinToString("|", "(", ")")
 private const val YEAR = "(?:,? (20\\d\\d))?"
 
+/** The day of a month, also as "24th". */
+private const val NUMBER = "(\\d{1,2})(?:st|nd|rd|th)?"
+/** In "8 April 14:00" the 8 is the day. */
+private const val NO_DAY_BEFORE = "(?<!(?<!\\d)\\d{1,2}(?:\\.|st|nd|rd|th)?[\\s\\u00a0]?)"
+
+/** Only right after a day: in "Quiet evening 7 pm" it belongs to the title. */
+private val DAYTIME = "(?<=(?:today|tomorrow|$WEEKDAY)[\\s\\u00a0])(morning|noon|afternoon|evening|night)"
+private val dayParts = mapOf(
+    "morning" to DayPart.MORNING, "noon" to DayPart.NOON, "afternoon" to DayPart.AFTERNOON,
+    "evening" to DayPart.EVENING, "night" to DayPart.NIGHT,
+)
+
+private fun hourOfHalf(hour: String?, half: String?): Int? =
+    hour!!.toInt().takeIf { it in 1..12 }?.let { it % 12 + if (half!!.lower() == "pm") 12 else 0 }
+
+private fun timeIn(daytime: String?, hour: Int?, minute: String?): Meaning? {
+    val part = dayParts.getValue(daytime!!.lower())
+    // After midnight the night may belong to the day before.
+    return if (hour == null || part == DayPart.NIGHT && hour < 5) null else hourOf("$hour", minute, part)
+}
+
 private val frequencies = mapOf(
     "day" to Frequency.DAILY, "week" to Frequency.WEEKLY,
     "month" to Frequency.MONTHLY, "year" to Frequency.YEARLY,
@@ -34,20 +55,26 @@ internal val englishRules = PhraseRules(
         Rule(DAY, "in (\\d+|an?|one) (day|week|month|year)s?") { (_, count, unit), today ->
             inPeriods(count!!.toCount(), frequencies.getValue(unit!!.lower()), today)
         },
-        Rule(DAY, "(?:on )?$MONTH (\\d{1,2})$YEAR") { (_, month, day, year), today ->
+        Rule(DAY, "$NO_DAY_BEFORE(?:on )?$MONTH $NUMBER$YEAR") { (_, month, day, year), today ->
             dayOf(day!!.toInt(), monthNumber(month), year?.toInt(), today)
         },
-        Rule(DAY, "(?:on )?(\\d{1,2}) $MONTH$YEAR") { (_, day, month, year), today ->
+        Rule(DAY, "(?:on )?(?:the )?$NUMBER (?:of )?$MONTH$YEAR") { (_, day, month, year), today ->
             dayOf(day!!.toInt(), monthNumber(month), year?.toInt(), today)
         },
         Rule(DAY, "(?:on )?(\\d{4})-(\\d\\d)-(\\d\\d)") { (_, year, month, day), today ->
             dayOf(day!!.toInt(), month!!.toInt(), year!!.toInt(), today)
         },
+        // Of which month?
+        Rule(DAY, "on the \\d{1,2}(?:st|nd|rd|th)") { _, _ -> null },
+        Rule(TIME, "$DAYTIME (?:at )?(\\d{1,2}):(\\d\\d)") { (_, daytime, hour, minute), _ ->
+            timeIn(daytime, hour!!.toInt(), minute)
+        },
+        Rule(TIME, "$DAYTIME (?:at )?(\\d{1,2})(?::(\\d\\d))? ?(am|pm)") { (_, daytime, hour, minute, half), _ ->
+            timeIn(daytime, hourOfHalf(hour, half), minute)
+        },
         Rule(TIME, "(?:at )?(\\d{1,2}):(\\d\\d)") { (_, hour, minute), _ -> timeOf(hour, minute) },
         Rule(TIME, "(?:at )?(\\d{1,2})(?::(\\d\\d))? ?(am|pm)") { (_, hour, minute, half), _ ->
-            hour!!.toInt().takeIf { it in 1..12 }?.let {
-                timeOf("${it % 12 + if (half!!.lower() == "pm") 12 else 0}", minute)
-            }
+            hourOfHalf(hour, half)?.let { timeOf("$it", minute) }
         },
         Rule(REPEAT, "daily") { _, _ -> repeating(Frequency.DAILY) },
         Rule(REPEAT, "weekly") { _, _ -> repeating(Frequency.WEEKLY) },
@@ -63,6 +90,4 @@ internal val englishRules = PhraseRules(
     ),
     daytimes = "morning|noon|afternoon|evening|night",
     until = "to|until|till|through",
-    // As it was before there were more languages.
-    strict = false,
 )

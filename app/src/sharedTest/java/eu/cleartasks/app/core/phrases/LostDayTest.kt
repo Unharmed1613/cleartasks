@@ -28,8 +28,31 @@ class LostDayTest {
     }
 
     @Test
-    fun germanAndEnglishAreAsTheyWere() {
-        PhraseTester("de", "Kino morgen Abend mit Anna").check("19:30", "2026-12-23", "19:30")
-        PhraseTester("en", "Cinema tomorrow evening with Anna").check("19:30", "2026-12-23", "19:30")
+    fun germanAndEnglishLeaveTheTimeToo() {
+        PhraseTester("de", "Kino").checkNone(
+            "Kino morgen Abend mit Anna 19:30",
+            "Essen am 24. um 18 Uhr",
+            "Essen am 24.12 um 18 Uhr",
+            "Essen am 1. Advent 15 Uhr",
+            "Essen 31.02. 18 Uhr",
+        )
+        PhraseTester("en", "Cinema").checkNone(
+            "Cinema tomorrow evening with Anna 19:30",
+            "Dinner on the 24th at 6 pm",
+            "Dinner February 31 6 pm",
+        )
+    }
+
+    @Test
+    fun todayIsNotLost() {
+        PhraseTester("de", "Kino heute Abend mit Anna").check("19:30", "2026-12-23", "19:30")
+        PhraseTester("en", "Cinema today evening with Anna").check("19:30", "2026-12-23", "19:30")
+    }
+
+    /** Here "Morgen" is the morning and names no day. */
+    @Test
+    fun theMorningIsNoDay() {
+        PhraseTester("de", "Tabletten jeden Morgen").check("8 Uhr", "2026-12-24", "08:00")
+        PhraseTester("de", "Am Morgen lüften").check("8 Uhr", "2026-12-24", "08:00")
     }
 }

@@ -141,8 +141,6 @@ internal val slovenianRules = PhraseRules(
         notADate("(?<!(?:vsak|vsako|vsaka|,)\\x20)(?:v )?$WEEKDAY(?:(?: ?, ?| in | ali | do )(?:v )?$WEEKDAY)+$WITH_TIME"),
         // Without a word before it 24.12 is no date, but its time is not one of today either.
         notADate("(?<!(?:dne|$WEEKDAY),?\\x20)\\d{1,2}[/.-]\\d{1,2},? (?:ob )?$CLOCK"),
-        // In English "december 17" is a date, here the hour may follow: "25. december 17 h".
-        notADate("(?<=\\d\\.\\x20)(?:april|september|november|december) \\d{1,2}"),
         // "3. 4. in 5." are ordinals.
         notADate("\\d{1,2}\\. \\d{1,2}\\. (?:in|ali) \\d{1,2}\\."),
         // A day without its month.
