@@ -297,4 +297,9 @@
         <item quantity="many">ещё %1$d раз</item>
         <item quantity="other">ещё %1$d раза</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">На этой неделе</string>
+    <string name="due_later">Позже</string>
+    <string name="no_date">Без даты</string>
 </resources>

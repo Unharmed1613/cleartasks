@@ -51,7 +51,7 @@ fun widgetContent(
         }
         is WidgetChoice.OfList -> {
             list = lists.firstOrNull { it.id == choice.listId } ?: return null
-            tasks = all.filter { it.listId == list.id }.sortedFor(list.sortOrder, collator)
+            tasks = all.filter { it.listId == list.id }.sortedFor(list.sortOrder, collator, now)
         }
     }
     val byId = if (list == null) lists.associateBy { it.id } else emptyMap()

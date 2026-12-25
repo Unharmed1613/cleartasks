@@ -272,4 +272,9 @@
         <item quantity="many">encore %1$d de fois</item>
         <item quantity="other">encore %1$d fois</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">Cette semaine</string>
+    <string name="due_later">Plus tard</string>
+    <string name="no_date">Sans date</string>
 </resources>

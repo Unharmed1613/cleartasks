@@ -1,6 +1,7 @@
 package eu.cleartasks.app.core
 
 import java.text.Collator
+import java.time.LocalDateTime
 
 /** The user's own order. Tasks without a position have not been placed yet and stand on top, newest first. */
 internal val byPosition: Comparator<Task> =
@@ -12,8 +13,10 @@ internal val byPosition: Comparator<Task> =
  * The tasks with positions from [first] on, so that they look the same in the user's own order as
  * in [order]. The star does not count: a task that loses it goes to where [order] has it.
  */
-fun List<Task>.placedAsShown(order: SortOrder, collator: Collator, first: Long = 0): List<Task> =
-    sortedWith(order.comparator(collator)).mapIndexed { index, task -> task.copy(position = first + index) }
+fun List<Task>.placedAsShown(
+    order: SortOrder, collator: Collator, now: LocalDateTime, first: Long = 0,
+): List<Task> = sortedWith(order.comparator(collator, now))
+    .mapIndexed { index, task -> task.copy(position = first + index) }
 
 /**
  * The open task [id] next to its [neighbour], among all tasks of a list. Returns those whose

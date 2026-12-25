@@ -255,4 +255,9 @@
         <item quantity="one">noch %1$d Mal</item>
         <item quantity="other">noch %1$d Mal</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">Diese Woche</string>
+    <string name="due_later">Später</string>
+    <string name="no_date">Ohne Datum</string>
 </resources>

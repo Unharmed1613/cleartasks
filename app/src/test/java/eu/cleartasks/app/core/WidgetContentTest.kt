@@ -136,4 +136,11 @@ class WidgetContentTest {
             assertEquals("$order", listOf("(Müll)", "Müll"), rows.titles().filter { "Müll" in it })
         }
     }
+
+    @Test
+    fun aListHasWhatIsOverdueByItsTimeFirst() {
+        val open = listOf(task(1, "heute", "2026-12-22"), task(2, "vorbei", "2026-12-22", "09:00"))
+
+        assertEquals(listOf("vorbei", "heute"), content(WidgetChoice.OfList(1), open).titles())
+    }
 }

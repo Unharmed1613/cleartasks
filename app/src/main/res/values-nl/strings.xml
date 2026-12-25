@@ -247,4 +247,9 @@
         <item quantity="one">nog %1$d keer</item>
         <item quantity="other">nog %1$d keer</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">Deze week</string>
+    <string name="due_later">Later</string>
+    <string name="no_date">Zonder datum</string>
 </resources>

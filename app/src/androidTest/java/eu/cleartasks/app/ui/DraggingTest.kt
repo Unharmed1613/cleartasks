@@ -115,7 +115,7 @@ class DraggingTest {
     private fun tasks() = runBlocking { repository.tasks(list).first() }
 
     private fun stored(order: SortOrder = SortOrder.MANUAL) =
-        tasks().filter { it.completedAt == null }.sortedFor(order, Collator.getInstance()).map { it.title }
+        tasks().filter { it.completedAt == null }.sortedFor(order, Collator.getInstance(), now.toLocalDateTime()).map { it.title }
 
     private fun id(title: String) = tasks().first { it.title == title }.id
 

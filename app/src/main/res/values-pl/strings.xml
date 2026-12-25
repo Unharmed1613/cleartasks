@@ -297,4 +297,9 @@
         <item quantity="many">jeszcze %1$d razy</item>
         <item quantity="other">jeszcze %1$d razu</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">W tym tygodniu</string>
+    <string name="due_later">Później</string>
+    <string name="no_date">Bez daty</string>
 </resources>

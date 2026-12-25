@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.DueSection
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.ui.chevronRotation
@@ -381,6 +382,17 @@ private fun LazyListScope.upcomingItems(rows: Rows) {
     }
 }
 
+private val DueSection.title: Int
+    get() = when (this) {
+        DueSection.IMPORTANT -> R.string.important
+        DueSection.OVERDUE -> R.string.overdue
+        DueSection.TODAY -> R.string.today
+        DueSection.TOMORROW -> R.string.tomorrow
+        DueSection.THIS_WEEK -> R.string.this_week
+        DueSection.LATER -> R.string.due_later
+        DueSection.NO_DATE -> R.string.no_date
+    }
+
 private fun LazyListScope.listItems(
     rows: Rows,
     dragging: Dragging?,
@@ -390,7 +402,16 @@ private fun LazyListScope.listItems(
 ) {
     val state = rows.state
     if (state.open.isEmpty()) item(key = "empty") { Hint(R.string.empty_list) }
-    taskItems(state.open, rows, dragging = dragging)
+    if (state.dueSections.isEmpty()) taskItems(state.open, rows, dragging = dragging)
+    state.dueSections.forEach { (section, tasks) ->
+        item(key = "due $section") {
+            SectionTitle(
+                title = stringResource(section.title),
+                color = if (section == DueSection.OVERDUE) clearColors.error else clearColors.heading,
+            )
+        }
+        taskItems(tasks, rows)
+    }
     if (state.done.isEmpty()) return
 
     item(key = "done") { DoneHeader(state.done.size, unfolded, onUnfold) }

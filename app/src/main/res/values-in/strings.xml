@@ -222,4 +222,9 @@
     <plurals name="times_left">
         <item quantity="other">%1$d kali lagi</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">Minggu ini</string>
+    <string name="due_later">Nanti</string>
+    <string name="no_date">Tanpa tanggal</string>
 </resources>

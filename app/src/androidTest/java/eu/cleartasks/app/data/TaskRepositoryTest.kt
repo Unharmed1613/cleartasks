@@ -939,7 +939,7 @@ class TaskRepositoryTest {
     }
 
     private suspend fun titles(listId: Long) = repository.tasks(listId).first().filter { it.completedAt == null }
-        .sortedFor(SortOrder.MANUAL, Collator.getInstance()).map { it.title }
+        .sortedFor(SortOrder.MANUAL, Collator.getInstance(), now.toLocalDateTime()).map { it.title }
 
     @Test
     fun theFirstSwitchKeepsWhatIsShownAndALaterOneTheUsersOrder() = runBlocking {

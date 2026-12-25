@@ -247,4 +247,9 @@
         <item quantity="one">%1$d kez daha</item>
         <item quantity="other">%1$d kez daha</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">Bu hafta</string>
+    <string name="due_later">Daha sonra</string>
+    <string name="no_date">Tarihsiz</string>
 </resources>

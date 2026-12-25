@@ -102,7 +102,7 @@ class TaskRepository(
             if (order == SortOrder.MANUAL && open.none { it.position != null }) {
                 // Above the done tasks that have a place, as after an import.
                 val first = (tasks.mapNotNull { it.position }.minOrNull() ?: 0) - open.size
-                open.placedAsShown(SortOrder.valueOf(old), Collator.getInstance(), first)
+                open.placedAsShown(SortOrder.valueOf(old), Collator.getInstance(), clock().toLocalDateTime(), first)
                     .forEach { taskDao.setPosition(it.id, it.position) }
             }
             true

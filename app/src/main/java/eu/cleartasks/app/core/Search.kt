@@ -1,6 +1,5 @@
 package eu.cleartasks.app.core
 
-import java.text.Collator
 import java.text.Normalizer
 import java.util.Locale
 
@@ -32,7 +31,7 @@ class Searchable(tasks: List<Task>) {
         val (open, done) = texts.filter { (_, text) -> words.all { it in text } }
             .map { (task) -> task }
             .partition { it.completedAt == null }
-        return SearchHits(open.sortedFor(SortOrder.DUE, Collator.getInstance()), done.doneNewestFirst())
+        return SearchHits(open.sortedWith(importantFirst.then(byDue)), done.doneNewestFirst())
     }
 }
 

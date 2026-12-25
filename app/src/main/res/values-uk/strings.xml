@@ -297,4 +297,9 @@
         <item quantity="many">ще %1$d разів</item>
         <item quantity="other">ще %1$d разу</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">Цього тижня</string>
+    <string name="due_later">Пізніше</string>
+    <string name="no_date">Без дати</string>
 </resources>

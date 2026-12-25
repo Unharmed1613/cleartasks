@@ -347,4 +347,9 @@
         <item quantity="many">%1$d مرة متبقية</item>
         <item quantity="other">%1$d مرة متبقية</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">هذا الأسبوع</string>
+    <string name="due_later">لاحقًا</string>
+    <string name="no_date">بدون تاريخ</string>
 </resources>

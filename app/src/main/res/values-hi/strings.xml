@@ -247,4 +247,9 @@
         <item quantity="one">%1$d बार और</item>
         <item quantity="other">%1$d बार और</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">इस सप्ताह</string>
+    <string name="due_later">बाद में</string>
+    <string name="no_date">कोई तारीख नहीं</string>
 </resources>

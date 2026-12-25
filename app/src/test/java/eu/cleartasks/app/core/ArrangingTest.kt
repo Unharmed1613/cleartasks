@@ -1,11 +1,14 @@
 package eu.cleartasks.app.core
 
+import java.text.Collator
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.text.Collator
-import java.time.Instant
-import java.util.Locale
 
 class ArrangingTest {
     private val collator = Collator.getInstance(Locale.GERMANY)
@@ -21,7 +24,9 @@ class ArrangingTest {
         )
     }
 
-    private fun List<Task>.shown() = filter { it.completedAt == null }.sortedFor(SortOrder.MANUAL, collator).map { it.id }
+    private val noon = LocalDateTime.parse("2026-12-22T12:00")
+
+    private fun List<Task>.shown() = filter { it.completedAt == null }.sortedFor(SortOrder.MANUAL, collator, noon).map { it.id }
 
     /** The list once [changes] are stored. */
     private fun List<Task>.with(changes: List<Task>) = map { task -> changes.firstOrNull { it.id == task.id } ?: task }
@@ -41,8 +46,8 @@ class ArrangingTest {
     @Test
     fun `the first switch keeps what is shown, and the star does not count for the place`() {
         val tasks = listOf(task(1, title = "C"), task(2, title = "B", important = true), task(3, title = "A"))
-        val placed = tasks.placedAsShown(SortOrder.TITLE, collator, first = 5)
-        assertEquals(tasks.sortedFor(SortOrder.TITLE, collator).map { it.id }, placed.shown())
+        val placed = tasks.placedAsShown(SortOrder.TITLE, collator, noon, first = 5)
+        assertEquals(tasks.sortedFor(SortOrder.TITLE, collator, noon).map { it.id }, placed.shown())
         assertEquals(listOf(3L to 5L, 2L to 6L, 1L to 7L), placed.map { it.id to it.position })
         assertEquals(listOf(3L, 2L, 1L), placed.map { it.copy(important = false) }.shown())
     }
@@ -103,5 +108,13 @@ class ArrangingTest {
         assertEquals(listOf(9L, 2L, 1L, 3L), (listOf(task(9, 0)) + tasks.take(3)).arrangedAs(listOf(2, 1, 3), held = 1).map { it.id })
         val starred = tasks.map { it.copy(important = it.id == 4L) }
         assertEquals(listOf(4L, 3L, 1L, 2L), starred.arrangedAs(listOf(3, 1, 2, 4)).map { it.id })
+    }
+
+    @Test
+    fun `the first switch keeps what is overdue on top`() {
+        val day = LocalDate.parse("2026-12-22")
+        val tasks = listOf(task(1).copy(due = Due(day)), task(2).copy(due = Due(day, LocalTime.of(9, 0))))
+
+        assertEquals(listOf(2L, 1L), tasks.placedAsShown(SortOrder.DUE, collator, noon).shown())
     }
 }

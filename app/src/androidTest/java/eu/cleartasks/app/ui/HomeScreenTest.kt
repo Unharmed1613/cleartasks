@@ -23,6 +23,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -46,6 +47,7 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
+import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
@@ -59,6 +61,7 @@ import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -827,5 +830,50 @@ class HomeScreenTest {
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText(context.getString(R.string.checked_off))).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    private fun addDue(title: String, date: String?, time: String? = null) = runBlocking {
+        repository.save(
+            Task(
+                uid = title, listId = list, title = title,
+                due = date?.let { Due(LocalDate.parse(it), time?.let(LocalTime::parse)) },
+                createdAt = now.toInstant(), modifiedAt = now.toInstant(),
+            ),
+        )
+    }
+
+    private fun heading(id: Int) =
+        compose.onAllNodes(isHeading() and hasText(context.getString(id))).fetchSemanticsNodes().size
+
+    @Test
+    fun aListByDueDateHasHeadings() {
+        addDue("Ohne", null)
+        show()
+        waitFor("Ohne")
+        assertEquals(0, heading(R.string.no_date))
+
+        addDue("Bald", "2026-12-23")
+        waitFor("Bald")
+        assertEquals(1, heading(R.string.tomorrow))
+        assertEquals(1, heading(R.string.no_date))
+        assertEquals(0, heading(R.string.today))
+
+        runBlocking { repository.setSortOrder(list, SortOrder.TITLE) }
+        compose.waitUntil(5_000) { heading(R.string.tomorrow) == 0 }
+    }
+
+    @Test
+    fun theHeadingsFollowTheClock() {
+        now = ZonedDateTime.of(LocalDateTime.parse("2026-12-22T17:59:57"), ZoneId.of("Europe/Berlin"))
+        addDue("Kino", "2026-12-22", "18:00")
+        show()
+        waitFor("Kino")
+        assertEquals(1, heading(R.string.today))
+
+        now = now.plusSeconds(3)
+        // The screen waits by the clock of the test.
+        compose.mainClock.advanceTimeBy(60_000)
+        compose.waitUntil(5_000) { heading(R.string.overdue) == 1 }
+        assertEquals(0, heading(R.string.today))
     }
 }

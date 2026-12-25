@@ -1,13 +1,13 @@
 package eu.cleartasks.app.core
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
 import java.text.Collator
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.Locale
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
 class SortingTest {
     private val collator = Collator.getInstance(Locale.GERMANY)
@@ -35,7 +35,7 @@ class SortingTest {
 
     private fun List<Task>.ids() = map { it.id }
 
-    private fun List<Task>.idsFor(order: SortOrder) = sortedFor(order, collator).ids()
+    private fun List<Task>.idsFor(order: SortOrder) = sortedFor(order, collator, LocalDateTime.parse("2026-12-22T12:00")).ids()
 
     @Test
     fun `due puts the earliest first and undated last, newest first`() {
@@ -157,5 +157,19 @@ class SortingTest {
 
         assertEquals(listOf(6L, 2L), sections.overdue.ids())
         assertEquals(listOf(4L, 1L), sections.today.ids())
+    }
+
+    @Test
+    fun `what is overdue by its time stands before the rest of today`() {
+        val tasks = listOf(
+            task(1, date = "2026-12-22"),
+            task(2, date = "2026-12-22", time = "09:00"),
+            task(3, date = "2026-12-22", time = "18:00"),
+            task(4, date = "2026-12-21"),
+            task(5, date = "2026-12-22", important = true),
+            task(6, date = "2026-12-22", time = "09:00", important = true),
+        )
+
+        assertEquals(listOf(6L, 5L, 4L, 2L, 1L, 3L), tasks.idsFor(SortOrder.DUE))
     }
 }

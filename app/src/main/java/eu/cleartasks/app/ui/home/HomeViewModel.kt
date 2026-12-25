@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.DaySection
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.ListColor
+import eu.cleartasks.app.core.SectionOfTasks
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
@@ -13,6 +14,7 @@ import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.TodaySections
 import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.doneNewestFirst
+import eu.cleartasks.app.core.dueSections
 import eu.cleartasks.app.core.sortedFor
 import eu.cleartasks.app.core.todaySections
 import eu.cleartasks.app.core.upcomingSections
@@ -20,6 +22,12 @@ import eu.cleartasks.app.data.DeletedTask
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.UndoToken
+import java.text.Collator
+import java.time.DayOfWeek
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,9 +42,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.text.Collator
-import java.time.LocalDateTime
-import java.time.ZonedDateTime
 
 sealed interface HomeTab {
     data object Today : HomeTab
@@ -46,12 +51,13 @@ sealed interface HomeTab {
 
 /**
  * What the main screen shows. [tab] is null until the stored data has been read. A list tab has
- * [open] and [done] tasks, the Today tab has [sections], the Upcoming tab [upcoming].
+ * [open] and [done] tasks, the open ones also in [dueSections] where they have headings. The Today tab has [sections], the Upcoming tab [upcoming].
  */
 data class HomeState(
     val lists: List<TaskList> = emptyList(),
     val tab: HomeTab? = null,
     val open: List<Task> = emptyList(),
+    val dueSections: List<SectionOfTasks> = emptyList(),
     val sections: TodaySections = TodaySections(emptyList(), emptyList()),
     val upcoming: List<DaySection> = emptyList(),
     val done: List<Task> = emptyList(),
@@ -88,6 +94,7 @@ class HomeViewModel(
     private val settings: Settings,
     private val clock: () -> ZonedDateTime,
     firstListName: String,
+    private val weekStart: () -> DayOfWeek = { WeekFields.of(Locale.getDefault()).firstDayOfWeek },
     /** Milliseconds that only ever go forward, for telling a double tap. */
     private val elapsed: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
@@ -251,7 +258,8 @@ class HomeViewModel(
                     lists = lists,
                     tab = tab,
                     // Anew each time, so that alphabetical order follows the app's language.
-                    open = open.sortedFor(order, Collator.getInstance()),
+                    open = open.sortedFor(order, Collator.getInstance(), now),
+                    dueSections = if (order == SortOrder.DUE) dueSections(open, now, weekStart()) else emptyList(),
                     done = done.doneNewestFirst(),
                     now = now,
                 )

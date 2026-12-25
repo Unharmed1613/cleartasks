@@ -272,4 +272,9 @@
         <item quantity="many">%1$d de veces más</item>
         <item quantity="other">%1$d veces más</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">Esta semana</string>
+    <string name="due_later">Más adelante</string>
+    <string name="no_date">Sin fecha</string>
 </resources>

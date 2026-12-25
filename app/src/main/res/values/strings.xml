@@ -274,4 +274,9 @@
         <item quantity="one">%1$d more time</item>
         <item quantity="other">%1$d more times</item>
     </plurals>
+
+    <!-- Headings in a list sorted by due date -->
+    <string name="this_week">This week</string>
+    <string name="due_later">Later</string>
+    <string name="no_date">No date</string>
 </resources>
