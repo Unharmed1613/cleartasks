@@ -252,4 +252,11 @@
     <string name="this_week">Deze week</string>
     <string name="due_later">Later</string>
     <string name="no_date">Zonder datum</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Subtaak toevoegen</string>
+    <string name="subtask">Subtaak</string>
+    <string name="delete_subtask">Subtaak verwijderen: %1$s</string>
+    <string name="subtasks_done">Subtaken: %1$d van %2$d klaar</string>
+    <string name="subtasks_full">Maximaal %1$d subtaken</string>
 </resources>

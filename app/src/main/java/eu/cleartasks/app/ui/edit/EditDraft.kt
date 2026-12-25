@@ -4,14 +4,17 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
+import eu.cleartasks.app.core.SubtaskDraft
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.cleanNote
 import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.firstMatchingDate
+import eu.cleartasks.app.core.mergeSubtasks
 import eu.cleartasks.app.core.phrases.DatePhrase
 import eu.cleartasks.app.core.phrases.titleWithout
 import eu.cleartasks.app.core.reanchored
 import eu.cleartasks.app.core.recurrenceFrom
+import eu.cleartasks.app.core.subtaskDrafts
 import eu.cleartasks.app.ui.home.HomeTab
 import java.time.DayOfWeek
 import java.time.Instant
@@ -32,6 +35,7 @@ data class EditDraft(
     val datePreset: Boolean = false,
     val important: Boolean = false,
     val note: String = "",
+    val subtasks: List<SubtaskDraft> = emptyList(),
 ) {
     val canSave: Boolean get() = cleanTitle(title).isNotEmpty()
 
@@ -94,6 +98,9 @@ data class EditDraft(
         remind = date != null && remind,
         datePreset = false,
         note = cleanNote(note),
+        subtasks = subtasks.mapNotNull { row ->
+            cleanTitle(row.title).takeIf { it.isNotEmpty() }?.let { SubtaskDraft(row.uid, it) }
+        },
     )
 
     /**
@@ -102,7 +109,7 @@ data class EditDraft(
      * since, a rule keeps its day as long as neither date nor frequency was changed, and its
      * end as long as that was left alone.
      */
-    fun applyTo(stored: Task, original: EditDraft): Task {
+    fun applyTo(stored: Task, original: EditDraft, now: Instant): Task {
         val date = if (date != original.date) date else stored.due?.date
         val time = if (time != original.time) time else stored.due?.time
         val rule = recurrence?.let { rule ->
@@ -124,6 +131,7 @@ data class EditDraft(
             remind = date != null && remind,
             important = important,
             note = cleanNote(note),
+            subtasks = mergeSubtasks(stored.subtasks, subtasks, original.subtasks, now),
         )
     }
 }
@@ -139,6 +147,7 @@ fun Task.toDraft() = EditDraft(
     remind = due == null || remind,
     important = important,
     note = note,
+    subtasks = subtaskDrafts(),
 )
 
 /** What the time picker starts with for a task that has no time yet, seen at [now]. */

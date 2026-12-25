@@ -252,4 +252,11 @@
     <string name="this_week">Bu hafta</string>
     <string name="due_later">Daha sonra</string>
     <string name="no_date">Tarihsiz</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Alt görev ekle</string>
+    <string name="subtask">Alt görev</string>
+    <string name="delete_subtask">Alt görevi sil: %1$s</string>
+    <string name="subtasks_done">Alt görevler: %1$d / %2$d tamamlandı</string>
+    <string name="subtasks_full">En fazla %1$d alt görev</string>
 </resources>

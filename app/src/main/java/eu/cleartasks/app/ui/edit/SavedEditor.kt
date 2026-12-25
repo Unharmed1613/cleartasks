@@ -4,6 +4,7 @@ import android.os.Bundle
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
+import eu.cleartasks.app.core.SubtaskDraft
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -52,6 +53,9 @@ private fun EditDraft.toBundle() = Bundle().also {
     it.putBoolean("datePreset", datePreset)
     it.putBoolean("important", important)
     it.putString("note", note)
+    it.putStringArrayList("subtaskUids", ArrayList(subtasks.map(SubtaskDraft::uid)))
+    it.putStringArrayList("subtaskTitles", ArrayList(subtasks.map(SubtaskDraft::title)))
+    it.putBooleanArray("subtasksDone", subtasks.map(SubtaskDraft::done).toBooleanArray())
     recurrence?.let { rule ->
         it.putString("frequency", rule.frequency.name)
         it.putInt("interval", rule.interval)
@@ -89,4 +93,8 @@ private fun Bundle.toDraft() = EditDraft(
     datePreset = getBoolean("datePreset"),
     important = getBoolean("important"),
     note = getString("note").orEmpty(),
+    // Up to version 1.3 there were none.
+    subtasks = getStringArrayList("subtaskUids").orEmpty().mapIndexed { index, uid ->
+        SubtaskDraft(uid, getStringArrayList("subtaskTitles")!![index], getBooleanArray("subtasksDone")!![index])
+    },
 )

@@ -277,4 +277,11 @@
     <string name="this_week">Questa settimana</string>
     <string name="due_later">Più avanti</string>
     <string name="no_date">Senza data</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Aggiungi attività secondaria</string>
+    <string name="subtask">Attività secondaria</string>
+    <string name="delete_subtask">Elimina attività secondaria: %1$s</string>
+    <string name="subtasks_done">Attività secondarie: %1$d di %2$d completate</string>
+    <string name="subtasks_full">Al massimo %1$d attività secondarie</string>
 </resources>

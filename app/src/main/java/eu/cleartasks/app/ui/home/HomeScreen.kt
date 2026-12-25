@@ -153,6 +153,7 @@ fun HomeScreen(
                     anew = sortOrder,
                     follow = { dragging?.takeStepped() },
                 )
+                val shownBelow by viewModel.unfolded.collectAsStateWithLifecycle()
                 var unfolded by rememberSaveable { mutableStateOf(false) }
                 val direction = LocalLayoutDirection.current
                 LazyColumn(
@@ -166,7 +167,7 @@ fun HomeScreen(
                         bottom = padding.calculateBottomPadding() + BUTTON_SPACE,
                     ),
                 ) {
-                    val rows = Rows(current, write, viewModel, onOpenTask)
+                    val rows = Rows(current, write, viewModel, onOpenTask, shownBelow)
                     when (tab) {
                         HomeTab.Today -> todayItems(rows)
                         HomeTab.Upcoming -> upcomingItems(rows)

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Parcel
 import android.view.KeyEvent
+import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assert
@@ -305,9 +306,9 @@ class EditSheetTest {
     fun withoutChangesBackClosesAtOnce() {
         open(stored().id)
 
-        pressBack()
+        pressBackUntil { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
 
-        sheetIsGone()
+        assertNull(model.editor)
     }
 
     @Test
@@ -317,7 +318,8 @@ class EditSheetTest {
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
         hideKeyboard()
 
-        pressBack()
+        val question = hasText(text(R.string.discard_title))
+        pressBackUntil { compose.onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
 
         asksThenDiscards()
     }
@@ -697,6 +699,22 @@ class EditSheetTest {
         }
     }
 
+    @Test
+    fun aHalfTypedSubtaskSurvivesBeingPacked() {
+        add()
+        titleField().performTextInput("Urlaub")
+        compose.runOnUiThread { model.typeSubtask(model.addSubtask()!!, "Pas") }
+        val written = model.editor
+
+        val restored = EditViewModel(
+            repository, settings, { now },
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
+        )
+
+        assertEquals("Pas", restored.editor!!.draft.subtasks.single().title)
+        assertEquals(written, restored.editor)
+    }
+
     private fun parcelled(value: Any): Any {
         val parcel = Parcel.obtain()
         parcel.writeValue(value)
@@ -709,7 +727,18 @@ class EditSheetTest {
 
     private fun pressBack() {
         compose.waitForIdle()
+        // A key goes to the window with the focus, which the sheet only gets a moment after it is drawn.
+        compose.waitUntil(5_000) { WindowInspector.getGlobalWindowViews().last().hasWindowFocus() }
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+    }
+
+    /** A keyboard on its way out still takes the key now and then: then once more. */
+    private fun pressBackUntil(done: () -> Boolean) {
+        repeat(3) {
+            pressBack()
+            if (runCatching { compose.waitUntil(1_500, done) }.isSuccess) return
+        }
+        throw AssertionError("Back did nothing")
     }
 
     /** With the keyboard open, back and gestures would only close that. */

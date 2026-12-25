@@ -8,6 +8,7 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.SectionOfTasks
 import eu.cleartasks.app.core.SortOrder
+import eu.cleartasks.app.core.Subtask
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
@@ -51,7 +52,8 @@ sealed interface HomeTab {
 
 /**
  * What the main screen shows. [tab] is null until the stored data has been read. A list tab has
- * [open] and [done] tasks, the open ones also in [dueSections] where they have headings. The Today tab has [sections], the Upcoming tab [upcoming].
+ * [open] and [done] tasks, the open ones also in [dueSections] where they have headings. The Today
+ * tab has [sections], the Upcoming tab [upcoming].
  */
 data class HomeState(
     val lists: List<TaskList> = emptyList(),
@@ -107,6 +109,11 @@ class HomeViewModel(
     /** What the screen still has to announce. */
     val announced: StateFlow<Announced?> = last.asStateFlow()
 
+    private val shownBelow = MutableStateFlow(emptySet<Long>())
+
+    /** The tasks whose subtasks show, in every tab and in the search, until the app is closed. */
+    val unfolded: StateFlow<Set<Long>> = shownBelow.asStateFlow()
+
     private val tappedAt = mutableMapOf<Long, Long>()
 
     val state: StateFlow<HomeState> =
@@ -156,6 +163,12 @@ class HomeViewModel(
                 else repository.task(task.id)?.takeIf { it.completedAt == null }?.due
             last.value = CheckedOff(token, nextDue)
         }
+    }
+
+    fun toggleUnfolded(taskId: Long) = shownBelow.update { if (taskId in it) it - taskId else it + taskId }
+
+    fun toggleSubtask(task: Task, subtask: Subtask) {
+        viewModelScope.launch { repository.setSubtaskDone(task.id, subtask.uid, subtask.completedAt == null) }
     }
 
     fun delete(taskId: Long) {

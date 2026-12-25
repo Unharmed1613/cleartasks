@@ -93,6 +93,8 @@ internal class Rows(
     val write: DueWriter,
     val viewModel: HomeViewModel,
     val onOpenTask: (Long) -> Unit,
+    /** The tasks whose subtasks show. */
+    val unfolded: Set<Long>,
 )
 
 /**
@@ -139,6 +141,9 @@ internal fun LazyListScope.taskItems(
                 lifted = dragging?.held == task.id,
                 onMoveUp = dragging?.neighbour(task, below = false)?.let { { dragging.step(task, below = false) } },
                 onMoveDown = dragging?.neighbour(task, below = true)?.let { { dragging.step(task, below = true) } },
+                unfolded = task.id in rows.unfolded,
+                onUnfold = { rows.viewModel.toggleUnfolded(task.id) },
+                onToggleSubtask = { rows.viewModel.toggleSubtask(task, it) },
             )
         }
     }

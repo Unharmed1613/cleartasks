@@ -260,4 +260,11 @@
     <string name="this_week">Diese Woche</string>
     <string name="due_later">Später</string>
     <string name="no_date">Ohne Datum</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Unteraufgabe hinzufügen</string>
+    <string name="subtask">Unteraufgabe</string>
+    <string name="delete_subtask">Unteraufgabe löschen: %1$s</string>
+    <string name="subtasks_done">Unteraufgaben: %1$d von %2$d erledigt</string>
+    <string name="subtasks_full">Höchstens %1$d Unteraufgaben</string>
 </resources>

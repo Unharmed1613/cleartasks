@@ -227,4 +227,11 @@
     <string name="this_week">本週</string>
     <string name="due_later">以後</string>
     <string name="no_date">無日期</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">新增子任務</string>
+    <string name="subtask">子任務</string>
+    <string name="delete_subtask">刪除子任務：%1$s</string>
+    <string name="subtasks_done">子任務：已完成 %1$d/%2$d</string>
+    <string name="subtasks_full">最多 %1$d 個子任務</string>
 </resources>

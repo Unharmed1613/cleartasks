@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import eu.cleartasks.app.core.MAX_SUBTASKS
+import eu.cleartasks.app.core.SubtaskDraft
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.cleanNote
@@ -16,20 +18,21 @@ import eu.cleartasks.app.core.phrases.DatePhrase
 import eu.cleartasks.app.core.phrases.findDatePhrase
 import eu.cleartasks.app.core.phrases.phraseTexts
 import eu.cleartasks.app.core.phrases.texts
+import eu.cleartasks.app.core.splitLines
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.ui.home.HomeTab
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZonedDateTime
+import java.util.Locale
+import java.util.UUID
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZonedDateTime
-import java.util.Locale
-import java.util.UUID
 
 private const val KEY = "editor"
 private const val REMINDER_KEY = "reminderSaved"
@@ -169,6 +172,52 @@ class EditViewModel(
         editor = editor?.let { it.copy(noteOpen = !it.noteOpen || cleanNote(it.draft.note).isNotEmpty()) }
     }
 
+    /** What has just been typed or pasted would have been more subtasks than a task can hold. */
+    var tooManySubtasks by mutableStateOf(false)
+        private set
+
+    private fun changeSubtasks(change: (List<SubtaskDraft>) -> List<SubtaskDraft>) {
+        tooManySubtasks = false
+        change { it.copy(subtasks = change(it.subtasks)) }
+    }
+
+    /**
+     * Adds an empty subtask below that of [after], or at the end. Returns its uid; null if the task
+     * is full or the one above is still empty.
+     */
+    fun addSubtask(after: String? = null): String? {
+        val rows = editor?.draft?.subtasks ?: return null
+        val above = if (after == null) rows.lastIndex else rows.indexOfFirst { it.uid == after }
+        if (rows.size >= MAX_SUBTASKS || after != null && rows.getOrNull(above)?.title.isNullOrBlank()) return null
+        // An empty one that is there already will do.
+        rows.lastOrNull()?.takeIf { after == null && it.title.isBlank() }?.let { return it.uid }
+        val row = SubtaskDraft(UUID.randomUUID().toString(), "")
+        changeSubtasks { it.take(above + 1) + row + it.drop(above + 1) }
+        return row.uid
+    }
+
+    /**
+     * What is in the field of a subtask now. Several lines become several subtasks, all or none.
+     * Returns the uid of the one the cursor belongs in; null if nothing was taken.
+     */
+    fun typeSubtask(uid: String, text: String): String? {
+        val rows = editor?.draft?.subtasks ?: return null
+        val at = rows.indexOfFirst { it.uid == uid }.takeIf { it >= 0 } ?: return null
+        val lines = if (text.any { it == '\n' || it == '\r' }) splitLines(text).ifEmpty { listOf("") } else listOf(text)
+        if (rows.size - 1 + lines.size > MAX_SUBTASKS) {
+            tooManySubtasks = true
+            return null
+        }
+        val added = lines.drop(1).map { SubtaskDraft(UUID.randomUUID().toString(), it) }
+        changeSubtasks { it.take(at) + it[at].copy(title = lines.first()) + added + it.drop(at + 1) }
+        return added.lastOrNull()?.uid ?: uid
+    }
+
+    fun deleteSubtask(uid: String) = changeSubtasks { rows -> rows.filter { it.uid != uid } }
+
+    fun moveSubtask(from: Int, to: Int) =
+        changeSubtasks { rows -> rows.toMutableList().apply { add(to, removeAt(from)) } }
+
     /**
      * For date, time and recurrence: takes the date phrase over first. What is left of the title
      * must not overrule the change, so nothing in it is recognized any more.
@@ -260,8 +309,8 @@ class EditViewModel(
      * checked off, which stays as it is.
      */
     private suspend fun write(draft: EditDraft, original: EditDraft): TaskList? {
+        val now = clock().toInstant()
         val task = if (draft.taskId == 0L) {
-            val now = clock().toInstant()
             val blank = Task(
                 uid = UUID.randomUUID().toString(),
                 listId = draft.listId,
@@ -269,11 +318,11 @@ class EditViewModel(
                 createdAt = now,
                 modifiedAt = now,
             )
-            draft.applyTo(blank, original = EditDraft(listId = draft.listId))
+            draft.applyTo(blank, original = EditDraft(listId = draft.listId), now)
         } else {
             val stored = repository.task(draft.taskId)
             if (stored == null || stored.completedAt != null) return null
-            draft.applyTo(stored, original)
+            draft.applyTo(stored, original, now)
         }
         val lists = repository.lists.first()
         // A restored draft may name a list that is gone by now.

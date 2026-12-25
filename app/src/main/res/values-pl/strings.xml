@@ -302,4 +302,11 @@
     <string name="this_week">W tym tygodniu</string>
     <string name="due_later">Później</string>
     <string name="no_date">Bez daty</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Dodaj podzadanie</string>
+    <string name="subtask">Podzadanie</string>
+    <string name="delete_subtask">Usuń podzadanie: %1$s</string>
+    <string name="subtasks_done">Podzadania: ukończono %1$d z %2$d</string>
+    <string name="subtasks_full">Maksymalnie %1$d podzadań</string>
 </resources>

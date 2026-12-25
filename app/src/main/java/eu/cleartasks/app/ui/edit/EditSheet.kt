@@ -197,10 +197,11 @@ private fun SheetContent(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -214,6 +215,7 @@ private fun SheetContent(
         PhraseChip(viewModel, draft)
         DueChips(viewModel, draft, onPick)
         ImportantAndNote(viewModel, editor)
+        SubtaskFields(viewModel, draft.subtasks, scroll)
         if (draft.date != null) {
             RemindSwitch(draft.remind) { on -> viewModel.change { it.copy(remind = on) } }
         }

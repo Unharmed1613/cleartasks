@@ -84,4 +84,25 @@ class SearchTest {
         assertNull(matchingNoteLine(task, "einkauf"))
         assertNull(matchingNoteLine(task, " "))
     }
+
+    private fun Task.with(vararg subtasks: String) =
+        copy(subtasks = subtasks.map { Subtask(it, it, null, Instant.EPOCH, Instant.EPOCH) })
+
+    @Test
+    fun subtasksAreFoundToo() {
+        val holiday = task("Urlaub vorbereiten", note = "Hotel").with("Koffer holen", "Pass suchen")
+        assertEquals(listOf("Urlaub vorbereiten"), found("Pass", holiday, task("Milch")))
+        assertEquals(listOf("Urlaub vorbereiten"), found("urlaub koffer pass hotel", holiday))
+        // Not across the seams between them.
+        assertEquals(emptyList<String>(), found("holenpass", holiday))
+    }
+
+    @Test
+    fun theSubtaskFoundIsTheFirstWithAWordTheTitleLacks() {
+        val holiday = task("Urlaub vorbereiten").with("Urlaub eintragen", "Koffer holen", "Pass suchen", "Pass kopieren")
+        assertEquals("Pass suchen", matchingSubtask(holiday, "urlaub pass")?.title)
+        assertNull(matchingSubtask(holiday, "urlaub"))
+        assertNull(matchingSubtask(holiday, "hotel"))
+        assertNull(matchingSubtask(holiday, " "))
+    }
 }

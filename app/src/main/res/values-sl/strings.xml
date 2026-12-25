@@ -302,4 +302,11 @@
     <string name="this_week">Ta teden</string>
     <string name="due_later">Pozneje</string>
     <string name="no_date">Brez datuma</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Dodaj podopravilo</string>
+    <string name="subtask">Podopravilo</string>
+    <string name="delete_subtask">Izbriši podopravilo: %1$s</string>
+    <string name="subtasks_done">Podopravila: opravljeno %1$d od %2$d</string>
+    <string name="subtasks_full">Največ %1$d podopravil</string>
 </resources>

@@ -252,4 +252,11 @@
     <string name="this_week">इस सप्ताह</string>
     <string name="due_later">बाद में</string>
     <string name="no_date">कोई तारीख नहीं</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">उप-कार्य जोड़ें</string>
+    <string name="subtask">उप-कार्य</string>
+    <string name="delete_subtask">उप-कार्य हटाएँ: %1$s</string>
+    <string name="subtasks_done">उप-कार्य: %2$d में से %1$d पूरे</string>
+    <string name="subtasks_full">ज़्यादा से ज़्यादा %1$d उप-कार्य</string>
 </resources>

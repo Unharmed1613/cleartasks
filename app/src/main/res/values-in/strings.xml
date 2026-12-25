@@ -227,4 +227,11 @@
     <string name="this_week">Minggu ini</string>
     <string name="due_later">Nanti</string>
     <string name="no_date">Tanpa tanggal</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Tambah subtugas</string>
+    <string name="subtask">Subtugas</string>
+    <string name="delete_subtask">Hapus subtugas: %1$s</string>
+    <string name="subtasks_done">Subtugas: %1$d dari %2$d selesai</string>
+    <string name="subtasks_full">Maksimal %1$d subtugas</string>
 </resources>

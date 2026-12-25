@@ -352,4 +352,11 @@
     <string name="this_week">هذا الأسبوع</string>
     <string name="due_later">لاحقًا</string>
     <string name="no_date">بدون تاريخ</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">إضافة مهمة فرعية</string>
+    <string name="subtask">مهمة فرعية</string>
+    <string name="delete_subtask">حذف المهمة الفرعية: %1$s</string>
+    <string name="subtasks_done">المهام الفرعية: اكتمل %1$d من %2$d</string>
+    <string name="subtasks_full">%1$d مهمة فرعية كحد أقصى</string>
 </resources>

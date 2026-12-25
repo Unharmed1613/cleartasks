@@ -54,6 +54,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.matchingNoteLine
+import eu.cleartasks.app.core.matchingSubtask
 import eu.cleartasks.app.ui.home.Announcement
 import eu.cleartasks.app.ui.home.Hint
 import eu.cleartasks.app.ui.home.HomeViewModel
@@ -78,6 +79,7 @@ fun SearchScreen(
     LaunchedEffect(home, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { home.keepTime() }
     }
+    val unfolded by home.unfolded.collectAsStateWithLifecycle()
     val search by viewModel.state.collectAsStateWithLifecycle()
     val write = rememberDueWriter(homeState.now)
     val snackbar = remember { SnackbarHostState() }
@@ -109,9 +111,11 @@ fun SearchScreen(
                 item(key = "empty") { Hint(R.string.nothing_found) }
                 return@LazyColumn
             }
-            val rows = Rows(homeState, write, home, onOpenTask)
+            val rows = Rows(homeState, write, home, onOpenTask, unfolded)
             val lists = homeState.lists.associateBy { it.id }
-            val noteLine = { task: Task -> matchingNoteLine(task, search.query) }
+            val noteLine = { task: Task ->
+                matchingSubtask(task, search.query)?.title ?: matchingNoteLine(task, search.query)
+            }
             taskItems(hits.open, rows, noteLine = noteLine) { lists[it.listId] }
             if (hits.done.isEmpty()) return@LazyColumn
             item(key = "done") { SectionTitle(stringResource(R.string.checked_off)) }

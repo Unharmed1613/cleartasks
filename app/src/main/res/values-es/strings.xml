@@ -277,4 +277,11 @@
     <string name="this_week">Esta semana</string>
     <string name="due_later">Más adelante</string>
     <string name="no_date">Sin fecha</string>
+
+    <!-- Subtasks -->
+    <string name="add_subtask">Añadir subtarea</string>
+    <string name="subtask">Subtarea</string>
+    <string name="delete_subtask">Eliminar subtarea: %1$s</string>
+    <string name="subtasks_done">Subtareas: %1$d de %2$d hechas</string>
+    <string name="subtasks_full">Como máximo %1$d subtareas</string>
 </resources>
