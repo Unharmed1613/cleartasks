@@ -96,6 +96,7 @@ fun HomeScreen(
     onAddTask: () -> Unit,
     onOpenTask: (taskId: Long) -> Unit,
     onOpenPage: (AppPage) -> Unit = {},
+    onInfo: () -> Unit = {},
     onSearch: () -> Unit = {},
     onTag: (String) -> Unit = {},
 ) {
@@ -120,7 +121,7 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            Header(state, viewModel::select, onSearch, onOpenPage) { action ->
+            Header(state, viewModel::select, onSearch, onOpenPage, onInfo) { action ->
                 val listId = (state.tab as? HomeTab.OfList)?.listId
                 dialog = ListDialog(action, listId.takeIf { action != ListAction.NEW })
             }
@@ -277,6 +278,7 @@ private fun Header(
     onSelect: (HomeTab) -> Unit,
     onSearch: () -> Unit,
     onPage: (AppPage) -> Unit,
+    onInfo: () -> Unit,
     onAction: (ListAction) -> Unit,
 ) {
     // Opaque, because the rows scroll on behind it.
@@ -300,6 +302,13 @@ private fun Header(
                     Icon(
                         painter = painterResource(R.drawable.ic_search),
                         contentDescription = stringResource(R.string.search),
+                        tint = clearColors.heading,
+                    )
+                }
+                IconButton(onClick = onInfo) {
+                    Icon(
+                        painter = painterResource(R.drawable.info_page_info),
+                        contentDescription = stringResource(R.string.info_page_title),
                         tint = clearColors.heading,
                     )
                 }

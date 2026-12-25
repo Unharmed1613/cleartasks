@@ -1,6 +1,6 @@
 package eu.cleartasks.app.ui
 
-import eu.cleartasks.app.ui.settings.licenseParagraphs
+import eu.cleartasks.app.info.licenseParagraphs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

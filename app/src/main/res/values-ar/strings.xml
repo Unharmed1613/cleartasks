@@ -358,15 +358,6 @@
     <string name="exact_alarms_explanation">اسمح بـ«المنبّهات والتذكيرات» كي يذكّرك cleartasks في الوقت المحدد تمامًا. من دون هذا الإذن قد تتأخر التذكيرات كثيرًا.</string>
     <string name="open_settings">فتح الإعدادات</string>
     <string name="later">لاحقًا</string>
-    <string name="info">حول</string>
-    <string name="version">الإصدار %1$s</string>
-    <string name="license">الترخيص</string>
-    <string name="license_statement">شيفرة المصدر متاحة للعامة لكنها ليست مفتوحة المصدر: يتطلب استخدامها أو تشغيلها أو بناؤها أو نسخها أو تعديلها أو توزيعها إذنًا كتابيًا من صاحب الحقوق Timo Genzen.</string>
-    <string name="source_code">شيفرة المصدر</string>
-    <string name="privacy_policy">سياسة الخصوصية</string>
-    <string name="libraries">المكتبات</string>
-    <string name="license_apache">ترخيص Apache 2.0</string>
-    <string name="license_bsd">ترخيص BSD ثلاثي البنود</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">ينتهي</string>
@@ -444,4 +435,5 @@
     <string name="import_goods">الأغراض المحفوظة، الجديدة أو المحدَّثة: %1$d</string>
     <string name="lost_subtask_details">المهام الفرعية التي ستفقد التاريخ أو الملاحظة أو الوسوم أو النجمة: %1$d</string>
     <string name="lost_goods_details">عناصر التسوّق التي سيبقى منها العنوان فقط: %1$d</string>
+    <string name="terms_of_use">شروط الاستخدام</string>
 </resources>

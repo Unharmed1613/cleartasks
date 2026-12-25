@@ -262,15 +262,6 @@
     <string name="exact_alarms_explanation">Sta “Wekkers en herinneringen” toe, zodat cleartasks je op de minuut af kan herinneren. Zonder dit recht kan een herinnering veel te laat komen.</string>
     <string name="open_settings">Instellingen openen</string>
     <string name="later">Later</string>
-    <string name="info">Over</string>
-    <string name="version">Versie %1$s</string>
-    <string name="license">Licentie</string>
-    <string name="license_statement">De broncode is openbaar, maar niet open source: voor gebruiken, uitvoeren, bouwen, kopiëren, wijzigen of verspreiden is schriftelijke toestemming nodig van de rechthebbende, Timo Genzen.</string>
-    <string name="source_code">Broncode</string>
-    <string name="privacy_policy">Privacybeleid (Engels)</string>
-    <string name="libraries">Bibliotheken</string>
-    <string name="license_apache">Apache License 2.0</string>
-    <string name="license_bsd">BSD-3-Clause-licentie</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Eindigt</string>
@@ -344,4 +335,5 @@
     <string name="import_goods">Onthouden producten, nieuw of bijgewerkt: %1$d</string>
     <string name="lost_subtask_details">Subtaken die hun datum, notitie, tags of ster verliezen: %1$d</string>
     <string name="lost_goods_details">Boodschappen die alleen hun titel houden: %1$d</string>
+    <string name="terms_of_use">Gebruiksvoorwaarden</string>
 </resources>

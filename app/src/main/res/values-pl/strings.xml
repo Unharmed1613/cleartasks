@@ -310,15 +310,6 @@
     <string name="exact_alarms_explanation">Aby cleartasks przypominał co do minuty, zezwól na „Alarmy i przypomnienia”. Bez tego uprawnienia przypomnienie może się znacznie opóźnić.</string>
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="later">Później</string>
-    <string name="info">O aplikacji</string>
-    <string name="version">Wersja %1$s</string>
-    <string name="license">Licencja</string>
-    <string name="license_statement">Kod źródłowy jest publiczny, ale nie jest to oprogramowanie open source: używanie, uruchamianie, kompilowanie, kopiowanie, modyfikowanie i rozpowszechnianie wymaga pisemnej zgody właściciela praw, którym jest Timo Genzen.</string>
-    <string name="source_code">Kod źródłowy</string>
-    <string name="privacy_policy">Polityka prywatności (po angielsku)</string>
-    <string name="libraries">Biblioteki</string>
-    <string name="license_apache">Apache License 2.0</string>
-    <string name="license_bsd">Licencja BSD 3-Clause</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Kończy się</string>
@@ -394,4 +385,5 @@
     <string name="import_goods">Zapamiętane produkty, nowe lub zaktualizowane: %1$d</string>
     <string name="lost_subtask_details">Podzadania, które stracą datę, notatkę, tagi lub gwiazdkę: %1$d</string>
     <string name="lost_goods_details">Pozycje zakupów, z których zostanie tylko tytuł: %1$d</string>
+    <string name="terms_of_use">Warunki użytkowania</string>
 </resources>

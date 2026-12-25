@@ -7,9 +7,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings as SystemSettings
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.AndroidUriHandler
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
@@ -21,7 +25,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
@@ -32,7 +35,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.App
-import eu.cleartasks.app.BuildConfig
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.SwipeAction
@@ -40,15 +42,15 @@ import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.TasksDb
+import eu.cleartasks.app.info.Apache2
+import eu.cleartasks.app.info.InfoScreen
+import eu.cleartasks.app.info.ThisApp
 import eu.cleartasks.app.reminders.ACTION_OPEN_TODAY
 import eu.cleartasks.app.reminders.openExactAlarmSettings
 import eu.cleartasks.app.reminders.openNotificationSettings
-import eu.cleartasks.app.ui.settings.PRIVACY_URL
-import eu.cleartasks.app.ui.settings.SOURCE_URL
 import eu.cleartasks.app.ui.settings.PermissionsScreen
 import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
-import eu.cleartasks.app.ui.settings.openPage
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -274,10 +276,16 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun withoutABrowserTheLinkDoesNothing() {
+    fun withoutABrowserTheLinksOfTheInfoDoNothing() {
         val device = BareDevice(context)
+        compose.setContent {
+            CompositionLocalProvider(LocalUriHandler provides AndroidUriHandler(device)) {
+                ClearTasksTheme { InfoScreen(ThisApp, onBack = {}) }
+            }
+        }
 
-        openPage(device, SOURCE_URL)
+        compose.onNodeWithText(context.getString(R.string.info_page_source)).performScrollTo().performClick()
+        compose.waitForIdle()
 
         assertEquals(listOf<String?>(Intent.ACTION_VIEW), device.started)
     }
@@ -334,6 +342,15 @@ class SettingsNavigationTest {
         compose.waitForIdle()
     }
 
+    private val version
+        get() = text(R.string.info_page_version, context.packageManager.getPackageInfo(context.packageName, 0).versionName!!)
+
+    private fun openInfo() {
+        compose.tapButton(text(R.string.info_page_title))
+        waitFor(version)
+        compose.waitForIdle()
+    }
+
     @Test
     fun toEveryPageAndBackToTheSamePlace() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -346,9 +363,9 @@ class SettingsNavigationTest {
                 R.string.settings to text(R.string.reminder_time),
                 R.string.permissions to text(R.string.notifications),
                 R.string.data to text(R.string.export_data),
-                R.string.info to SOURCE_URL,
+                null to "",
             ).forEach { (page, shows) ->
-                openPage(page, shows)
+                if (page == null) openInfo() else openPage(page, shows)
                 back(scenario)
 
                 waitFor("Zeile 35")
@@ -364,7 +381,7 @@ class SettingsNavigationTest {
             waitFor("Zeile 10")
             openPage(R.string.settings, text(R.string.reminder_time))
 
-            listOf(R.string.notifications, R.string.exact_alarms, R.string.export_data, R.string.clean_up, R.string.info)
+            listOf(R.string.notifications, R.string.exact_alarms, R.string.export_data, R.string.clean_up, R.string.info_page_title)
                 .forEach { compose.onNodeWithText(text(it)).assertDoesNotExist() }
         }
     }
@@ -373,10 +390,9 @@ class SettingsNavigationTest {
     fun theInfoShowsTheVersionAndThePrivacyPolicy() {
         ActivityScenario.launch(MainActivity::class.java).use {
             waitFor("Zeile 10")
-            openPage(R.string.info, SOURCE_URL)
-            compose.onNodeWithText(text(R.string.version, BuildConfig.VERSION_NAME)).assertIsDisplayed()
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(PRIVACY_URL, substring = true))
-            compose.onNodeWithText(text(R.string.privacy_policy), substring = true).assertIsDisplayed()
+            openInfo()
+            compose.onNodeWithText(version).assertIsDisplayed()
+            compose.onNodeWithText(text(R.string.info_page_privacy)).performScrollTo().assertIsDisplayed()
         }
     }
 
@@ -396,22 +412,21 @@ class SettingsNavigationTest {
         }
     }
 
+    private val licenceLink = hasText(Apache2.name) and hasClickAction()
     private val licenceStart = hasText("Apache License", substring = true) and hasText("Version 2.0", substring = true)
 
-    /** From the main screen through the info, scrolled down on the way, into the middle of the licence. */
+    /** From the main screen through the info and the libraries, scrolled down on the way, into the licence. */
     private fun openLicense() {
-        openPage(R.string.info, SOURCE_URL)
+        openInfo()
         // At the top each time the info is opened anew.
-        compose.onNodeWithText(text(R.string.version, BuildConfig.VERSION_NAME)).assertIsDisplayed()
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text(R.string.license_apache)))
-        compose.onNodeWithText(text(R.string.license_apache)).performClick()
-        compose.waitUntil(5_000) {
-            compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().size == 1 &&
-                compose.onAllNodes(hasText(SOURCE_URL)).fetchSemanticsNodes().isEmpty()
-        }
+        compose.onNodeWithText(version).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.info_page_libraries)).performScrollTo().performClick()
+        waitFor(text(R.string.info_page_license_texts))
+        compose.onNode(licenceLink).performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(licenceStart).fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
         compose.onNode(licenceStart).assertIsDisplayed()
-        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(20)
+        compose.onNodeWithText("END OF TERMS AND CONDITIONS", substring = true).performScrollTo()
         compose.onNode(licenceStart).assertIsNotDisplayed()
     }
 
@@ -422,7 +437,9 @@ class SettingsNavigationTest {
             openLicense()
             scenario.recreate()
             back(scenario)
-            waitFor(text(R.string.license_apache))
+            waitFor(text(R.string.info_page_license_texts))
+            back(scenario)
+            waitFor(version)
 
             back(scenario)
 
@@ -435,6 +452,7 @@ class SettingsNavigationTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             waitFor("Zeile 10")
             openLicense()
+            back(scenario)
             back(scenario)
             back(scenario)
             waitFor("Zeile 10")

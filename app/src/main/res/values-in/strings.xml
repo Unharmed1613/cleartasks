@@ -238,15 +238,6 @@
     <string name="exact_alarms_explanation">Agar cleartasks dapat mengingatkan Anda tepat waktu, izinkan “Alarm &amp; pengingat”. Tanpa izin ini, pengingat bisa sangat terlambat.</string>
     <string name="open_settings">Buka pengaturan</string>
     <string name="later">Nanti</string>
-    <string name="info">Tentang</string>
-    <string name="version">Versi %1$s</string>
-    <string name="license">Lisensi</string>
-    <string name="license_statement">Kode sumbernya bersifat publik, tetapi bukan open source: menggunakan, menjalankan, membangun, menyalin, mengubah, atau mendistribusikannya memerlukan izin tertulis dari pemegang hak, Timo Genzen.</string>
-    <string name="source_code">Kode sumber</string>
-    <string name="privacy_policy">Kebijakan privasi (bahasa Inggris)</string>
-    <string name="libraries">Pustaka</string>
-    <string name="license_apache">Lisensi Apache 2.0</string>
-    <string name="license_bsd">Lisensi BSD 3-Klausul</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Berakhir</string>
@@ -319,4 +310,5 @@
     <string name="import_goods">Barang yang diingat, baru atau diperbarui: %1$d</string>
     <string name="lost_subtask_details">Subtugas yang kehilangan tanggal, catatan, tag, atau bintangnya: %1$d</string>
     <string name="lost_goods_details">Entri belanja yang hanya menyimpan judulnya: %1$d</string>
+    <string name="terms_of_use">Ketentuan penggunaan</string>
 </resources>

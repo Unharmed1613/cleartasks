@@ -300,13 +300,13 @@ class ListsTest {
     fun thePagesOfTheAppFollowTheListsInListsAndToday() {
         show()
         openMenu()
-        assertOrder(R.string.new_list, R.string.settings, R.string.permissions, R.string.data, R.string.info)
-        compose.onNodeWithText(text(R.string.info)).performClick()
+        assertOrder(R.string.new_list, R.string.settings, R.string.permissions, R.string.data)
+        compose.onNodeWithText(text(R.string.data)).performClick()
 
         tab(text(R.string.tab_today)).performClick()
         waitFor(text(R.string.empty_today))
         openMenu()
-        assertOrder(R.string.new_list, R.string.settings, R.string.permissions, R.string.data, R.string.info)
+        assertOrder(R.string.new_list, R.string.settings, R.string.permissions, R.string.data)
     }
 
     @Test

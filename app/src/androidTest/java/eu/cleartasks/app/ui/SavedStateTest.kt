@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
@@ -181,8 +182,12 @@ class SavedStateTest {
             snapshot(scenario)
             tap(R.string.cancel)
             leavePage(scenario)
-            menu(R.string.info)
+            compose.tapButton(text(R.string.info_page_title))
+            waitFor(text(R.string.info_page_feedback))
             snapshot(scenario)
+            compose.onNodeWithText(text(R.string.info_page_libraries)).performScrollTo().performClick()
+            snapshot(scenario)
+            leavePage(scenario)
             leavePage(scenario)
 
             val add = text(R.string.add_task)

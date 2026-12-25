@@ -15,6 +15,8 @@ import eu.cleartasks.app.App
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.data.TaskRepository
+import eu.cleartasks.app.info.InfoScreen
+import eu.cleartasks.app.info.ThisApp
 import eu.cleartasks.app.reminders.SystemPermissions
 import eu.cleartasks.app.ui.edit.EditSheet
 import eu.cleartasks.app.ui.edit.EditViewModel
@@ -29,8 +31,6 @@ import eu.cleartasks.app.ui.search.SearchViewModel
 import eu.cleartasks.app.ui.settings.BackupViewModel
 import eu.cleartasks.app.ui.settings.DataScreen
 import eu.cleartasks.app.ui.settings.DataViewModel
-import eu.cleartasks.app.ui.settings.InfoScreen
-import eu.cleartasks.app.ui.settings.LicenseScreen
 import eu.cleartasks.app.ui.settings.PermissionsScreen
 import eu.cleartasks.app.ui.settings.SettingsScreen
 import eu.cleartasks.app.ui.settings.SettingsViewModel
@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
-private enum class Screen { HOME, SEARCH, SETTINGS, PERMISSIONS, DATA, INFO, APACHE_LICENSE, BSD_LICENSE }
+private enum class Screen { HOME, SEARCH, SETTINGS, PERMISSIONS, DATA, INFO }
 
 /** What the app is asked for from outside, by a tap on a reminder or on a widget. */
 sealed interface OutsideRequest {
@@ -133,10 +133,10 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
                             AppPage.SETTINGS -> Screen.SETTINGS
                             AppPage.PERMISSIONS -> Screen.PERMISSIONS
                             AppPage.DATA -> Screen.DATA
-                            AppPage.INFO -> Screen.INFO
                         },
                     )
                 },
+                onInfo = { show(Screen.INFO) },
                 onSearch = { show(Screen.SEARCH) },
                 onTag = { name ->
                     search.showTag(name)
@@ -152,21 +152,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
             Screen.SETTINGS -> SettingsScreen(settings, onBack = ::showHome)
             Screen.PERMISSIONS -> PermissionsScreen(settings, onBack = ::showHome)
             Screen.DATA -> DataScreen(data, backup, settings, onBack = ::showHome)
-            Screen.INFO -> InfoScreen(
-                onBack = ::showHome,
-                onApacheLicense = { show(Screen.APACHE_LICENSE) },
-                onBsdLicense = { show(Screen.BSD_LICENSE) },
-            )
-            Screen.APACHE_LICENSE -> LicenseScreen(
-                title = R.string.license_apache,
-                text = R.raw.apache_license_2_0,
-                onBack = { show(Screen.INFO) },
-            )
-            Screen.BSD_LICENSE -> LicenseScreen(
-                title = R.string.license_bsd,
-                text = R.raw.bsd_3_clause_protobuf,
-                onBack = { show(Screen.INFO) },
-            )
+            Screen.INFO -> InfoScreen(ThisApp, onBack = ::showHome)
         }
     }
     EditSheet(edit, onDelete = home::delete)

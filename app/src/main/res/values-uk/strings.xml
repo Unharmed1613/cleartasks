@@ -310,15 +310,6 @@
     <string name="exact_alarms_explanation">Щоб cleartasks нагадував із точністю до хвилини, дозвольте «Будильники й нагадування». Без цього дозволу нагадування може значно запізнитися.</string>
     <string name="open_settings">Відкрити налаштування</string>
     <string name="later">Пізніше</string>
-    <string name="info">Про застосунок</string>
-    <string name="version">Версія %1$s</string>
-    <string name="license">Ліцензія</string>
-    <string name="license_statement">Вихідний код загальнодоступний, але це не програма з відкритим кодом (open source): для використання, запуску, збирання, копіювання, змінення та поширення потрібен письмовий дозвіл правовласника, Timo Genzen.</string>
-    <string name="source_code">Вихідний код</string>
-    <string name="privacy_policy">Політика конфіденційності (англійською)</string>
-    <string name="libraries">Бібліотеки</string>
-    <string name="license_apache">Apache License 2.0</string>
-    <string name="license_bsd">Ліцензія BSD 3-Clause</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Закінчується</string>
@@ -394,4 +385,5 @@
     <string name="import_goods">Запам’ятані товари, нові або оновлені: %1$d</string>
     <string name="lost_subtask_details">Підзавдання, які втратять дату, нотатку, теги або зірочку: %1$d</string>
     <string name="lost_goods_details">Записи покупок, від яких залишиться лише назва: %1$d</string>
+    <string name="terms_of_use">Умови використання</string>
 </resources>

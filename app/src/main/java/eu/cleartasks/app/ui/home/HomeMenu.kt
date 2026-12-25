@@ -24,7 +24,6 @@ enum class AppPage(val title: Int) {
     SETTINGS(R.string.settings),
     PERMISSIONS(R.string.permissions),
     DATA(R.string.data),
-    INFO(R.string.info),
 }
 
 /**

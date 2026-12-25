@@ -262,15 +262,6 @@
     <string name="exact_alarms_explanation">cleartasks आपको ठीक समय पर याद दिला सके, इसके लिए “अलार्म और रिमाइंडर” की अनुमति दें। इस अनुमति के बिना रिमाइंडर काफ़ी देर से आ सकते हैं।</string>
     <string name="open_settings">सेटिंग खोलें</string>
     <string name="later">बाद में</string>
-    <string name="info">परिचय</string>
-    <string name="version">संस्करण %1$s</string>
-    <string name="license">लाइसेंस</string>
-    <string name="license_statement">सोर्स कोड सार्वजनिक है, लेकिन यह ओपन सोर्स नहीं है: इसका इस्तेमाल करने, इसे चलाने, बिल्ड करने, कॉपी करने, बदलने या बाँटने के लिए अधिकार धारक Timo Genzen की लिखित अनुमति ज़रूरी है।</string>
-    <string name="source_code">सोर्स कोड</string>
-    <string name="privacy_policy">गोपनीयता नीति</string>
-    <string name="libraries">लाइब्रेरी</string>
-    <string name="license_apache">Apache लाइसेंस 2.0</string>
-    <string name="license_bsd">BSD 3-Clause लाइसेंस</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">समाप्ति</string>
@@ -344,4 +335,5 @@
     <string name="import_goods">याद रखी गई चीज़ें, नई या अपडेट की गई: %1$d</string>
     <string name="lost_subtask_details">सब-टास्क जिनकी तारीख, नोट, टैग या तारा नहीं रहेगा: %1$d</string>
     <string name="lost_goods_details">ख़रीदारी की प्रविष्टियाँ जिनका सिर्फ़ शीर्षक रहेगा: %1$d</string>
+    <string name="terms_of_use">उपयोग की शर्तें</string>
 </resources>

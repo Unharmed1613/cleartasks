@@ -286,15 +286,6 @@
     <string name="exact_alarms_explanation">Perché cleartasks possa avvisarti al minuto esatto, consenti “Sveglie e promemoria”. Senza questa autorizzazione un promemoria può arrivare con molto ritardo.</string>
     <string name="open_settings">Apri impostazioni</string>
     <string name="later">Più tardi</string>
-    <string name="info">Informazioni</string>
-    <string name="version">Versione %1$s</string>
-    <string name="license">Licenza</string>
-    <string name="license_statement">Il codice sorgente è pubblico, ma non è open source: per usarlo, eseguirlo, compilarlo, copiarlo, modificarlo o distribuirlo serve l’autorizzazione scritta del titolare dei diritti, Timo Genzen.</string>
-    <string name="source_code">Codice sorgente</string>
-    <string name="privacy_policy">Informativa sulla privacy (in inglese)</string>
-    <string name="libraries">Librerie</string>
-    <string name="license_apache">Licenza Apache 2.0</string>
-    <string name="license_bsd">Licenza BSD a 3 clausole</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Termina</string>
@@ -369,4 +360,5 @@
     <string name="import_goods">Prodotti memorizzati, nuovi o aggiornati: %1$d</string>
     <string name="lost_subtask_details">Sottoattività che perdono data, nota, tag o stella: %1$d</string>
     <string name="lost_goods_details">Voci della spesa che conservano solo il titolo: %1$d</string>
+    <string name="terms_of_use">Condizioni d\'uso</string>
 </resources>

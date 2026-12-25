@@ -310,15 +310,6 @@
     <string name="exact_alarms_explanation">Dovolite „Alarmi in opomniki“, da vas bo cleartasks opomnil do minute natančno. Brez tega dovoljenja lahko opomnik precej zamuja.</string>
     <string name="open_settings">Odpri nastavitve</string>
     <string name="later">Pozneje</string>
-    <string name="info">O aplikaciji</string>
-    <string name="version">Različica %1$s</string>
-    <string name="license">Licenca</string>
-    <string name="license_statement">Izvorna koda je javna, vendar ni odprtokodna: za uporabo, zagon, gradnjo, kopiranje, spreminjanje ali razširjanje je potrebno pisno dovoljenje imetnika pravic, ki je Timo Genzen.</string>
-    <string name="source_code">Izvorna koda</string>
-    <string name="privacy_policy">Pravilnik o zasebnosti (v angleščini)</string>
-    <string name="libraries">Knjižnice</string>
-    <string name="license_apache">Apache License 2.0</string>
-    <string name="license_bsd">Licenca BSD s 3 členi</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Konča se</string>
@@ -394,4 +385,5 @@
     <string name="import_goods">Zapomnjeni izdelki, novi ali posodobljeni: %1$d</string>
     <string name="lost_subtask_details">Podopravila, ki bodo izgubila datum, opombo, oznake ali zvezdico: %1$d</string>
     <string name="lost_goods_details">Vnosi za nakup, od katerih ostane samo naslov: %1$d</string>
+    <string name="terms_of_use">Pogoji uporabe</string>
 </resources>

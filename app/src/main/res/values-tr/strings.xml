@@ -262,15 +262,6 @@
     <string name="exact_alarms_explanation">cleartasks uygulamasının tam zamanında hatırlatabilmesi için “Alarmlar ve hatırlatıcılar” iznini verin. Bu izin olmadan hatırlatıcılar epey gecikebilir.</string>
     <string name="open_settings">Ayarları aç</string>
     <string name="later">Daha sonra</string>
-    <string name="info">Hakkında</string>
-    <string name="version">Sürüm %1$s</string>
-    <string name="license">Lisans</string>
-    <string name="license_statement">Kaynak kodu herkese açıktır ancak açık kaynak değildir: Kullanmak, çalıştırmak, derlemek, kopyalamak, değiştirmek veya dağıtmak için hak sahibi Timo Genzen’in yazılı izni gerekir.</string>
-    <string name="source_code">Kaynak kodu</string>
-    <string name="privacy_policy">Gizlilik politikası</string>
-    <string name="libraries">Kitaplıklar</string>
-    <string name="license_apache">Apache Lisansı 2.0</string>
-    <string name="license_bsd">3 Maddeli BSD Lisansı</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Bitiş</string>
@@ -344,4 +335,5 @@
     <string name="import_goods">Hatırlanan ürünler, yeni veya güncellenen: %1$d</string>
     <string name="lost_subtask_details">Tarihini, notunu, etiketlerini veya yıldızını kaybedecek alt görevler: %1$d</string>
     <string name="lost_goods_details">Yalnızca başlığı kalacak alışveriş girdileri: %1$d</string>
+    <string name="terms_of_use">Kullanım koşulları</string>
 </resources>

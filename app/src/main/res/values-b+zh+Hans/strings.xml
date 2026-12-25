@@ -238,15 +238,6 @@
     <string name="exact_alarms_explanation">如需 cleartasks 准时提醒您，请允许“闹钟和提醒”。没有此权限，提醒可能会明显延迟。</string>
     <string name="open_settings">打开设置</string>
     <string name="later">稍后</string>
-    <string name="info">关于</string>
-    <string name="version">版本 %1$s</string>
-    <string name="license">许可</string>
-    <string name="license_statement">源代码是公开的，但并非开源：使用、运行、构建、复制、修改或分发均须获得权利人 Timo Genzen 的书面许可。</string>
-    <string name="source_code">源代码</string>
-    <string name="privacy_policy">隐私政策（英文）</string>
-    <string name="libraries">开源库</string>
-    <string name="license_apache">Apache 许可证 2.0</string>
-    <string name="license_bsd">BSD 三条款许可证</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">结束</string>
@@ -319,4 +310,5 @@
     <string name="import_goods">已记住的物品，新增或更新：%1$d</string>
     <string name="lost_subtask_details">将失去日期、备注、标签或星标的子任务：%1$d</string>
     <string name="lost_goods_details">只保留标题的购物条目：%1$d</string>
+    <string name="terms_of_use">使用条款</string>
 </resources>

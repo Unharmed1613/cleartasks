@@ -270,15 +270,6 @@
     <string name="exact_alarms_explanation">Damit cleartasks auf die Minute erinnert, erlaube ‚Wecker und Erinnerungen‘. Ohne die Erlaubnis kann sich eine Erinnerung deutlich verspäten.</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="later">Später</string>
-    <string name="info">Info</string>
-    <string name="version">Version %1$s</string>
-    <string name="license">Lizenz</string>
-    <string name="license_statement">Der Quellcode ist öffentlich, aber nicht Open Source: Nutzen, Ausführen, Bauen, Kopieren, Ändern und Weitergeben sind nur mit schriftlicher Erlaubnis des Rechteinhabers Timo Genzen gestattet.</string>
-    <string name="source_code">Quellcode</string>
-    <string name="privacy_policy">Datenschutzerklärung (Englisch)</string>
-    <string name="libraries">Bibliotheken</string>
-    <string name="license_apache">Apache License 2.0</string>
-    <string name="license_bsd">BSD-3-Clause-Lizenz</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Endet</string>
@@ -352,4 +343,5 @@
     <string name="import_goods">Gemerkte Waren, neu oder aktualisiert: %1$d</string>
     <string name="lost_subtask_details">Unteraufgaben, die Datum, Notiz, Schlagwörter oder Stern verlieren: %1$d</string>
     <string name="lost_goods_details">Einträge auf Einkaufslisten, von denen nur der Titel bleibt: %1$d</string>
+    <string name="terms_of_use">Nutzungsbedingungen</string>
 </resources>

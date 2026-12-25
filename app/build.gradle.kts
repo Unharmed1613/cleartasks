@@ -86,8 +86,6 @@ android {
 
     buildFeatures {
         compose = true
-        // For the version number on the info screen.
-        buildConfig = true
     }
 
     androidResources { generateLocaleConfig = true }

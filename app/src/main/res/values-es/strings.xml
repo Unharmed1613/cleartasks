@@ -286,15 +286,6 @@
     <string name="exact_alarms_explanation">Para que cleartasks pueda avisarte en el minuto exacto, permite «Alarmas y recordatorios». Sin este permiso, un recordatorio puede llegar con bastante retraso.</string>
     <string name="open_settings">Abrir ajustes</string>
     <string name="later">Más tarde</string>
-    <string name="info">Acerca de</string>
-    <string name="version">Versión %1$s</string>
-    <string name="license">Licencia</string>
-    <string name="license_statement">El código fuente es público, pero no es de código abierto: para usarlo, ejecutarlo, compilarlo, copiarlo, modificarlo o distribuirlo se necesita el permiso por escrito del titular de los derechos, Timo Genzen.</string>
-    <string name="source_code">Código fuente</string>
-    <string name="privacy_policy">Política de privacidad (en inglés)</string>
-    <string name="libraries">Bibliotecas</string>
-    <string name="license_apache">Licencia Apache 2.0</string>
-    <string name="license_bsd">Licencia BSD de 3 cláusulas</string>
 
     <!-- The end of a recurrence -->
     <string name="ends">Termina</string>
@@ -369,4 +360,5 @@
     <string name="import_goods">Productos recordados, nuevos o actualizados: %1$d</string>
     <string name="lost_subtask_details">Subtareas que pierden su fecha, nota, etiquetas o estrella: %1$d</string>
     <string name="lost_goods_details">Entradas de compras que solo conservan su título: %1$d</string>
+    <string name="terms_of_use">Condiciones de uso</string>
 </resources>
