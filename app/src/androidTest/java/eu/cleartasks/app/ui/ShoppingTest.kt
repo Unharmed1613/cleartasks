@@ -318,7 +318,7 @@ class ShoppingTest {
         compose.onNodeWithText(text(R.string.delete_list)).assertIsEnabled().performClick()
         compose.onNodeWithText(text(R.string.delete)).performClick()
         compose.waitUntil(5_000) { runBlocking { repository.lists.first() }.none { it.id == shop } }
-        assertEquals(HomeTab.OfList(list), home.state.value.tab)
+        compose.waitUntil(5_000) { home.state.value.tab == HomeTab.OfList(list) }
 
         shop("Markt")
         compose.runOnUiThread { home.select(HomeTab.OfList(list)) }
