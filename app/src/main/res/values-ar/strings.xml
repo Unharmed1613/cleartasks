@@ -364,4 +364,11 @@
     <string name="tags">الوسوم</string>
     <string name="new_tag">وسم جديد</string>
     <string name="remove_tag">إزالة الوسم</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">إعادة التسمية</string>
+    <string name="rename_tag">إعادة تسمية الوسم</string>
+    <string name="merge">دمج</string>
+    <string name="merge_tags_text">دمج «%1$s» مع «%2$s»؟ المهام التي تحمل «%1$s»: %3$d</string>
+    <string name="delete_tag_text">حذف الوسم «%1$s»؟ ستبقى المهام التي تحمله: %2$d</string>
 </resources>

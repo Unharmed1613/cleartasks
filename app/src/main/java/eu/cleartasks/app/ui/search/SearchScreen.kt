@@ -2,6 +2,8 @@ package eu.cleartasks.app.ui.search
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -55,6 +57,7 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.matchingNoteLine
 import eu.cleartasks.app.core.matchingSubtask
+import eu.cleartasks.app.ui.edit.TagChips
 import eu.cleartasks.app.ui.home.Announcement
 import eu.cleartasks.app.ui.home.Hint
 import eu.cleartasks.app.ui.home.HomeViewModel
@@ -84,18 +87,32 @@ fun SearchScreen(
     val write = rememberDueWriter(homeState.now)
     val snackbar = remember { SnackbarHostState() }
     Announcement(home, snackbar, write)
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(viewModel.query, TextRange(viewModel.query.length)))
+    }
+    val keyboard = LocalSoftwareKeyboardController.current
 
     Scaffold(
-        topBar = { SearchBar(viewModel, onBack) },
+        topBar = {
+            SearchBar(
+                viewModel = viewModel,
+                field = field,
+                onType = {
+                    field = it
+                    viewModel.type(it.text)
+                },
+                onBack = onBack,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = clearColors.page,
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
         val hits = search.hits
         // Without the lists the rows would not know where they belong.
-        if (hits == null || homeState.tab == null) return@Scaffold
+        if (homeState.tab == null) return@Scaffold
         val listState = rememberLazyListState()
-        KeepPosition(listState, order = listOf(hits.open, hits.done), anew = search.query)
+        KeepPosition(listState, order = listOf(hits?.open.orEmpty(), hits?.done.orEmpty()), anew = search.query to search.chosen)
         val direction = LocalLayoutDirection.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -107,11 +124,25 @@ fun SearchScreen(
                 bottom = padding.calculateBottomPadding() + 8.dp,
             ),
         ) {
+            if (search.offered.isNotEmpty()) {
+                item(key = "tags") {
+                    OfferedTags(viewModel, search.offered) { name ->
+                        // The hits need the room.
+                        keyboard?.hide()
+                        viewModel.toggleTag(name)
+                    }
+                }
+            }
+            if (hits == null) return@LazyColumn
             if (hits.open.isEmpty() && hits.done.isEmpty()) {
                 item(key = "empty") { Hint(R.string.nothing_found) }
                 return@LazyColumn
             }
-            val rows = Rows(homeState, write, home, onOpenTask, unfolded)
+            val rows = Rows(homeState, write, home, onOpenTask, unfolded, onTag = { name ->
+                field = TextFieldValue()
+                keyboard?.hide()
+                viewModel.showTag(name)
+            })
             val lists = homeState.lists.associateBy { it.id }
             val noteLine = { task: Task ->
                 matchingSubtask(task, search.query)?.title ?: matchingNoteLine(task, search.query)
@@ -125,31 +156,44 @@ fun SearchScreen(
 }
 
 @Composable
-private fun SearchBar(viewModel: SearchViewModel, onBack: () -> Unit) {
-    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(viewModel.query, TextRange(viewModel.query.length)))
-    }
-    fun type(value: TextFieldValue) {
-        field = value
-        viewModel.type(value.text)
-    }
-
+private fun SearchBar(
+    viewModel: SearchViewModel,
+    field: TextFieldValue,
+    onType: (TextFieldValue) -> Unit,
+    onBack: () -> Unit,
+) {
+    val chosen by viewModel.chosen.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
     // Once: after turning the device the keyboard stays the way the user left it.
     var focused by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (!focused) focus.requestFocus()
+        // Opened with a tag, it shows the hits instead of the keyboard.
+        if (!focused && chosen.isEmpty()) focus.requestFocus()
         focused = true
     }
-    val keyboard = LocalSoftwareKeyboardController.current
 
     // Opaque, because the rows scroll on behind it.
-    Row(
-        modifier = Modifier
+    Column(
+        Modifier
             .fillMaxWidth()
             .background(clearColors.page)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-            .padding(horizontal = 4.dp, vertical = 4.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+    ) {
+        SearchField(field, onType, focus, onBack)
+        Box(Modifier.padding(horizontal = 16.dp)) { TagChips(chosen, viewModel::toggleTag) }
+    }
+}
+
+@Composable
+private fun SearchField(
+    field: TextFieldValue,
+    onType: (TextFieldValue) -> Unit,
+    focus: FocusRequester,
+    onBack: () -> Unit,
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
@@ -157,7 +201,7 @@ private fun SearchBar(viewModel: SearchViewModel, onBack: () -> Unit) {
         }
         TextField(
             value = field,
-            onValueChange = ::type,
+            onValueChange = onType,
             modifier = Modifier.weight(1f).focusRequester(focus),
             textStyle = MaterialTheme.typography.bodyLarge,
             placeholder = { Text(stringResource(R.string.search)) },
@@ -165,7 +209,7 @@ private fun SearchBar(viewModel: SearchViewModel, onBack: () -> Unit) {
                 {
                     IconButton(
                         onClick = {
-                            type(TextFieldValue())
+                            onType(TextFieldValue())
                             focus.requestFocus()
                             keyboard?.show()
                         },

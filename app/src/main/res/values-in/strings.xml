@@ -239,4 +239,11 @@
     <string name="tags">Tag</string>
     <string name="new_tag">Tag baru</string>
     <string name="remove_tag">Hapus tag</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Ganti nama</string>
+    <string name="rename_tag">Ganti nama tag</string>
+    <string name="merge">Gabungkan</string>
+    <string name="merge_tags_text">Gabungkan “%1$s” dengan “%2$s”? Tugas dengan “%1$s”: %3$d</string>
+    <string name="delete_tag_text">Hapus tag “%1$s”? Tugas dengan tag ini tetap ada: %2$d</string>
 </resources>

@@ -1264,4 +1264,43 @@ class TaskRepositoryTest {
         repository.delete(other.id)
         assertEquals(listOf(TagCount("Familie", 1)), repository.tags.first())
     }
+
+    @Test
+    fun renamingATagJoinsItWithAnother() = runBlocking {
+        val list = repository.addList("Home")
+        val both = tagged(list, "both", "Familie", "Haus")
+        val one = tagged(list, "one", "Familie")
+        val other = tagged(list, "other", "Haus")
+        now = now.plusHours(1)
+
+        assertEquals(2, repository.renameTag("familie", "haus"))
+
+        assertEquals(listOf("Haus"), stored(both.id).tags)
+        assertEquals(listOf("Haus"), stored(one.id).tags)
+        assertEquals(now.toInstant(), stored(one.id).modifiedAt)
+        assertEquals(other, stored(other.id))
+        assertEquals(listOf(TagCount("Haus", 3)), repository.tags.first())
+    }
+
+    @Test
+    fun aTagCanChangeItsCaseAlone() = runBlocking {
+        val task = tagged(repository.addList("Home"), "a", "familie", "Haus")
+        assertEquals(1, repository.renameTag("familie", "Familie"))
+        assertEquals(listOf("Familie", "Haus"), stored(task.id).tags)
+        assertEquals(0, repository.renameTag("Familie", "Familie"))
+        assertEquals(0, repository.renameTag("Familie", "!"))
+        assertEquals(1, repository.renameTag("Familie", "Bald mal"))
+        assertEquals(listOf("Bald_mal", "Haus"), stored(task.id).tags)
+    }
+
+    @Test
+    fun deletingATagKeepsTheTasks() = runBlocking {
+        val list = repository.addList("Home")
+        val task = tagged(list, "a", "Familie", "Haus")
+        val other = tagged(list, "b", "Haus")
+        assertEquals(1, repository.deleteTag("FAMILIE"))
+        assertEquals(listOf("Haus"), stored(task.id).tags)
+        assertEquals(other, stored(other.id))
+        assertEquals(listOf(TagCount("Haus", 2)), repository.tags.first())
+    }
 }

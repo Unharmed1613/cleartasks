@@ -39,11 +39,11 @@ private val OVERLAP = 12.dp
 
 /** How many subtasks are done; a tap unfolds or folds them. */
 @Composable
-internal fun CountButton(count: SubtaskCount, unfolded: Boolean, onUnfold: () -> Unit) {
+internal fun CountButton(count: SubtaskCount, unfolded: Boolean, onUnfold: () -> Unit, modifier: Modifier = Modifier) {
     val spoken = stringResource(R.string.subtasks_done, count.done, count.all)
     val state = stringResource(if (unfolded) R.string.unfolded else R.string.folded)
     Row(
-        modifier = Modifier
+        modifier = modifier
             // A finger needs more height than the line has.
             .layout { measurable, constraints ->
                 val button = measurable.measure(constraints)
@@ -59,7 +59,7 @@ internal fun CountButton(count: SubtaskCount, unfolded: Boolean, onUnfold: () ->
             }
             .heightIn(min = 48.dp)
             .widthIn(min = 48.dp)
-            .padding(horizontal = 4.dp),
+            .padding(top = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text("${count.done}/${count.all}", style = MaterialTheme.typography.bodyMedium, color = clearColors.body)

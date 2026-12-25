@@ -11,6 +11,7 @@ import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.before
 import eu.cleartasks.app.core.checkOff as checkOffTask
+import eu.cleartasks.app.core.cleanTag
 import eu.cleartasks.app.core.countTags
 import eu.cleartasks.app.core.ics.IcsFile
 import eu.cleartasks.app.core.ics.ImportPlan
@@ -20,6 +21,7 @@ import eu.cleartasks.app.core.moved
 import eu.cleartasks.app.core.placedAsShown
 import eu.cleartasks.app.core.reminderAt
 import eu.cleartasks.app.core.reopen as reopenTask
+import eu.cleartasks.app.core.tagKey
 import eu.cleartasks.app.core.undoneSubtasks
 import eu.cleartasks.app.core.unifyTags
 import java.text.Collator
@@ -207,6 +209,34 @@ class TaskRepository(
         }
         if (changed) onChanged()
         id
+    }
+
+    /**
+     * Gives a tag another name, or joins it with the tag that has this name already, which keeps
+     * its spelling. Returns the number of tasks changed.
+     */
+    suspend fun renameTag(from: String, to: String): Int {
+        val name = cleanTag(to) ?: return 0
+        return changeTag(from) { known ->
+            known.firstOrNull { tagKey(it) == tagKey(name) && tagKey(it) != tagKey(from) } ?: name
+        }
+    }
+
+    /** Takes a tag from all tasks, which stay. Returns their number. */
+    suspend fun deleteTag(name: String): Int = changeTag(name) { null }
+
+    /** [to] gets the names of all tags; null takes the tag away. */
+    private suspend fun changeTag(from: String, to: (List<String>) -> String?): Int = withContext(NonCancellable) {
+        val changed = db.withTransaction {
+            val now = clock().toInstant()
+            val name = to(tags.first().map { it.name })
+            allTasks.first().mapNotNull { task ->
+                val tags = task.tags.mapNotNull { if (tagKey(it) == tagKey(from)) name else it }.distinctBy(::tagKey)
+                task.copy(tags = tags, modifiedAt = now).takeIf { tags != task.tags }
+            }.onEach { update(it) }.size
+        }
+        if (changed > 0) onChanged()
+        changed
     }
 
     suspend fun exportIcs(): ExportedTasks {

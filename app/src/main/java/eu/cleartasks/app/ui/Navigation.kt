@@ -90,7 +90,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     val screens = rememberSaveableStateHolder()
     fun showHome() {
         // Opened again, the search is empty, and the settings and what lies behind them start at the top.
-        search.type("")
+        search.clear()
         data.cancelImport()
         (Screen.entries - Screen.HOME).forEach { screens.removeState(it.name) }
         show(Screen.HOME)
@@ -122,6 +122,10 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
                 onOpenSettings = { show(Screen.SETTINGS) },
                 onOpenInfo = ::showInfo,
                 onSearch = { show(Screen.SEARCH) },
+                onTag = { name ->
+                    search.showTag(name)
+                    show(Screen.SEARCH)
+                },
             )
             Screen.SEARCH -> SearchScreen(
                 search,

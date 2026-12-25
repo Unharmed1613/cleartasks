@@ -95,6 +95,7 @@ internal class Rows(
     val onOpenTask: (Long) -> Unit,
     /** The tasks whose subtasks show. */
     val unfolded: Set<Long>,
+    val onTag: (String) -> Unit,
 )
 
 /**
@@ -144,6 +145,7 @@ internal fun LazyListScope.taskItems(
                 unfolded = task.id in rows.unfolded,
                 onUnfold = { rows.viewModel.toggleUnfolded(task.id) },
                 onToggleSubtask = { rows.viewModel.toggleSubtask(task, it) },
+                onTag = rows.onTag,
             )
         }
     }

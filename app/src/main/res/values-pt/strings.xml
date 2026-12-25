@@ -289,4 +289,11 @@
     <string name="tags">Tags</string>
     <string name="new_tag">Nova tag</string>
     <string name="remove_tag">Remover tag</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Renomear</string>
+    <string name="rename_tag">Renomear tag</string>
+    <string name="merge">Juntar</string>
+    <string name="merge_tags_text">Juntar “%1$s” a “%2$s”? Tarefas com “%1$s”: %3$d</string>
+    <string name="delete_tag_text">Excluir a tag “%1$s”? As tarefas com ela continuam: %2$d</string>
 </resources>

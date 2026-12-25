@@ -291,4 +291,11 @@
     <string name="tags">Tags</string>
     <string name="new_tag">New tag</string>
     <string name="remove_tag">Remove tag</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Rename</string>
+    <string name="rename_tag">Rename tag</string>
+    <string name="merge">Merge</string>
+    <string name="merge_tags_text">Merge “%1$s” into “%2$s”? Tasks with “%1$s”: %3$d</string>
+    <string name="delete_tag_text">Delete tag “%1$s”? The tasks with it stay: %2$d</string>
 </resources>

@@ -105,4 +105,34 @@ class SearchTest {
         assertNull(matchingSubtask(holiday, "hotel"))
         assertNull(matchingSubtask(holiday, " "))
     }
+
+    private fun Task.tagged(vararg names: String) = copy(tags = names.toList())
+
+    @Test
+    fun tagAndWordMustBothFit() {
+        val tasks = Searchable(
+            listOf(
+                task("Oma anrufen").tagged("Familie", "Reise"),
+                task("Oma malen"),
+                task("Zoo").tagged("Familie"),
+                task("Fertig", completed = "2026-12-01T10:00:00Z").tagged("Familie"),
+            ),
+        )
+        assertEquals(listOf("Oma anrufen"), tasks.search("oma", setOf("familie")).open.map { it.title })
+        val all = tasks.search(" ", setOf("familie"))
+        assertEquals(listOf("Oma anrufen", "Zoo"), all.open.map { it.title })
+        assertEquals(listOf("Fertig"), all.done.map { it.title })
+        assertEquals(listOf("Oma anrufen"), tasks.search("", setOf("familie", "reise")).open.map { it.title })
+        // The whole tag, not a part of it.
+        assertEquals(emptyList<Task>(), tasks.search("", setOf("fam")).open)
+    }
+
+    @Test
+    fun tagsAreFoundAsText() {
+        val task = task("Zoo").tagged("Familie", "Reise")
+        assertEquals(listOf("Zoo"), found("fam", task))
+        assertEquals(listOf("Zoo"), found("#fam reise", task))
+        assertEquals(emptyList<String>(), found("#ilie", task))
+        assertEquals(emptyList<String>(), found("familiereise", task))
+    }
 }

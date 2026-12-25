@@ -289,4 +289,11 @@
     <string name="tags">Etiquetas</string>
     <string name="new_tag">Nueva etiqueta</string>
     <string name="remove_tag">Quitar etiqueta</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Cambiar nombre</string>
+    <string name="rename_tag">Cambiar nombre de la etiqueta</string>
+    <string name="merge">Combinar</string>
+    <string name="merge_tags_text">¿Combinar «%1$s» con «%2$s»? Tareas con «%1$s»: %3$d</string>
+    <string name="delete_tag_text">¿Eliminar la etiqueta «%1$s»? Las tareas que la tienen se conservan: %2$d</string>
 </resources>

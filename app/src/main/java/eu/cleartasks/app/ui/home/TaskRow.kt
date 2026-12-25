@@ -61,7 +61,7 @@ internal val TASK_ROW_SHAPE = RoundedCornerShape(12.dp)
  * where they are given. A row that is [lifted] is held by the finger.
  * [due] is the due date as written, [listName] and [listColor] the list where rows of several
  * lists are mixed, [noteLine] what stands below the title in place of the note's first line.
- * [unfolded] says whether the subtasks show, which [onUnfold] changes.
+ * [unfolded] says whether the subtasks show, which [onUnfold] changes; [onTag] gets the tag that was tapped.
  */
 @Composable
 fun TaskRow(
@@ -81,6 +81,7 @@ fun TaskRow(
     unfolded: Boolean = false,
     onUnfold: () -> Unit = {},
     onToggleSubtask: (Subtask) -> Unit = {},
+    onTag: (String) -> Unit = {},
 ) {
     val done = task.completedAt != null
     val actions = listOf(R.string.move_up to onMoveUp, R.string.move_down to onMoveDown, R.string.delete to onDelete)
@@ -115,7 +116,7 @@ fun TaskRow(
                             color = if (done) clearColors.body else clearColors.heading,
                             textDecoration = if (done) TextDecoration.LineThrough else null,
                         )
-                        if (task.tags.isNotEmpty()) TagLine(task.tags)
+                        if (task.tags.isNotEmpty()) TagLine(task.tags, onTag)
                         val firstLine = task.note.lineSequence().firstOrNull { it.isNotBlank() }
                         (noteLine ?: firstLine)?.let { line ->
                             Text(
@@ -135,7 +136,13 @@ fun TaskRow(
                                         DueLine(due, overdue, listName, listColor, task.recurrence != null)
                                     }
                                 }
-                                if (count != null) CountButton(count, unfolded, onUnfold)
+                                if (count != null) CountButton(
+                                    count = count,
+                                    unfolded = unfolded,
+                                    onUnfold = onUnfold,
+                                    // In line with the title where nothing stands before it.
+                                    modifier = Modifier.padding(start = if (due == null && listName == null) 0.dp else 8.dp),
+                                )
                             }
                         }
                     }
@@ -155,9 +162,16 @@ fun TaskRow(
 }
 
 @Composable
-private fun TagLine(tags: List<String>) {
+private fun TagLine(tags: List<String>, onTag: (String) -> Unit) {
     FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        tags.forEach { Text("#$it", style = MaterialTheme.typography.bodyMedium, color = clearColors.mark) }
+        tags.forEach { tag ->
+            Text(
+                text = "#$tag",
+                modifier = Modifier.clickable(role = Role.Button) { onTag(tag) },
+                style = MaterialTheme.typography.bodyMedium,
+                color = clearColors.mark,
+            )
+        }
     }
 }
 

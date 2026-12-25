@@ -27,6 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -121,7 +126,10 @@ private fun SubtaskField(
             TextField(
                 value = field.copy(text = title),
                 onValueChange = { typed -> if (typed.text == title || onType(typed.text)) field = typed },
-                modifier = Modifier.weight(1f).focusRequester(focus).semantics {
+                modifier = Modifier.weight(1f).focusRequester(focus).onPreviewKeyEvent { key ->
+                    // Of a real keyboard: a line break would only end the line.
+                    (key.key == Key.Enter || key.key == Key.NumPadEnter).also { if (it && key.type == KeyEventType.KeyDown) onEnter() }
+                }.semantics {
                     customActions = moves
                     if (done != null) stateDescription = done
                 },
@@ -129,7 +137,8 @@ private fun SubtaskField(
                     textDecoration = if (subtask.done) TextDecoration.LineThrough else null,
                 ),
                 placeholder = { Text(stringResource(R.string.subtask)) },
-                singleLine = true,
+                // Wraps, so that a long one can be read.
+                maxLines = 5,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Next,

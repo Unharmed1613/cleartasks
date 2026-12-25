@@ -264,4 +264,11 @@
     <string name="tags">Etiketler</string>
     <string name="new_tag">Yeni etiket</string>
     <string name="remove_tag">Etiketi kaldır</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Yeniden adlandır</string>
+    <string name="rename_tag">Etiketi yeniden adlandır</string>
+    <string name="merge">Birleştir</string>
+    <string name="merge_tags_text">“%1$s”, “%2$s” ile birleştirilsin mi? “%1$s” etiketli görevler: %3$d</string>
+    <string name="delete_tag_text">“%1$s” etiketi silinsin mi? Bu etiketli görevler kalır: %2$d</string>
 </resources>

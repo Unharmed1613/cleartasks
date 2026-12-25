@@ -264,4 +264,11 @@
     <string name="tags">टैग</string>
     <string name="new_tag">नया टैग</string>
     <string name="remove_tag">टैग हटाएँ</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">नाम बदलें</string>
+    <string name="rename_tag">टैग का नाम बदलें</string>
+    <string name="merge">मिलाएँ</string>
+    <string name="merge_tags_text">“%1$s” को “%2$s” में मिलाएँ? “%1$s” वाले टास्क: %3$d</string>
+    <string name="delete_tag_text">टैग “%1$s” हटाएँ? इसके टास्क बने रहेंगे: %2$d</string>
 </resources>

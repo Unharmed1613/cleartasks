@@ -55,14 +55,20 @@ val ListDialogSaver = Saver<ListDialog?, ArrayList<Any?>>(
     },
 )
 
-/** The dialog for a new list or another name of one; a name of nothing but spaces is not taken. */
+/** The dialog for a new list or tag, or another name of one, which is only taken if it is [valid]. */
 @Composable
-fun NameDialog(title: Int, initial: String, onConfirm: (String) -> Unit, onCancel: () -> Unit) {
+fun NameDialog(
+    title: Int,
+    initial: String,
+    onConfirm: (String) -> Unit,
+    onCancel: () -> Unit,
+    valid: (String) -> Boolean = { cleanTitle(it).isNotEmpty() },
+) {
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
     }
-    val valid = cleanTitle(field.text).isNotEmpty()
-    val confirm = { if (valid) onConfirm(field.text) }
+    val ready = valid(field.text)
+    val confirm = { if (ready) onConfirm(field.text) }
     val focus = remember { FocusRequester() }
 
     AlertDialog(
@@ -91,7 +97,7 @@ fun NameDialog(title: Int, initial: String, onConfirm: (String) -> Unit, onCance
             )
         },
         confirmButton = {
-            TextButton(onClick = confirm, enabled = valid) { Text(stringResource(R.string.save)) }
+            TextButton(onClick = confirm, enabled = ready) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )

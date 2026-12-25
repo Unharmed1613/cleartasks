@@ -314,4 +314,11 @@
     <string name="tags">Теги</string>
     <string name="new_tag">Новый тег</string>
     <string name="remove_tag">Убрать тег</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Переименовать</string>
+    <string name="rename_tag">Переименовать тег</string>
+    <string name="merge">Объединить</string>
+    <string name="merge_tags_text">Объединить «%1$s» с «%2$s»? Задачи с «%1$s»: %3$d</string>
+    <string name="delete_tag_text">Удалить тег «%1$s»? Задачи с ним останутся: %2$d</string>
 </resources>

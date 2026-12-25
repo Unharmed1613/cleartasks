@@ -21,16 +21,21 @@ private fun words(query: String): List<String> = folded(query).split(spaces).fil
 
 /** [tasks] made ready for looking through them again and again, which takes far longer than a search. */
 class Searchable(tasks: List<Task>) {
-    // Line breaks between title, subtasks and note, which no word contains.
+    private val keys = tasks.associate { task -> task.id to task.tags.map(::tagKey) }
+
+    // Line breaks between title, tags, subtasks and note, which no word contains.
     private val texts = tasks.map { task ->
-        task to folded((listOf(task.title) + task.subtasks.map { it.title } + task.note).joinToString("\n"))
+        task to folded((listOf(task.title) + task.tags.map { "#$it" } + task.subtasks.map { it.title } + task.note).joinToString("\n"))
     }
 
-    /** The tasks that have every word of [query] in their title, subtasks or note; none for a blank one. */
-    fun search(query: String): SearchHits {
+    /**
+     * The tasks that have every word of [query] in their title, tags, subtasks or note and all of
+     * the [tags], given by their keys; none where neither is given.
+     */
+    fun search(query: String, tags: Set<String> = emptySet()): SearchHits {
         val words = words(query)
-        if (words.isEmpty()) return SearchHits(emptyList(), emptyList())
-        val (open, done) = texts.filter { (_, text) -> words.all { it in text } }
+        if (words.isEmpty() && tags.isEmpty()) return SearchHits(emptyList(), emptyList())
+        val (open, done) = texts.filter { (task, text) -> keys.getValue(task.id).containsAll(tags) && words.all { it in text } }
             .map { (task) -> task }
             .partition { it.completedAt == null }
         return SearchHits(open.sortedWith(importantFirst.then(byDue)), done.doneNewestFirst())

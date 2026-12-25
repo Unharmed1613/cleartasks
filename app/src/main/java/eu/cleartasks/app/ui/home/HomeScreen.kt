@@ -93,6 +93,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit = {},
     onOpenInfo: () -> Unit = {},
     onSearch: () -> Unit = {},
+    onTag: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -167,7 +168,7 @@ fun HomeScreen(
                         bottom = padding.calculateBottomPadding() + BUTTON_SPACE,
                     ),
                 ) {
-                    val rows = Rows(current, write, viewModel, onOpenTask, shownBelow)
+                    val rows = Rows(current, write, viewModel, onOpenTask, shownBelow, onTag)
                     when (tab) {
                         HomeTab.Today -> todayItems(rows)
                         HomeTab.Upcoming -> upcomingItems(rows)

@@ -1,10 +1,13 @@
 package eu.cleartasks.app.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -20,9 +23,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -44,6 +50,10 @@ import eu.cleartasks.app.ui.home.HomeViewModel
 import eu.cleartasks.app.ui.search.SearchScreen
 import eu.cleartasks.app.ui.search.SearchViewModel
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
+import java.io.File
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,10 +67,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.time.LocalDate
-import java.time.ZonedDateTime
-import java.util.UUID
 
 /** Subtasks in the rows and in the sheet. */
 @RunWith(AndroidJUnit4::class)
@@ -258,6 +264,23 @@ class SubtasksTest {
         compose.onNodeWithContentDescription(text(R.string.delete_subtask, "Hund")).performScrollTo().performClick()
         save()
         assertEquals(listOf("Koffer holen", "Pass suchen", "Post"), stored(id).subtasks.map { it.title })
+    }
+
+    @Test
+    fun aRealKeyboardAddsAndPastesToo() {
+        open(add())
+        field(1).performScrollTo().performClick()
+        field(1).performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        assertEquals(listOf("Koffer holen", "Pass suchen", ""), drafts())
+
+        compose.runOnUiThread {
+            compose.activity.getSystemService(ClipboardManager::class.java)
+                .setPrimaryClip(ClipData.newPlainText("", "Hund\nPost"))
+        }
+        field(2).assertIsFocused().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.V) } }
+        compose.waitUntil(5_000) { drafts().size == 4 }
+        assertEquals(listOf("Koffer holen", "Pass suchen", "Hund", "Post"), drafts())
     }
 
     @Test

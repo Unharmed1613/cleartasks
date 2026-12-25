@@ -264,4 +264,11 @@
     <string name="tags">Tags</string>
     <string name="new_tag">Nieuwe tag</string>
     <string name="remove_tag">Tag verwijderen</string>
+
+    <!-- Tags in the search. The names come with their #. -->
+    <string name="rename">Naam wijzigen</string>
+    <string name="rename_tag">Naam van tag wijzigen</string>
+    <string name="merge">Samenvoegen</string>
+    <string name="merge_tags_text">“%1$s” samenvoegen met “%2$s”? Taken met “%1$s”: %3$d</string>
+    <string name="delete_tag_text">Tag “%1$s” verwijderen? De taken met deze tag blijven: %2$d</string>
 </resources>
