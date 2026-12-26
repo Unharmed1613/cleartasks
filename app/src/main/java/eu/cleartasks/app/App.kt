@@ -21,6 +21,7 @@ import eu.cleartasks.app.reminders.Notifier
 import eu.cleartasks.app.reminders.ReminderActions
 import eu.cleartasks.app.reminders.ReminderAlarms
 import eu.cleartasks.app.reminders.Reminders
+import eu.cleartasks.app.share.tasksUri
 import eu.cleartasks.app.widget.SystemWidgetHost
 import eu.cleartasks.app.widget.WidgetActions
 import eu.cleartasks.app.widget.WidgetAlarm
@@ -80,6 +81,7 @@ class App : Application() {
 
     private suspend fun changed() {
         try {
+            contentResolver.notifyChange(tasksUri(this), null)
             refresh()
         } finally {
             backups.changed()

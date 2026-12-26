@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.reminders.ACTION_OPEN_TODAY
 import eu.cleartasks.app.reminders.EXTRA_TASK_ID
+import eu.cleartasks.app.share.taskIdOf
 import eu.cleartasks.app.ui.AppNavigation
 import eu.cleartasks.app.ui.OutsideRequest
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
@@ -49,6 +50,8 @@ class MainActivity : ComponentActivity() {
             intent.action == ACTION_OPEN_TODAY -> request = OutsideRequest.OpenTab(WidgetChoice.Today)
             intent.action == ACTION_OPEN_DATA -> request = OutsideRequest.OpenData
             intent.action == ACTION_OPEN_TAB -> request = OutsideRequest.OpenTab(intent.choice)
+            intent.action == Intent.ACTION_VIEW ->
+                request = intent.data?.let(::taskIdOf)?.let { OutsideRequest.OpenTask(it) }
             intent.hasExtra(EXTRA_TASK_ID) ->
                 request = OutsideRequest.OpenTask(intent.getLongExtra(EXTRA_TASK_ID, 0))
         }

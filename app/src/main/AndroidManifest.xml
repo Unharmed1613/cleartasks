@@ -8,6 +8,25 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
+    <!-- For other apps that show the tasks (ADR 0004). The user allows each app once, for both. -->
+    <permission-group
+        android:name="${applicationId}.permission-group.TASKS"
+        android:description="@string/widget_description"
+        android:icon="@drawable/ic_check"
+        android:label="@string/widget_name" />
+    <permission
+        android:name="${applicationId}.permission.READ_TASKS"
+        android:description="@string/widget_description"
+        android:label="@string/widget_description"
+        android:permissionGroup="${applicationId}.permission-group.TASKS"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.WRITE_TASKS"
+        android:description="@string/widget_description"
+        android:label="@string/widget_description"
+        android:permissionGroup="${applicationId}.permission-group.TASKS"
+        android:protectionLevel="dangerous" />
+
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -24,10 +43,26 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- An app that shows the tasks opens one of them. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:host="${applicationId}.tasks"
+                    android:mimeType="vnd.android.cursor.item/vnd.cleartasks.tasks"
+                    android:scheme="content" />
+            </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+
+        <provider
+            android:name=".share.TasksProvider"
+            android:authorities="${applicationId}.tasks"
+            android:exported="true"
+            android:readPermission="${applicationId}.permission.READ_TASKS"
+            android:writePermission="${applicationId}.permission.WRITE_TASKS" />
 
         <!-- Exported, as the browser starts it after signing in to Koofr. -->
         <activity
