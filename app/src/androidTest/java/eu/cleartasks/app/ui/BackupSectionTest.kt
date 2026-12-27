@@ -24,10 +24,14 @@ import eu.cleartasks.app.backup.BackupMessage
 import eu.cleartasks.app.backup.BackupProblem
 import eu.cleartasks.app.backup.BackupSystem
 import eu.cleartasks.app.backup.Backups
+import eu.cleartasks.app.backup.BrowserSignIn
+import eu.cleartasks.app.backup.FakeDrive
+import eu.cleartasks.app.backup.FakeGoogle
 import eu.cleartasks.app.backup.FakeKoofr
-import eu.cleartasks.app.backup.KoofrSignIn
+import eu.cleartasks.app.backup.GoogleAccess
 import eu.cleartasks.app.backup.LinkStore
 import eu.cleartasks.app.backup.PlainSealer
+import eu.cleartasks.app.backup.Transport
 import eu.cleartasks.app.backup.temporaryFile
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
@@ -59,12 +63,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Backups that lead nowhere, for tests of the other settings. */
-internal fun fakeBackups(repository: TaskRepository, koofr: FakeKoofr = FakeKoofr()): Backups {
+internal fun fakeBackups(repository: TaskRepository, koofr: Transport = FakeKoofr(), google: GoogleAccess = FakeGoogle()): Backups {
     val now = ZonedDateTime.parse("2026-12-24T14:20:00+01:00[Europe/Berlin]")
     return Backups(
         LinkStore(temporaryFile(), PlainSealer()),
-        KoofrSignIn(FakeKoofr.KEYS, "test.app", koofr) { now.toInstant().toEpochMilli() },
-        koofr, { "k3f9" }, repository::exportIcs, { now },
+        FakeKoofr.KEYS, BrowserSignIn(FakeKoofr.KEYS, "test.app", koofr) { now.toInstant().toEpochMilli() },
+        google, koofr, { "k3f9" }, repository::exportIcs, { now },
         object : BackupSystem {
             override fun schedule(wait: Duration, atLatest: Duration?) = Unit
             override val isScheduled = false
@@ -85,6 +89,7 @@ class BackupSectionTest {
     private val scope = CoroutineScope(Dispatchers.IO + Job())
     private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
     private val koofr = FakeKoofr()
+    private val drive = FakeDrive()
     private val pages = mutableListOf<String>()
 
     private lateinit var db: TasksDb
@@ -101,7 +106,7 @@ class BackupSectionTest {
         db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
         val store = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         repository = TaskRepository(db, store, ZonedDateTime::now, onChanged = {})
-        backups = fakeBackups(repository, koofr)
+        backups = fakeBackups(repository, { if ("googleapis" in it.url) drive.send(it) else koofr.send(it) }, FakeGoogle(drive))
         list = runBlocking { repository.addList("Privat") }
         val settings = SettingsViewModel(repository, store, FakePermissionStates(), refreshReminders = {})
         val data = DataViewModel(repository, FakeDocuments(), ZonedDateTime::now, "Import")
@@ -127,7 +132,8 @@ class BackupSectionTest {
         file.delete()
     }
 
-    private fun text(id: Int) = context.getString(id)
+    /** With the service in its place where the sentence names it. */
+    private fun text(id: Int, service: String = "Koofr") = context.getString(id, service)
 
     private fun there(text: String) =
         compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
@@ -147,6 +153,8 @@ class BackupSectionTest {
 
     private fun signIn() {
         row(R.string.backup_automatic)
+        waitFor(R.string.backup_where)
+        compose.onNodeWithText("Koofr").performClick()
         waitFor(R.string.backup_connect_text)
         answer(R.string.backup_connect)
         compose.waitUntil(5_000) { pages.isNotEmpty() }
@@ -167,13 +175,28 @@ class BackupSectionTest {
         waitFor(R.string.backup_connected)
         waitFor(R.string.backup_now)
         assertEquals(1, koofr.files!!.size)
-        compose.onNode(hasText(text(R.string.backup_saved_at).substringBefore("%"), substring = true)).assertExists()
+        compose.onNode(hasText(context.getString(R.string.backup_saved_at, "%").substringBefore("%"), substring = true)).assertExists()
 
         row(R.string.backup_automatic)
         answer(R.string.backup_disconnect)
         waitFor(R.string.backup_off)
         assertNull(backups.link.value)
         assertEquals(1, koofr.files!!.size)
+    }
+
+    @Test
+    fun googleDriveNeedsNoBrowser() {
+        add("Brief")
+        row(R.string.backup_automatic)
+        waitFor(R.string.backup_where)
+        compose.onNodeWithText("Google Drive").performClick()
+        compose.waitUntil(5_000) { there(text(R.string.backup_own_files)) }
+        answer(R.string.backup_connect)
+        compose.waitUntil(5_000) { there(text(R.string.backup_connected, "Google Drive")) }
+        waitFor(R.string.backup_now)
+        assertEquals(1, drive.names.size)
+        assertEquals(emptyList<String>(), pages)
+        assertTrue(there(FakeGoogle.ACCOUNT))
     }
 
     @Test

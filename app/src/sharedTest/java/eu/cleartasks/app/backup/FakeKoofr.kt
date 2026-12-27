@@ -82,7 +82,7 @@ internal class FakeKoofr : Transport {
 
     companion object {
         fun answer(status: Int, text: String = "{}") = HttpResponse(status, text.toByteArray())
-        val KEYS = KoofrKeys("id", "secret")
+        val KEYS = Registration("id", "secret", "key", google = true)
     }
 }
 

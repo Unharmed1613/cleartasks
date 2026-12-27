@@ -1,5 +1,6 @@
 package eu.cleartasks.app.backup
 
+import android.content.Intent
 import eu.cleartasks.app.data.ExportedTasks
 import java.io.IOException
 import java.time.Duration
@@ -14,6 +15,9 @@ import kotlinx.coroutines.withContext
 
 /** What the data page says once. */
 enum class BackupMessage { CONNECTED, NOT_CONNECTED, NOTHING_TO_SAVE, SAVED, NOT_SAVED, NO_BACKUPS, NOT_READ }
+
+/** A [message] and the service it is about. */
+data class Told(val message: BackupMessage, val service: BackupService)
 
 /** [ASKING]: the user first has to say whether to restore one of the backups that are there. */
 enum class SaveResult { SAVED, UNCHANGED, EMPTY, NOT_CONNECTED, ASKING, RETRY, FAILED }
@@ -30,10 +34,12 @@ interface BackupSystem {
     fun cancelWarning()
 }
 
-/** Keeps a backup for each day with changes in the user's Koofr, the last [KEPT] of them. */
+/** Keeps a backup for each day with changes at the service the user has connected, the last [KEPT] of them. */
 class Backups(
     private val store: LinkStore,
-    private val signIn: KoofrSignIn,
+    private val registration: Registration,
+    private val signIn: BrowserSignIn,
+    private val google: GoogleAccess,
     private val transport: Transport,
     private val installId: () -> String,
     private val export: suspend () -> ExportedTasks,
@@ -41,13 +47,17 @@ class Backups(
     private val system: BackupSystem,
 ) {
     private val saving = Mutex()
-    private val messages = MutableStateFlow<BackupMessage?>(null)
+    private val messages = MutableStateFlow<Told?>(null)
 
     val link: StateFlow<BackupLink?> = store.link
-    val message: StateFlow<BackupMessage?> = messages.asStateFlow()
+    val message: StateFlow<Told?> = messages.asStateFlow()
 
-    fun tell(message: BackupMessage) {
-        messages.value = message
+    /** Those the user can choose from. */
+    val services: List<BackupService>
+        get() = registration.services.filter { it != BackupService.GOOGLE_DRIVE || google.available }
+
+    fun tell(message: BackupMessage, service: BackupService = link.value?.service ?: BackupService.KOOFR) {
+        messages.value = Told(message, service)
     }
 
     fun messageShown() {
@@ -79,9 +89,9 @@ class Backups(
     }
 
     /** The page to sign in on; null when that cannot be begun. The answer goes to [finishSignIn]. */
-    suspend fun signInPage(): String? = withContext(Dispatchers.IO) {
+    suspend fun signInPage(service: BackupService): String? = withContext(Dispatchers.IO) {
         try {
-            signIn.pageFor(signIn.begin().also(store::begin))
+            signIn.pageFor(signIn.begin(service).also(store::begin))
         } catch (_: IOException) {
             null
         }
@@ -89,18 +99,51 @@ class Backups(
 
     /** Takes what the browser came back with; [code] is null when the user said no. */
     suspend fun finishSignIn(state: String?, code: String?): Unit = withContext(Dispatchers.IO) {
-        try {
+        val pending = try {
             // Any app can send such an answer, so one that nobody waits for is not worth a word.
-            val pending = state?.let(store::takeSignIn) ?: return@withContext
-            if (code.isNullOrBlank() || !signIn.isFresh(pending)) return@withContext tell(BackupMessage.NOT_CONNECTED)
-            val tokens = signIn.exchange(code)
-            val fresh = BackupLink(
+            state?.let(store::takeSignIn) ?: return@withContext
+        } catch (_: IOException) {
+            return@withContext tell(BackupMessage.NOT_CONNECTED)
+        }
+        if (code.isNullOrBlank() || !signIn.isFresh(pending)) {
+            return@withContext tell(BackupMessage.NOT_CONNECTED, pending.service)
+        }
+        connect(pending.service) {
+            val tokens = signIn.exchange(pending, code)
+            BackupLink(
+                service = pending.service,
                 accessToken = tokens.access,
                 refreshToken = tokens.refresh.orEmpty(),
                 expiresAt = tokens.expiresAt,
             )
+        }
+    }
+
+    /** Asks for the user's Drive; null when that fails. */
+    suspend fun askGoogle(): GoogleGrant? = try {
+        google.authorize()
+    } catch (_: IOException) {
+        null
+    }
+
+    /** What the user has answered in Google's window; null when they said no. */
+    fun googleGrantFrom(answer: Intent?): GoogleGrant? = google.grantFrom(answer)
+
+    /** [token] is what Play services gave once the user had agreed. */
+    suspend fun finishGoogle(token: String): Unit = withContext(Dispatchers.IO) {
+        connect(BackupService.GOOGLE_DRIVE) {
+            val account = googleAccountOf(token, transport)
+            // Several accounts may be on the phone, so it has to work for this one without a question.
+            google.forAccount(account).token(null)
+            BackupLink(service = BackupService.GOOGLE_DRIVE, account = account)
+        }
+    }
+
+    private suspend fun connect(service: BackupService, newLink: suspend () -> BackupLink) {
+        try {
+            val fresh = newLink()
             // Signed in again, there is nothing to ask. It may be another account, so nothing counts as saved.
-            val old = link.value
+            val old = link.value?.takeIf { it.service == service }
             store.connect(
                 if (old == null) fresh
                 else fresh.copy(
@@ -109,13 +152,13 @@ class Backups(
                 ),
             )
         } catch (_: IOException) {
-            return@withContext tell(BackupMessage.NOT_CONNECTED)
+            return tell(BackupMessage.NOT_CONNECTED, service)
         }
         tell(BackupMessage.CONNECTED)
         if (save() == SaveResult.RETRY) schedule()
     }
 
-    /** Forgets the sign-in. The backups in Koofr stay. */
+    /** Forgets the sign-in. The backups at the service stay. */
     suspend fun disconnect(): Unit = withContext(Dispatchers.IO) {
         try {
             store.disconnect()
@@ -151,7 +194,7 @@ class Backups(
             remember(link.id) { it.copy(problem = problem) }
             return result
         }
-        // Koofr has said no for good.
+        // The service has said no for good.
         if (link.problem == BackupProblem.SIGN_IN_AGAIN) return SaveResult.FAILED
         return try {
             val files = filesOf(link)
@@ -181,7 +224,7 @@ class Backups(
             failed(BackupProblem.SIGN_IN_AGAIN, SaveResult.FAILED)
         } catch (_: StorageFullException) {
             failed(BackupProblem.STORAGE_FULL, SaveResult.RETRY)
-        } catch (_: KoofrException) {
+        } catch (_: ServiceException) {
             failed(BackupProblem.NO_ANSWER, SaveResult.RETRY)
         } catch (_: IOException) {
             // No network, most likely: nothing to trouble the user with.
@@ -210,10 +253,10 @@ class Backups(
         // The backup itself is safe, and the next one tidies up.
     }
 
-    /** Newest first; null when Koofr does not answer. */
+    /** Newest first; null when the service does not answer. */
     suspend fun list(): List<SavedBackup>? = asking { backupsAmong(it.list(), installId()) }
 
-    /** Null when Koofr does not answer. */
+    /** Null when the service does not answer. */
     suspend fun read(backup: SavedBackup): ByteArray? = asking { it.read(backup.name) }
 
     private suspend fun <T> asking(question: suspend (BackupFiles) -> T): T? = withContext(Dispatchers.IO) {
@@ -242,8 +285,13 @@ class Backups(
         // The next time.
     }
 
-    private fun filesOf(link: BackupLink): BackupFiles =
-        KoofrFiles(LinkAccess(link.id, store, signIn, ::millis), transport)
+    private fun filesOf(link: BackupLink): BackupFiles {
+        val access = when (link.service) {
+            BackupService.GOOGLE_DRIVE -> google.forAccount(link.account.orEmpty())
+            else -> LinkAccess(link.id, store, signIn, ::millis)
+        }
+        return filesAt(link.service, access, transport)
+    }
 
     private fun millis() = clock().toInstant().toEpochMilli()
 

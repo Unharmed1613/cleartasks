@@ -1,6 +1,6 @@
 # cleartasks
 
-A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online for what you turn on: the backup in your own Koofr and, planned for version 2.0, CalDAV sync with your own server.
+A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online for what you turn on: the backup in your own Koofr, Google Drive or Dropbox and, planned for version 2.0, CalDAV sync with your own server.
 
 Version 1.5 is built and not yet released. It has:
 
@@ -21,11 +21,11 @@ Version 1.5 is built and not yet released. It has:
 - Search through titles, subtasks, notes and tags
 - A color for each list
 - Export and import as an iCalendar file (.ics), also from other task apps
-- Automatic backup to your own Koofr, off until you connect it
+- Automatic backup to your own Koofr, Google Drive or Dropbox, off until you connect one
 - Done tasks can delete themselves after 7, 30 or 90 days, if you want that
 - Light and dark, in 17 languages: Arabic, Chinese (simplified and traditional), Dutch, English, French, German, Hindi, Indonesian, Italian, Polish, Portuguese, Russian, Slovenian, Spanish, Turkish, Ukrainian
 
-To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import or with the backup in Koofr, both under Data in the menu. Neither file is encrypted by cleartasks.
+To the minute, reminders need the "Alarms & reminders" permission; without it they can be noticeably late. Tasks are not part of the Android backup; they move to a new phone with export and import or with the backup in your cloud storage, both under Data in the menu. Neither file is encrypted by cleartasks.
 
 Kotlin and Jetpack Compose, Android 8.0 and newer. The domain language is in [GLOSSARY.md](GLOSSARY.md), design decisions in [docs/adr](docs/adr).
 

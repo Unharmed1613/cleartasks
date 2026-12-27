@@ -35,7 +35,7 @@ class SystemBackupsTest {
     fun theStoredSignInCannotBeReadWithoutTheKey() {
         val file = File(context.noBackupFilesDir, "test-${UUID.randomUUID()}")
         try {
-            val link = BackupLink(accessToken = "access-token", refreshToken = "refresh-token", expiresAt = 5, savedAt = 7)
+            val link = BackupLink(service = BackupService.DROPBOX, accessToken = "access-token", refreshToken = "refresh-token", expiresAt = 5, savedAt = 7)
             LinkStore(file, KeystoreSealer).connect(link)
             assertFalse("token" in file.readBytes().decodeToString())
             assertEquals(link, LinkStore(file, KeystoreSealer).link.value)
@@ -64,13 +64,13 @@ class SystemBackupsTest {
     }
 
     @Test
-    fun theAppTalksToKoofrOnly() {
+    fun theAppTalksToTheServicesOnly() {
         listOf(
             "https://example.com/", "http://app.koofr.net/", "https://app.koofr.net:8443/",
-            "https://app.koofr.net@example.com/", "https://app.koofr.net.example.com/",
+            "https://app.koofr.net@example.com/", "https://app.koofr.net.example.com/", "https://www.dropbox.com/", "https://accounts.google.com/",
         ).forEach { url ->
             try {
-                KoofrTransport.send(HttpRequest("GET", url))
+                ServiceTransport.send(HttpRequest("GET", url))
                 throw AssertionError(url)
             } catch (_: IllegalArgumentException) {
                 // As it should be.
@@ -87,7 +87,7 @@ class SystemBackupsTest {
         assertEquals(id, installId(context))
     }
 
-    /** With an answer that nobody waits for, so nothing is asked of Koofr. */
+    /** With an answer that nobody waits for, so nothing is asked of a service. */
     @Test
     fun theBrowserLeadsBackToTheDataPage() {
         val app = context.applicationContext as App

@@ -6,9 +6,12 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -46,13 +49,14 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.backup.BackupLink
 import eu.cleartasks.app.backup.BackupMessage
 import eu.cleartasks.app.backup.BackupProblem
+import eu.cleartasks.app.backup.BackupService
 import eu.cleartasks.app.backup.SavedBackup
 import eu.cleartasks.app.reminders.SystemPermissions
 import eu.cleartasks.app.ui.theme.clearColors
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Backups in the user's Koofr. [onRead] gets one that is to be restored. */
+/** Backups in the user's own cloud storage. [onRead] gets one that is to be restored. */
 @Composable
 internal fun BackupSection(
     viewModel: BackupViewModel,
@@ -64,16 +68,17 @@ internal fun BackupSection(
     val link = current
     val ready = enabled && !viewModel.busy
     var switching by rememberSaveable { mutableStateOf(false) }
+    var wantedName by rememberSaveable { mutableStateOf<String?>(null) }
 
     SettingRow(
         title = stringResource(R.string.backup_automatic),
-        value = if (link == null) stringResource(R.string.backup_off) else "Koofr",
+        value = if (link == null) stringResource(R.string.backup_off) else link.service.title,
         hint = if (link == null) stringResource(R.string.backup_hint) else statusOf(link),
         enabled = ready,
-        onClick = { switching = true },
+        onClick = { if (link == null) viewModel.chooseService() else switching = true },
     )
     if (link?.problem == BackupProblem.SIGN_IN_AGAIN) {
-        SettingRow(stringResource(R.string.backup_sign_in_again), viewModel::connect, enabled = ready)
+        SettingRow(stringResource(R.string.backup_sign_in_again), { viewModel.connect(link.service) }, enabled = ready)
     } else if (link != null) {
         SettingRow(stringResource(R.string.backup_now), viewModel::saveNow, enabled = ready)
         SettingRow(
@@ -85,23 +90,46 @@ internal fun BackupSection(
     }
 
     val choice = viewModel.choice
+    val services = viewModel.services
+    val service = BackupService.entries.firstOrNull { it.name == wantedName }
     when {
         choice != null -> ChoiceOfBackup(choice, onChoose = { viewModel.read(it, onRead) }, viewModel::closeChoice)
-        switching -> Question(
-            title = if (link == null) R.string.backup_connect_title else R.string.backup_disconnect_title,
-            text = if (link == null) R.string.backup_connect_text else R.string.backup_disconnect_text,
-            yes = if (link == null) R.string.backup_connect else R.string.backup_disconnect,
+        services != null -> ChoiceOfService(
+            services,
+            onChoose = {
+                viewModel.closeServices()
+                wantedName = it.name
+            },
+            onClose = viewModel::closeServices,
+        )
+        service != null && link == null -> Question(
+            title = stringResource(R.string.backup_connect_title, service.title),
+            text = stringResource(R.string.backup_connect_text, service.title) + " " + stringResource(
+                if (service == BackupService.KOOFR) R.string.backup_koofr_access else R.string.backup_own_files,
+            ),
+            yes = R.string.backup_connect,
+            no = R.string.cancel,
+            onYes = {
+                wantedName = null
+                viewModel.connect(service)
+            },
+            onNo = { wantedName = null },
+        )
+        switching && link != null -> Question(
+            title = stringResource(R.string.backup_disconnect_title),
+            text = stringResource(R.string.backup_disconnect_text, link.service.title),
+            yes = R.string.backup_disconnect,
             no = R.string.cancel,
             onYes = {
                 switching = false
-                if (link == null) viewModel.connect() else viewModel.disconnect()
+                viewModel.disconnect()
             },
             onNo = { switching = false },
         )
         // Only an answer closes it: until then nothing is backed up.
         link != null && link.found && ready && link.problem != BackupProblem.SIGN_IN_AGAIN -> Question(
-            title = R.string.backup_found_title,
-            text = R.string.backup_found_text,
+            title = stringResource(R.string.backup_found_title),
+            text = stringResource(R.string.backup_found_text, link.service.title),
             yes = R.string.backup_found_choose,
             no = R.string.backup_found_not_now,
             onYes = viewModel::choose,
@@ -109,7 +137,7 @@ internal fun BackupSection(
             mustAnswer = true,
         )
     }
-    OpenPage(viewModel)
+    OpenSignIn(viewModel)
     ShowMessage(viewModel, snackbar)
 }
 
@@ -121,19 +149,19 @@ private fun statusOf(link: BackupLink): String {
         stringResource(R.string.backup_saved_at, DateUtils.formatDateTime(context, it, flags))
     } ?: stringResource(R.string.backup_never)
     val problem = when (link.problem) {
-        BackupProblem.NO_ANSWER -> R.string.backup_failed
-        BackupProblem.SIGN_IN_AGAIN -> R.string.backup_signed_out
-        BackupProblem.STORAGE_FULL -> R.string.backup_full
-        BackupProblem.TOO_LARGE -> R.string.backup_too_large
-        null -> return saved
+        BackupProblem.NO_ANSWER -> stringResource(R.string.backup_failed)
+        BackupProblem.SIGN_IN_AGAIN -> stringResource(R.string.backup_signed_out)
+        BackupProblem.STORAGE_FULL -> stringResource(R.string.backup_full, link.service.title)
+        BackupProblem.TOO_LARGE -> stringResource(R.string.backup_too_large)
+        null -> null
     }
-    return "$saved\n${stringResource(problem)}"
+    return listOfNotNull(link.account, saved, problem).joinToString("\n")
 }
 
 @Composable
 private fun Question(
-    title: Int,
-    text: Int,
+    title: String,
+    text: String,
     yes: Int,
     no: Int,
     onYes: () -> Unit,
@@ -143,10 +171,10 @@ private fun Question(
     AlertDialog(
         onDismissRequest = { if (!mustAnswer) onNo() },
         properties = DialogProperties(dismissOnBackPress = !mustAnswer, dismissOnClickOutside = !mustAnswer),
-        title = { Text(stringResource(title)) },
+        title = { Text(title) },
         text = {
             Text(
-                text = stringResource(text),
+                text = text,
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 style = MaterialTheme.typography.bodyLarge,
             )
@@ -157,25 +185,37 @@ private fun Question(
 }
 
 @Composable
+private fun ChoiceOfService(services: List<BackupService>, onChoose: (BackupService) -> Unit, onClose: () -> Unit) =
+    Choice(R.string.backup_where, onClose) {
+        services.forEach { service -> ChoiceButton(service.title, null, onClick = { onChoose(service) }) }
+    }
+
+@Composable
 private fun ChoiceOfBackup(backups: List<SavedBackup>, onChoose: (SavedBackup) -> Unit, onClose: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val format = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
+    Choice(R.string.backup_choose, onClose) {
+        backups.forEach { backup ->
+            ChoiceButton(
+                title = format.format(backup.day),
+                hint = stringResource(if (backup.own) R.string.backup_this_device else R.string.backup_other_device),
+                onClick = { onChoose(backup) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Choice(title: Int, onClose: () -> Unit, buttons: @Composable ColumnScope.() -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.backup_choose)) },
+        title = { Text(stringResource(title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                backups.forEach { backup ->
-                    BackupButton(
-                        day = format.format(backup.day),
-                        origin = stringResource(if (backup.own) R.string.backup_this_device else R.string.backup_other_device),
-                        onClick = { onChoose(backup) },
-                    )
-                }
-            }
+                content = buttons,
+            )
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
     )
@@ -183,7 +223,7 @@ private fun ChoiceOfBackup(backups: List<SavedBackup>, onChoose: (SavedBackup) -
 
 /** A filled surface and an arrow, so that it looks like something to tap. */
 @Composable
-private fun BackupButton(day: String, origin: String, onClick: () -> Unit) {
+private fun ChoiceButton(title: String, hint: String?, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().semantics { role = Role.Button },
@@ -196,8 +236,8 @@ private fun BackupButton(day: String, origin: String, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(day, style = MaterialTheme.typography.titleMedium, color = clearColors.heading)
-                Text(origin, style = MaterialTheme.typography.bodyMedium, color = clearColors.body)
+                Text(title, style = MaterialTheme.typography.titleMedium, color = clearColors.heading)
+                if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = clearColors.body)
             }
             Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, tint = clearColors.mark)
         }
@@ -205,17 +245,21 @@ private fun BackupButton(day: String, origin: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun OpenPage(viewModel: BackupViewModel) {
+private fun OpenSignIn(viewModel: BackupViewModel) {
     val context = LocalContext.current
-    val page = viewModel.page ?: return
-    LaunchedEffect(page) {
+    val window = rememberLauncherForActivityResult(StartIntentSenderForResult()) { viewModel.googleAnswered(it.data) }
+    val step = viewModel.step ?: return
+    LaunchedEffect(step) {
         val opened = try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, page.toUri()))
+            when (step) {
+                is SignInStep.Page -> context.startActivity(Intent(Intent.ACTION_VIEW, step.url.toUri()))
+                is SignInStep.Window -> window.launch(IntentSenderRequest.Builder(step.window.intentSender).build())
+            }
             true
         } catch (_: ActivityNotFoundException) {
             false
         }
-        viewModel.pageOpened(opened)
+        viewModel.stepTaken(opened)
     }
 }
 
@@ -225,7 +269,8 @@ private fun ShowMessage(viewModel: BackupViewModel, snackbar: SnackbarHostState)
     // Whatever the answer: without the permission a notice about failed backups stays on the data page.
     val ask = rememberLauncherForActivityResult(RequestPermission()) {}
     val current by viewModel.message.collectAsStateWithLifecycle()
-    val message = current ?: return
+    val told = current ?: return
+    val message = told.message
     val text = stringResource(
         when (message) {
             BackupMessage.CONNECTED -> R.string.backup_connected
@@ -236,8 +281,10 @@ private fun ShowMessage(viewModel: BackupViewModel, snackbar: SnackbarHostState)
             BackupMessage.NO_BACKUPS -> R.string.backup_none
             BackupMessage.NOT_READ -> R.string.backup_not_read
         },
+        // Left over where the sentence does not name the service.
+        told.service.title,
     )
-    LaunchedEffect(message) {
+    LaunchedEffect(told) {
         if (message == BackupMessage.CONNECTED && SystemPermissions(context).notificationPermissionMissing) {
             // Only missing from Android 13 on, which has the permission.
             @SuppressLint("InlinedApi")

@@ -110,7 +110,8 @@ class QuickAddTest {
     private fun find(title: String): Task? =
         runBlocking { app.repository.allTasks.first() }.firstOrNull { it.title == title }
 
-    private fun save() = compose.onNodeWithText(text(R.string.save)).performClick()
+    /** With the keyboard open, a task with a date leaves no room for the button. */
+    private fun save() = compose.onNodeWithText(text(R.string.save)).performScrollTo().performClick()
 
     /** The list that the sheet names. */
     private fun assertChosen(name: String) = waitFor(context.getString(R.string.list_choice, name))

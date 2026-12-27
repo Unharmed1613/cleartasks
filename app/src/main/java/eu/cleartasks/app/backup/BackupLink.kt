@@ -23,13 +23,17 @@ import org.json.JSONObject
 /** Why there is no backup, where the user can do something about it or should know. */
 enum class BackupProblem { NO_ANSWER, SIGN_IN_AGAIN, STORAGE_FULL, TOO_LARGE }
 
-/** The connection to Koofr, and what became of the last backup. Moments are epoch milliseconds. */
+/** The connection to one of the services, and what became of the last backup. Moments are epoch milliseconds. */
 data class BackupLink(
     /** Tells this connection from a later one, which work begun for this one must not touch. */
     val id: String = UUID.randomUUID().toString(),
-    val accessToken: String,
-    val refreshToken: String,
-    val expiresAt: Long,
+    val service: BackupService,
+    /** Empty for Google, as are the next two: Play services keep the tokens. */
+    val accessToken: String = "",
+    val refreshToken: String = "",
+    val expiresAt: Long = 0,
+    /** The address of the Google account; null for the others, which would want a further permission to tell. */
+    val account: String? = null,
     val savedAt: Long? = null,
     /** The [fingerprint] of what was saved then. */
     val savedPrint: String? = null,
@@ -45,7 +49,13 @@ data class BackupLink(
 )
 
 /** A sign-in that is under way in the browser. */
-data class PendingSignIn(val state: String, val startedAt: Long)
+data class PendingSignIn(
+    val service: BackupService,
+    val state: String,
+    /** Proves to Dropbox that the answer comes back to the app that asked. */
+    val verifier: String,
+    val startedAt: Long,
+)
 
 /** Turns text into bytes for the disk and back; null for bytes it cannot read. */
 interface Sealer {
@@ -109,6 +119,8 @@ class LinkStore(private val file: File, private val sealer: Sealer) {
 
 private fun BackupLink.toJson() = JSONObject()
     .put("id", id)
+    .put("service", service.name)
+    .put("account", account)
     .put("access", accessToken)
     .put("refresh", refreshToken)
     .put("expiresAt", expiresAt)
@@ -121,10 +133,14 @@ private fun BackupLink.toJson() = JSONObject()
     .put("warned", warned)
 
 private fun JSONObject.toLink(): BackupLink? {
+    val service = serviceOf() ?: return null
+    val google = service == BackupService.GOOGLE_DRIVE
     return BackupLink(
         id = textOf("id") ?: return null,
-        accessToken = textOf("access") ?: return null,
-        refreshToken = textOf("refresh") ?: return null,
+        service = service,
+        accessToken = textOf("access") ?: if (google) "" else return null,
+        refreshToken = textOf("refresh") ?: if (google) "" else return null,
+        account = textOf("account") ?: if (google) return null else null,
         expiresAt = optLong("expiresAt"),
         savedAt = momentOf("savedAt"),
         savedPrint = textOf("savedPrint"),
@@ -136,10 +152,26 @@ private fun JSONObject.toLink(): BackupLink? {
     )
 }
 
-private fun PendingSignIn.toJson() = JSONObject().put("state", state).put("startedAt", startedAt)
+private fun PendingSignIn.toJson() = JSONObject()
+    .put("service", service.name)
+    .put("state", state)
+    .put("verifier", verifier)
+    .put("startedAt", startedAt)
 
-private fun JSONObject.toPending(): PendingSignIn? =
-    textOf("state")?.let { PendingSignIn(it, optLong("startedAt")) }
+private fun JSONObject.toPending(): PendingSignIn? {
+    return PendingSignIn(
+        service = serviceOf() ?: return null,
+        state = textOf("state") ?: return null,
+        verifier = textOf("verifier") ?: return null,
+        startedAt = optLong("startedAt"),
+    )
+}
+
+/** Links from before there was a choice name none: they lead to Koofr. */
+private fun JSONObject.serviceOf(): BackupService? {
+    val name = textOf("service") ?: return BackupService.KOOFR
+    return BackupService.entries.firstOrNull { it.name == name }
+}
 
 private fun JSONObject.momentOf(name: String): Long? = if (has(name)) optLong(name) else null
 

@@ -12,9 +12,9 @@ val ThisApp = InfoApp(
         InfoLibrary("Jetpack Compose, Material 3", Apache2),
         InfoLibrary(
             "AndroidX Activity, Annotation, Arch Core, Autofill, Collection, Concurrent, Core, " +
-                "Core RemoteViews, CustomView, DataStore, Emoji2, Graphics, Interpolator, Lifecycle, " +
-                "NavigationEvent, ProfileInstaller, Room, SavedState, SQLite, Startup, Tracing, VersionedParcelable, " +
-                "Window",
+                "Core RemoteViews, CustomView, DataStore, Emoji2, Fragment, Graphics, Interpolator, Lifecycle, " +
+                "Loader, NavigationEvent, ProfileInstaller, Room, SavedState, SQLite, Startup, Tracing, " +
+                "VersionedParcelable, ViewPager, Window",
             Apache2,
         ),
         InfoLibrary("Kotlin Standard Library", Apache2),
@@ -23,6 +23,8 @@ val ThisApp = InfoApp(
         InfoLibrary("Guava ListenableFuture", Apache2),
         InfoLibrary("JSpecify", Apache2),
         InfoLibrary("Okio", Apache2),
+        // Its text is at developer.android.com/studio/terms; it does not have to come with the app.
+        InfoLibrary("Google Play services", InfoLicense("Android Software Development Kit License", null)),
         InfoLibrary("Protocol Buffers (AndroidX DataStore)", Protobuf),
     ),
     // In English only, like the privacy policy.

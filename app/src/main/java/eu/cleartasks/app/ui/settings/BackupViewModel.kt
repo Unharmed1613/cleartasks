@@ -1,5 +1,7 @@
 package eu.cleartasks.app.ui.settings
 
+import android.app.PendingIntent
+import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -7,36 +9,75 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.backup.BackupLink
 import eu.cleartasks.app.backup.BackupMessage
+import eu.cleartasks.app.backup.BackupService
 import eu.cleartasks.app.backup.Backups
+import eu.cleartasks.app.backup.GoogleGrant
 import eu.cleartasks.app.backup.SaveResult
 import eu.cleartasks.app.backup.SavedBackup
+import eu.cleartasks.app.backup.Told
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+/** Where the user has to go to sign in. */
+sealed interface SignInStep {
+    data class Page(val url: String) : SignInStep
+    class Window(val window: PendingIntent) : SignInStep
+}
+
 class BackupViewModel(private val backups: Backups) : ViewModel() {
     val link: StateFlow<BackupLink?> = backups.link
-    val message: StateFlow<BackupMessage?> = backups.message
+    val message: StateFlow<Told?> = backups.message
 
     /** Something is under way that a second tap must not start again. */
     var busy by mutableStateOf(false)
         private set
 
-    /** The page to be opened in the browser. */
-    var page by mutableStateOf<String?>(null)
+    /** To be opened; null when there is nothing to open. */
+    var step by mutableStateOf<SignInStep?>(null)
         private set
+
+    /** To choose from; null while that choice is not open. */
+    var services by mutableStateOf<List<BackupService>?>(null)
+        private set
+
+    /** The one that [step] leads to. */
+    private var wanted = BackupService.KOOFR
 
     /** To choose from; null while no choice is open. */
     var choice by mutableStateOf<List<SavedBackup>?>(null)
         private set
 
-    fun connect() = work {
-        page = backups.signInPage()
-        if (page == null) backups.tell(BackupMessage.NOT_CONNECTED)
+    fun chooseService() {
+        services = backups.services
     }
 
-    fun pageOpened(opened: Boolean) {
-        page = null
-        if (!opened) backups.tell(BackupMessage.NOT_CONNECTED)
+    fun closeServices() {
+        services = null
+    }
+
+    fun connect(service: BackupService) = work {
+        wanted = service
+        if (service == BackupService.GOOGLE_DRIVE) {
+            take(backups.askGoogle())
+        } else {
+            step = backups.signInPage(service)?.let(SignInStep::Page)
+            if (step == null) backups.tell(BackupMessage.NOT_CONNECTED, service)
+        }
+    }
+
+    fun googleAnswered(answer: Intent?) = work { take(backups.googleGrantFrom(answer)) }
+
+    private suspend fun take(grant: GoogleGrant?) {
+        when (grant) {
+            is GoogleGrant.Granted -> backups.finishGoogle(grant.token)
+            is GoogleGrant.Ask -> step = SignInStep.Window(grant.window)
+            null -> backups.tell(BackupMessage.NOT_CONNECTED, BackupService.GOOGLE_DRIVE)
+        }
+    }
+
+    fun stepTaken(opened: Boolean) {
+        step = null
+        if (!opened) backups.tell(BackupMessage.NOT_CONNECTED, wanted)
     }
 
     fun disconnect() = work { backups.disconnect() }

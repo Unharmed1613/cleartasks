@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only for the backup in the user's Koofr, once they turn it on (ADR 0006). -->
+    <!-- Only for the backup in the user's own cloud storage, once they turn it on (ADR 0006). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -64,7 +64,7 @@
             android:readPermission="${applicationId}.permission.READ_TASKS"
             android:writePermission="${applicationId}.permission.WRITE_TASKS" />
 
-        <!-- Exported, as the browser starts it after signing in to Koofr. -->
+        <!-- Exported, as the browser starts it after signing in to Koofr or Dropbox. -->
         <activity
             android:name=".backup.SignInReturnActivity"
             android:excludeFromRecents="true"
@@ -80,6 +80,7 @@
                     android:host="oauth"
                     android:path="/koofr"
                     android:scheme="${applicationId}" />
+                <data android:path="/dropbox" />
             </intent-filter>
         </activity>
 

@@ -5,11 +5,12 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import eu.cleartasks.app.backup.Backups
+import eu.cleartasks.app.backup.BrowserSignIn
 import eu.cleartasks.app.backup.KeystoreSealer
-import eu.cleartasks.app.backup.KoofrKeys
-import eu.cleartasks.app.backup.KoofrSignIn
-import eu.cleartasks.app.backup.KoofrTransport
 import eu.cleartasks.app.backup.LinkStore
+import eu.cleartasks.app.backup.PlayGoogleAccess
+import eu.cleartasks.app.backup.Registration
+import eu.cleartasks.app.backup.ServiceTransport
 import eu.cleartasks.app.backup.SystemBackups
 import eu.cleartasks.app.backup.installId
 import eu.cleartasks.app.backup.linkFile
@@ -49,9 +50,10 @@ class App : Application() {
     }
 
     val backups: Backups by lazy {
-        val signIn = KoofrSignIn(KoofrKeys.REGISTERED, packageName, KoofrTransport, System::currentTimeMillis)
+        val signIn = BrowserSignIn(Registration.OWN, packageName, ServiceTransport, System::currentTimeMillis)
         Backups(
-            LinkStore(linkFile(this), KeystoreSealer), signIn, KoofrTransport, { installId(this) },
+            LinkStore(linkFile(this), KeystoreSealer), Registration.OWN, signIn, PlayGoogleAccess(this), ServiceTransport,
+            { installId(this) },
             repository::exportIcs, ::now, SystemBackups(this, notifier),
         )
     }

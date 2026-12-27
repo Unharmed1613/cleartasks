@@ -5,7 +5,7 @@ import java.security.SecureRandom
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
-/** A backup that lies in Koofr. [own] tells those of this installation from those of others. */
+/** A backup that lies at the service. [own] tells those of this installation from those of others. */
 data class SavedBackup(val name: String, val day: LocalDate, val own: Boolean)
 
 private val INSTALL_ID = Regex("[a-z0-9]{4}")

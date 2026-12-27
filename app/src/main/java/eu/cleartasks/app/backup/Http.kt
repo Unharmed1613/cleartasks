@@ -26,14 +26,15 @@ fun interface Transport {
     fun send(request: HttpRequest): HttpResponse
 }
 
-/** The app's only way to the internet. It leads to Koofr and nowhere else. */
-object KoofrTransport : Transport {
-    private const val HOST = "app.koofr.net"
+/** The app's only way to the internet of its own. It leads to the services for backups and nowhere else. */
+object ServiceTransport : Transport {
+    private val HOSTS =
+        setOf("app.koofr.net", "api.dropboxapi.com", "content.dropboxapi.com", "www.googleapis.com")
 
     override fun send(request: HttpRequest): HttpResponse {
         val url = URL(request.url)
-        require(url.protocol == "https" && url.host == HOST && url.port == -1 && url.userInfo == null) {
-            "Not Koofr: ${url.host}"
+        require(url.protocol == "https" && url.host in HOSTS && url.port == -1 && url.userInfo == null) {
+            "Not a service for backups: ${url.host}"
         }
         val connection = url.openConnection() as HttpURLConnection
         try {

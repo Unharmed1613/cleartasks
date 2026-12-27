@@ -121,7 +121,7 @@ Adding the **Lists** and **Tasks** of an iCalendar file, after a preview. Of a T
 _Avoid_: Restore, load
 
 **Backup**:
-A file with the content of an **Export** that the app itself puts into the user's own Koofr, one for each day with changes; the last 7 of each installation are kept. Off until the user connects Koofr. It goes one way only and is no **Sync**.
+A file with the content of an **Export** that the app itself puts into the user's own Koofr, Google Drive or Dropbox, one for each day with changes; the last 7 of each installation are kept. Off until the user connects one of them. It goes one way only and is no **Sync**.
 _Avoid_: Cloud copy, snapshot
 
 **Restore**:

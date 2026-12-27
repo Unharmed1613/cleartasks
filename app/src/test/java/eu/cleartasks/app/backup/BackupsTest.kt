@@ -44,22 +44,22 @@ class BackupsTest {
     private var now = ZonedDateTime.parse("2026-12-24T14:20:00+01:00[Europe/Berlin]")
     private var tasks = "one"
     private var count = 1
-    private val signIn = KoofrSignIn(FakeKoofr.KEYS, "test.app", koofr) { now.toInstant().toEpochMilli() }
+    private val signIn = BrowserSignIn(FakeKoofr.KEYS, "test.app", koofr) { now.toInstant().toEpochMilli() }
     private val backups = Backups(
-        store, signIn, koofr, { "k3f9" }, { ExportedTasks("DTSTAMP:$now\r\nSUMMARY:$tasks\r\n", count) }, { now }, system,
+        store, FakeKoofr.KEYS, signIn, FakeGoogle(), koofr, { "k3f9" }, { ExportedTasks("DTSTAMP:$now\r\nSUMMARY:$tasks\r\n", count) }, { now }, system,
     )
     private val link get() = store.link.value!!
     private val names get() = koofr.files.orEmpty().keys.sorted()
 
     private fun state(page: String) = Regex("state=([^&]+)").find(page)!!.groupValues[1]
 
-    private suspend fun connect() = backups.finishSignIn(state(backups.signInPage()!!), "good")
+    private suspend fun connect() = backups.finishSignIn(state(backups.signInPage(BackupService.KOOFR)!!), "good")
 
     private fun name(day: String, id: String = "k3f9") = "cleartasks-2026-$day-$id.ics"
 
     @Test
     fun `the page asks for no more than the backups need`() = runBlocking {
-        val page = backups.signInPage()!!
+        val page = backups.signInPage(BackupService.KOOFR)!!
         assertTrue(page.startsWith("https://app.koofr.net/oauth2/auth?client_id=id&response_type=code&"))
         assertTrue("scope=mounts.read%20files.read%20files.edit&" in page)
         assertTrue("redirect_uri=test.app%3A%2F%2Foauth%2Fkoofr&" in page)
@@ -69,7 +69,7 @@ class BackupsTest {
     @Test
     fun `signing in makes the folder and the first backup`() = runBlocking {
         connect()
-        assertEquals(BackupMessage.CONNECTED, backups.message.value)
+        assertEquals(BackupMessage.CONNECTED, backups.message.value?.message)
         assertEquals(listOf(name("12-24")), names)
         assertTrue("SUMMARY:one" in koofr.files!!.values.single())
         assertEquals(now.toInstant().toEpochMilli(), link.savedAt)
@@ -82,10 +82,10 @@ class BackupsTest {
     fun `an answer nobody waits for does nothing`() = runBlocking {
         backups.finishSignIn("made up", "good")
         backups.finishSignIn(null, null)
-        val state = state(backups.signInPage()!!)
+        val state = state(backups.signInPage(BackupService.KOOFR)!!)
         backups.finishSignIn("made up", "good")
         assertNull(store.link.value)
-        assertNull(backups.message.value)
+        assertNull(backups.message.value?.message)
         assertEquals(0, koofr.requests.size)
 
         backups.finishSignIn(state, "good")
@@ -96,16 +96,16 @@ class BackupsTest {
 
     @Test
     fun `saying no, a wrong code and a late answer leave it unconnected`() = runBlocking {
-        backups.finishSignIn(state(backups.signInPage()!!), null)
-        assertEquals(BackupMessage.NOT_CONNECTED, backups.message.value)
+        backups.finishSignIn(state(backups.signInPage(BackupService.KOOFR)!!), null)
+        assertEquals(BackupMessage.NOT_CONNECTED, backups.message.value?.message)
         backups.messageShown()
-        backups.finishSignIn(state(backups.signInPage()!!), "bad")
-        assertEquals(BackupMessage.NOT_CONNECTED, backups.message.value)
+        backups.finishSignIn(state(backups.signInPage(BackupService.KOOFR)!!), "bad")
+        assertEquals(BackupMessage.NOT_CONNECTED, backups.message.value?.message)
         backups.messageShown()
-        val state = state(backups.signInPage()!!)
+        val state = state(backups.signInPage(BackupService.KOOFR)!!)
         now = now.plusHours(1)
         backups.finishSignIn(state, "good")
-        assertEquals(BackupMessage.NOT_CONNECTED, backups.message.value)
+        assertEquals(BackupMessage.NOT_CONNECTED, backups.message.value?.message)
         assertNull(store.link.value)
     }
 
@@ -325,7 +325,7 @@ class BackupsTest {
         backups.changed()
         tasks = "two"
         assertEquals(SaveResult.RETRY, backups.save())
-        assertNull(backups.signInPage())
+        assertNull(backups.signInPage(BackupService.KOOFR))
         backups.disconnect()
         file.writeText("{not json")
         sealer.broken = false
