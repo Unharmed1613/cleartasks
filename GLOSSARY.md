@@ -20,6 +20,10 @@ _Avoid_: Label, category, keyword
 A named collection of **Tasks**, such as Work or Personal. Every **Task** is in one List; there are no nested Lists. A List is made for Tasks or as a **Shopping list**, and stays that.
 _Avoid_: Project, category, folder
 
+**Default list**:
+The **List** that new **Tasks** from **Today**, **Upcoming** and **Quick add** go to. Until the user chooses one, it is the one opened last. The app can add a List named “Inbox” for it, which is a List like any other. Never a **Shopping list**.
+_Avoid_: Inbox, standard list
+
 **List color**:
 One of eight fixed colors that marks a **List** with a dot, on its tab and wherever its **Tasks** stand among those of other Lists. A List has none until the user picks one.
 _Avoid_: Tag, label, theme
@@ -72,14 +76,14 @@ _Avoid_: Deadline, date, due
 A **Task** that is not **Done** and whose **Due date** has passed.
 
 **Reminder**:
-A notification that a **Task** is due. Fires at the time of the **Due date**, or at the **Default reminder time** when the Due date has no time.
+A notification that a **Task** is due. Fires at the time of the **Due date**, or at the **Default reminder time** when the Due date has no time. It comes again until the Task is **Done**: for an **Important** Task at the interval the user has chosen, off by default, and for one with a **Recurrence** at each of its next dates, while the Task stays **Overdue**.
 _Avoid_: Alarm, alert, notification
 
 **Default reminder time**:
 The time of day at which **Reminders** fire for **Tasks** whose **Due date** has no time. 9:00 unless the user changes it.
 
 **Snooze**:
-Moving a **Reminder** to later, with "In 1 hour" or "Tomorrow" in its notification, without changing the **Due date**.
+Moving a **Reminder** to later, with "In 1 hour" or "Tomorrow" in its notification, without changing the **Due date**. Until then the Task is silent; after that an **Important** one is reminded of again as before.
 _Avoid_: Postpone, later
 
 **Recurrence**:
