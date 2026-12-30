@@ -27,6 +27,4 @@ val ThisApp = InfoApp(
         InfoLibrary("Google Play services", InfoLicense("Android Software Development Kit License", null)),
         InfoLibrary("Protocol Buffers (AndroidX DataStore)", Protobuf),
     ),
-    // In English only, like the privacy policy.
-    extraLegal = listOf(InfoLink(R.string.terms_of_use, "https://clearapps.eu/cleartasks/terms.html")),
 )

@@ -14,6 +14,7 @@
     <string name="info_page_legal">Yasal</string>
     <string name="info_page_privacy">Gizlilik politikası</string>
     <string name="info_page_imprint">Künye</string>
+    <string name="info_page_terms">Kullanım koşulları</string>
     <string name="info_page_license">Lisans</string>
     <string name="info_page_license_text">Kaynak kodu görüntülenebilir ve incelenebilir. Kodun başka herhangi bir şekilde kullanılması yazılı izin gerektirir.</string>
     <string name="info_page_source">GitHub’da kaynak kodu</string>

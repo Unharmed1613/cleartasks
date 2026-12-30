@@ -14,6 +14,7 @@
     <string name="info_page_legal">Informacje prawne</string>
     <string name="info_page_privacy">Polityka prywatności</string>
     <string name="info_page_imprint">Nota prawna</string>
+    <string name="info_page_terms">Warunki korzystania</string>
     <string name="info_page_license">Licencja</string>
     <string name="info_page_license_text">Kod źródłowy można przeglądać i sprawdzać. Każde inne użycie kodu wymaga pisemnej zgody.</string>
     <string name="info_page_source">Kod źródłowy na GitHubie</string>

@@ -388,5 +388,4 @@
     <string name="import_goods">Zapamiętane produkty, nowe lub zaktualizowane: %1$d</string>
     <string name="lost_subtask_details">Podzadania, które stracą datę, notatkę, tagi lub gwiazdkę: %1$d</string>
     <string name="lost_goods_details">Pozycje zakupów, z których zostanie tylko tytuł: %1$d</string>
-    <string name="terms_of_use">Warunki użytkowania</string>
 </resources>

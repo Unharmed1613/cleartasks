@@ -14,6 +14,7 @@
     <string name="info_page_legal">Правовая информация</string>
     <string name="info_page_privacy">Политика конфиденциальности</string>
     <string name="info_page_imprint">Выходные данные</string>
+    <string name="info_page_terms">Условия использования</string>
     <string name="info_page_license">Лицензия</string>
     <string name="info_page_license_text">Исходный код можно просматривать и проверять. Для любого другого использования кода нужно письменное разрешение.</string>
     <string name="info_page_source">Исходный код на GitHub</string>

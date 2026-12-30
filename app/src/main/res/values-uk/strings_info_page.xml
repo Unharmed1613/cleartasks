@@ -14,6 +14,7 @@
     <string name="info_page_legal">Правова інформація</string>
     <string name="info_page_privacy">Політика конфіденційності</string>
     <string name="info_page_imprint">Вихідні дані</string>
+    <string name="info_page_terms">Умови використання</string>
     <string name="info_page_license">Ліцензія</string>
     <string name="info_page_license_text">Вихідний код можна переглядати й перевіряти. Для будь-якого іншого використання коду потрібен письмовий дозвіл.</string>
     <string name="info_page_source">Вихідний код на GitHub</string>

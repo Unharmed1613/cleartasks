@@ -14,6 +14,7 @@
     <string name="info_page_legal">法律資訊</string>
     <string name="info_page_privacy">隱私權政策</string>
     <string name="info_page_imprint">營運者資訊</string>
+    <string name="info_page_terms">使用條款</string>
     <string name="info_page_license">授權</string>
     <string name="info_page_license_text">原始碼公開，可供檢視和審查。以任何其他方式使用程式碼均須取得書面許可。</string>
     <string name="info_page_source">GitHub 上的原始碼</string>

@@ -363,5 +363,4 @@
     <string name="import_goods">Prodotti memorizzati, nuovi o aggiornati: %1$d</string>
     <string name="lost_subtask_details">Sottoattività che perdono data, nota, tag o stella: %1$d</string>
     <string name="lost_goods_details">Voci della spesa che conservano solo il titolo: %1$d</string>
-    <string name="terms_of_use">Condizioni d\'uso</string>
 </resources>

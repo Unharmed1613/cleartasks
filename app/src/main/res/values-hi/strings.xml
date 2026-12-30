@@ -338,5 +338,4 @@
     <string name="import_goods">याद रखी गई चीज़ें, नई या अपडेट की गई: %1$d</string>
     <string name="lost_subtask_details">सब-टास्क जिनकी तारीख, नोट, टैग या तारा नहीं रहेगा: %1$d</string>
     <string name="lost_goods_details">ख़रीदारी की प्रविष्टियाँ जिनका सिर्फ़ शीर्षक रहेगा: %1$d</string>
-    <string name="terms_of_use">उपयोग की शर्तें</string>
 </resources>

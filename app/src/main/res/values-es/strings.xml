@@ -363,5 +363,4 @@
     <string name="import_goods">Productos recordados, nuevos o actualizados: %1$d</string>
     <string name="lost_subtask_details">Subtareas que pierden su fecha, nota, etiquetas o estrella: %1$d</string>
     <string name="lost_goods_details">Entradas de compras que solo conservan su título: %1$d</string>
-    <string name="terms_of_use">Condiciones de uso</string>
 </resources>

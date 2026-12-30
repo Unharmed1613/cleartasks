@@ -14,6 +14,7 @@
     <string name="info_page_legal">Legal</string>
     <string name="info_page_privacy">Kebijakan privasi</string>
     <string name="info_page_imprint">Informasi penerbit</string>
+    <string name="info_page_terms">Ketentuan penggunaan</string>
     <string name="info_page_license">Lisensi</string>
     <string name="info_page_license_text">Kode sumber dapat dilihat dan diperiksa. Penggunaan kode lainnya memerlukan izin tertulis.</string>
     <string name="info_page_source">Kode sumber di GitHub</string>

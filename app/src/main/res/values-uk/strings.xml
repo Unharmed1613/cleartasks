@@ -388,5 +388,4 @@
     <string name="import_goods">Запам’ятані товари, нові або оновлені: %1$d</string>
     <string name="lost_subtask_details">Підзавдання, які втратять дату, нотатку, теги або зірочку: %1$d</string>
     <string name="lost_goods_details">Записи покупок, від яких залишиться лише назва: %1$d</string>
-    <string name="terms_of_use">Умови використання</string>
 </resources>

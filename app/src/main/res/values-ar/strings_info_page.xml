@@ -14,6 +14,7 @@
     <string name="info_page_legal">معلومات قانونية</string>
     <string name="info_page_privacy">سياسة الخصوصية</string>
     <string name="info_page_imprint">بيانات الناشر</string>
+    <string name="info_page_terms">شروط الاستخدام</string>
     <string name="info_page_license">الترخيص</string>
     <string name="info_page_license_text">شيفرة المصدر متاحة للاطلاع والمراجعة. ويتطلب أي استخدام آخر للشيفرة إذنًا كتابيًا.</string>
     <string name="info_page_source">شيفرة المصدر على GitHub</string>

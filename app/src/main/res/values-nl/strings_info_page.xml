@@ -14,6 +14,7 @@
     <string name="info_page_legal">Juridisch</string>
     <string name="info_page_privacy">Privacybeleid</string>
     <string name="info_page_imprint">Colofon</string>
+    <string name="info_page_terms">Gebruiksvoorwaarden</string>
     <string name="info_page_license">Licentie</string>
     <string name="info_page_license_text">De broncode mag worden bekeken en gecontroleerd. Voor elk ander gebruik van de code is schriftelijke toestemming nodig.</string>
     <string name="info_page_source">Broncode op GitHub</string>

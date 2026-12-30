@@ -313,5 +313,4 @@
     <string name="import_goods">已記住的物品，新增或更新：%1$d</string>
     <string name="lost_subtask_details">將失去日期、備註、標籤或星號的子工作：%1$d</string>
     <string name="lost_goods_details">只保留標題的購物項目：%1$d</string>
-    <string name="terms_of_use">使用條款</string>
 </resources>
