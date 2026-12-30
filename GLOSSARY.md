@@ -25,7 +25,7 @@ The **List** that new **Tasks** from **Today**, **Upcoming** and **Quick add** g
 _Avoid_: Inbox, standard list
 
 **List color**:
-One of eight fixed colors that marks a **List** with a dot, on its tab and wherever its **Tasks** stand among those of other Lists. A List has none until the user picks one.
+One of 24 fixed colors that marks a **List** with a dot, on its tab and wherever its **Tasks** stand among those of other Lists. A List has none until the user picks one.
 _Avoid_: Tag, label, theme
 
 **Done**:

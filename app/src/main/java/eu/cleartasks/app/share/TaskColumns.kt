@@ -1,7 +1,6 @@
 package eu.cleartasks.app.share
 
 import eu.cleartasks.app.core.Due
-import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import java.time.LocalTime
@@ -56,16 +55,3 @@ internal fun Task.row(list: TaskList, zone: ZoneId): Map<String, Any?> = mapOf(
     TaskColumns.LIST_NAME to list.name,
     TaskColumns.LIST_COLOR to list.color?.argb,
 )
-
-/** As in the light theme, where white text can be read on them. */
-private val ListColor.argb: Int
-    get() = when (this) {
-        ListColor.RED -> 0xFFC62828
-        ListColor.ORANGE -> 0xFFC75300
-        ListColor.YELLOW -> 0xFF8F6B00
-        ListColor.GREEN -> 0xFF2E7D32
-        ListColor.TEAL -> 0xFF00796B
-        ListColor.BLUE -> 0xFF1F6FC4
-        ListColor.PURPLE -> 0xFF7B3FB5
-        ListColor.PINK -> 0xFFB8337A
-    }.toInt()

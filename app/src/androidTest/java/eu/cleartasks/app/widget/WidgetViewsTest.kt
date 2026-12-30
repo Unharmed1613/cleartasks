@@ -2,11 +2,14 @@ package eu.cleartasks.app.widget
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.LocaleList
 import android.text.Spanned
 import android.text.style.StrikethroughSpan
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -87,6 +90,25 @@ class WidgetViewsTest {
         val today = widget(WidgetContent(null, rows, more = false))
         assertEquals("Heute", today.text(R.id.widget_title))
         assertEquals(false, today.shows(R.id.widget_dot))
+    }
+
+    @Test
+    fun theDotsHaveTheColorOfTheList() {
+        ListColor.entries.forEach { color ->
+            val heading = widget(WidgetContent(list.copy(color = color), emptyList(), more = false))
+            assertEquals(color.name, color.argb, heading.paint(R.id.widget_dot))
+            val row = row(WidgetRow(task, overdue = false, "Privat", color, justDone = false))
+            assertEquals(color.name, color.argb, row.paint(R.id.row_dot))
+        }
+    }
+
+    /** The color in the middle of an image. */
+    private fun View.paint(id: Int): Int {
+        val image = findViewById<ImageView>(id).drawable
+        val bitmap = Bitmap.createBitmap(20, 20, Bitmap.Config.ARGB_8888)
+        image.setBounds(0, 0, 20, 20)
+        image.draw(Canvas(bitmap))
+        return bitmap.getPixel(10, 10)
     }
 
     @Test

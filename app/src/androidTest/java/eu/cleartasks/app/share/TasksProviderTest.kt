@@ -98,7 +98,7 @@ class TasksProviderTest {
         val shop = stored.addList("Shop", ListKind.SHOPPING)
         assertNotNull(stored.addGoods(shop, listOf("Milk")))
 
-        val blue = 0xFF1F6FC4.toInt().toString()
+        val blue = 0xFF4B99D2.toInt().toString()
         val midnight = Due(day, null).millis(ZoneId.systemDefault())
         val nine = Due(day, LocalTime.of(9, 0)).millis(ZoneId.systemDefault())
         assertEquals(

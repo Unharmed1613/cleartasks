@@ -145,5 +145,5 @@ private fun RemoteViews.show(id: Int, shown: Boolean) =
 
 private fun RemoteViews.dot(id: Int, color: ListColor?) {
     show(id, color != null)
-    if (color != null) setInt(id, "setImageLevel", color.ordinal)
+    if (color != null) setInt(id, "setColorFilter", color.argb)
 }

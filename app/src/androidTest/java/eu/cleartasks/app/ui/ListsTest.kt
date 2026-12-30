@@ -18,6 +18,7 @@ import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -488,7 +489,7 @@ class ListsTest {
 
         choose(R.string.list_color)
         compose.onNode(isSelectable() and hasText(text(R.string.color_none))).assertIsSelected()
-        compose.onNodeWithText(text(R.string.color_green)).performClick()
+        compose.onNodeWithContentDescription(text(R.string.color_green)).performClick()
 
         compose.waitUntil(5_000) { dots(ListColor.GREEN) == 1 }
         assertEquals(listOf(null, ListColor.GREEN), lists().map { it.color })
@@ -499,6 +500,7 @@ class ListsTest {
         tab("Arbeit").performClick()
         waitForSelected("Arbeit")
         choose(R.string.list_color)
+        compose.onNode(isSelectable() and hasContentDescription(text(R.string.color_green))).assertIsSelected()
         compose.onNodeWithText(text(R.string.color_none)).performClick()
         compose.waitUntil(5_000) { dots(ListColor.GREEN) == 0 }
         assertEquals(listOf(null, null), lists().map { it.color })

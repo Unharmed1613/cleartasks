@@ -6,13 +6,4 @@
     <color name="body">#C5CDD3</color>
     <color name="mark">#8FB9DC</color>
     <color name="error">#FFB4AB</color>
-
-    <color name="list_red">#FF8A80</color>
-    <color name="list_orange">#FFB074</color>
-    <color name="list_yellow">#FFD95A</color>
-    <color name="list_green">#81D087</color>
-    <color name="list_teal">#5CD6C6</color>
-    <color name="list_blue">#82B8FF</color>
-    <color name="list_purple">#CBA0FF</color>
-    <color name="list_pink">#FF9CCB</color>
 </resources>
