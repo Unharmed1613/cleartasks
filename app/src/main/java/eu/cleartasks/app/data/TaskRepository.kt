@@ -373,8 +373,9 @@ class TaskRepository(
             }
         // A snooze is about the due date it was tapped for.
         val snoozedUntil = stored?.takeIf { it.due == task.due && it.remind && task.remind }?.snoozedUntil
+        // A task that was done and comes back open counts anew, as after undoing the check-off.
         val remindedAt = stored?.takeIf {
-            it.due == task.due && it.remind == task.remind && it.important == task.important &&
+            it.completedAt == null && it.due == task.due && it.remind == task.remind && it.important == task.important &&
                 it.recurrence == task.recurrence
         }?.remindedAt
         return task.copy(reminded = reminded, shown = shown, snoozedUntil = snoozedUntil, remindedAt = remindedAt)

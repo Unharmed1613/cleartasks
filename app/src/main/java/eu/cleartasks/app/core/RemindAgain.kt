@@ -19,15 +19,18 @@ enum class RemindAgain(val every: Duration?) {
 /**
  * When a task that has been reminded of is to be reminded of again; null for never. An important task
  * comes again as [again] says, a recurring one at its next date, although it stays due at the old one.
+ * Neither comes before the task is due, which lies ahead again once the clock has been set back.
  */
 fun remindAgainAt(task: Task, defaultTime: LocalTime, again: RemindAgain, zone: ZoneId): Instant? {
     val due = task.due ?: return null
     val last = task.remindedAt?.atZone(zone) ?: return null
-    if (!task.reminded || task.snoozedUntil != null || reminderAt(task, defaultTime) == null) return null
+    if (!task.reminded || task.snoozedUntil != null) return null
+    val first = reminderAt(task, defaultTime) ?: return null
 
     val time = due.time ?: defaultTime
     val important = when {
-        !task.important -> null
+        !task.important || again == RemindAgain.OFF -> null
+        first > last.toLocalDateTime() -> alarmInstant(first, last)
         again == RemindAgain.DAILY -> alarmInstant(last.toLocalDate().plusDays(1).atTime(time), last)
         else -> again.every?.let { last.toInstant() + it }
     }

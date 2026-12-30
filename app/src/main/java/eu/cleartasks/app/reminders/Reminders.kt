@@ -23,11 +23,13 @@ class Reminders(
     suspend fun refresh(): Unit = mutex.withLock {
         val now = clock()
         repository.startCounting(now.toInstant())
+        // Before the tasks: a new choice makes them count anew first and is stored after that.
+        val again = settings.remindAgain.first()
         val plan = planReminders(
             repository.remindable(),
             settings.defaultReminderTime.first(),
             now,
-            settings.remindAgain.first(),
+            again,
         )
         // First, so that a failure further down does not leave the app without an alarm.
         alarms.set(plan.nextAt)

@@ -13,7 +13,7 @@ data class Task(
     val remind: Boolean = false,
     /** This due date is dealt with: it has been reminded of, or must not be any more. */
     val reminded: Boolean = false,
-    /** The reminder for this due date has been shown; it never comes a second time. */
+    /** The reminder for this due date has been shown; it comes again only as [remindAgainAt] says. */
     val shown: Boolean = false,
     val createdAt: Instant,
     val modifiedAt: Instant,

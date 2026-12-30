@@ -617,11 +617,27 @@ class RemindersTest {
     fun aClockSetBackDoesNotSilenceIt() = runBlocking {
         val id = importantShown()
 
+        refreshAt("2026-12-22T18:00")
+        assertEquals(listOf(id, id), notifier.shown)
+
+        refreshAt("2026-12-22T14:00")
+
+        assertEquals(listOf(id, id), notifier.shown)
+        alarmAt("2026-12-22T14:10")
+        refreshAt("2026-12-22T14:10")
+        assertEquals(listOf(id, id, id), notifier.shown)
+    }
+
+    @Test
+    fun aClockSetBackBeforeTheDueDateBringsItWhenItIsDue() = runBlocking {
+        val id = importantShown()
+
         refreshAt("2026-12-21T13:00")
 
-        assertEquals(listOf(id), notifier.shown)
-        alarmAt("2026-12-21T13:10")
+        alarmAt("2026-12-22T13:00")
         refreshAt("2026-12-21T13:10")
+        assertEquals(listOf(id), notifier.shown)
+        refreshAt("2026-12-22T13:00")
         assertEquals(listOf(id, id), notifier.shown)
     }
 

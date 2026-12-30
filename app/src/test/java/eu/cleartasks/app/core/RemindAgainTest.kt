@@ -58,6 +58,24 @@ class RemindAgainTest {
     }
 
     @Test
+    fun `it never comes before the task itself is due`() {
+        // Reminded of on the 21st, as the clock was set back after the reminder.
+        val task = daily("2026-12-24", "09:00", "2026-12-21T08:00:00Z").copy(important = true, recurrence = null)
+
+        for (choice in RemindAgain.entries - RemindAgain.OFF) {
+            assertEquals(choice.name, Instant.parse("2026-12-24T08:00:00Z"), again(task, choice))
+        }
+    }
+
+    @Test
+    fun `in the hour that happens twice it does not wait for the second one`() {
+        // Due and reminded of at 02:10 for the first time.
+        val task = daily("2026-10-25", "02:10", "2026-10-25T00:10:00Z").copy(important = true)
+
+        assertEquals(Instant.parse("2026-10-25T00:20:00Z"), again(task, RemindAgain.TEN_MINUTES))
+    }
+
+    @Test
     fun `without a reminder there is no second one`() {
         val task = daily("2026-12-22", "09:00", "2026-12-22T08:00:00Z")
 

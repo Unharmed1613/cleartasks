@@ -507,6 +507,23 @@ class TaskRepositoryTest {
     }
 
     @Test
+    fun aTaskAnImportOpensAgainCountsAnew() = runBlocking {
+        val list = repository.addList("Home")
+        val today = now
+        now = today.plusHours(1)
+        val id = repository.save(draft(list, due = due("2026-12-21")).copy(important = true))
+        val newer = (readIcs(repository.exportIcs().text, now.zone, now.toInstant()) as IcsResult.Ok).file
+        now = today
+        repository.startCounting(now.toInstant())
+        repository.checkOff(id, due("2026-12-21"))
+
+        repository.importFile(newer, "x")
+
+        assertNull(stored(id).completedAt)
+        assertNull(stored(id).remindedAt)
+    }
+
+    @Test
     fun markingLeavesATaskThatChangedSinceItWasRead() = runBlocking {
         val list = repository.addList("Home")
         val moved = repository.save(draft(list, due = due("2026-12-23")))
