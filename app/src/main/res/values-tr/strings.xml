@@ -391,4 +391,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Görev ekleme, görüntüleme, tamamlama ve silme</string>
+    <string name="assistant">Yapay zekâ asistanı</string>
+    <string name="assistant_hint">Gemini gibi asistanlar görevleri görüntüleyebilir, ekleyebilir, tamamlayabilir ve silebilir. Okudukları, sağlayıcının sunucularında işlenebilir.</string>
+    <string name="assistant_deleted">Görev silindi: %1$s</string>
 </resources>

@@ -441,4 +441,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Dodajanje, ogled, odkljukanje in brisanje opravil</string>
+    <string name="assistant">Pomočnik UI</string>
+    <string name="assistant_hint">Pomočniki, kot je Gemini, smejo pregledovati, dodajati, odkljukati in brisati opravila. Kar preberejo, lahko ponudnik obdela v svojih strežnikih.</string>
+    <string name="assistant_deleted">Opravilo izbrisano: %1$s</string>
 </resources>

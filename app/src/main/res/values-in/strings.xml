@@ -366,4 +366,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Menambah, melihat, mencentang, dan menghapus tugas</string>
+    <string name="assistant">Asisten AI</string>
+    <string name="assistant_hint">Asisten seperti Gemini boleh melihat, menambah, mencentang, dan menghapus tugas. Penyedianya dapat memproses apa yang dibaca asisten di servernya.</string>
+    <string name="assistant_deleted">Tugas dihapus: %1$s</string>
 </resources>

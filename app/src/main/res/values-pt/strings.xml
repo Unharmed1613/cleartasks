@@ -416,4 +416,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Adicionar, ver, concluir e excluir tarefas</string>
+    <string name="assistant">Assistente de IA</string>
+    <string name="assistant_hint">Assistentes como o Gemini podem ver, adicionar, concluir e excluir tarefas. O que eles leem pode ser processado nos servidores do provedor.</string>
+    <string name="assistant_deleted">Tarefa excluída: %1$s</string>
 </resources>

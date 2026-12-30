@@ -71,3 +71,10 @@ data class CheckedOffTask(
     /** The time of day a recurring task is due next, if any. */
     val nextTime: LocalTime?,
 )
+
+/** A task that has been deleted. */
+@AppFunctionSerializable(isDescribedByKDoc = true)
+data class RemovedTask(
+    /** The title of the task. */
+    val title: String,
+)

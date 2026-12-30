@@ -366,4 +366,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">新增、查看、完成和刪除工作</string>
+    <string name="assistant">AI 助理</string>
+    <string name="assistant_hint">Gemini 等助理可以查看、新增、完成和刪除工作。助理讀取的內容可能會在其供應商的伺服器上處理。</string>
+    <string name="assistant_deleted">已刪除工作：%1$s</string>
 </resources>

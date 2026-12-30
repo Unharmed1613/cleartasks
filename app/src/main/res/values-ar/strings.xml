@@ -491,4 +491,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">إضافة المهام وعرضها وإنجازها وحذفها</string>
+    <string name="assistant">مساعد الذكاء الاصطناعي</string>
+    <string name="assistant_hint">يمكن لمساعدين مثل Gemini عرض المهام وإضافتها وإنجازها وحذفها. قد يعالج مزوّد المساعد ما يقرؤه على خوادمه.</string>
+    <string name="assistant_deleted">تم حذف المهمة: %1$s</string>
 </resources>

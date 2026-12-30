@@ -53,7 +53,7 @@ class AssistantTasksTest {
         db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
         settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         stored = TaskRepository(db, settings, { now }) {}
-        assistant = AssistantTasks(stored, settings, { "My first list" }, { now })
+        assistant = AssistantTasks(stored, settings, { "My first list" }, { now }, DeletionNotice(context))
     }
 
     @After

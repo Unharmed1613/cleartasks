@@ -8,6 +8,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import eu.cleartasks.app.assistant.AssistantAccess
 import eu.cleartasks.app.assistant.AssistantTasks
+import eu.cleartasks.app.assistant.DeletionNotice
 import eu.cleartasks.app.assistant.TaskFunctionService
 import eu.cleartasks.app.assistant.systemFunctionStates
 import eu.cleartasks.app.backup.Backups
@@ -86,8 +87,8 @@ class App : Application() {
     /** One for the whole process, because it remembers what can be undone. */
     val widgetActions: WidgetActions by lazy { WidgetActions(repository, scope, refresh = { widgets.refresh() }) }
 
-    val assistantTasks: AssistantTasks by lazy { 
-        AssistantTasks(repository, settings, { getString(R.string.first_list) }, ::now)
+    val assistantTasks: AssistantTasks by lazy {
+        AssistantTasks(repository, settings, { getString(R.string.first_list) }, ::now, DeletionNotice(this))
     }
 
     /** Null where Android has no functions for assistants. */
@@ -99,6 +100,7 @@ class App : Application() {
                 TaskFunctionService.FUNCTION_ID_CREATE_TASK,
                 TaskFunctionService.FUNCTION_ID_ADD_TO_SHOPPING_LIST,
                 TaskFunctionService.FUNCTION_ID_CHECK_OFF_TASK,
+                TaskFunctionService.FUNCTION_ID_DELETE_TASK,
             )
             AssistantAccess({ settings.assistant.first() }, states, functions)
         }

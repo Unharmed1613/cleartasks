@@ -399,4 +399,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Aufgaben eintragen, ansehen, abhaken und löschen</string>
+    <string name="assistant">KI-Assistent</string>
+    <string name="assistant_hint">Assistenten wie Gemini dürfen Aufgaben ansehen, eintragen, abhaken und löschen. Was sie lesen, kann der Anbieter auf seinen Servern verarbeiten.</string>
+    <string name="assistant_deleted">Aufgabe gelöscht: %1$s</string>
 </resources>

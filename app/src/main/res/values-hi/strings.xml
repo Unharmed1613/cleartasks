@@ -391,4 +391,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">टास्क जोड़ना, देखना, पूरा करना और हटाना</string>
+    <string name="assistant">AI असिस्टेंट</string>
+    <string name="assistant_hint">Gemini जैसे असिस्टेंट टास्क देख, जोड़, पूरे कर और हटा सकते हैं। वे जो पढ़ते हैं, उसे उनकी कंपनी अपने सर्वर पर प्रोसेस कर सकती है।</string>
+    <string name="assistant_deleted">टास्क हटाया गया: %1$s</string>
 </resources>

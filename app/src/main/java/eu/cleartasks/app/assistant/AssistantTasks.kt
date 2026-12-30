@@ -14,19 +14,28 @@ import eu.cleartasks.app.core.listForNewTask
 import eu.cleartasks.app.core.listsCalled
 import eu.cleartasks.app.core.openTasks
 import eu.cleartasks.app.core.splitLines
+import eu.cleartasks.app.data.DeletedTask
+import eu.cleartasks.app.data.MAX_DELETED_TEXT
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.UUID
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** The assistant has asked for something that can mean several things, or nothing. */
 class NotUnderstood(message: String) : Exception(message)
 
 /** There is no such list or open task. */
 class NotThere(message: String) : Exception(message)
+
+/** The task must not be deleted, as the user could not bring it back. */
+class NotAllowed(message: String) : Exception(message)
 
 /**
  * What an assistant can do with the tasks. Nothing is guessed: what is not clear is refused, with a
@@ -37,7 +46,11 @@ class AssistantTasks(
     private val settings: Settings,
     private val firstListName: () -> String,
     private val clock: () -> ZonedDateTime,
+    private val notice: DeletionNotice,
 ) {
+    // One deletion after the other, so that each sees how many notices there are.
+    private val deleting = Mutex()
+
     suspend fun lists(): List<AssistantList> =
         repository.lists.first().map { AssistantList(it.name, it.kind == ListKind.SHOPPING) }
 
@@ -97,6 +110,30 @@ class AssistantTasks(
         val token = repository.checkOff(id, due(date, time)) ?: throw notOpen()
         val next = token.after.due.takeIf { token.after.completedAt == null }
         return CheckedOffTask(token.before.title, next?.date, next?.time)
+    }
+
+    /** Only with a notice that brings the task back, which is shown even if the caller has given up meanwhile. */
+    suspend fun delete(id: Long, date: LocalDate?, time: LocalTime?): RemovedTask = withContext(NonCancellable) {
+        val due = due(date, time)
+        deleting.withLock {
+            if (!notice.possible) {
+                throw NotAllowed("Nothing was deleted: cleartasks cannot show the user a notification to undo it.")
+            }
+            var going: DeletedTask? = null
+            try {
+                repository.deleteOpen(id, due) { task ->
+                    if (task.toText().length > MAX_DELETED_TEXT) {
+                        throw NotAllowed("Nothing was deleted: this task is too large to be brought back.")
+                    }
+                    going = task
+                    true
+                } ?: throw notOpen()
+            } finally {
+                // Also if the task is gone but the reminders or the widgets could not be brought in line.
+                going?.takeIf { repository.task(id) == null }?.let(notice::show)
+            }
+            RemovedTask(going!!.task.title)
+        }
     }
 
     private fun notOpen() =

@@ -48,9 +48,6 @@ class UndoToken internal constructor(
     internal val copyId: Long?,
 )
 
-/** What [TaskRepository.undoDelete] needs to bring a task back. */
-class DeletedTask internal constructor(internal val task: Task)
-
 /** What [TaskRepository.undoSwitch] needs to bring back the order a list had before a task was dragged. */
 class SwitchedOrder internal constructor(
     val listId: Long,
@@ -422,6 +419,23 @@ class TaskRepository(
         if (deleted != null) onChanged()
         deleted
     }
+
+    /**
+     * Null when the task is done or gone, or no longer due when it was seen ([seenDue]), or not [allowed]
+     * to go, which is asked last.
+     */
+    suspend fun deleteOpen(id: Long, seenDue: Due?, allowed: (DeletedTask) -> Boolean): DeletedTask? =
+        withContext(NonCancellable) {
+            val deleted = db.withTransaction {
+                taskDao.get(id)?.toTask()
+                    ?.takeIf { it.completedAt == null && it.due == seenDue }
+                    ?.let(::DeletedTask)
+                    ?.takeIf(allowed)
+                    ?.also { taskDao.delete(id) }
+            }
+            if (deleted != null) onChanged()
+            deleted
+        }
 
     /** Brings the very task back, unless it is there already, as after an import, or its list is gone. */
     suspend fun undoDelete(deleted: DeletedTask): Unit = withContext(NonCancellable) {

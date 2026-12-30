@@ -441,4 +441,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Dodawanie, wyświetlanie, odhaczanie i usuwanie zadań</string>
+    <string name="assistant">Asystent AI</string>
+    <string name="assistant_hint">Asystenci, tacy jak Gemini, mogą wyświetlać, dodawać, odhaczać i usuwać zadania. To, co odczytają, ich dostawca może przetwarzać na swoich serwerach.</string>
+    <string name="assistant_deleted">Usunięto zadanie: %1$s</string>
 </resources>

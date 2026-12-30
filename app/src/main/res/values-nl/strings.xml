@@ -391,4 +391,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Taken toevoegen, bekijken, afvinken en verwijderen</string>
+    <string name="assistant">AI-assistent</string>
+    <string name="assistant_hint">Assistenten zoals Gemini mogen taken bekijken, toevoegen, afvinken en verwijderen. Wat ze lezen, kan de aanbieder op zijn servers verwerken.</string>
+    <string name="assistant_deleted">Taak verwijderd: %1$s</string>
 </resources>

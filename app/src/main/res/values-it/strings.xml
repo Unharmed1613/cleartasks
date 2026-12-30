@@ -416,4 +416,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Aggiungere, vedere, completare ed eliminare attività</string>
+    <string name="assistant">Assistente IA</string>
+    <string name="assistant_hint">Assistenti come Gemini possono vedere, aggiungere, completare ed eliminare attività. Il loro fornitore può elaborare sui propri server ciò che leggono.</string>
+    <string name="assistant_deleted">Attività eliminata: %1$s</string>
 </resources>

@@ -366,4 +366,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">添加、查看、完成和删除任务</string>
+    <string name="assistant">AI 助手</string>
+    <string name="assistant_hint">Gemini 等助手可以查看、添加、完成和删除任务。助手读取的内容可能会在其提供商的服务器上处理。</string>
+    <string name="assistant_deleted">已删除任务：%1$s</string>
 </resources>

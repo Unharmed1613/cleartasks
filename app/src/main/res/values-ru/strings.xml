@@ -441,4 +441,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Добавление, просмотр, выполнение и удаление задач</string>
+    <string name="assistant">ИИ-помощник</string>
+    <string name="assistant_hint">Помощники, такие как Gemini, могут просматривать, добавлять, выполнять и удалять задачи. Прочитанное ими может обрабатываться на серверах поставщика.</string>
+    <string name="assistant_deleted">Задача удалена: %1$s</string>
 </resources>

@@ -441,4 +441,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Додавання, перегляд, виконання та видалення завдань</string>
+    <string name="assistant">ШІ-помічник</string>
+    <string name="assistant_hint">Помічники, як-от Gemini, можуть переглядати, додавати, виконувати й видаляти завдання. Прочитане ними може оброблятися на серверах постачальника.</string>
+    <string name="assistant_deleted">Завдання видалено: %1$s</string>
 </resources>

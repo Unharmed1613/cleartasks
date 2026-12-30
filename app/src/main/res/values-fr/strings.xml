@@ -416,4 +416,7 @@
 
     <!-- Assistants -->
     <string name="assistant_description">Ajouter, voir, cocher et supprimer des tâches</string>
+    <string name="assistant">Assistant IA</string>
+    <string name="assistant_hint">Des assistants comme Gemini peuvent voir, ajouter, cocher et supprimer des tâches. Leur fournisseur peut traiter ce qu’ils lisent sur ses serveurs.</string>
+    <string name="assistant_deleted">Tâche supprimée : %1$s</string>
 </resources>

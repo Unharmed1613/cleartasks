@@ -3,6 +3,7 @@ package eu.cleartasks.app.assistant
 import androidx.annotation.RequiresApi
 import androidx.appfunctions.AppFunctionAppUnknownException
 import androidx.appfunctions.AppFunctionDeclaration
+import androidx.appfunctions.AppFunctionDeniedException
 import androidx.appfunctions.AppFunctionDisabledException
 import androidx.appfunctions.AppFunctionElementNotFoundException
 import androidx.appfunctions.AppFunctionInvalidArgumentException
@@ -93,6 +94,20 @@ abstract class TaskFunctions : AppFunctionService() {
     suspend fun checkOffTask(id: Long, date: LocalDate? = null, time: LocalTime? = null): CheckedOffTask =
         answer { it.checkOff(id, date, time) }
 
+    /**
+     * Deletes one open task or entry of a shopping list. A recurring task is deleted with all its future dates.
+     * The user gets a notification that can undo it; without notifications nothing is deleted. To complete a
+     * task, checkOffTask is the right function.
+     *
+     * @param id The id of the task, as returned by findTasks.
+     * @param date The due day of the task, as returned by findTasks. Missing if it has none.
+     * @param time The due time of the task, as returned by findTasks. Missing if it has none.
+     * @return The task that was deleted.
+     */
+    @AppFunctionDeclaration(isDescribedByKDoc = true, isEnabled = false)
+    suspend fun deleteTask(id: Long, date: LocalDate? = null, time: LocalTime? = null): RemovedTask =
+        answer { it.delete(id, date, time) }
+
     /** Asks the switch each time, as Android may not have heard of it yet. */
     private suspend fun <T> answer(work: suspend (AssistantTasks) -> T): T {
         // Not App while Android makes its backup.
@@ -108,6 +123,8 @@ abstract class TaskFunctions : AppFunctionService() {
             throw AppFunctionInvalidArgumentException(e.message)
         } catch (e: NotThere) {
             throw AppFunctionElementNotFoundException(e.message)
+        } catch (e: NotAllowed) {
+            throw AppFunctionDeniedException(e.message)
         } catch (_: Exception) {
             // Without its message, which could hold words of the user.
             throw AppFunctionAppUnknownException("Something went wrong in cleartasks.")

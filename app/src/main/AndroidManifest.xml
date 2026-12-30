@@ -146,6 +146,9 @@
         <property
             android:name="android.app.appfunctions.app_metadata"
             android:resource="@xml/app_metadata" />
+        <receiver
+            android:name=".assistant.UndoDeletionReceiver"
+            android:exported="false" />
 
         <!-- Exported, as home screens start it. In a task of its own, so that closing it leads back there. -->
         <activity
