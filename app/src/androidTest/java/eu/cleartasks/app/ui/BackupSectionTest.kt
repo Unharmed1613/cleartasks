@@ -117,6 +117,9 @@ class BackupSectionTest {
         }
         db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
         val store = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
+        // Read the empty store once, before the screen does. A first read that starts while the test thread
+        // waits for its own, in add(), can leave both waiting for good.
+        runBlocking { store.defaultReminderTime.first() }
         repository = TaskRepository(db, store, ZonedDateTime::now, onChanged = {})
         backups = fakeBackups(repository, { if ("googleapis" in it.url) drive.send(it) else koofr.send(it) }, FakeGoogle(drive), folders)
         list = runBlocking { repository.addList("Privat") }
