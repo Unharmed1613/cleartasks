@@ -388,4 +388,7 @@
     <string name="import_goods">Hatırlanan ürünler, yeni veya güncellenen: %1$d</string>
     <string name="lost_subtask_details">Tarihini, notunu, etiketlerini veya yıldızını kaybedecek alt görevler: %1$d</string>
     <string name="lost_goods_details">Yalnızca başlığı kalacak alışveriş girdileri: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">Görev ekleme, görüntüleme, tamamlama ve silme</string>
 </resources>

@@ -415,4 +415,7 @@
     <string name="import_goods">Remembered goods, new or updated: %1$d</string>
     <string name="lost_subtask_details">Subtasks that lose their date, note, tags or star: %1$d</string>
     <string name="lost_goods_details">Shopping entries that keep only their title: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">Add, view, check off and delete tasks</string>
 </resources>

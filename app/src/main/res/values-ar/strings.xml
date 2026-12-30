@@ -488,4 +488,7 @@
     <string name="import_goods">الأغراض المحفوظة، الجديدة أو المحدَّثة: %1$d</string>
     <string name="lost_subtask_details">المهام الفرعية التي ستفقد التاريخ أو الملاحظة أو الوسوم أو النجمة: %1$d</string>
     <string name="lost_goods_details">عناصر التسوّق التي سيبقى منها العنوان فقط: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">إضافة المهام وعرضها وإنجازها وحذفها</string>
 </resources>

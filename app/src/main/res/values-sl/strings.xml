@@ -438,4 +438,7 @@
     <string name="import_goods">Zapomnjeni izdelki, novi ali posodobljeni: %1$d</string>
     <string name="lost_subtask_details">Podopravila, ki bodo izgubila datum, opombo, oznake ali zvezdico: %1$d</string>
     <string name="lost_goods_details">Vnosi za nakup, od katerih ostane samo naslov: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">Dodajanje, ogled, odkljukanje in brisanje opravil</string>
 </resources>

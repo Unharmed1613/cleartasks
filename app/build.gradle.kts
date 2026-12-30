@@ -114,6 +114,9 @@ dependencies {
     implementation(libs.coroutines.android)
     // Only for backups to Google Drive (ADR 0006).
     implementation(libs.play.services.auth)
+    // For assistants, from Android 16 on (ADR 0008).
+    implementation(libs.androidx.appfunctions)
+    ksp(libs.androidx.appfunctions.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)

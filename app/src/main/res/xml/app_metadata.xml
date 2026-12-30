@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What assistants and the user are told about the functions in TaskFunctions. -->
+<AppFunctionAppMetadata xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:displayDescription="@string/assistant_description"
+    app:instructions="Call findTasks before checkOffTask or deleteTask and pass the id, date and time it returned. Use addToShoppingList for things to buy." />

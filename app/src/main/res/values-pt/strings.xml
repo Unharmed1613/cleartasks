@@ -413,4 +413,7 @@
     <string name="import_goods">Produtos memorizados, novos ou atualizados: %1$d</string>
     <string name="lost_subtask_details">Subtarefas que perdem a data, a nota, as tags ou a estrela: %1$d</string>
     <string name="lost_goods_details">Itens de compras que mantêm só o título: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">Adicionar, ver, concluir e excluir tarefas</string>
 </resources>

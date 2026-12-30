@@ -363,4 +363,7 @@
     <string name="import_goods">Barang yang diingat, baru atau diperbarui: %1$d</string>
     <string name="lost_subtask_details">Subtugas yang kehilangan tanggal, catatan, tag, atau bintangnya: %1$d</string>
     <string name="lost_goods_details">Entri belanja yang hanya menyimpan judulnya: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">Menambah, melihat, mencentang, dan menghapus tugas</string>
 </resources>

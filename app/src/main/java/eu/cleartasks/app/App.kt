@@ -6,6 +6,10 @@ import android.content.Context
 import android.os.Process
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
+import eu.cleartasks.app.assistant.AssistantAccess
+import eu.cleartasks.app.assistant.AssistantTasks
+import eu.cleartasks.app.assistant.TaskFunctionService
+import eu.cleartasks.app.assistant.systemFunctionStates
 import eu.cleartasks.app.backup.Backups
 import eu.cleartasks.app.backup.BrowserSignIn
 import eu.cleartasks.app.backup.GoogleBackup
@@ -34,6 +38,7 @@ import eu.cleartasks.app.widget.Widgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
@@ -81,6 +86,15 @@ class App : Application() {
     /** One for the whole process, because it remembers what can be undone. */
     val widgetActions: WidgetActions by lazy { WidgetActions(repository, scope, refresh = { widgets.refresh() }) }
 
+    val assistantTasks: AssistantTasks by lazy { AssistantTasks(repository) }
+
+    /** Null where Android has no functions for assistants. */
+    val assistantAccess: AssistantAccess? by lazy {
+        systemFunctionStates(this)?.let { states ->
+            AssistantAccess({ settings.assistant.first() }, states, listOf(TaskFunctionService.FUNCTION_ID_GET_LISTS))
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         scope.launch {
@@ -89,6 +103,8 @@ class App : Application() {
                 settings.forgetPhone()
                 google.restored = false
             }
+            // By itself, so that nothing waits for it; after a move to a new phone has turned the switch off.
+            launch { assistantAccess?.syncUntilDone() }
             refresh()
         }
     }

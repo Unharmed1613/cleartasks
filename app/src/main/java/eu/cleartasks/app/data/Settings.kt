@@ -43,6 +43,9 @@ class Settings(private val store: DataStore<Preferences>) {
     val remindAgain: Flow<RemindAgain> =
         read { prefs -> RemindAgain.entries.firstOrNull { it.name == prefs[REMIND_AGAIN] } ?: RemindAgain.OFF }
 
+    /** Whether assistants may see and change the tasks. */
+    val assistant: Flow<Boolean> = read { it[ASSISTANT] ?: false }
+
     suspend fun setDefaultReminderTime(time: LocalTime) = write(DEFAULT_REMINDER_TIME, time.toString())
 
     suspend fun setLastListId(id: Long, kind: ListKind = ListKind.TASKS) {
@@ -66,6 +69,8 @@ class Settings(private val store: DataStore<Preferences>) {
 
     suspend fun setRemindAgain(choice: RemindAgain) = write(REMIND_AGAIN, choice.name)
 
+    suspend fun setAssistant(on: Boolean) = write(ASSISTANT, on)
+
     /** Null for a widget without a choice, and for a choice that cannot be read. */
     fun widgetChoice(widgetId: Int): Flow<WidgetChoice?> = read { prefs ->
         val stored = prefs[widgetKey(widgetId)]
@@ -85,12 +90,13 @@ class Settings(private val store: DataStore<Preferences>) {
         store.edit { prefs -> ids.forEach { prefs.remove(widgetKey(it)) } }
     }
 
-    /** After a move to a new phone: its widgets are others, and it has not been asked for any permission. */
+    /** After a move to a new phone: its widgets are others, it has not been asked for any permission, and its assistants are not allowed. */
     suspend fun forgetPhone() {
         store.edit { prefs ->
             prefs.asMap().keys.filter { it.name.startsWith(WIDGET) }.forEach { prefs.remove(it) }
             prefs.remove(NOTIFICATIONS_ASKED)
             prefs.remove(EXACT_ALARMS_EXPLAINED)
+            prefs.remove(ASSISTANT)
         }
     }
 
@@ -114,6 +120,7 @@ class Settings(private val store: DataStore<Preferences>) {
         val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
         val SWIPE_LEFT = stringPreferencesKey("swipe_left")
         val REMIND_AGAIN = stringPreferencesKey("remind_again")
+        val ASSISTANT = booleanPreferencesKey("assistant")
         val CLEAN_UP = stringPreferencesKey("clean_up")
 
         const val TODAY = "today"

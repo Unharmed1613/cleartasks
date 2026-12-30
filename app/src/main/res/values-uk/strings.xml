@@ -438,4 +438,7 @@
     <string name="import_goods">Запам’ятані товари, нові або оновлені: %1$d</string>
     <string name="lost_subtask_details">Підзавдання, які втратять дату, нотатку, теги або зірочку: %1$d</string>
     <string name="lost_goods_details">Записи покупок, від яких залишиться лише назва: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">Додавання, перегляд, виконання та видалення завдань</string>
 </resources>

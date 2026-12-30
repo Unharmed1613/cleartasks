@@ -388,4 +388,7 @@
     <string name="import_goods">Onthouden producten, nieuw of bijgewerkt: %1$d</string>
     <string name="lost_subtask_details">Subtaken die hun datum, notitie, tags of ster verliezen: %1$d</string>
     <string name="lost_goods_details">Boodschappen die alleen hun titel houden: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">Taken toevoegen, bekijken, afvinken en verwijderen</string>
 </resources>

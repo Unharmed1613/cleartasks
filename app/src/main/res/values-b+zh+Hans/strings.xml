@@ -363,4 +363,7 @@
     <string name="import_goods">已记住的物品，新增或更新：%1$d</string>
     <string name="lost_subtask_details">将失去日期、备注、标签或星标的子任务：%1$d</string>
     <string name="lost_goods_details">只保留标题的购物条目：%1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">添加、查看、完成和删除任务</string>
 </resources>

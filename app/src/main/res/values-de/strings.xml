@@ -396,4 +396,7 @@
     <string name="import_goods">Gemerkte Waren, neu oder aktualisiert: %1$d</string>
     <string name="lost_subtask_details">Unteraufgaben, die Datum, Notiz, Schlagwörter oder Stern verlieren: %1$d</string>
     <string name="lost_goods_details">Einträge auf Einkaufslisten, von denen nur der Titel bleibt: %1$d</string>
+
+    <!-- Assistants -->
+    <string name="assistant_description">Aufgaben eintragen, ansehen, abhaken und löschen</string>
 </resources>
