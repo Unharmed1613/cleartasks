@@ -86,12 +86,21 @@ class App : Application() {
     /** One for the whole process, because it remembers what can be undone. */
     val widgetActions: WidgetActions by lazy { WidgetActions(repository, scope, refresh = { widgets.refresh() }) }
 
-    val assistantTasks: AssistantTasks by lazy { AssistantTasks(repository) }
+    val assistantTasks: AssistantTasks by lazy { 
+        AssistantTasks(repository, settings, { getString(R.string.first_list) }, ::now)
+    }
 
     /** Null where Android has no functions for assistants. */
     val assistantAccess: AssistantAccess? by lazy {
         systemFunctionStates(this)?.let { states ->
-            AssistantAccess({ settings.assistant.first() }, states, listOf(TaskFunctionService.FUNCTION_ID_GET_LISTS))
+            val functions = listOf(
+                TaskFunctionService.FUNCTION_ID_GET_LISTS,
+                TaskFunctionService.FUNCTION_ID_FIND_TASKS,
+                TaskFunctionService.FUNCTION_ID_CREATE_TASK,
+                TaskFunctionService.FUNCTION_ID_ADD_TO_SHOPPING_LIST,
+                TaskFunctionService.FUNCTION_ID_CHECK_OFF_TASK,
+            )
+            AssistantAccess({ settings.assistant.first() }, states, functions)
         }
     }
 

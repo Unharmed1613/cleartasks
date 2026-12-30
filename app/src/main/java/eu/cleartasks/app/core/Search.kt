@@ -19,6 +19,9 @@ private fun folded(text: String): String {
 
 private fun words(query: String): List<String> = folded(query).split(spaces).filter { it.isNotEmpty() }
 
+/** Whether [title] has every word of [query], as the search understands it. */
+fun titleMatches(title: String, query: String): Boolean = folded(title).let { text -> words(query).all { it in text } }
+
 /** [tasks] made ready for looking through them again and again, which takes far longer than a search. */
 class Searchable(tasks: List<Task>) {
     private val keys = tasks.associate { task -> task.id to task.tags.map(::tagKey) }
