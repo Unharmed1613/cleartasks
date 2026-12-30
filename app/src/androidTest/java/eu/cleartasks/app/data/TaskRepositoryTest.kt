@@ -516,6 +516,7 @@ class TaskRepositoryTest {
         now = today
         repository.startCounting(now.toInstant())
         repository.checkOff(id, due("2026-12-21"))
+        now = today.plusHours(2)
 
         repository.importFile(newer, "x")
 
