@@ -114,6 +114,12 @@ _Avoid_: Smart date, natural language date, parsed date
 The sheet for a new **Task** over whatever app is open, from the quick settings, the app icon's shortcut or the plus of the **Widget**, or filled with a text or link that another app shares. It goes once the Task is saved.
 _Avoid_: Popup, overlay, quick entry
 
+## Assistants
+
+**Assistant**:
+An AI app on the phone, such as Gemini, that can view open **Tasks** and **Goods** to buy, add, check off and delete them once the user has turned that on. It never gets to read a **Note**.
+_Avoid_: Bot, agent, chatbot
+
 ## Moving data
 
 **Export**:

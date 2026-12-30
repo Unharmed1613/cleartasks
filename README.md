@@ -1,8 +1,8 @@
 # cleartasks
 
-A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online for what you turn on: the backup in your own Koofr, Google Drive or Dropbox, the encrypted backup that Android makes to your Google account and, planned for version 2.0, CalDAV sync with your own server.
+A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online for what you turn on: the backup in your own Koofr, Google Drive or Dropbox, the encrypted backup that Android makes to your Google account and, planned for version 2.0, CalDAV sync with your own server. If you let an assistant use your tasks, its provider may process what it reads on its servers.
 
-Version 1.6 is built and not yet released. It has:
+Version 1.7 is in closed testing, version 1.8 is built and not yet released. It has:
 
 - Several lists, for example Work and Personal, each with its own sort order, by due date, age or title, or in the order you drag them into
 - A list of your choice for new tasks, such as an inbox
@@ -26,6 +26,7 @@ Version 1.6 is built and not yet released. It has:
 - Automatic backup to a folder on the phone or to your own Koofr, Google Drive or Dropbox, off until you choose one
 - Encrypted backup by Android to your Google account, off until you turn it on (from Android 9)
 - Text and links shared from other apps become tasks
+- Assistants such as Gemini can view, add, check off and delete tasks (from Android 16), off until you turn it on
 - Done tasks can delete themselves after 7, 30 or 90 days, if you want that
 - Light and dark, in 17 languages: Arabic, Chinese (simplified and traditional), Dutch, English, French, German, Hindi, Indonesian, Italian, Polish, Portuguese, Russian, Slovenian, Spanish, Turkish, Ukrainian
 
