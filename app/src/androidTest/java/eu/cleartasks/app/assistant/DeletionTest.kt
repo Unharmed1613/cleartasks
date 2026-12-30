@@ -54,6 +54,9 @@ class DeletionTest {
     private lateinit var stored: TaskRepository
     private var failing = false
 
+    /** How many notices there were when the rest of the app heard of the change. */
+    private var shownWhenTold: Int? = null
+
     /** What was shown, in place of a notification. */
     private val shown = mutableListOf<DeletedTask>()
 
@@ -80,7 +83,10 @@ class DeletionTest {
         file.delete()
     }
 
-    private fun repository() = TaskRepository(db, settings, { now }) { if (failing) error("refresh") }
+    private fun repository() = TaskRepository(db, settings, { now }) {
+        shownWhenTold = shown.size
+        if (failing) error("refresh")
+    }
 
     private fun assistant(notice: DeletionNotice) = AssistantTasks(stored, settings, { "Tasks" }, { now }, notice)
 
@@ -181,6 +187,24 @@ class DeletionTest {
         assertThrows(IllegalStateException::class.java) { runBlocking { assistant(FakeNotice()).delete(id, due.date, due.time) } }
         assertNull(stored.task(id))
         assertEquals(1, shown.size)
+    }
+
+    @Test
+    fun showsTheNoticeBeforeAnythingElseCanGoWrong() = runBlocking {
+        val id = add()
+        assistant(FakeNotice()).delete(id, due.date, due.time)
+        // The process may die while reminders, widgets and the backup are brought in line.
+        assertEquals(1, shownWhenTold)
+    }
+
+    @Test
+    fun deletesNothingIfTheNoticeCannotBeShown() = runBlocking {
+        val id = add()
+        val broken = object : FakeNotice() {
+            override fun show(deleted: DeletedTask) = error("no notice")
+        }
+        assertThrows(IllegalStateException::class.java) { runBlocking { assistant(broken).delete(id, due.date, due.time) } }
+        assertNotNull(stored.task(id))
     }
 
     @Test

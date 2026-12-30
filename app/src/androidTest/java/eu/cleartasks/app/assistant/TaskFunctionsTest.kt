@@ -30,7 +30,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,17 +46,27 @@ class TaskFunctionsTest {
     @Before
     fun turnOn() = runBlocking {
         before = app.settings.assistant.first()
+        // One wait is enough to know.
+        assumeFalse(turnedOff)
         app.settings.setAssistant(true)
         // Android looks for the functions some time after the app has been installed.
         app.assistantAccess!!.syncUntilDone(List(12) { 3.seconds })
         // Google can turn the functions off on Android 16, and has on its emulator. From Android 17 on they are there.
-        if (Build.VERSION.SDK_INT < 37) assumeTrue(app.assistantAccess!!.sync())
+        if (Build.VERSION.SDK_INT < 37) {
+            turnedOff = !app.assistantAccess!!.sync()
+            assumeFalse(turnedOff)
+        }
     }
 
     @After
     fun putBack() = runBlocking {
         app.settings.setAssistant(before)
-        app.assistantAccess!!.syncUntilDone()
+        app.assistantAccess!!.sync()
+        Unit
+    }
+
+    private companion object {
+        var turnedOff = false
     }
 
     private suspend fun run(id: String, parameters: AppFunctionData = AppFunctionData.EMPTY) =

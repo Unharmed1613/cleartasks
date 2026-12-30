@@ -130,6 +130,14 @@ class AssistantTasksTest {
     }
 
     @Test
+    fun anEmptyListNameIsNone() = runBlocking {
+        assertEquals("My first list", create("Call", list = "").listName)
+        assertEquals(1, assistant.find(" ", null, null, "").totalCount)
+        stored.addList("Shop", ListKind.SHOPPING)
+        assertEquals("Shop", assistant.addGoods(listOf("Milk"), "").listName)
+    }
+
+    @Test
     fun makesTheFirstListIfThereIsNone() = runBlocking {
         assertEquals("My first list", create("Call").listName)
         assertEquals("My first list", create("Write").listName)

@@ -14,7 +14,6 @@ import eu.cleartasks.app.core.listForNewTask
 import eu.cleartasks.app.core.listsCalled
 import eu.cleartasks.app.core.openTasks
 import eu.cleartasks.app.core.splitLines
-import eu.cleartasks.app.data.DeletedTask
 import eu.cleartasks.app.data.MAX_DELETED_TEXT
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
@@ -56,7 +55,7 @@ class AssistantTasks(
 
     suspend fun find(listName: String?, from: LocalDate?, to: LocalDate?, titleWords: String?): FoundTasks {
         val lists = repository.lists.first()
-        val listId = listName?.let { listCalled(it, lists).id }
+        val listId = listName.given()?.let { listCalled(it, lists).id }
         val names = lists.associate { it.id to it.name }
         val found = openTasks(repository.allTasks.first(), Wanted(listId, from, to, titleWords))
         return FoundTasks(found.take(MAX_FOUND).map { it.answer(names[it.listId].orEmpty()) }, found.size)
@@ -68,7 +67,7 @@ class AssistantTasks(
         val clean = cleanTitle(title)
         if (clean.isEmpty()) throw NotUnderstood("A task needs a title.")
         val due = due(date, time)
-        val list = if (listName == null) defaultList() else listCalled(listName, repository.lists.first())
+        val list = listName.given()?.let { listCalled(it, repository.lists.first()) } ?: defaultList()
         if (list.kind != ListKind.TASKS) {
             throw NotUnderstood("“${list.name}” is a shopping list. Use addToShoppingList for it.")
         }
@@ -93,8 +92,9 @@ class AssistantTasks(
         if (lines.size > MAX_LINES) throw NotUnderstood("At most $MAX_LINES items can be added at once.")
         val lists = repository.lists.first()
         val shopping = lists.filter { it.kind == ListKind.SHOPPING }
+        val named = listName.given()
         val list = when {
-            listName != null -> listCalled(listName, lists)
+            named != null -> listCalled(named, lists)
             shopping.isEmpty() -> throw NotThere("The user has no shopping list.")
             shopping.size > 1 -> throw NotUnderstood("There are several shopping lists: ${shopping.names()}. Say which one.")
             else -> shopping.single()
@@ -112,27 +112,31 @@ class AssistantTasks(
         return CheckedOffTask(token.before.title, next?.date, next?.time)
     }
 
-    /** Only with a notice that brings the task back, which is shown even if the caller has given up meanwhile. */
+    /**
+     * Only with a notice that brings the task back. It is shown just before the task goes, so that it is there
+     * even if the caller gives up or the process dies; as long as the task is there, it does nothing.
+     */
     suspend fun delete(id: Long, date: LocalDate?, time: LocalTime?): RemovedTask = withContext(NonCancellable) {
         val due = due(date, time)
         deleting.withLock {
             if (!notice.possible) {
                 throw NotAllowed("Nothing was deleted: cleartasks cannot show the user a notification to undo it.")
             }
-            var going: DeletedTask? = null
-            try {
+            var shown = false
+            val deleted = try {
                 repository.deleteOpen(id, due) { task ->
                     if (task.toText().length > MAX_DELETED_TEXT) {
                         throw NotAllowed("Nothing was deleted: this task is too large to be brought back.")
                     }
-                    going = task
+                    notice.show(task)
+                    shown = true
                     true
                 } ?: throw notOpen()
             } finally {
-                // Also if the task is gone but the reminders or the widgets could not be brought in line.
-                going?.takeIf { repository.task(id) == null }?.let(notice::show)
+                // The task is still there if the database could not let it go.
+                if (shown && repository.task(id) != null) notice.cancel(id)
             }
-            RemovedTask(going!!.task.title)
+            RemovedTask(deleted.task.title)
         }
     }
 
@@ -159,6 +163,9 @@ class AssistantTasks(
             else -> throw NotUnderstood("There are several lists of this name.")
         }
     }
+
+    /** Assistants fill in an empty text for what they leave out. */
+    private fun String?.given(): String? = this?.takeIf { it.isNotBlank() }
 
     private fun List<TaskList>.names() = joinToString { "“${it.name}”" }
 
