@@ -71,6 +71,7 @@ data class TaskEntity(
     /** With spaces between them, which no tag contains. */
     @ColumnInfo(defaultValue = "''") val tags: String,
     val department: String?,
+    val remindedAt: Long?,
 )
 
 @Entity(
@@ -158,6 +159,7 @@ fun Task.toEntity() = TaskEntity(
     position = position,
     tags = tags.joinToString(" "),
     department = department?.name,
+    remindedAt = remindedAt?.toEpochMilli(),
 )
 
 /** The subtasks of the task that is stored as [taskId]. */
@@ -216,6 +218,7 @@ fun TaskEntity.toTask() = Task(
     position = position,
     tags = tagsOf(tags),
     department = departmentNamed(department),
+    remindedAt = remindedAt?.let(Instant::ofEpochMilli),
 )
 
 internal fun tagsOf(stored: String): List<String> = stored.split(" ").filter { it.isNotEmpty() }

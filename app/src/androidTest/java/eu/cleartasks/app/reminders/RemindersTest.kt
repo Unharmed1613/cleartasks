@@ -18,6 +18,7 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RemindAgain
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.ics.IcsFile
 import eu.cleartasks.app.core.ics.IcsTask
@@ -125,6 +126,7 @@ class RemindersTest {
         due: Due,
         title: String = "Water the plants",
         recurrence: Recurrence? = null,
+        important: Boolean = false,
     ) = repository.save(
         Task(
             uid = UUID.randomUUID().toString(),
@@ -133,6 +135,7 @@ class RemindersTest {
             due = due,
             recurrence = recurrence,
             remind = true,
+            important = important,
             createdAt = now.toInstant(),
             modifiedAt = now.toInstant(),
         ),
@@ -506,6 +509,130 @@ class RemindersTest {
         repository.setDefaultReminderTime(LocalTime.of(18, 0))
 
         assertFalse(stored(id).reminded)
+    }
+
+    /** An important task due at 13:00 that has been reminded of, with ten minutes chosen. */
+    private suspend fun importantShown(): Long {
+        settings.setRemindAgain(RemindAgain.TEN_MINUTES)
+        val id = add(due("2026-12-22", "13:00"), important = true)
+        refreshAt("2026-12-22T13:00")
+        awaitShowing(id)
+        return id
+    }
+
+    private suspend fun refreshAt(time: String) {
+        now = at(time)
+        reminders.refresh()
+    }
+
+    private fun alarmAt(time: String) = assertEquals(at(time).toInstant(), alarms.last())
+
+    @Test
+    fun anImportantTaskIsShownAgainUntilItIsDone() = runBlocking {
+        val id = importantShown()
+        alarmAt("2026-12-22T13:10")
+        refreshAt("2026-12-22T13:09")
+        assertEquals(listOf(id), notifier.shown)
+        refreshAt("2026-12-22T13:10")
+        refreshAt("2026-12-22T13:20")
+        assertEquals(listOf(id, id, id), notifier.shown)
+
+        repository.checkOff(id, stored(id).due)
+        refreshAt("2026-12-22T13:30")
+
+        assertEquals(listOf(id, id, id), notifier.shown)
+        assertEquals(null, alarms.last())
+        awaitShowing()
+    }
+
+    @Test
+    fun aDismissedReminderComesBack() = runBlocking {
+        val id = importantShown()
+        manager.cancel("reminder", id.toInt())
+        awaitShowing()
+
+        refreshAt("2026-12-22T13:10")
+
+        awaitShowing(id)
+    }
+
+    @Test
+    fun anOverdueRecurringTaskIsShownAtItsNextDate() = runBlocking {
+        val id = shown(Recurrence(Frequency.DAILY))
+        alarmAt("2026-12-23T13:00")
+        val text = showing().single().notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+
+        refreshAt("2026-12-23T13:00")
+
+        assertEquals(listOf(id, id), notifier.shown)
+        awaitShowing(id)
+        val again = showing().single().notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+        assertEquals(text, again)
+        val first = due("2026-12-22", "13:00")
+        assertEquals(first, stored(id).due)
+        repository.checkOff(id, first)
+        assertEquals(due("2026-12-24", "13:00"), stored(id).due)
+    }
+
+    @Test
+    fun afterAnUpdateOldTasksStaySilent() = runBlocking {
+        settings.setRemindAgain(RemindAgain.TEN_MINUTES)
+        repeat(3) { add(due("2026-12-0${it + 1}"), important = true) }
+        add(due("2026-12-01"), recurrence = Recurrence(Frequency.DAILY))
+        db.openHelper.writableDatabase.execSQL("UPDATE tasks SET reminded = 1, shown = 1, remindedAt = NULL")
+
+        reminders.refresh()
+
+        assertEquals(emptyList<Long>(), notifier.shown)
+        alarmAt("2026-12-22T12:10")
+    }
+
+    @Test
+    fun aStarSetLaterDoesNotRingAtOnce() = runBlocking {
+        settings.setRemindAgain(RemindAgain.TEN_MINUTES)
+        val id = shown()
+        now = at("2026-12-22T15:00")
+        repository.save(stored(id).copy(important = true))
+        reminders.refresh()
+
+        assertEquals(listOf(id), notifier.shown)
+        alarmAt("2026-12-22T15:10")
+        refreshAt("2026-12-22T15:10")
+        assertEquals(listOf(id, id), notifier.shown)
+    }
+
+    @Test
+    fun turningItOnDoesNotRingAtOnce() = runBlocking {
+        val id = add(due("2026-12-22", "13:00"), important = true)
+        refreshAt("2026-12-22T13:00")
+        now = at("2026-12-22T15:00")
+        repository.setRemindAgain(RemindAgain.TEN_MINUTES)
+        reminders.refresh()
+
+        assertEquals(listOf(id), notifier.shown)
+        alarmAt("2026-12-22T15:10")
+    }
+
+    @Test
+    fun aClockSetBackDoesNotSilenceIt() = runBlocking {
+        val id = importantShown()
+
+        refreshAt("2026-12-21T13:00")
+
+        assertEquals(listOf(id), notifier.shown)
+        alarmAt("2026-12-21T13:10")
+        refreshAt("2026-12-21T13:10")
+        assertEquals(listOf(id, id), notifier.shown)
+    }
+
+    @Test
+    fun twoRefreshesAtOnceShowARepeatedReminderOnce() = runBlocking {
+        val id = importantShown()
+        now = at("2026-12-22T13:10")
+
+        coroutineScope { repeat(2) { launch(Dispatchers.Default) { reminders.refresh() } } }
+
+        assertEquals(listOf(id, id), notifier.shown)
     }
 
     @Test

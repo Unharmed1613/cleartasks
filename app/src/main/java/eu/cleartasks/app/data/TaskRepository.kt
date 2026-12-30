@@ -6,6 +6,7 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.Recurrence
+import eu.cleartasks.app.core.RemindAgain
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.TagCount
 import eu.cleartasks.app.core.Task
@@ -372,7 +373,11 @@ class TaskRepository(
             }
         // A snooze is about the due date it was tapped for.
         val snoozedUntil = stored?.takeIf { it.due == task.due && it.remind && task.remind }?.snoozedUntil
-        return task.copy(reminded = reminded, shown = shown, snoozedUntil = snoozedUntil)
+        val remindedAt = stored?.takeIf {
+            it.due == task.due && it.remind == task.remind && it.important == task.important &&
+                it.recurrence == task.recurrence
+        }?.remindedAt
+        return task.copy(reminded = reminded, shown = shown, snoozedUntil = snoozedUntil, remindedAt = remindedAt)
     }
 
     /** Null when the task was gone already. */
@@ -453,7 +458,9 @@ class TaskRepository(
     /** Only while the snooze still stands: checking off, for one, has ended it. */
     private fun unsnoozed(current: Task, token: UndoToken): Task {
         if (current.due != token.after.due || current.snoozedUntil != token.after.snoozedUntil) return current
-        return current.copy(snoozedUntil = token.before.snoozedUntil, reminded = token.before.reminded)
+        return current.copy(
+            snoozedUntil = token.before.snoozedUntil, reminded = token.before.reminded, remindedAt = null,
+        )
     }
 
     private fun undone(current: Task, token: UndoToken, defaultTime: LocalTime): Task {
@@ -466,6 +473,7 @@ class TaskRepository(
             modifiedAt =
                 if (current.modifiedAt.toEpochMilli() == token.after.modifiedAt.toEpochMilli()) before.modifiedAt
                 else current.modifiedAt,
+            remindedAt = null,
         )
         // A due date set since then has its own state of reminding.
         if (current.due != token.after.due) return task
@@ -542,17 +550,36 @@ class TaskRepository(
         settings.cleanUp.first().before(clock())?.let { taskDao.deleteDoneBefore(it.toEpochMilli()) }
     }
 
-    /** Open, with a due date, to be reminded of and not yet dealt with. */
+    /**
+     * Open, with a due date and to be reminded of: those not yet dealt with, and the important and the
+     * recurring ones, which can be reminded of again.
+     */
     suspend fun remindable(): List<Task> = taskDao.remindable().map { it.toTask() }
 
     /**
-     * The reminders for [shown] have been shown. Does not call [onChanged]: it is the reminders
+     * Tasks dealt with before anyone noted when, as before an update, count from [now] on, so that they
+     * do not all sound at once. So do those from a later moment: the clock has been set back. Does not
+     * call [onChanged], as [markReminded].
+     */
+    suspend fun startCounting(now: Instant) = taskDao.startCounting(now.toEpochMilli())
+
+    /** The next reminder of all tasks counts from now on, so that none sounds at once. */
+    suspend fun setRemindAgain(choice: RemindAgain): Unit = withContext(NonCancellable) {
+        if (settings.remindAgain.first() == choice) return@withContext
+        // First, or a planning in between would count the new interval from the old moments.
+        taskDao.countAnew()
+        settings.setRemindAgain(choice)
+        onChanged()
+    }
+
+    /**
+     * The reminders for [shown] have been shown [now]. Does not call [onChanged]: it is the reminders
      * themselves that call this.
      */
-    suspend fun markReminded(shown: List<Task>) {
+    suspend fun markReminded(shown: List<Task>, now: Instant) {
         db.withTransaction {
             shown.map { it.toEntity() }
-                .forEach { taskDao.markShown(it.id, it.dueDate, it.dueTime, it.snoozedUntil) }
+                .forEach { taskDao.markShown(it.id, it.dueDate, it.dueTime, it.snoozedUntil, now.toEpochMilli()) }
         }
     }
 
@@ -569,14 +596,14 @@ class TaskRepository(
         settings.setDefaultReminderTime(time)
         db.withTransaction {
             val now = clock()
-            val passed = taskDao.remindable().map { it.toTask() }
+            val passed = taskDao.notReminded().map { it.toTask() }
                 .filter { it.due?.time == null && it.snoozedUntil == null }
                 .filter { !isHandled(it, old, now) && isHandled(it, time, now) }
                 .map { it.toEntity() }
             passed.forEach { taskDao.markReminded(it.id, it.dueDate, it.dueTime) }
             taskDao.passedUnshown().map { it.toTask() }
                 .filterNot { isHandled(it, time, now) }
-                .forEach { update(it.copy(reminded = false)) }
+                .forEach { update(it.copy(reminded = false, remindedAt = null)) }
         }
         onChanged()
     }

@@ -18,7 +18,7 @@ class MigrationTest {
     fun version1KeepsEverythingAndGetsTheDefaults() {
         val (lists, tasks) = create(1) {}
 
-        val new = helper.runMigrationsAndValidate(NAME, 5, true)
+        val new = helper.runMigrationsAndValidate(NAME, 6, true)
 
         assertEquals(lists.map { it + ("color" to null) + listDefaults }, new.rows("SELECT * FROM lists ORDER BY id"))
         val added = mapOf("important" to "0", "note" to "", "snoozedUntil" to null, "position" to null)
@@ -31,7 +31,7 @@ class MigrationTest {
             execSQL("UPDATE tasks SET important = 1, note = 'By mail', snoozedUntil = 1700000003000 WHERE id = 1")
         }
 
-        val new = helper.runMigrationsAndValidate(NAME, 5, true)
+        val new = helper.runMigrationsAndValidate(NAME, 6, true)
 
         assertEquals(lists.map { it + ("color" to null) + listDefaults }, new.rows("SELECT * FROM lists ORDER BY id"))
         assertEquals(tasks.map { it + ("position" to null) + taskDefaults }, new.rows("SELECT * FROM tasks ORDER BY id"))
@@ -44,7 +44,7 @@ class MigrationTest {
             execSQL("UPDATE tasks SET important = 1, note = 'By mail' WHERE id = 3")
         }
 
-        val new = helper.runMigrationsAndValidate(NAME, 5, true)
+        val new = helper.runMigrationsAndValidate(NAME, 6, true)
 
         assertEquals(lists.map { it + listDefaults }, new.rows("SELECT * FROM lists ORDER BY id"))
         assertEquals(tasks.map { it + ("position" to null) + taskDefaults }, new.rows("SELECT * FROM tasks ORDER BY id"))
@@ -57,7 +57,7 @@ class MigrationTest {
             execSQL("UPDATE tasks SET important = 1, note = 'By mail', position = -3 WHERE id = 1")
         }
 
-        val new = helper.runMigrationsAndValidate(NAME, 5, true)
+        val new = helper.runMigrationsAndValidate(NAME, 6, true)
 
         assertEquals(lists.map { it + listDefaults }, new.rows("SELECT * FROM lists ORDER BY id"))
         assertEquals(tasks.map { it + taskDefaults }, new.rows("SELECT * FROM tasks ORDER BY id"))
@@ -65,9 +65,22 @@ class MigrationTest {
         assertEquals(emptyList<Any>(), new.rows("SELECT * FROM goods"))
     }
 
-    /** What version 5 has added. */
+    @Test
+    fun version5KeepsEverythingAndNothingWasRemindedOf() {
+        val (lists, tasks) = create(5) {
+            execSQL("UPDATE lists SET departments = 'DRINKS' WHERE id = 1")
+            execSQL("UPDATE tasks SET tags = 'garden', important = 1, reminded = 1, shown = 1 WHERE id = 1")
+        }
+
+        val new = helper.runMigrationsAndValidate(NAME, 6, true)
+
+        assertEquals(lists, new.rows("SELECT * FROM lists ORDER BY id"))
+        assertEquals(tasks.map { it + ("remindedAt" to null) }, new.rows("SELECT * FROM tasks ORDER BY id"))
+    }
+
+    /** What versions 5 and 6 have added. */
     private val listDefaults = mapOf("kind" to "TASKS", "departments" to "")
-    private val taskDefaults = mapOf("tags" to "", "department" to null)
+    private val taskDefaults = mapOf("tags" to "", "department" to null, "remindedAt" to null)
 
     /** A database as [version] left it, with [change] on top; returns its lists and tasks. */
     private fun create(

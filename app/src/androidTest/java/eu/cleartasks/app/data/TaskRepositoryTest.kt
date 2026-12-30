@@ -11,6 +11,7 @@ import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
+import eu.cleartasks.app.core.RemindAgain
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.Subtask
 import eu.cleartasks.app.core.TagCount
@@ -317,13 +318,14 @@ class TaskRepositoryTest {
         val list = repository.addList("Home")
         val id = repository.save(draft(list, due = due("2026-12-22", "18:00"), recurrence = weekly))
         now = at("2026-12-22T18:00")
-        repository.markReminded(listOf(stored(id)))
+        repository.markReminded(listOf(stored(id)), now.toInstant())
         val before = stored(id)
         assertTrue(before.shown)
 
         repository.undo(repository.checkOff(id, before.due)!!)
 
-        assertEquals(listOf(before), tasksOf(list))
+        // Repeated reminders count anew.
+        assertEquals(listOf(before.copy(remindedAt = null)), tasksOf(list))
     }
 
     @Test
@@ -417,8 +419,91 @@ class TaskRepositoryTest {
         assertEquals(setOf(coming, silent, past), repository.openWithDue.first().map { it.id }.toSet())
         assertEquals(4, repository.taskCount(list))
 
-        assertEquals(0, changesBy { repository.markReminded(listOf(stored(coming))) })
+        assertEquals(0, changesBy { repository.markReminded(listOf(stored(coming)), now.toInstant()) })
         assertEquals(emptyList<Task>(), repository.remindable())
+    }
+
+    @Test
+    fun importantAndRecurringTasksStayRemindable() = runBlocking {
+        val list = repository.addList("Home")
+        val date = due("2026-12-22", "13:00")
+        val plain = repository.save(draft(list, due = date))
+        val important = repository.save(draft(list, due = date).copy(important = true))
+        val recurring = repository.save(draft(list, due = date, recurrence = weekly))
+        now = at("2026-12-22T13:00")
+        repository.markReminded(listOf(plain, important, recurring).map { stored(it) }, now.toInstant())
+
+        assertEquals(listOf(important, recurring), repository.remindable().map { it.id })
+        assertEquals(now.toInstant(), stored(important).remindedAt)
+        repository.checkOff(important, date)
+        assertEquals(listOf(recurring), repository.remindable().map { it.id })
+    }
+
+    @Test
+    fun countingStartsNowForWhatWasRemindedOfBefore() = runBlocking {
+        val list = repository.addList("Home")
+        val old = repository.save(draft(list, due = due("2026-12-21")))
+        val coming = repository.save(draft(list, due = due("2026-12-23")))
+        val silent = repository.save(draft(list, due = due("2026-12-21"), remind = false))
+        val start = now.toInstant()
+
+        assertEquals(0, changesBy { repository.startCounting(start) })
+        assertEquals(listOf(start, null, null), listOf(old, coming, silent).map { stored(it).remindedAt })
+
+        repository.startCounting(start.plusSeconds(60))
+        assertEquals(start, stored(old).remindedAt)
+
+        // The clock has been set back.
+        repository.startCounting(start.minusSeconds(3600))
+        assertEquals(start.minusSeconds(3600), stored(old).remindedAt)
+    }
+
+    @Test
+    fun aChangeOfTheReminderCountsAnewAndAnyOtherDoesNot() = runBlocking {
+        val list = repository.addList("Home")
+        val date = due("2026-12-21")
+        val changes = listOf<(Task) -> Task>(
+            { it.copy(due = due("2026-12-20")) },
+            { it.copy(important = true) },
+            { it.copy(recurrence = weekly) },
+            { it.copy(remind = false) },
+        )
+        for (change in changes) {
+            val id = repository.save(draft(list, due = date))
+            repository.startCounting(now.toInstant())
+
+            repository.save(stored(id).copy(title = "Other", note = "New"))
+            assertEquals(now.toInstant(), stored(id).remindedAt)
+            repository.save(change(stored(id)))
+            assertNull(stored(id).remindedAt)
+        }
+    }
+
+    @Test
+    fun anotherIntervalCountsAnewAndTheSameOneChangesNothing() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(draft(list, due = due("2026-12-21")).copy(important = true))
+        repository.startCounting(now.toInstant())
+
+        assertEquals(0, changesBy { repository.setRemindAgain(RemindAgain.OFF) })
+        assertNotNull(stored(id).remindedAt)
+        assertEquals(1, changesBy { repository.setRemindAgain(RemindAgain.HOUR) })
+        assertNull(stored(id).remindedAt)
+        assertEquals(RemindAgain.HOUR, settings.remindAgain.first())
+    }
+
+    @Test
+    fun whenItWasRemindedOfStaysOutOfTheExport() = runBlocking {
+        val list = repository.addList("Home")
+        val id = repository.save(draft(list, due = due("2026-12-21")).copy(important = true))
+        val before = repository.exportIcs().text
+        repository.startCounting(now.toInstant())
+
+        val after = repository.exportIcs().text
+        assertEquals(before, after)
+        val file = (readIcs(after, now.zone, now.toInstant()) as IcsResult.Ok).file
+        assertTrue(repository.importFile(file, "x").plan.changesNothing)
+        assertEquals(now.toInstant(), stored(id).remindedAt)
     }
 
     @Test
@@ -436,7 +521,7 @@ class TaskRepositoryTest {
         repository.save(stored(silenced).copy(remind = false))
         repository.checkOff(done, due("2026-12-23"))
         repository.save(stored(renamed).copy(title = "Other"))
-        repository.markReminded(read)
+        repository.markReminded(read, now.toInstant())
 
         for (id in listOf(moved, timed, silenced, done)) assertFalse(stored(id).reminded)
         assertTrue(stored(renamed).reminded)
@@ -590,7 +675,7 @@ class TaskRepositoryTest {
         now = at("2026-12-22T11:00")
         val id = repository.save(draft(list, due = due("2026-12-22", "12:00"), recurrence = recurrence))
         now = at("2026-12-22T12:00")
-        repository.markReminded(listOf(stored(id)))
+        repository.markReminded(listOf(stored(id)), now.toInstant())
         return id
     }
 
@@ -629,7 +714,7 @@ class TaskRepositoryTest {
 
         repository.undo(repository.snooze(id, before.due, one)!!)
 
-        assertEquals(before, stored(id))
+        assertEquals(before.copy(remindedAt = null), stored(id))
     }
 
     @Test
@@ -657,7 +742,7 @@ class TaskRepositoryTest {
             assertNull(stored(id).snoozedUntil)
             repository.undo(token)
 
-            assertEquals(before, stored(id))
+            assertEquals(before.copy(remindedAt = null), stored(id))
         }
     }
 
@@ -690,7 +775,7 @@ class TaskRepositoryTest {
         now = at("2026-12-22T08:00")
         val id = repository.save(draft(list, due = due("2026-12-22")))
         now = at("2026-12-22T09:00")
-        repository.markReminded(listOf(stored(id)))
+        repository.markReminded(listOf(stored(id)), now.toInstant())
         val tomorrow = at("2026-12-23T09:00").toInstant()
         repository.snooze(id, stored(id).due, tomorrow)
         val before = stored(id)
@@ -711,11 +796,11 @@ class TaskRepositoryTest {
         val later = one.plusSeconds(3600)
         repository.snooze(id, stored(id).due, later)
 
-        repository.markReminded(listOf(read))
+        repository.markReminded(listOf(read), now.toInstant())
         assertEquals(later, stored(id).snoozedUntil)
         assertFalse(stored(id).reminded)
 
-        repository.markReminded(repository.remindable())
+        repository.markReminded(repository.remindable(), now.toInstant())
         assertNull(stored(id).snoozedUntil)
         assertTrue(stored(id).reminded)
     }
@@ -850,7 +935,7 @@ class TaskRepositoryTest {
         val same = repository.save(draft(list, "Gleich", date))
         val moved = repository.save(draft(list, "Verschoben", date))
         now = at("2026-12-22T11:00")
-        repository.markReminded(all())
+        repository.markReminded(all(), now.toInstant())
         val until = at("2026-12-22T15:00").toInstant()
         for (id in listOf(same, moved)) repository.snooze(id, date, until)
         now = at("2026-12-22T12:00")

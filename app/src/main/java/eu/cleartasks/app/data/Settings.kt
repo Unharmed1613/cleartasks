@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.ListKind
+import eu.cleartasks.app.core.RemindAgain
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.WidgetChoice
 import java.time.LocalTime
@@ -39,6 +40,9 @@ class Settings(private val store: DataStore<Preferences>) {
     val cleanUp: Flow<CleanUp> =
         read { prefs -> CleanUp.entries.firstOrNull { it.name == prefs[CLEAN_UP] } ?: CleanUp.OFF }
 
+    val remindAgain: Flow<RemindAgain> =
+        read { prefs -> RemindAgain.entries.firstOrNull { it.name == prefs[REMIND_AGAIN] } ?: RemindAgain.OFF }
+
     suspend fun setDefaultReminderTime(time: LocalTime) = write(DEFAULT_REMINDER_TIME, time.toString())
 
     suspend fun setLastListId(id: Long, kind: ListKind = ListKind.TASKS) {
@@ -59,6 +63,8 @@ class Settings(private val store: DataStore<Preferences>) {
     suspend fun setSwipeLeft(action: SwipeAction) = write(SWIPE_LEFT, action.name)
 
     suspend fun setCleanUp(choice: CleanUp) = write(CLEAN_UP, choice.name)
+
+    suspend fun setRemindAgain(choice: RemindAgain) = write(REMIND_AGAIN, choice.name)
 
     /** Null for a widget without a choice, and for a choice that cannot be read. */
     fun widgetChoice(widgetId: Int): Flow<WidgetChoice?> = read { prefs ->
@@ -98,6 +104,7 @@ class Settings(private val store: DataStore<Preferences>) {
         val EXACT_ALARMS_EXPLAINED = booleanPreferencesKey("exact_alarms_explained")
         val SWIPE_RIGHT = stringPreferencesKey("swipe_right")
         val SWIPE_LEFT = stringPreferencesKey("swipe_left")
+        val REMIND_AGAIN = stringPreferencesKey("remind_again")
         val CLEAN_UP = stringPreferencesKey("clean_up")
 
         const val TODAY = "today"

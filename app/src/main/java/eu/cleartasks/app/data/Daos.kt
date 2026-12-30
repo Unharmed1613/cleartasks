@@ -50,6 +50,8 @@ interface ListDao {
 
 private const val OF_TASK_LISTS = "listId IN (SELECT id FROM lists WHERE kind = 'TASKS')"
 
+private const val TO_BE_REMINDED_OF = "completedAt IS NULL AND dueDate IS NOT NULL AND remind = 1"
+
 @Dao
 interface TaskDao {
     @Transaction
@@ -78,12 +80,28 @@ interface TaskDao {
     @Query("SELECT COUNT(*) FROM tasks WHERE listId = :listId")
     suspend fun count(listId: Long): Int
 
+    /** Not yet dealt with. */
+    @Transaction
+    @Query("SELECT * FROM tasks WHERE $TO_BE_REMINDED_OF AND reminded = 0 ORDER BY id")
+    suspend fun notReminded(): List<TaskWithSubtasks>
+
+    /** Not yet dealt with, or of a kind that can be reminded of again. */
     @Transaction
     @Query(
-        "SELECT * FROM tasks WHERE completedAt IS NULL AND dueDate IS NOT NULL " +
-            "AND remind = 1 AND reminded = 0 ORDER BY id",
+        "SELECT * FROM tasks WHERE $TO_BE_REMINDED_OF AND " +
+            "(reminded = 0 OR snoozedUntil IS NULL AND (important = 1 OR rrule IS NOT NULL)) ORDER BY id",
     )
     suspend fun remindable(): List<TaskWithSubtasks>
+
+    /** What has been dealt with counts from [now], unless it counts from an earlier moment already. */
+    @Query(
+        "UPDATE tasks SET remindedAt = :now WHERE $TO_BE_REMINDED_OF AND reminded = 1 " +
+            "AND (remindedAt IS NULL OR remindedAt > :now)",
+    )
+    suspend fun startCounting(now: Long)
+
+    @Query("UPDATE tasks SET remindedAt = NULL WHERE completedAt IS NULL AND remindedAt IS NOT NULL")
+    suspend fun countAnew()
 
     @Insert
     suspend fun insert(task: TaskEntity): Long
@@ -109,11 +127,11 @@ interface TaskDao {
 
     /** As [markReminded], for a reminder that has been shown, unless it was snoozed meanwhile. */
     @Query(
-        "UPDATE tasks SET reminded = 1, shown = 1, snoozedUntil = NULL WHERE id = :id " +
+        "UPDATE tasks SET reminded = 1, shown = 1, snoozedUntil = NULL, remindedAt = :now WHERE id = :id " +
             "AND dueDate IS :dueDate AND dueTime IS :dueTime AND snoozedUntil IS :snoozedUntil " +
             "AND remind = 1 AND completedAt IS NULL",
     )
-    suspend fun markShown(id: Long, dueDate: String?, dueTime: String?, snoozedUntil: Long?)
+    suspend fun markShown(id: Long, dueDate: String?, dueTime: String?, snoozedUntil: Long?, now: Long)
 
     /** Open, without a time, to be reminded of, dealt with but never shown. */
     @Transaction

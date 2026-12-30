@@ -16,6 +16,7 @@ import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.Recurrence
 import eu.cleartasks.app.core.RecurrenceEnd
+import eu.cleartasks.app.core.RemindAgain
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
@@ -51,10 +52,11 @@ class ReminderActionsTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    private val alarmTimes = mutableListOf<Instant?>()
     private val scope = CoroutineScope(Dispatchers.IO + Job())
     private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
 
-    private val now = at("2026-12-22T12:00")
+    private var now = at("2026-12-22T12:00")
     private val noon = Due(LocalDate.parse("2026-12-22"), LocalTime.NOON)
 
     private lateinit var db: TasksDb
@@ -82,7 +84,9 @@ class ReminderActionsTest {
         repository = TaskRepository(db, settings, { now }) { reminders.refresh() }
         val notifier = Notifier(context)
         val alarms = object : AlarmSetter {
-            override fun set(at: Instant?) = Unit
+            override fun set(at: Instant?) {
+                alarmTimes += at
+            }
         }
         reminders = Reminders(repository, settings, notifier, alarms) { now }
         actions = ReminderActions(repository, settings, notifier) { now }
@@ -117,7 +121,7 @@ class ReminderActionsTest {
     }
 
     /** A task due now whose reminder is on screen. */
-    private suspend fun shown(recurrence: Recurrence? = null): Task {
+    private suspend fun shown(recurrence: Recurrence? = null, important: Boolean = false): Task {
         val id = repository.save(
             Task(
                 uid = "plants",
@@ -126,6 +130,7 @@ class ReminderActionsTest {
                 due = noon,
                 recurrence = recurrence,
                 remind = true,
+                important = important,
                 createdAt = now.toInstant(),
                 modifiedAt = now.toInstant(),
             ),
@@ -205,6 +210,43 @@ class ReminderActionsTest {
         assertEquals(before, repository.task(before.id))
         await("reminder", there = true)
         await("reminder-undo", there = false)
+    }
+
+    /** With the clock at [time] and all planned anew. */
+    private suspend fun refreshAt(time: String) {
+        now = at(time)
+        reminders.refresh()
+    }
+
+    @Test
+    fun inAnHourAnImportantTaskIsSilentForThatHour() = runBlocking {
+        settings.setRemindAgain(RemindAgain.TEN_MINUTES)
+        val before = shown(important = true)
+
+        actions.inAnHour(before.id, noon)
+        assertEquals(at("2026-12-22T13:00").toInstant(), alarmTimes.last())
+        refreshAt("2026-12-22T12:30")
+        await("reminder", there = false)
+
+        refreshAt("2026-12-22T13:00")
+        await("reminder", there = true)
+        assertEquals(at("2026-12-22T13:10").toInstant(), alarmTimes.last())
+    }
+
+    @Test
+    fun undoCountsAnew() = runBlocking {
+        settings.setRemindAgain(RemindAgain.TEN_MINUTES)
+        val before = shown(important = true)
+        now = at("2026-12-22T12:09")
+        actions.done(before.id, noon)
+
+        actions.undo(before.id)
+
+        await("reminder", there = true)
+        assertEquals(
+            Notification.GROUP_ALERT_SUMMARY, posted("reminder").single().notification.groupAlertBehavior,
+        )
+        assertEquals(at("2026-12-22T12:19").toInstant(), alarmTimes.last())
     }
 
     @Test
