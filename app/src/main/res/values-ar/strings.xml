@@ -144,6 +144,12 @@
     <string name="back">رجوع</string>
     <string name="reminder_time">وقت التذكير</string>
     <string name="reminder_time_hint">للمهام التي لها تاريخ دون وقت</string>
+    <string name="remind_again">مواصلة التذكير بالمهام المهمة</string>
+    <string name="remind_again_hint">حتى إنجازها، وفي الليل أيضًا</string>
+    <string name="remind_again_off">إيقاف</string>
+    <string name="remind_again_10">كل 10 دقائق</string>
+    <string name="remind_again_30">كل 30 دقيقة</string>
+    <string name="remind_again_hour">كل ساعة</string>
     <string name="new_tasks">المهام الجديدة</string>
     <string name="default_list">القائمة الافتراضية</string>
     <string name="default_list_hint">للمهام الجديدة من «اليوم» و«القادمة» والإضافة السريعة</string>

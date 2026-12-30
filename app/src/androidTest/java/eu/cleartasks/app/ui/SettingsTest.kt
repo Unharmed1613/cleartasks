@@ -38,6 +38,7 @@ import eu.cleartasks.app.App
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.ListKind
+import eu.cleartasks.app.core.RemindAgain
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
@@ -198,6 +199,33 @@ class SettingsScreenTest {
 
         assertEquals(SwipeAction.DONE, settings.swipeRight.first())
         assertEquals(SwipeAction.DELETE, settings.swipeLeft.first())
+    }
+
+    @Test
+    fun remindingAgainStartsOffAndCanBeChosen() {
+        show()
+        waitFor(text(R.string.remind_again))
+        swipeRow(R.string.remind_again, R.string.remind_again_off).assertExists()
+
+        compose.onNodeWithText(text(R.string.remind_again)).performScrollTo().performClick()
+        inDialog(text(R.string.remind_again_off)).assertIsSelected()
+        inDialog(text(R.string.remind_again_10)).performClick()
+
+        // Told last, after the database is done.
+        compose.waitUntil(5_000) { changes == 1 }
+        assertEquals(RemindAgain.TEN_MINUTES, runBlocking { settings.remindAgain.first() })
+        waitFor(text(R.string.remind_again_10))
+        swipeRow(R.string.remind_again, R.string.remind_again_10).assertExists()
+    }
+
+    @Test
+    fun anUnknownIntervalCountsAsOff() = runBlocking {
+        val store = PreferenceDataStoreFactory.create(scope = scope) {
+            File(context.cacheDir, "again-${UUID.randomUUID()}.preferences_pb").also { it.deleteOnExit() }
+        }
+        store.edit { it[stringPreferencesKey("remind_again")] = "WEEKLY" }
+
+        assertEquals(RemindAgain.OFF, Settings(store).remindAgain.first())
     }
 
     private fun defaultListRow(value: String) =

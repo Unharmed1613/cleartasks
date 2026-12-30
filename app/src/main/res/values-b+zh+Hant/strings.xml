@@ -114,6 +114,12 @@
     <string name="back">返回</string>
     <string name="reminder_time">提醒時間</string>
     <string name="reminder_time_hint">適用於有日期但沒有時間的工作</string>
+    <string name="remind_again">持續提醒重要工作</string>
+    <string name="remind_again_hint">直到完成為止，夜間也會提醒</string>
+    <string name="remind_again_off">關閉</string>
+    <string name="remind_again_10">每 10 分鐘</string>
+    <string name="remind_again_30">每 30 分鐘</string>
+    <string name="remind_again_hour">每小時</string>
     <string name="new_tasks">新工作</string>
     <string name="default_list">預設清單</string>
     <string name="default_list_hint">適用於從「今天」、「即將到期」和快速新增建立的工作</string>

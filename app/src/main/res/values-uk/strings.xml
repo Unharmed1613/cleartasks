@@ -132,6 +132,12 @@
     <string name="back">Назад</string>
     <string name="reminder_time">Час нагадувань</string>
     <string name="reminder_time_hint">Для завдань із датою, але без часу</string>
+    <string name="remind_again">Нагадувати про важливе далі</string>
+    <string name="remind_again_hint">Доки не буде зроблено, зокрема вночі</string>
+    <string name="remind_again_off">Вимкнено</string>
+    <string name="remind_again_10">Кожні 10 хвилин</string>
+    <string name="remind_again_30">Кожні 30 хвилин</string>
+    <string name="remind_again_hour">Щогодини</string>
     <string name="new_tasks">Нові завдання</string>
     <string name="default_list">Список за замовчуванням</string>
     <string name="default_list_hint">Для нових завдань із «Сьогодні», «Незабаром» та швидкого додавання</string>

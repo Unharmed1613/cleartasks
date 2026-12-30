@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.ListKind
+import eu.cleartasks.app.core.RemindAgain
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.data.Settings
@@ -30,6 +31,7 @@ class SettingsViewModel(
     private val refreshReminders: () -> Unit,
 ) : ViewModel() {
     val defaultReminderTime: Flow<LocalTime> = settings.defaultReminderTime
+    val remindAgain: Flow<RemindAgain> = settings.remindAgain
     val swipeRight: Flow<SwipeAction> = settings.swipeRight
     val swipeLeft: Flow<SwipeAction> = settings.swipeLeft
     val cleanUp: Flow<CleanUp> = settings.cleanUp
@@ -54,6 +56,10 @@ class SettingsViewModel(
 
     fun setDefaultReminderTime(time: LocalTime) {
         viewModelScope.launch { repository.setDefaultReminderTime(time) }
+    }
+
+    fun setRemindAgain(choice: RemindAgain) {
+        viewModelScope.launch { repository.setRemindAgain(choice) }
     }
 
     fun setSwipeRight(action: SwipeAction) {

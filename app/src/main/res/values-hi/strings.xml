@@ -120,6 +120,12 @@
     <string name="back">वापस जाएँ</string>
     <string name="reminder_time">रिमाइंडर का समय</string>
     <string name="reminder_time_hint">उन टास्क के लिए जिनमें तारीख है, पर समय नहीं</string>
+    <string name="remind_again">ज़रूरी टास्क की याद दिलाते रहें</string>
+    <string name="remind_again_hint">पूरा होने तक, रात में भी</string>
+    <string name="remind_again_off">बंद</string>
+    <string name="remind_again_10">हर 10 मिनट में</string>
+    <string name="remind_again_30">हर 30 मिनट में</string>
+    <string name="remind_again_hour">हर घंटे</string>
     <string name="new_tasks">नए टास्क</string>
     <string name="default_list">डिफ़ॉल्ट सूची</string>
     <string name="default_list_hint">“आज”, “आने वाले” और झटपट जोड़ने से बने नए टास्क के लिए</string>

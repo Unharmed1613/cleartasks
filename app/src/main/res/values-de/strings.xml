@@ -126,6 +126,12 @@
     <string name="back">Zurück</string>
     <string name="reminder_time">Uhrzeit für Erinnerungen</string>
     <string name="reminder_time_hint">Für Aufgaben mit Datum, aber ohne Uhrzeit</string>
+    <string name="remind_again">Wichtiges weiter erinnern</string>
+    <string name="remind_again_hint">Bis es erledigt ist, auch nachts</string>
+    <string name="remind_again_off">Aus</string>
+    <string name="remind_again_10">Alle 10 Minuten</string>
+    <string name="remind_again_30">Alle 30 Minuten</string>
+    <string name="remind_again_hour">Jede Stunde</string>
     <string name="new_tasks">Neue Aufgaben</string>
     <string name="default_list">Standard-Liste</string>
     <string name="default_list_hint">Für neue Aufgaben aus „Heute“, „Demnächst“ und dem Schnelleintrag</string>

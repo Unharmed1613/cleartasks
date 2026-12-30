@@ -126,6 +126,12 @@
     <string name="back">Retour</string>
     <string name="reminder_time">Heure des rappels</string>
     <string name="reminder_time_hint">Pour les tâches avec une date mais sans heure</string>
+    <string name="remind_again">Continuer à rappeler l’important</string>
+    <string name="remind_again_hint">Jusqu’à ce que ce soit fait, la nuit aussi</string>
+    <string name="remind_again_off">Désactivé</string>
+    <string name="remind_again_10">Toutes les 10 minutes</string>
+    <string name="remind_again_30">Toutes les 30 minutes</string>
+    <string name="remind_again_hour">Toutes les heures</string>
     <string name="new_tasks">Nouvelles tâches</string>
     <string name="default_list">Liste par défaut</string>
     <string name="default_list_hint">Pour les nouvelles tâches depuis « Aujourd’hui », « À venir » et l’ajout rapide</string>

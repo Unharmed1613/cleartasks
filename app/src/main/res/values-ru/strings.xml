@@ -132,6 +132,12 @@
     <string name="back">Назад</string>
     <string name="reminder_time">Время напоминаний</string>
     <string name="reminder_time_hint">Для задач с датой, но без времени</string>
+    <string name="remind_again">Напоминать о важном повторно</string>
+    <string name="remind_again_hint">Пока не будет сделано, в том числе ночью</string>
+    <string name="remind_again_off">Выключено</string>
+    <string name="remind_again_10">Каждые 10 минут</string>
+    <string name="remind_again_30">Каждые 30 минут</string>
+    <string name="remind_again_hour">Каждый час</string>
     <string name="new_tasks">Новые задачи</string>
     <string name="default_list">Список по умолчанию</string>
     <string name="default_list_hint">Для новых задач из «Сегодня», «Скоро» и быстрого добавления</string>

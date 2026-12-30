@@ -114,6 +114,12 @@
     <string name="back">Kembali</string>
     <string name="reminder_time">Waktu pengingat</string>
     <string name="reminder_time_hint">Untuk tugas dengan tanggal tetapi tanpa waktu</string>
+    <string name="remind_again">Terus ingatkan tugas penting</string>
+    <string name="remind_again_hint">Sampai selesai, juga di malam hari</string>
+    <string name="remind_again_off">Nonaktif</string>
+    <string name="remind_again_10">Setiap 10 menit</string>
+    <string name="remind_again_30">Setiap 30 menit</string>
+    <string name="remind_again_hour">Setiap jam</string>
     <string name="new_tasks">Tugas baru</string>
     <string name="default_list">Daftar default</string>
     <string name="default_list_hint">Untuk tugas baru dari “Hari ini”, “Mendatang”, dan tambah cepat</string>

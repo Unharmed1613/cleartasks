@@ -126,6 +126,12 @@
     <string name="back">Indietro</string>
     <string name="reminder_time">Ora dei promemoria</string>
     <string name="reminder_time_hint">Per le attività con data ma senza ora</string>
+    <string name="remind_again">Continua a ricordare le cose importanti</string>
+    <string name="remind_again_hint">Finché non sono fatte, anche di notte</string>
+    <string name="remind_again_off">Disattivato</string>
+    <string name="remind_again_10">Ogni 10 minuti</string>
+    <string name="remind_again_30">Ogni 30 minuti</string>
+    <string name="remind_again_hour">Ogni ora</string>
     <string name="new_tasks">Nuove attività</string>
     <string name="default_list">Lista predefinita</string>
     <string name="default_list_hint">Per le nuove attività da “Oggi”, “Prossime” e dall’aggiunta rapida</string>

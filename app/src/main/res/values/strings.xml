@@ -142,6 +142,12 @@
     <string name="back">Back</string>
     <string name="reminder_time">Reminder time</string>
     <string name="reminder_time_hint">For tasks with a date but no time</string>
+    <string name="remind_again">Keep reminding of important tasks</string>
+    <string name="remind_again_hint">Until they are done, at night too</string>
+    <string name="remind_again_off">Off</string>
+    <string name="remind_again_10">Every 10 minutes</string>
+    <string name="remind_again_30">Every 30 minutes</string>
+    <string name="remind_again_hour">Every hour</string>
     <string name="new_tasks">New tasks</string>
     <string name="default_list">Default list</string>
     <string name="default_list_hint">For new tasks from Today, Upcoming and quick add</string>

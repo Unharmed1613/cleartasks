@@ -120,6 +120,12 @@
     <string name="back">Geri</string>
     <string name="reminder_time">Hatırlatma saati</string>
     <string name="reminder_time_hint">Tarihi olan ama saati olmayan görevler için</string>
+    <string name="remind_again">Önemli görevleri hatırlatmayı sürdür</string>
+    <string name="remind_again_hint">Tamamlanana kadar, gece de</string>
+    <string name="remind_again_off">Kapalı</string>
+    <string name="remind_again_10">10 dakikada bir</string>
+    <string name="remind_again_30">30 dakikada bir</string>
+    <string name="remind_again_hour">Saatte bir</string>
     <string name="new_tasks">Yeni görevler</string>
     <string name="default_list">Varsayılan liste</string>
     <string name="default_list_hint">“Bugün”, “Yaklaşan” ve hızlı eklemeden gelen yeni görevler için</string>

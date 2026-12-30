@@ -126,6 +126,12 @@
     <string name="back">Voltar</string>
     <string name="reminder_time">Hora dos lembretes</string>
     <string name="reminder_time_hint">Para tarefas com data, mas sem hora</string>
+    <string name="remind_again">Continuar lembrando do que é importante</string>
+    <string name="remind_again_hint">Até ser concluído, à noite também</string>
+    <string name="remind_again_off">Desativado</string>
+    <string name="remind_again_10">A cada 10 minutos</string>
+    <string name="remind_again_30">A cada 30 minutos</string>
+    <string name="remind_again_hour">A cada hora</string>
     <string name="new_tasks">Novas tarefas</string>
     <string name="default_list">Lista padrão</string>
     <string name="default_list_hint">Para novas tarefas de “Hoje”, “Próximas” e da adição rápida</string>

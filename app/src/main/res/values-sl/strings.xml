@@ -132,6 +132,12 @@
     <string name="back">Nazaj</string>
     <string name="reminder_time">Ura opomnikov</string>
     <string name="reminder_time_hint">Za opravila z datumom, a brez ure</string>
+    <string name="remind_again">Ponavljaj opomnike za pomembna opravila</string>
+    <string name="remind_again_hint">Dokler niso opravljena, tudi ponoči</string>
+    <string name="remind_again_off">Izklopljeno</string>
+    <string name="remind_again_10">Vsakih 10 minut</string>
+    <string name="remind_again_30">Vsakih 30 minut</string>
+    <string name="remind_again_hour">Vsako uro</string>
     <string name="new_tasks">Nova opravila</string>
     <string name="default_list">Privzeti seznam</string>
     <string name="default_list_hint">Za nova opravila iz pogledov „Danes“ in „Prihodnje“ ter hitrega vnosa</string>

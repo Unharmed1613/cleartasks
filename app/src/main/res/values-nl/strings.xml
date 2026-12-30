@@ -120,6 +120,12 @@
     <string name="back">Terug</string>
     <string name="reminder_time">Tijd voor herinneringen</string>
     <string name="reminder_time_hint">Voor taken met een datum maar zonder tijd</string>
+    <string name="remind_again">Aan belangrijke taken blijven herinneren</string>
+    <string name="remind_again_hint">Tot ze klaar zijn, ook ’s nachts</string>
+    <string name="remind_again_off">Uit</string>
+    <string name="remind_again_10">Elke 10 minuten</string>
+    <string name="remind_again_30">Elke 30 minuten</string>
+    <string name="remind_again_hour">Elk uur</string>
     <string name="new_tasks">Nieuwe taken</string>
     <string name="default_list">Standaardlijst</string>
     <string name="default_list_hint">Voor nieuwe taken vanuit “Vandaag”, “Binnenkort” en snel toevoegen</string>

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.RemindAgain
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.quickadd.TileRequest
 import eu.cleartasks.app.quickadd.systemTileRequest
@@ -81,6 +82,7 @@ fun SettingsScreen(
                 hint = stringResource(R.string.reminder_time_hint),
                 onClick = { if (time != null) picking = true },
             )
+            RemindAgainSetting(viewModel)
             NewTaskSettings(viewModel, tile, snackbar)
             SwipeSettings(viewModel)
         }
@@ -96,6 +98,43 @@ fun SettingsScreen(
         )
     }
 }
+
+/** How often an important task is reminded of until it is done. */
+@Composable
+private fun RemindAgainSetting(viewModel: SettingsViewModel) {
+    val choice by viewModel.remindAgain.collectAsStateWithLifecycle(null)
+    var choosing by rememberSaveable { mutableStateOf(false) }
+
+    SettingRow(
+        title = stringResource(R.string.remind_again),
+        value = choice?.let { stringResource(it.label) },
+        hint = stringResource(R.string.remind_again_hint),
+        onClick = { choosing = true },
+    )
+
+    val current = choice
+    if (!choosing || current == null) return
+    ChoiceDialog(
+        title = R.string.remind_again,
+        options = RemindAgain.entries,
+        current = current,
+        label = { stringResource(it.label) },
+        onChoose = {
+            choosing = false
+            viewModel.setRemindAgain(it)
+        },
+        onCancel = { choosing = false },
+    )
+}
+
+private val RemindAgain.label: Int
+    get() = when (this) {
+        RemindAgain.OFF -> R.string.remind_again_off
+        RemindAgain.TEN_MINUTES -> R.string.remind_again_10
+        RemindAgain.HALF_HOUR -> R.string.remind_again_30
+        RemindAgain.HOUR -> R.string.remind_again_hour
+        RemindAgain.DAILY -> R.string.daily
+    }
 
 /** What swiping a task to either side does. */
 @Composable
