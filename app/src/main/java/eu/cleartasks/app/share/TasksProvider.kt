@@ -9,23 +9,29 @@ import android.database.MatrixCursor
 import android.net.Uri
 import eu.cleartasks.app.App
 import eu.cleartasks.app.core.ListKind
+import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.data.TaskRepository
+import eu.cleartasks.app.data.UndoToken
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
 
 /** Where other apps find the tasks. */
 fun tasksUri(context: Context): Uri = Uri.parse("content://${context.packageName}.tasks")
 
 /**
  * The open tasks for other apps, in the form of OpenTasks (ADR 0004). They can read them and check
- * them off, once the user has allowed it; the permissions are in the manifest. Shopping lists stay
+ * them off, and take that back, once the user has allowed it; the permissions are in the manifest. Shopping lists stay
  * out. SQL filters are not understood and refused, so that nobody takes all tasks for the filtered ones.
  */
 open class TasksProvider : ContentProvider() {
     protected open val repository: TaskRepository
         get() = (context!!.applicationContext as App).repository
+
+    /** The last check-off of each task. In memory only: without the app there is nothing to undo. */
+    private val checkedOff = ConcurrentHashMap<Long, UndoToken>()
 
     override fun onCreate(): Boolean = true
 
@@ -62,25 +68,43 @@ open class TasksProvider : ContentProvider() {
             .mapNotNull { task -> lists[task.listId]?.let { task.row(it, zone) } }
     }
 
-    /** Checks a task off, the only change there is. Zero when it is gone, done or due at another time by now. */
+    /**
+     * Checks a task off, or takes the last check-off that came through here back; there are no other
+     * changes. Zero when the task is gone, done or due at another time by now, or there is nothing to take back.
+     */
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int {
         require(selection == null) { "Filters are not supported" }
         val path = uri.pathSegments
         if (path.size != 2 || path[0] != TaskColumns.TASKS) unknown(uri)
         val id = path[1].toLongOrNull() ?: unknown(uri)
-        require(
-            values != null && values.keySet() == setOf(TaskColumns.STATUS) &&
-                values.getAsInteger(TaskColumns.STATUS) == TaskColumns.STATUS_COMPLETED,
-        ) { "Tasks can only be checked off" }
+        val status = values?.takeIf { it.keySet() == setOf(TaskColumns.STATUS) }?.getAsInteger(TaskColumns.STATUS)
+        require(status == TaskColumns.STATUS_COMPLETED || status == TaskColumns.STATUS_NEEDS_ACTION) { "Tasks can only be checked off" }
+        val seen = uri.getQueryParameter(TaskColumns.SEEN_DUE)
+        if (status == TaskColumns.STATUS_NEEDS_ACTION) return takeBack(id, seen)
         return runBlocking {
             val task = repository.task(id) ?: return@runBlocking 0
             val list = repository.lists.first().firstOrNull { it.id == task.listId }
             if (list?.kind != ListKind.TASKS) return@runBlocking 0
-            val seen = uri.getQueryParameter(TaskColumns.SEEN_DUE)
-            if (seen != null && seen != task.due?.millis(ZoneId.systemDefault())?.toString()) return@runBlocking 0
-            if (repository.checkOff(id, task.due) == null) 0 else 1
+            if (!task.wasSeen(seen)) return@runBlocking 0
+            val token = repository.checkOff(id, task.due) ?: return@runBlocking 0
+            checkedOff[id] = token
+            1
         }
     }
+
+    /** [seen] is the due date from before the check-off, so a late call does not take back another one. */
+    private fun takeBack(id: Long, seen: String?): Int {
+        val token = checkedOff[id]?.takeIf { it.before.wasSeen(seen) } ?: return 0
+        if (!checkedOff.remove(id, token)) return 0
+        return runBlocking {
+            if (repository.task(id) == null) return@runBlocking 0
+            repository.undo(token)
+            1
+        }
+    }
+
+    private fun Task.wasSeen(due: String?): Boolean =
+        due == null || due == this.due?.millis(ZoneId.systemDefault())?.toString()
 
     override fun getType(uri: Uri): String {
         val table = uri.pathSegments.firstOrNull()?.takeIf { it == TaskColumns.LISTS || it == TaskColumns.TASKS } ?: unknown(uri)

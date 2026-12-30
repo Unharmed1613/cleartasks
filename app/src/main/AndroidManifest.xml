@@ -71,7 +71,12 @@
             android:authorities="${applicationId}.tasks"
             android:exported="true"
             android:readPermission="${applicationId}.permission.READ_TASKS"
-            android:writePermission="${applicationId}.permission.WRITE_TASKS" />
+            android:writePermission="${applicationId}.permission.WRITE_TASKS">
+            <!-- Tells other apps that a check-off can be taken back; older versions refuse it. -->
+            <meta-data
+                android:name="eu.cleartasks.CAN_UNDO"
+                android:value="true" />
+        </provider>
 
         <!-- Exported, as the browser starts it after signing in to Koofr or Dropbox. -->
         <activity
