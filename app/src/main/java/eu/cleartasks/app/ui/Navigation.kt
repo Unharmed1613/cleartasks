@@ -75,6 +75,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
             app.settings,
             SystemPermissions(app),
             refreshReminders = { app.scope.launch { app.reminders.refresh() } },
+            syncAssistant = app.assistantAccess?.let { access -> { app.scope.launch { access.syncUntilDone() } } },
         )
     }
     val unnamed = stringResource(R.string.import_list)

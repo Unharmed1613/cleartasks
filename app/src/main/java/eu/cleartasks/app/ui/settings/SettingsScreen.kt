@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -88,6 +89,7 @@ fun SettingsScreen(
             RemindAgainSetting(viewModel)
             NewTaskSettings(viewModel, tile, snackbar)
             SwipeSettings(viewModel)
+            AssistantSetting(viewModel)
         }
     }
 
@@ -180,6 +182,23 @@ private val SwipeAction.label: Int
         SwipeAction.DELETE -> R.string.delete
         SwipeAction.NONE -> R.string.nothing
     }
+
+/** Whether assistants may use the app; nothing where Android does not offer that. */
+@Composable
+private fun AssistantSetting(viewModel: SettingsViewModel) {
+    if (!viewModel.assistantOffered) return
+    val on by viewModel.assistant.collectAsStateWithLifecycle(null)
+
+    // It is no part of the section above.
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+    SwitchRow(
+        title = stringResource(R.string.assistant),
+        hint = stringResource(R.string.assistant_hint),
+        on = on == true,
+        enabled = on != null,
+        onChange = viewModel::setAssistant,
+    )
+}
 
 /** A screen reached from the main one: a title with a way back, on the page's colour. */
 @Composable

@@ -12,6 +12,8 @@ import androidx.compose.ui.platform.AndroidUriHandler
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -165,6 +167,44 @@ class SettingsScreenTest {
         show()
 
         waitFor("7:45")
+    }
+
+    /** What the switch was when Android was told, each time. */
+    private val told = mutableListOf<Boolean>()
+
+    private fun showWithAssistant() {
+        model = SettingsViewModel(
+            repository, settings, states, refreshReminders = {},
+            syncAssistant = { told += runBlocking { settings.assistant.first() } },
+        )
+        show()
+        waitFor(text(R.string.assistant))
+    }
+
+    @Test
+    fun theAssistantIsOffUntilTurnedOn() {
+        showWithAssistant()
+        compose.onNodeWithText(text(R.string.assistant)).performScrollTo().assertIsOff().performClick()
+        compose.waitUntil(5_000) { told.isNotEmpty() }
+        assertEquals(listOf(true), told)
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.assistant)).assertIsOn()
+    }
+
+    @Test
+    fun turningItOffIsToldToAndroidToo() {
+        runBlocking { settings.setAssistant(true) }
+        showWithAssistant()
+        compose.onNodeWithText(text(R.string.assistant)).performScrollTo().assertIsOn().performClick()
+        compose.waitUntil(5_000) { told.isNotEmpty() }
+        assertEquals(listOf(false), told)
+    }
+
+    @Test
+    fun withoutSupportThereIsNoSwitch() {
+        show()
+        waitFor("9:00")
+        compose.onNodeWithText(text(R.string.assistant)).assertDoesNotExist()
     }
 
     private fun swipeRow(direction: Int, action: Int) =

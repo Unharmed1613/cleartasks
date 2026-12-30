@@ -29,12 +29,16 @@ class SettingsViewModel(
     private val settings: Settings,
     private val states: PermissionStates,
     private val refreshReminders: () -> Unit,
+    /** Tells Android how the switch for assistants is set; null where there are none. */
+    private val syncAssistant: (() -> Unit)? = null,
 ) : ViewModel() {
     val defaultReminderTime: Flow<LocalTime> = settings.defaultReminderTime
     val remindAgain: Flow<RemindAgain> = settings.remindAgain
     val swipeRight: Flow<SwipeAction> = settings.swipeRight
     val swipeLeft: Flow<SwipeAction> = settings.swipeLeft
     val cleanUp: Flow<CleanUp> = settings.cleanUp
+    val assistantOffered: Boolean = syncAssistant != null
+    val assistant: Flow<Boolean> = settings.assistant
 
     val defaultList: Flow<DefaultList> = combine(repository.lists, settings.defaultListId) { lists, id ->
         val forTasks = lists.filter { it.kind == ListKind.TASKS }
@@ -68,6 +72,13 @@ class SettingsViewModel(
 
     fun setSwipeLeft(action: SwipeAction) {
         viewModelScope.launch { settings.setSwipeLeft(action) }
+    }
+
+    fun setAssistant(on: Boolean) {
+        viewModelScope.launch {
+            settings.setAssistant(on)
+            syncAssistant?.invoke()
+        }
     }
 
     fun setDefaultList(id: Long?) {
