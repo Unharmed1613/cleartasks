@@ -1,6 +1,7 @@
 package eu.cleartasks.app.share
 
 import android.content.ContentValues
+import android.content.pm.PackageManager
 import android.content.pm.ProviderInfo
 import android.net.Uri
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -86,6 +87,8 @@ class TasksProviderTest {
 
     private val done = ContentValues().apply { put("status", 2) }
 
+    private val open = ContentValues().apply { put("status", 0) }
+
     private fun task(id: Long, seenDue: Long? = null): Uri = tasks.buildUpon().appendPath("$id")
         .apply { if (seenDue != null) appendQueryParameter("seen_due", "$seenDue") }.build()
 
@@ -134,6 +137,49 @@ class TasksProviderTest {
         assertEquals(0, provider.update(task(id), done, null, null))
         assertEquals(0, provider.update(task(9999), done, null, null))
         assertTrue(rows(tasks, "_id").isEmpty())
+    }
+
+    @Test
+    fun takesACheckOffBackOnce() = runBlocking {
+        val due = Due(day, null)
+        val id = add("Bin", due)
+        val seen = due.millis(ZoneId.systemDefault())
+        assertEquals(0, provider.update(task(id, seen), open, null, null))
+
+        assertEquals(1, provider.update(task(id, seen), done, null, null))
+        assertEquals(1, provider.update(task(id, seen), open, null, null))
+        assertNull(stored.task(id)!!.completedAt)
+        assertEquals(listOf(listOf("Bin")), rows(tasks, "title"))
+        assertEquals(0, provider.update(task(id, seen), open, null, null))
+    }
+
+    @Test
+    fun takesARepeatingTaskBackToItsDate() = runBlocking {
+        val due = Due(day, null)
+        val id = add("Bin", due, Recurrence(Frequency.DAILY))
+        val seen = due.millis(ZoneId.systemDefault())
+        assertEquals(1, provider.update(task(id, seen), done, null, null))
+
+        assertEquals(0, provider.update(task(id, seen + 1), open, null, null))
+        assertEquals(1, provider.update(task(id, seen), open, null, null))
+        assertEquals(due, stored.task(id)!!.due)
+        // The done copy of the check-off is gone too.
+        assertEquals(1, db.tasks().all().first().size)
+    }
+
+    @Test
+    fun aDeletedTaskStaysDeleted() = runBlocking {
+        val id = add("Once")
+        assertEquals(1, provider.update(task(id), done, null, null))
+        stored.delete(id)
+        assertEquals(0, provider.update(task(id), open, null, null))
+        assertNull(stored.task(id))
+    }
+
+    @Test
+    fun saysThatItCanTakeBack() {
+        val info = context.packageManager.resolveContentProvider(base.authority!!, PackageManager.GET_META_DATA)!!
+        assertTrue(info.metaData.getBoolean("eu.cleartasks.CAN_UNDO"))
     }
 
     @Test

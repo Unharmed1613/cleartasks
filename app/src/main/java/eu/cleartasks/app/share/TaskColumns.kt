@@ -29,7 +29,10 @@ internal object TaskColumns {
     val OF_LISTS = listOf(ID, UID, LIST_NAME, LIST_COLOR)
     val OF_TASKS = listOf(ID, UID, LIST_ID, TITLE, DUE, IS_ALLDAY, STATUS, LIST_NAME, LIST_COLOR)
 
-    /** Of our own: the [DUE] the user saw when checking off, so that a second tap does not meet the next date. */
+    /**
+     * Of our own: the [DUE] the user saw when checking off, so that a second tap does not meet the next
+     * date. To take the check-off back, the same one again.
+     */
     const val SEEN_DUE = "seen_due"
 }
 
