@@ -114,6 +114,10 @@
     <string name="yearly">每年</string>
     <string name="interval">间隔</string>
     <string name="interval_range">1 到 99 之间的数字</string>
+    <string name="repeat_from">下次日期计算起点</string>
+    <string name="repeat_from_due">截止日期</string>
+    <string name="repeat_from_done">完成当天</string>
+    <string name="repeat_after_done">完成后算起</string>
     <plurals name="every_days">
         <item quantity="other">每 %1$d 天</item>
     </plurals>
@@ -160,12 +164,21 @@
     <string name="backup">备份</string>
     <string name="backup_automatic">自动备份</string>
     <string name="backup_off">关闭</string>
-    <string name="backup_hint">保存到您自己的云存储</string>
+    <string name="backup_hint">保存到此手机上的文件夹或您自己的云存储</string>
     <string name="backup_connect_title">备份到 %1$s？</string>
     <string name="backup_connect_text">有更改后，cleartasks 会将所有清单和任务保存到您 %1$s 中的 cleartasks 文件夹，并保留最近 7 份备份。cleartasks 不会加密这些文件。</string>
     <string name="backup_koofr_access">Koofr 只能授予对您全部文件的访问权限；cleartasks 仅使用此文件夹。</string>
     <string name="backup_own_files">cleartasks 在那里只能看到自己的文件。</string>
     <string name="backup_where">备份到哪里？</string>
+    <string name="backup_folder">此手机上的文件夹</string>
+    <string name="backup_folder_title">备份到文件夹？</string>
+    <string name="backup_folder_text">有更改后，cleartasks 会将所有清单和任务以文件形式保存到您选择的文件夹，并保留最近 7 份备份。只有此手机仍在您手中时才有用。cleartasks 不会加密这些文件。</string>
+    <string name="backup_folder_choose">选择文件夹</string>
+    <string name="backup_folder_on">自动备份已开启</string>
+    <string name="backup_folder_gone">无法访问该文件夹。</string>
+    <string name="backup_folder_full">此手机的存储空间已满。</string>
+    <string name="backup_folder_none">该文件夹中还没有备份</string>
+    <string name="backup_folder_kept">文件夹中的备份会保留。</string>
     <string name="backup_connect">连接</string>
     <string name="backup_saved_at">上次备份：%1$s</string>
     <string name="backup_never">尚无备份</string>
@@ -182,6 +195,7 @@
     <string name="backup_other_device">其他设备或以前的安装</string>
     <string name="backup_found_title">恢复备份？</string>
     <string name="backup_found_text">您的 %1$s 中已有备份。恢复会补上缺少的任务，包括您之后删除的任务。此手机上的内容不会被删除。您做出选择后，自动备份才会开始。</string>
+    <string name="backup_folder_found">此文件夹中已有备份。恢复会补上缺少的任务，包括您之后删除的任务。此手机上的内容不会被删除。您做出选择后，自动备份才会开始。</string>
     <string name="backup_found_choose">选择备份</string>
     <string name="backup_found_not_now">暂不</string>
     <string name="backup_disconnect_title">关闭自动备份？</string>
@@ -196,6 +210,9 @@
     <string name="backup_not_read">无法加载备份</string>
     <string name="backup_late_title">您的任务没有备份</string>
     <string name="backup_late_text">已有 7 天未能成功备份。点按查看原因。</string>
+    <string name="google_backup">Google 备份</string>
+    <string name="google_backup_hint">Android 会将您的任务加密备份到您的 Google 账号。需要设置屏幕锁定。</string>
+    <string name="google_backup_too_old">仅限 Android 9 及以上版本：旧版本无法确保此备份已加密。</string>
     <string name="clean_up">自动删除已完成的任务</string>
     <string name="clean_up_off">关闭</string>
     <plurals name="clean_up_after">

@@ -85,6 +85,15 @@ class Settings(private val store: DataStore<Preferences>) {
         store.edit { prefs -> ids.forEach { prefs.remove(widgetKey(it)) } }
     }
 
+    /** After a move to a new phone: its widgets are others, and it has not been asked for any permission. */
+    suspend fun forgetPhone() {
+        store.edit { prefs ->
+            prefs.asMap().keys.filter { it.name.startsWith(WIDGET) }.forEach { prefs.remove(it) }
+            prefs.remove(NOTIFICATIONS_ASKED)
+            prefs.remove(EXACT_ALARMS_EXPLAINED)
+        }
+    }
+
     /** Null for none and for one that this version does not know. */
     private fun swipeAction(name: String?) = SwipeAction.entries.firstOrNull { it.name == name }
 
@@ -109,7 +118,8 @@ class Settings(private val store: DataStore<Preferences>) {
 
         const val TODAY = "today"
         const val LIST = "list:"
+        const val WIDGET = "widget_"
 
-        fun widgetKey(widgetId: Int) = stringPreferencesKey("widget_$widgetId")
+        fun widgetKey(widgetId: Int) = stringPreferencesKey("$WIDGET$widgetId")
     }
 }

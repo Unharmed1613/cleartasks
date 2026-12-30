@@ -24,8 +24,11 @@ enum class SaveResult { SAVED, UNCHANGED, EMPTY, NOT_CONNECTED, ASKING, RETRY, F
 
 /** What [Backups] needs of the system. */
 interface BackupSystem {
-    /** Has [Backups.save] called after [wait], once there is a network, and after [atLatest] without one. */
-    fun schedule(wait: Duration, atLatest: Duration?)
+    /**
+     * Has [Backups.save] called after [wait], and where it [needsNetwork] once there is one, but after
+     * [atLatest] also without.
+     */
+    fun schedule(wait: Duration, atLatest: Duration?, needsNetwork: Boolean)
     val isScheduled: Boolean
     fun cancelScheduled()
 
@@ -34,12 +37,13 @@ interface BackupSystem {
     fun cancelWarning()
 }
 
-/** Keeps a backup for each day with changes at the service the user has connected, the last [KEPT] of them. */
+/** Keeps a backup for each day with changes at the service or in the folder the user has chosen, the last [KEPT] of them. */
 class Backups(
     private val store: LinkStore,
     private val registration: Registration,
     private val signIn: BrowserSignIn,
     private val google: GoogleAccess,
+    private val folders: FolderAccess,
     private val transport: Transport,
     private val installId: () -> String,
     private val export: suspend () -> ExportedTasks,
@@ -85,7 +89,9 @@ class Backups(
         val wait = maxOf(WAIT.toMillis(), pause)
         val atLatest = link.unsavedSince?.takeUnless { link.warned }
             ?.let { (it + PATIENCE.toMillis() - now).coerceAtLeast(wait) }
-        system.schedule(Duration.ofMillis(wait), atLatest?.let(Duration::ofMillis))
+        system.schedule(
+            Duration.ofMillis(wait), atLatest?.let(Duration::ofMillis), needsNetwork = link.service != BackupService.FOLDER,
+        )
     }
 
     /** The page to sign in on; null when that cannot be begun. The answer goes to [finishSignIn]. */
@@ -139,11 +145,19 @@ class Backups(
         }
     }
 
+    /** [folder] is what Android gave once the user had picked it. */
+    suspend fun chooseFolder(folder: String): Unit = withContext(Dispatchers.IO) {
+        connect(BackupService.FOLDER) {
+            BackupLink(service = BackupService.FOLDER, account = folders.keep(folder), folder = folder)
+        }
+    }
+
     private suspend fun connect(service: BackupService, newLink: suspend () -> BackupLink) {
         try {
+            val before = link.value
             val fresh = newLink()
             // Signed in again, there is nothing to ask. It may be another account, so nothing counts as saved.
-            val old = link.value?.takeIf { it.service == service }
+            val old = before?.takeIf { it.service == service && it.folder == fresh.folder }
             store.connect(
                 if (old == null) fresh
                 else fresh.copy(
@@ -151,6 +165,7 @@ class Backups(
                     unsavedSince = old.unsavedSince, warned = old.warned,
                 ),
             )
+            before?.folder?.takeIf { it != fresh.folder }?.let(folders::release)
         } catch (_: IOException) {
             return tell(BackupMessage.NOT_CONNECTED, service)
         }
@@ -158,10 +173,13 @@ class Backups(
         if (save() == SaveResult.RETRY) schedule()
     }
 
-    /** Forgets the sign-in. The backups at the service stay. */
+    /** Forgets the sign-in or the folder. The backups there stay. */
     suspend fun disconnect(): Unit = withContext(Dispatchers.IO) {
+        val folder = link.value?.folder
         try {
             store.disconnect()
+            // Not in the middle of a backup.
+            if (folder != null) saving.withLock { folders.release(folder) }
             system.cancelScheduled()
             system.cancelWarning()
         } catch (_: IOException) {
@@ -222,13 +240,17 @@ class Backups(
             SaveResult.SAVED
         } catch (_: SignInNeededException) {
             failed(BackupProblem.SIGN_IN_AGAIN, SaveResult.FAILED)
+        } catch (_: FolderGoneException) {
+            // Tried again with the next change: a memory card may be back by then.
+            failed(BackupProblem.FOLDER_GONE, SaveResult.FAILED)
         } catch (_: StorageFullException) {
             failed(BackupProblem.STORAGE_FULL, SaveResult.RETRY)
         } catch (_: ServiceException) {
             failed(BackupProblem.NO_ANSWER, SaveResult.RETRY)
         } catch (_: IOException) {
-            // No network, most likely: nothing to trouble the user with.
-            SaveResult.RETRY
+            // No network, most likely: nothing to trouble the user with. A folder needs none.
+            if (link.service == BackupService.FOLDER) failed(BackupProblem.NO_ANSWER, SaveResult.RETRY)
+            else SaveResult.RETRY
         }
     }
 
@@ -266,6 +288,9 @@ class Backups(
         } catch (_: SignInNeededException) {
             remember(link.id) { it.copy(problem = BackupProblem.SIGN_IN_AGAIN) }
             null
+        } catch (_: FolderGoneException) {
+            remember(link.id) { it.copy(problem = BackupProblem.FOLDER_GONE) }
+            null
         } catch (_: IOException) {
             null
         }
@@ -287,6 +312,7 @@ class Backups(
 
     private fun filesOf(link: BackupLink): BackupFiles {
         val access = when (link.service) {
+            BackupService.FOLDER -> return folders.filesIn(link.folder.orEmpty())
             BackupService.GOOGLE_DRIVE -> google.forAccount(link.account.orEmpty())
             else -> LinkAccess(link.id, store, signIn, ::millis)
         }

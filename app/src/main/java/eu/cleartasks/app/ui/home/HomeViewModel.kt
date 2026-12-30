@@ -26,6 +26,7 @@ import eu.cleartasks.app.data.DeletedTask
 import eu.cleartasks.app.data.Entered
 import eu.cleartasks.app.data.GoodsEntered
 import eu.cleartasks.app.data.Settings
+import eu.cleartasks.app.data.SwitchedOrder
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.data.UndoToken
 import java.text.Collator
@@ -98,6 +99,11 @@ data class CheckedOff(val token: UndoToken, val nextDue: Due?) : Undoable {
 
 data class Deleted(val task: DeletedTask) : Undoable {
     override val listId get() = task.task.listId
+}
+
+/** Dragging a task has made the order of its list the user's own. */
+data class OrderSwitched(val switched: SwitchedOrder) : Undoable {
+    override val listId get() = switched.listId
 }
 
 /** Goods that were on the shopping list already. */
@@ -213,6 +219,7 @@ class HomeViewModel(
             when (shown) {
                 is CheckedOff -> repository.undo(shown.token)
                 is Deleted -> repository.undoDelete(shown.task)
+                is OrderSwitched -> repository.undoSwitch(shown.switched)
                 is TasksAdded -> repository.undoEntered(shown.entered)
                 is GoodsMerged -> repository.undoEntered(shown.goods.entered)
             }
@@ -275,7 +282,9 @@ class HomeViewModel(
 
     /** Puts a task next to its [neighbour] in the user's own order. */
     fun move(id: Long, neighbour: Long, below: Boolean) {
-        viewModelScope.launch { repository.moveTask(id, neighbour, below) }
+        viewModelScope.launch {
+            repository.moveTask(id, neighbour, below)?.switched?.let { last.value = OrderSwitched(it) }
+        }
     }
 
     fun setListColor(id: Long, color: ListColor?) {

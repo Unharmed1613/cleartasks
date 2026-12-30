@@ -53,9 +53,9 @@ class SystemBackupsTest {
     fun aBackupCanBePlannedAndCalledOff() {
         val system = SystemBackups(context, Notifier(context))
         val planned = system.isScheduled
-        system.schedule(Duration.ofHours(1), Duration.ofDays(7))
+        system.schedule(Duration.ofHours(1), Duration.ofDays(7), needsNetwork = true)
         assertTrue(system.isScheduled)
-        system.schedule(Duration.ofHours(1), null)
+        system.schedule(Duration.ofHours(1), null, needsNetwork = false)
         assertTrue(system.isScheduled)
         if (!planned) {
             system.cancelScheduled()

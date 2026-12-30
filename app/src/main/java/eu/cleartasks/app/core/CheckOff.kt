@@ -23,7 +23,7 @@ fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResu
     val done = task.copy(
         completedAt = instant, modifiedAt = instant, snoozedUntil = null, subtasks = task.subtasks.allDone(instant),
     )
-    val (due, recurrence) = task.due?.let { task.recurrence?.advanced(it, now.toLocalDateTime()) }
+    val (due, recurrence) = task.due?.let { task.recurrence?.checkedOff(it, now.toLocalDateTime()) }
         ?: return CheckOffResult(done.copy(recurrence = null), doneCopy = null)
 
     return CheckOffResult(

@@ -51,6 +51,16 @@ class UndoToken internal constructor(
 /** What [TaskRepository.undoDelete] needs to bring a task back. */
 class DeletedTask internal constructor(internal val task: Task)
 
+/** What [TaskRepository.undoSwitch] needs to bring back the order a list had before a task was dragged. */
+class SwitchedOrder internal constructor(
+    val listId: Long,
+    internal val order: SortOrder,
+    internal val positions: Map<Long, Long?>,
+)
+
+/** A task has been moved; [switched] if that made the order of its list the user's own. */
+class Moved internal constructor(val switched: SwitchedOrder?)
+
 /** All lists and tasks as an iCalendar file; [count] is the number of tasks. */
 data class ExportedTasks(val text: String, val count: Int)
 
@@ -140,19 +150,42 @@ class TaskRepository(
     }
 
     /**
-     * Puts an open task next to its [neighbour] in the user's own order; false where that means
-     * nothing any more. The task does not count as changed: at an import a version that was only
-     * moved would win over one with other content.
+     * Puts an open task next to its [neighbour] in the user's own order; null where that means
+     * nothing any more. A list in another order takes over the one that was shown, in place of an
+     * older one of the user's. The task does not count as changed: at an import a version that was
+     * only moved would win over one with other content.
      */
-    suspend fun moveTask(id: Long, neighbour: Long, below: Boolean): Boolean = withContext(NonCancellable) {
+    suspend fun moveTask(id: Long, neighbour: Long, below: Boolean): Moved? = withContext(NonCancellable) {
         val moved = db.withTransaction {
-            val listId = taskDao.get(id)?.task?.listId ?: return@withTransaction false
-            val changes = tasks(listId).first().moved(id, neighbour, below) ?: return@withTransaction false
-            changes.forEach { taskDao.setPosition(it.id, it.position) }
+            val listId = taskDao.get(id)?.task?.listId ?: return@withTransaction null
+            val order = SortOrder.valueOf(listDao.sortOrder(listId)!!)
+            val tasks = tasks(listId).first()
+            val shown = if (order == SortOrder.MANUAL) tasks else {
+                val (open, done) = tasks.partition { it.completedAt == null }
+                open.placedAsShown(order, Collator.getInstance(), clock().toLocalDateTime()) + done
+            }
+            val changes = shown.moved(id, neighbour, below) ?: return@withTransaction null
+            // Later ones win: a task that has moved goes by its last place.
+            val placed = if (order == SortOrder.MANUAL) changes else shown + changes
+            placed.forEach { taskDao.setPosition(it.id, it.position) }
+            if (order == SortOrder.MANUAL) return@withTransaction Moved(null)
+            listDao.setSortOrder(listId, SortOrder.MANUAL.name)
+            Moved(SwitchedOrder(listId, order, tasks.associate { it.id to it.position }))
+        }
+        if (moved != null) onChanged()
+        moved
+    }
+
+    /** The list is sorted as before, and an older order of the user's own is back. */
+    suspend fun undoSwitch(switched: SwitchedOrder): Unit = withContext(NonCancellable) {
+        val changed = db.withTransaction {
+            // Sorted in another way since then, the list stays so.
+            if (listDao.sortOrder(switched.listId) != SortOrder.MANUAL.name) return@withTransaction false
+            listDao.setSortOrder(switched.listId, switched.order.name)
+            switched.positions.forEach { (id, position) -> taskDao.setPosition(id, position) }
             true
         }
-        if (moved) onChanged()
-        moved
+        if (changed) onChanged()
     }
 
     /** The only two ways to write a task: with its subtasks. */

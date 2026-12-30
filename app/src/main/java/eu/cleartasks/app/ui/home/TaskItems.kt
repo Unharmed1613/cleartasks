@@ -81,6 +81,7 @@ internal fun Announcement(viewModel: HomeViewModel, snackbar: SnackbarHostState,
         is Deleted -> stringResource(R.string.deleted)
         is GoodsMerged -> stringResource(R.string.goods_merged, shown.goods.merged.joinToString(", "))
         is TasksAdded -> shown.entered.count.let { pluralStringResource(R.plurals.import_new, it, it) }
+        is OrderSwitched -> stringResource(R.string.sort_manual)
         is OrderHint -> stringResource(R.string.sort_manual_hint)
     }
     val undo = if (shown is Undoable) stringResource(R.string.undo) else null
@@ -169,11 +170,13 @@ private fun Modifier.movedBy(dragging: Dragging, id: Long): Modifier =
  * A lazy list follows its first visible row by key, so checking off the top one would take the
  * view along to where that task moves. Stays at the same position instead when the [order] of the
  * rows changes, and goes to the top when [anew] does. A task that [follow] names is the exception:
- * the screen reader is on it, so it must not leave the screen.
+ * the screen reader is on it, so it must not leave the screen. If a move is what changed [anew],
+ * the row that [keep] names stays where it is.
  */
 @Composable
 internal fun KeepPosition(
     listState: LazyListState, order: List<List<Task>>, anew: Any?, follow: () -> Long? = { null },
+    keep: () -> Pair<Long, Int>? = { null },
 ) {
     val ids = order.map { tasks -> tasks.map { it.id } }
     // Not state: it only tells the next change what was there before.
@@ -182,7 +185,9 @@ internal fun KeepPosition(
     remember(ids, anew) {
         Snapshot.withoutReadObservation {
             if (shown[0] != anew) {
-                listState.requestScrollToItem(0)
+                val (row, offset) = keep() ?: (null to 0)
+                val index = ids.first().indexOf(row)
+                if (index >= 0) listState.requestScrollToItem(index, -offset) else listState.requestScrollToItem(0)
             } else {
                 val first = listState.firstVisibleItemIndex
                 val offset = listState.firstVisibleItemScrollOffset

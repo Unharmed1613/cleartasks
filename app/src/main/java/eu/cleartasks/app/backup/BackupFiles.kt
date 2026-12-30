@@ -22,6 +22,7 @@ interface BackupFiles {
 fun filesAt(service: BackupService, access: Access, transport: Transport): BackupFiles {
     val calls = Calls(access, transport)
     return when (service) {
+        BackupService.FOLDER -> error("A folder is not reached over the network")
         BackupService.KOOFR -> KoofrFiles(calls)
         BackupService.GOOGLE_DRIVE -> DriveFiles(calls)
         BackupService.DROPBOX -> DropboxFiles(calls)

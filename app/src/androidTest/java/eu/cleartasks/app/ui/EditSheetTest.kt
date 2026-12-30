@@ -704,6 +704,28 @@ class EditSheetTest {
     }
 
     @Test
+    fun aRecurrenceCountsFromTheCheckOffButNotWithWeekdays() {
+        add(HomeTab.Today)
+        titleField().performTextInput("Filter")
+        click(R.string.repeat)
+        compose.onNodeWithText(text(R.string.weekly)).performClick()
+        compose.onNodeWithText(text(R.string.repeat_from_done)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.monthly)).performClick()
+        compose.onNodeWithText(text(R.string.repeat_from_due)).performScrollTo().assertIsSelected()
+        compose.onNodeWithText(text(R.string.repeat_from_done)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.ok)).performClick()
+        compose.onNode(hasText(text(R.string.repeat_after_done), substring = true)).assertExists()
+
+        val restored = EditViewModel(
+            repository, settings, { now },
+            SavedStateHandle(handle.keys().associateWith { parcelled(handle.get<Any>(it)!!) }),
+        )
+        assertEquals(true, restored.editor!!.draft.recurrence!!.fromDone)
+        click(R.string.save)
+        assertEquals(Recurrence(Frequency.MONTHLY, monthDay = today.dayOfMonth, fromDone = true), oneTask().recurrence)
+    }
+
+    @Test
     fun theEndSurvivesBeingPacked() {
         add(HomeTab.Today)
         for (end in listOf(RecurrenceEnd.OnDate(today), RecurrenceEnd.AfterCount(7), null)) {

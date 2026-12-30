@@ -3,10 +3,13 @@ package eu.cleartasks.app.ui.settings
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.compose.foundation.layout.Arrangement
@@ -56,7 +59,7 @@ import eu.cleartasks.app.ui.theme.clearColors
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Backups in the user's own cloud storage. [onRead] gets one that is to be restored. */
+/** Backups in a folder on the phone or in the user's own cloud storage. [onRead] gets one that is to be restored. */
 @Composable
 internal fun BackupSection(
     viewModel: BackupViewModel,
@@ -72,11 +75,14 @@ internal fun BackupSection(
 
     SettingRow(
         title = stringResource(R.string.backup_automatic),
-        value = if (link == null) stringResource(R.string.backup_off) else link.service.title,
+        value = if (link == null) stringResource(R.string.backup_off) else nameOf(link.service),
         hint = if (link == null) stringResource(R.string.backup_hint) else statusOf(link),
         enabled = ready,
         onClick = { if (link == null) viewModel.chooseService() else switching = true },
     )
+    if (link?.problem == BackupProblem.FOLDER_GONE) {
+        SettingRow(stringResource(R.string.backup_folder_choose), { viewModel.connect(link.service) }, enabled = ready)
+    }
     if (link?.problem == BackupProblem.SIGN_IN_AGAIN) {
         SettingRow(stringResource(R.string.backup_sign_in_again), { viewModel.connect(link.service) }, enabled = ready)
     } else if (link != null) {
@@ -102,6 +108,17 @@ internal fun BackupSection(
             },
             onClose = viewModel::closeServices,
         )
+        service == BackupService.FOLDER && link == null -> Question(
+            title = stringResource(R.string.backup_folder_title),
+            text = stringResource(R.string.backup_folder_text),
+            yes = R.string.backup_folder_choose,
+            no = R.string.cancel,
+            onYes = {
+                wantedName = null
+                viewModel.connect(service)
+            },
+            onNo = { wantedName = null },
+        )
         service != null && link == null -> Question(
             title = stringResource(R.string.backup_connect_title, service.title),
             text = stringResource(R.string.backup_connect_text, service.title) + " " + stringResource(
@@ -117,7 +134,8 @@ internal fun BackupSection(
         )
         switching && link != null -> Question(
             title = stringResource(R.string.backup_disconnect_title),
-            text = stringResource(R.string.backup_disconnect_text, link.service.title),
+            text = if (link.service == BackupService.FOLDER) stringResource(R.string.backup_folder_kept)
+            else stringResource(R.string.backup_disconnect_text, link.service.title),
             yes = R.string.backup_disconnect,
             no = R.string.cancel,
             onYes = {
@@ -129,7 +147,8 @@ internal fun BackupSection(
         // Only an answer closes it: until then nothing is backed up.
         link != null && link.found && ready && link.problem != BackupProblem.SIGN_IN_AGAIN -> Question(
             title = stringResource(R.string.backup_found_title),
-            text = stringResource(R.string.backup_found_text, link.service.title),
+            text = if (link.service == BackupService.FOLDER) stringResource(R.string.backup_folder_found)
+            else stringResource(R.string.backup_found_text, link.service.title),
             yes = R.string.backup_found_choose,
             no = R.string.backup_found_not_now,
             onYes = viewModel::choose,
@@ -142,6 +161,10 @@ internal fun BackupSection(
 }
 
 @Composable
+private fun nameOf(service: BackupService): String =
+    if (service == BackupService.FOLDER) stringResource(R.string.backup_folder) else service.title
+
+@Composable
 private fun statusOf(link: BackupLink): String {
     val context = LocalContext.current
     val saved = link.savedAt?.let {
@@ -151,7 +174,10 @@ private fun statusOf(link: BackupLink): String {
     val problem = when (link.problem) {
         BackupProblem.NO_ANSWER -> stringResource(R.string.backup_failed)
         BackupProblem.SIGN_IN_AGAIN -> stringResource(R.string.backup_signed_out)
-        BackupProblem.STORAGE_FULL -> stringResource(R.string.backup_full, link.service.title)
+        BackupProblem.STORAGE_FULL ->
+            if (link.service == BackupService.FOLDER) stringResource(R.string.backup_folder_full)
+            else stringResource(R.string.backup_full, link.service.title)
+        BackupProblem.FOLDER_GONE -> stringResource(R.string.backup_folder_gone)
         BackupProblem.TOO_LARGE -> stringResource(R.string.backup_too_large)
         null -> null
     }
@@ -187,7 +213,7 @@ private fun Question(
 @Composable
 private fun ChoiceOfService(services: List<BackupService>, onChoose: (BackupService) -> Unit, onClose: () -> Unit) =
     Choice(R.string.backup_where, onClose) {
-        services.forEach { service -> ChoiceButton(service.title, null, onClick = { onChoose(service) }) }
+        services.forEach { service -> ChoiceButton(nameOf(service), null, onClick = { onChoose(service) }) }
     }
 
 @Composable
@@ -244,16 +270,24 @@ private fun ChoiceButton(title: String, hint: String?, onClick: () -> Unit) {
     }
 }
 
+/** Only folders on the phone itself: those of other apps may need a network. */
+private object PickFolder : ActivityResultContracts.OpenDocumentTree() {
+    override fun createIntent(context: Context, input: Uri?): Intent =
+        super.createIntent(context, input).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+}
+
 @Composable
 private fun OpenSignIn(viewModel: BackupViewModel) {
     val context = LocalContext.current
     val window = rememberLauncherForActivityResult(StartIntentSenderForResult()) { viewModel.googleAnswered(it.data) }
+    val folder = rememberLauncherForActivityResult(PickFolder) { viewModel.folderPicked(it?.toString()) }
     val step = viewModel.step ?: return
     LaunchedEffect(step) {
         val opened = try {
             when (step) {
                 is SignInStep.Page -> context.startActivity(Intent(Intent.ACTION_VIEW, step.url.toUri()))
                 is SignInStep.Window -> window.launch(IntentSenderRequest.Builder(step.window.intentSender).build())
+                SignInStep.Folder -> folder.launch(null)
             }
             true
         } catch (_: ActivityNotFoundException) {
@@ -271,14 +305,15 @@ private fun ShowMessage(viewModel: BackupViewModel, snackbar: SnackbarHostState)
     val current by viewModel.message.collectAsStateWithLifecycle()
     val told = current ?: return
     val message = told.message
+    val inFolder = told.service == BackupService.FOLDER
     val text = stringResource(
         when (message) {
-            BackupMessage.CONNECTED -> R.string.backup_connected
-            BackupMessage.NOT_CONNECTED -> R.string.backup_not_connected
+            BackupMessage.CONNECTED -> if (inFolder) R.string.backup_folder_on else R.string.backup_connected
+            BackupMessage.NOT_CONNECTED -> if (inFolder) R.string.backup_folder_gone else R.string.backup_not_connected
             BackupMessage.NOTHING_TO_SAVE -> R.string.backup_nothing
             BackupMessage.SAVED -> R.string.backup_done
             BackupMessage.NOT_SAVED -> R.string.backup_not_done
-            BackupMessage.NO_BACKUPS -> R.string.backup_none
+            BackupMessage.NO_BACKUPS -> if (inFolder) R.string.backup_folder_none else R.string.backup_none
             BackupMessage.NOT_READ -> R.string.backup_not_read
         },
         // Left over where the sentence does not name the service.

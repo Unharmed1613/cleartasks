@@ -2,6 +2,8 @@ package eu.cleartasks.app.backup
 
 /** Where backups can go, in the order in which it is offered. The names are stored. */
 enum class BackupService(val title: String) {
+    /** On the phone itself. The user is shown a name in their language instead. */
+    FOLDER("Folder"),
     KOOFR("Koofr"),
     GOOGLE_DRIVE("Google Drive"),
     DROPBOX("Dropbox"),
@@ -20,6 +22,7 @@ class Registration(
     val services: List<BackupService>
         get() = BackupService.entries.filter {
             when (it) {
+                BackupService.FOLDER -> true
                 BackupService.KOOFR -> koofrClientId.isNotEmpty() && koofrClientSecret.isNotEmpty()
                 BackupService.GOOGLE_DRIVE -> google
                 BackupService.DROPBOX -> dropboxAppKey.isNotEmpty()

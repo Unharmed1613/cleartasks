@@ -31,6 +31,15 @@ fun DataScreen(data: DataViewModel, backup: BackupViewModel, settings: SettingsV
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
             DataSection(data, snackbar)
             BackupSection(backup, snackbar, enabled = !data.busy, onRead = data::readBackup)
+            SwitchRow(
+                title = stringResource(R.string.google_backup),
+                hint = stringResource(
+                    if (backup.googleAvailable) R.string.google_backup_hint else R.string.google_backup_too_old,
+                ),
+                on = backup.googleOn,
+                enabled = backup.googleAvailable,
+                onChange = backup::switchGoogle,
+            )
             CleanUpSetting(settings)
         }
     }

@@ -49,7 +49,7 @@ class BrowserSignIn(
             "code_challenge" to challengeOf(pending.verifier),
             "code_challenge_method" to "S256",
         )
-        BackupService.GOOGLE_DRIVE -> notInTheBrowser()
+        BackupService.GOOGLE_DRIVE, BackupService.FOLDER -> notInTheBrowser()
     }
 
     fun exchange(pending: PendingSignIn, code: String): Tokens {
@@ -81,7 +81,7 @@ class BrowserSignIn(
             )
             BackupService.DROPBOX ->
                 "https://api.dropboxapi.com/oauth2/token" to arrayOf("client_id" to registration.dropboxAppKey)
-            BackupService.GOOGLE_DRIVE -> notInTheBrowser()
+            BackupService.GOOGLE_DRIVE, BackupService.FOLDER -> notInTheBrowser()
         }
         val response = transport.send(
             HttpRequest(
@@ -104,7 +104,7 @@ class BrowserSignIn(
         )
     }
 
-    private fun notInTheBrowser(): Nothing = error("Google is signed in to by Play services")
+    private fun notInTheBrowser(): Nothing = error("Only Koofr and Dropbox are signed in to in the browser")
 
     companion object {
         const val SIGN_IN_MILLIS = 15 * 60 * 1000L

@@ -138,6 +138,10 @@
     <string name="yearly">Yearly</string>
     <string name="interval">Interval</string>
     <string name="interval_range">A number from 1 to 99</string>
+    <string name="repeat_from">Next date counts from</string>
+    <string name="repeat_from_due">Due date</string>
+    <string name="repeat_from_done">Day it is done</string>
+    <string name="repeat_after_done">after it is done</string>
     <plurals name="every_days">
         <item quantity="one">Every %1$d day</item>
         <item quantity="other">Every %1$d days</item>
@@ -188,12 +192,21 @@
     <string name="backup">Backup</string>
     <string name="backup_automatic">Automatic backup</string>
     <string name="backup_off">Off</string>
-    <string name="backup_hint">In your own cloud storage</string>
+    <string name="backup_hint">In a folder on this phone or in your own cloud storage</string>
     <string name="backup_connect_title">Back up to %1$s?</string>
     <string name="backup_connect_text">After changes, cleartasks saves all lists and tasks to the folder cleartasks in your %1$s and keeps the last 7 backups. cleartasks does not encrypt the files.</string>
     <string name="backup_koofr_access">Koofr can only give access to all of your files; cleartasks uses nothing but this folder.</string>
     <string name="backup_own_files">cleartasks can only see its own files there.</string>
     <string name="backup_where">Back up where?</string>
+    <string name="backup_folder">Folder on this phone</string>
+    <string name="backup_folder_title">Back up to a folder?</string>
+    <string name="backup_folder_text">After changes, cleartasks saves all lists and tasks as a file in the folder you choose and keeps the last 7 backups. This only helps as long as you still have this phone. cleartasks does not encrypt the files.</string>
+    <string name="backup_folder_choose">Choose folder</string>
+    <string name="backup_folder_on">Automatic backup is on</string>
+    <string name="backup_folder_gone">The folder cannot be reached.</string>
+    <string name="backup_folder_full">The storage of this phone is full.</string>
+    <string name="backup_folder_none">There are no backups in the folder yet</string>
+    <string name="backup_folder_kept">The backups in the folder are kept.</string>
     <string name="backup_connect">Connect</string>
     <string name="backup_saved_at">Last backup: %1$s</string>
     <string name="backup_never">No backup yet</string>
@@ -210,6 +223,7 @@
     <string name="backup_other_device">Another device or an earlier installation</string>
     <string name="backup_found_title">Restore a backup?</string>
     <string name="backup_found_text">There are already backups in your %1$s. Restoring adds missing tasks, including ones you have deleted since. Nothing on this phone is deleted. Automatic backup starts once you have decided.</string>
+    <string name="backup_folder_found">There are already backups in this folder. Restoring adds missing tasks, including ones you have deleted since. Nothing on this phone is deleted. Automatic backup starts once you have decided.</string>
     <string name="backup_found_choose">Choose backup</string>
     <string name="backup_found_not_now">Not now</string>
     <string name="backup_disconnect_title">Turn off automatic backup?</string>
@@ -224,6 +238,9 @@
     <string name="backup_not_read">The backups could not be loaded</string>
     <string name="backup_late_title">Your tasks are not backed up</string>
     <string name="backup_late_text">No backup has worked for 7 days. Tap to see why.</string>
+    <string name="google_backup">Google backup</string>
+    <string name="google_backup_hint">Android backs up your tasks, encrypted, to your Google account. Needs a screen lock.</string>
+    <string name="google_backup_too_old">Only from Android 9 on: older versions do not encrypt this backup for certain.</string>
     <!-- Whether done tasks go by themselves, and after how many days. -->
     <string name="clean_up">Delete done tasks automatically</string>
     <string name="clean_up_off">Off</string>

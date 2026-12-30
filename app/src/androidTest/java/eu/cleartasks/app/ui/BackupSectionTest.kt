@@ -8,9 +8,12 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,9 +29,12 @@ import eu.cleartasks.app.backup.BackupSystem
 import eu.cleartasks.app.backup.Backups
 import eu.cleartasks.app.backup.BrowserSignIn
 import eu.cleartasks.app.backup.FakeDrive
+import eu.cleartasks.app.backup.FakeFolders
 import eu.cleartasks.app.backup.FakeGoogle
 import eu.cleartasks.app.backup.FakeKoofr
+import eu.cleartasks.app.backup.FolderAccess
 import eu.cleartasks.app.backup.GoogleAccess
+import eu.cleartasks.app.backup.GoogleBackup
 import eu.cleartasks.app.backup.LinkStore
 import eu.cleartasks.app.backup.PlainSealer
 import eu.cleartasks.app.backup.Transport
@@ -63,14 +69,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Backups that lead nowhere, for tests of the other settings. */
-internal fun fakeBackups(repository: TaskRepository, koofr: Transport = FakeKoofr(), google: GoogleAccess = FakeGoogle()): Backups {
+internal fun fakeBackups(
+    repository: TaskRepository, koofr: Transport = FakeKoofr(), google: GoogleAccess = FakeGoogle(),
+    folders: FolderAccess = FakeFolders(),
+): Backups {
     val now = ZonedDateTime.parse("2026-12-24T14:20:00+01:00[Europe/Berlin]")
     return Backups(
         LinkStore(temporaryFile(), PlainSealer()),
         FakeKoofr.KEYS, BrowserSignIn(FakeKoofr.KEYS, "test.app", koofr) { now.toInstant().toEpochMilli() },
-        google, koofr, { "k3f9" }, repository::exportIcs, { now },
+        google, folders, koofr, { "k3f9" }, repository::exportIcs, { now },
         object : BackupSystem {
-            override fun schedule(wait: Duration, atLatest: Duration?) = Unit
+            override fun schedule(wait: Duration, atLatest: Duration?, needsNetwork: Boolean) = Unit
             override val isScheduled = false
             override fun cancelScheduled() = Unit
             override fun warn() = true
@@ -90,6 +99,8 @@ class BackupSectionTest {
     private val file = File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb")
     private val koofr = FakeKoofr()
     private val drive = FakeDrive()
+    private val folders = FakeFolders("a")
+    private val google = GoogleBackup(context)
     private val pages = mutableListOf<String>()
 
     private lateinit var db: TasksDb
@@ -99,6 +110,7 @@ class BackupSectionTest {
 
     @Before
     fun setUp() {
+        google.on = false
         // Else Android's question would cover the screen.
         if (Build.VERSION.SDK_INT >= 33) {
             instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
@@ -106,11 +118,11 @@ class BackupSectionTest {
         db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
         val store = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
         repository = TaskRepository(db, store, ZonedDateTime::now, onChanged = {})
-        backups = fakeBackups(repository, { if ("googleapis" in it.url) drive.send(it) else koofr.send(it) }, FakeGoogle(drive))
+        backups = fakeBackups(repository, { if ("googleapis" in it.url) drive.send(it) else koofr.send(it) }, FakeGoogle(drive), folders)
         list = runBlocking { repository.addList("Privat") }
         val settings = SettingsViewModel(repository, store, FakePermissionStates(), refreshReminders = {})
         val data = DataViewModel(repository, FakeDocuments(), ZonedDateTime::now, "Import")
-        val model = BackupViewModel(backups)
+        val model = BackupViewModel(backups, google)
         compose.setContent {
             // Takes the page instead of the browser.
             val own = LocalContext.current
@@ -127,6 +139,7 @@ class BackupSectionTest {
 
     @After
     fun tearDown() {
+        google.on = false
         db.close()
         scope.cancel()
         file.delete()
@@ -197,6 +210,41 @@ class BackupSectionTest {
         assertEquals(1, drive.names.size)
         assertEquals(emptyList<String>(), pages)
         assertTrue(there(FakeGoogle.ACCOUNT))
+    }
+
+    @Test
+    fun theGoogleBackupIsOffUntilItIsSwitchedOn() {
+        val row = compose.onNode(isToggleable() and hasText(text(R.string.google_backup)))
+        row.performScrollTo().assertIsOff().performClick().assertIsOn()
+        assertTrue(GoogleBackup(context).on)
+        row.performClick().assertIsOff()
+        assertFalse(GoogleBackup(context).on)
+        // Whatever was switched on before, Android 8 gets nothing.
+        google.on = true
+        assertFalse(GoogleBackup(context, apiLevel = 27).on)
+    }
+
+    @Test
+    fun aFolderIsExplainedAndNamedWhenItIsGone() {
+        add("Brief")
+        row(R.string.backup_automatic)
+        waitFor(R.string.backup_where)
+        compose.onNodeWithText(text(R.string.backup_folder)).performClick()
+        waitFor(R.string.backup_folder_text)
+        answer(R.string.cancel)
+        runBlocking { backups.chooseFolder("a") }
+        waitFor(R.string.backup_folder_on)
+        assertTrue(there("Documents/a"))
+        assertEquals(1, folders.folders.getValue("a").size)
+
+        folders.folders.clear()
+        row(R.string.backup_now)
+        waitFor(R.string.backup_folder_gone)
+        waitFor(R.string.backup_folder_choose)
+        row(R.string.backup_automatic)
+        waitFor(R.string.backup_folder_kept)
+        answer(R.string.backup_disconnect)
+        waitFor(R.string.backup_off)
     }
 
     @Test

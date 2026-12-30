@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -106,6 +107,8 @@ class SubtasksTest {
 
     @After
     fun tearDown() {
+        // It would go on reading.
+        compose.runOnUiThread { home.viewModelScope.cancel() }
         db.close()
         scope.cancel()
         file.delete()

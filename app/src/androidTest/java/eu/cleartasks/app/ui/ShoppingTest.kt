@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -107,6 +108,8 @@ class ShoppingTest {
 
     @After
     fun tearDown() {
+        // It would go on reading.
+        compose.runOnUiThread { home.viewModelScope.cancel() }
         db.close()
         scope.cancel()
         file.delete()
@@ -348,7 +351,8 @@ class ShoppingTest {
         runBlocking { repository.deleteList(shop) }
         field().performImeAction()
         waitForOpen(other, "Milch")
-        assertEquals(other, edit.editor!!.draft.listId)
+        // The sheet hears of it only after the database.
+        compose.waitUntil(5_000) { edit.editor!!.draft.listId == other }
 
         runBlocking { repository.deleteList(other) }
         field().performTextInput("Käse\nBrot")

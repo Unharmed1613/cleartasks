@@ -21,19 +21,24 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONObject
 
 /** Why there is no backup, where the user can do something about it or should know. */
-enum class BackupProblem { NO_ANSWER, SIGN_IN_AGAIN, STORAGE_FULL, TOO_LARGE }
+enum class BackupProblem { NO_ANSWER, SIGN_IN_AGAIN, STORAGE_FULL, TOO_LARGE, FOLDER_GONE }
 
-/** The connection to one of the services, and what became of the last backup. Moments are epoch milliseconds. */
+/** The connection to one of the services or to a folder, and what became of the last backup. Moments are epoch milliseconds. */
 data class BackupLink(
     /** Tells this connection from a later one, which work begun for this one must not touch. */
     val id: String = UUID.randomUUID().toString(),
     val service: BackupService,
-    /** Empty for Google, as are the next two: Play services keep the tokens. */
+    /** Empty for a folder and for Google, as are the next two: Play services keep the tokens. */
     val accessToken: String = "",
     val refreshToken: String = "",
     val expiresAt: Long = 0,
-    /** The address of the Google account; null for the others, which would want a further permission to tell. */
+    /**
+     * The address of the Google account or the name of the folder; null for the others, which would want a
+     * further permission to tell.
+     */
     val account: String? = null,
+    /** Where the folder is; null for a service. */
+    val folder: String? = null,
     val savedAt: Long? = null,
     /** The [fingerprint] of what was saved then. */
     val savedPrint: String? = null,
@@ -121,6 +126,7 @@ private fun BackupLink.toJson() = JSONObject()
     .put("id", id)
     .put("service", service.name)
     .put("account", account)
+    .put("folder", folder)
     .put("access", accessToken)
     .put("refresh", refreshToken)
     .put("expiresAt", expiresAt)
@@ -135,12 +141,14 @@ private fun BackupLink.toJson() = JSONObject()
 private fun JSONObject.toLink(): BackupLink? {
     val service = serviceOf() ?: return null
     val google = service == BackupService.GOOGLE_DRIVE
+    val folder = service == BackupService.FOLDER
     return BackupLink(
         id = textOf("id") ?: return null,
         service = service,
-        accessToken = textOf("access") ?: if (google) "" else return null,
-        refreshToken = textOf("refresh") ?: if (google) "" else return null,
+        accessToken = textOf("access") ?: if (google || folder) "" else return null,
+        refreshToken = textOf("refresh") ?: if (google || folder) "" else return null,
         account = textOf("account") ?: if (google) return null else null,
+        folder = textOf("folder") ?: if (folder) return null else null,
         expiresAt = optLong("expiresAt"),
         savedAt = momentOf("savedAt"),
         savedPrint = textOf("savedPrint"),

@@ -121,6 +121,21 @@ class WidgetsTest {
     }
 
     @Test
+    fun onANewPhoneNoWidgetHasAListAndEverythingIsAskedAgain() = runBlocking {
+        settings.setWidgetChoice(5, WidgetChoice.Today)
+        settings.setWidgetChoice(6, WidgetChoice.OfList(1))
+        settings.setNotificationsAsked(true)
+        settings.setExactAlarmsExplained(true)
+        settings.setDefaultListId(3)
+        settings.forgetPhone()
+        assertNull(settings.widgetChoice(5).first())
+        assertNull(settings.widgetChoice(6).first())
+        assertEquals(false, settings.notificationsAsked.first())
+        assertEquals(false, settings.exactAlarmsExplained.first())
+        assertEquals(3L, settings.defaultListId.first())
+    }
+
+    @Test
     fun theChoiceGoesWithTheWidgetAndNonsenseIsNone() = runBlocking {
         settings.setWidgetChoice(5, WidgetChoice.OfList(3))
         settings.setWidgetChoice(6, WidgetChoice.Today)

@@ -114,6 +114,10 @@
     <string name="yearly">Tahunan</string>
     <string name="interval">Interval</string>
     <string name="interval_range">Angka dari 1 sampai 99</string>
+    <string name="repeat_from">Tanggal berikutnya dihitung dari</string>
+    <string name="repeat_from_due">Tanggal jatuh tempo</string>
+    <string name="repeat_from_done">Hari diselesaikan</string>
+    <string name="repeat_after_done">setelah selesai</string>
     <plurals name="every_days">
         <item quantity="other">Setiap %1$d hari</item>
     </plurals>
@@ -160,12 +164,21 @@
     <string name="backup">Pencadangan</string>
     <string name="backup_automatic">Pencadangan otomatis</string>
     <string name="backup_off">Nonaktif</string>
-    <string name="backup_hint">Di penyimpanan cloud Anda sendiri</string>
+    <string name="backup_hint">Di folder ponsel ini atau di penyimpanan cloud Anda sendiri</string>
     <string name="backup_connect_title">Cadangkan ke %1$s?</string>
     <string name="backup_connect_text">Setelah ada perubahan, cleartasks menyimpan semua daftar dan tugas di folder cleartasks di %1$s Anda dan menyimpan 7 cadangan terakhir. cleartasks tidak mengenkripsi file.</string>
     <string name="backup_koofr_access">Koofr hanya dapat memberi akses ke semua file Anda; cleartasks hanya menggunakan folder ini.</string>
     <string name="backup_own_files">Di sana cleartasks hanya dapat melihat filenya sendiri.</string>
     <string name="backup_where">Cadangkan ke mana?</string>
+    <string name="backup_folder">Folder di ponsel ini</string>
+    <string name="backup_folder_title">Cadangkan ke folder?</string>
+    <string name="backup_folder_text">Setelah ada perubahan, cleartasks menyimpan semua daftar dan tugas sebagai file di folder yang Anda pilih dan menyimpan 7 cadangan terakhir. Ini hanya membantu selama Anda masih memiliki ponsel ini. cleartasks tidak mengenkripsi file.</string>
+    <string name="backup_folder_choose">Pilih folder</string>
+    <string name="backup_folder_on">Pencadangan otomatis aktif</string>
+    <string name="backup_folder_gone">Folder tidak dapat dijangkau.</string>
+    <string name="backup_folder_full">Penyimpanan ponsel ini penuh.</string>
+    <string name="backup_folder_none">Belum ada cadangan di folder</string>
+    <string name="backup_folder_kept">Cadangan di folder tetap ada.</string>
     <string name="backup_connect">Hubungkan</string>
     <string name="backup_saved_at">Cadangan terakhir: %1$s</string>
     <string name="backup_never">Belum ada cadangan</string>
@@ -182,6 +195,7 @@
     <string name="backup_other_device">Perangkat lain atau instalasi sebelumnya</string>
     <string name="backup_found_title">Pulihkan cadangan?</string>
     <string name="backup_found_text">Sudah ada cadangan di %1$s Anda. Pemulihan menambahkan tugas yang belum ada, termasuk yang sudah Anda hapus sejak itu. Tidak ada yang dihapus di ponsel ini. Pencadangan otomatis dimulai setelah Anda memutuskan.</string>
+    <string name="backup_folder_found">Sudah ada cadangan di folder ini. Pemulihan menambahkan tugas yang belum ada, termasuk yang sudah Anda hapus sejak itu. Tidak ada yang dihapus di ponsel ini. Pencadangan otomatis dimulai setelah Anda memutuskan.</string>
     <string name="backup_found_choose">Pilih cadangan</string>
     <string name="backup_found_not_now">Jangan sekarang</string>
     <string name="backup_disconnect_title">Nonaktifkan pencadangan otomatis?</string>
@@ -196,6 +210,9 @@
     <string name="backup_not_read">Cadangan tidak dapat dimuat</string>
     <string name="backup_late_title">Tugas Anda tidak dicadangkan</string>
     <string name="backup_late_text">Tidak ada pencadangan yang berhasil selama 7 hari. Ketuk untuk melihat alasannya.</string>
+    <string name="google_backup">Cadangan Google</string>
+    <string name="google_backup_hint">Android mencadangkan tugas Anda secara terenkripsi ke akun Google Anda. Memerlukan kunci layar.</string>
+    <string name="google_backup_too_old">Hanya mulai Android 9: versi lama tidak menjamin enkripsi cadangan ini.</string>
     <string name="clean_up">Hapus tugas selesai secara otomatis</string>
     <string name="clean_up_off">Nonaktif</string>
     <plurals name="clean_up_after">

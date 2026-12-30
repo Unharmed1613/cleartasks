@@ -62,6 +62,7 @@ data class EditDraft(
         weekdays: Set<DayOfWeek>,
         today: LocalDate,
         end: RecurrenceEnd? = recurrence?.end,
+        fromDone: Boolean = recurrence?.fromDone == true,
     ): EditDraft {
         if (frequency == null) return copy(recurrence = null)
         val date = date
@@ -72,8 +73,8 @@ data class EditDraft(
             }
         val days = if (frequency == Frequency.WEEKLY) weekdays.ifEmpty { setOf(date.dayOfWeek) } else emptySet()
         val count = interval.coerceIn(1, 99)
-        val rule = recurrence?.takeIf { it.frequency == frequency }?.copy(interval = count, weekdays = days, end = end)
-            ?: recurrenceFrom(frequency, count, days, date).copy(end = end)
+        val rule = (recurrence?.takeIf { it.frequency == frequency } ?: recurrenceFrom(frequency, count, days, date))
+            .copy(interval = count, weekdays = days, end = end, fromDone = fromDone && frequency != Frequency.WEEKLY)
         return copy(date = date, recurrence = rule, datePreset = false)
     }
 

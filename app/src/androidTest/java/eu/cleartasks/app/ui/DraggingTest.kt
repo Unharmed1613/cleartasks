@@ -20,9 +20,13 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.performClick
+import eu.cleartasks.app.core.Due
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.SortOrder
 import eu.cleartasks.app.core.SwipeAction
@@ -80,6 +84,8 @@ class DraggingTest {
 
     @After
     fun tearDown() {
+        // It would go on reading.
+        compose.runOnUiThread { model.viewModelScope.cancel() }
         db.close()
         scope.cancel()
         file.delete()
@@ -223,16 +229,91 @@ class DraggingTest {
         assertEquals(listOf("A", "B"), stored())
     }
 
+    private fun order() = runBlocking { repository.lists.first() }.first { it.id == list }.sortOrder
+
+    private fun waitForOrder(order: SortOrder) {
+        compose.waitUntil(5_000) { order() == order }
+        compose.waitForIdle()
+    }
+
     @Test
-    fun inAnotherOrderHoldingDoesNothing() {
-        show("A", "B", "C", order = SortOrder.TITLE)
+    fun inAnotherOrderHoldingAloneChangesNothing() {
+        show("C", "A", "B", order = SortOrder.TITLE)
+        val row = middle("B") - middle("A")
+        press("A")
+        release()
+        press("A")
+        moveBy(row * 2)
+        moveBy(-row * 2)
+        release()
+        Thread.sleep(300)
+        assertEquals(SortOrder.TITLE, order())
+        assertEquals(listOf("C", "A", "B"), stored())
+    }
+
+    @Test
+    fun draggingInAnotherOrderMakesItTheOwnOneAsItWasShown() {
+        show("C", "A", "D", "B", order = SortOrder.TITLE)
         val row = middle("B") - middle("A")
         press("A")
         moveBy(row * 2)
-        assertEquals(listOf("A", "B", "C"), shown("A", "B", "C"))
+        assertEquals(listOf("B", "C", "A", "D"), shown("A", "B", "C", "D"))
         release()
-        Thread.sleep(300)
-        assertEquals(listOf("A", "B", "C"), stored())
+        waitForOrder(SortOrder.MANUAL)
+        expect("B", "C", "A", "D")
+        assertEquals(listOf("B", "C", "A", "D"), shown("A", "B", "C", "D"))
+
+        compose.onNodeWithText(context.getString(R.string.sort_manual)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.undo)).performClick()
+        waitForOrder(SortOrder.TITLE)
+        // The order the user had made before is back too.
+        assertEquals(listOf("C", "A", "D", "B"), stored())
+        assertEquals(listOf("A", "B", "C", "D"), shown("A", "B", "C", "D"))
+    }
+
+    @Test
+    fun theHeadingsStayUntilTheRowIsDropped() {
+        show("A", "B", "C")
+        val today = context.getString(R.string.today)
+        val none = context.getString(R.string.no_date)
+        fun headings(title: String) = compose.onAllNodes(hasText(title) and isHeading()).fetchSemanticsNodes().size
+        runBlocking {
+            repository.save(tasks().first { it.title == "A" }.copy(due = Due(now.toLocalDate())))
+            repository.setSortOrder(list, SortOrder.DUE)
+        }
+        compose.waitUntil(5_000) { headings(today) == 1 && headings(none) == 1 }
+        compose.waitForIdle()
+        val order = shown("B", "C")
+        val before = middle(order[1])
+
+        press("A")
+        moveBy(before - middle("A"))
+        assertEquals(1, headings(today))
+        assertEquals(1, headings(none))
+        assertEquals(order + "A", shown("A", "B", "C"))
+        val dropped = middle("A")
+        release()
+        waitForOrder(SortOrder.MANUAL)
+        expect(order[0], order[1], "A")
+        compose.waitUntil(5_000) { headings(today) + headings(none) == 0 }
+        assertEquals(order + "A", shown("A", "B", "C"))
+        assertTrue(middle("A") <= dropped)
+    }
+
+    @Test
+    fun afterTheSwitchTheRowIsWhereItWasDropped() {
+        val titles = (10..40).map { "T$it" }
+        show(*titles.toTypedArray(), order = SortOrder.TITLE)
+        compose.onNode(vertical).performScrollToNode(hasText("T30"))
+        val row = middle("T36") - middle("T35")
+        press("T35")
+        moveBy(row)
+        val dropped = middle("T35")
+        release()
+        waitForOrder(SortOrder.MANUAL)
+        compose.waitUntil(5_000) { stored().indexOf("T35") == 26 }
+        compose.waitForIdle()
+        assertEquals(dropped, middle("T35"), row / 2)
     }
 
     @Test
@@ -347,7 +428,7 @@ class DraggingTest {
     @Test
     fun switchingToTheOwnOrderSaysHowToMoveOnce() {
         show("A", "B", order = SortOrder.TITLE)
-        assertEquals(listOf(context.getString(R.string.delete)), labels("B"))
+        assertEquals(listOf(context.getString(R.string.move_up), context.getString(R.string.delete)), labels("B"))
         val hint = context.getString(R.string.sort_manual_hint)
         compose.runOnUiThread { model.setSortOrder(list, SortOrder.MANUAL) }
         compose.waitUntil(5_000) { compose.onAllNodes(hasText(hint)).fetchSemanticsNodes().isNotEmpty() }

@@ -74,6 +74,7 @@ private fun EditDraft.toBundle() = Bundle().also {
     recurrence?.let { rule ->
         it.putString("frequency", rule.frequency.name)
         it.putInt("interval", rule.interval)
+        it.putBoolean("fromDone", rule.fromDone)
         it.putStringArrayList("weekdays", ArrayList(rule.weekdays.map(DayOfWeek::name)))
         // 0 stands for none: no month and no day of one has that number.
         it.putInt("monthDay", rule.monthDay ?: 0)
@@ -102,6 +103,7 @@ private fun Bundle.toDraft() = EditDraft(
             // Up to version 1.3 no rule had an end.
             end = getString("endDate")?.let { RecurrenceEnd.OnDate(LocalDate.parse(it)) }
                 ?: getInt("endCount").takeIf { it != 0 }?.let { RecurrenceEnd.AfterCount(it) },
+            fromDone = getBoolean("fromDone"),
         )
     },
     remind = getBoolean("remind"),

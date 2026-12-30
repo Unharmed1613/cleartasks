@@ -58,7 +58,7 @@ class IcsReaderTest {
         val tasks = listOf(
             Task(
                 id = 1, uid = "t1", listId = 1, title = "Müll: raus; oder, \\nicht\\ 😀".repeat(5),
-                due = due("2026-12-31", "18:30"), recurrence = Recurrence(Frequency.MONTHLY, 2, monthDay = 31),
+                due = due("2026-12-31", "18:30"), recurrence = Recurrence(Frequency.MONTHLY, 2, monthDay = 31, fromDone = true),
                 remind = true, createdAt = stamp, modifiedAt = stamp.plusSeconds(5), important = true,
                 note = "Zeile 1\n\n  Zeile, 3; \\n ü".repeat(20),
             ),

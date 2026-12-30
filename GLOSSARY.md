@@ -41,7 +41,7 @@ A yes/no mark on a **Task** that puts it at the top of its **List**. There are n
 _Avoid_: Priority, star, flag
 
 **Custom order**:
-The order of a **List** that the user makes by dragging its **Tasks**. It is one of the ways a List can be sorted, and is kept while the List is sorted another way. Important Tasks stand on top in it too.
+The order of a **List** that the user makes by dragging its **Tasks**. It is one of the ways a List can be sorted, and is kept while the List is sorted another way. Important Tasks stand on top in it too. Dragging a Task while the List is sorted another way turns it on, starting from the order that was shown; that can be undone.
 _Avoid_: Manual sorting, position, rank
 
 **Clean-up**:
@@ -87,7 +87,7 @@ Moving a **Reminder** to later, with "In 1 hour" or "Tomorrow" in its notificati
 _Avoid_: Postpone, later
 
 **Recurrence**:
-The rule that gives a **Task** its next **Due date** when it is checked off, for example every Monday. The next Due date is always counted from the previous Due date, never from the day it was checked off. Missed dates are skipped: the next Due date lies after the previous one and in the future, so one check-off is enough however long the Task was left. It can end, on a date or after a number of check-offs; the last check-off makes the Task **Done**.
+The rule that gives a **Task** its next **Due date** when it is checked off, for example every Monday. The next Due date is counted from the previous Due date or, if the user has chosen so for a Task without fixed weekdays, from the day it was checked off. Missed dates are skipped: the next Due date always lies in the future, so one check-off is enough however long the Task was left. It can end, on a date or after a number of check-offs; the last check-off makes the Task **Done**.
 _Avoid_: Repeat, repetition, series
 
 ## Views
@@ -111,7 +111,7 @@ The part of a typed title that names a **Due date** or **Recurrence**, such as "
 _Avoid_: Smart date, natural language date, parsed date
 
 **Quick add**:
-The sheet for a new **Task** over whatever app is open, from the quick settings, the app icon's shortcut or the plus of the **Widget**. It goes once the Task is saved.
+The sheet for a new **Task** over whatever app is open, from the quick settings, the app icon's shortcut or the plus of the **Widget**, or filled with a text or link that another app shares. It goes once the Task is saved.
 _Avoid_: Popup, overlay, quick entry
 
 ## Moving data
@@ -125,8 +125,12 @@ Adding the **Lists** and **Tasks** of an iCalendar file, after a preview. Of a T
 _Avoid_: Restore, load
 
 **Backup**:
-A file with the content of an **Export** that the app itself puts into the user's own Koofr, Google Drive or Dropbox, one for each day with changes; the last 7 of each installation are kept. Off until the user connects one of them. It goes one way only and is no **Sync**.
+A file with the content of an **Export** that the app itself puts into a folder on the phone or into the user's own Koofr, Google Drive or Dropbox, one for each day with changes; the last 7 of each installation are kept. Off until the user chooses one of them. It goes one way only and is no **Sync**.
 _Avoid_: Cloud copy, snapshot
+
+**Google backup**:
+Android's own copy of the app's **Lists**, **Tasks** and settings in the user's Google account, from which Android fills the app on a new phone. Off until the user turns it on, and only made where Android encrypts it on the phone. It is no **Backup**: the app neither sees nor lists it.
+_Avoid_: Android backup, cloud backup
 
 **Restore**:
 Picking a **Backup** and running it through the **Import**, with its preview. It adds what is missing, **Tasks** deleted since included, and takes back no later change.

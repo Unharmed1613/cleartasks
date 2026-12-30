@@ -152,15 +152,20 @@ fun HomeScreen(
                 // Read here, not inside the list: the list must not see new rows before
                 // KeepPosition has.
                 val sortOrder = state.list?.takeIf { it.kind == ListKind.TASKS }?.sortOrder
-                val dragging = rememberDragging(listState, state.open, viewModel::move)
-                    .takeIf { sortOrder == SortOrder.MANUAL }
-                val current = if (dragging == null) state else state.copy(open = dragging.arranged(state.open))
+                val dragging = rememberDragging(
+                    listState, state.open, switches = sortOrder != SortOrder.MANUAL, viewModel::move,
+                ).takeIf { sortOrder != null }
+                val current = if (dragging == null) state else state.copy(
+                    open = dragging.arranged(state.open),
+                    dueSections = dragging.arrangedSections(state.dueSections),
+                )
                 KeepPosition(
                     listState,
                     order = listOf(current.open, current.sections.overdue, current.sections.today, current.done) +
                         current.upcoming.map { it.tasks },
                     anew = sortOrder,
                     follow = { dragging?.takeStepped() },
+                    keep = { dragging?.takeSwitching() },
                 )
                 val shownBelow by viewModel.unfolded.collectAsStateWithLifecycle()
                 var unfolded by rememberSaveable { mutableStateOf(false) }
@@ -445,7 +450,7 @@ private fun LazyListScope.listItems(
                 color = if (section == DueSection.OVERDUE) clearColors.error else clearColors.heading,
             )
         }
-        taskItems(tasks, rows)
+        taskItems(tasks, rows, dragging = dragging)
     }
     if (state.done.isEmpty()) return
 

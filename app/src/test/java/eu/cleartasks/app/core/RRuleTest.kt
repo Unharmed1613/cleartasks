@@ -75,4 +75,11 @@ class RRuleTest {
         RecurrenceEnd.AfterCount(1)
         RecurrenceEnd.AfterCount(999)
     }
+
+    @Test
+    fun `what a rule counts from is stored, but no part of an RRULE`() {
+        val rule = Recurrence(Frequency.DAILY, end = RecurrenceEnd.AfterCount(3), fromDone = true)
+        assertEquals("FREQ=DAILY;INTERVAL=1;COUNT=3", rule.toRRule())
+        assertEquals(rule, parseRRule(rule.toStoredRule()))
+    }
 }

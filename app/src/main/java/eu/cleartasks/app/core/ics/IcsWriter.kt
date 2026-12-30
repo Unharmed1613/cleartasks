@@ -38,6 +38,10 @@ internal const val TASK_LIST = "X-CLEARTASKS-LIST"
 
 /** Its place in the user's own order of that list. */
 internal const val TASK_POSITION = "X-CLEARTASKS-POSITION"
+
+/** Beside an RRULE that counts from the check-off, which other apps take for one from the due date. */
+internal const val REPEAT_FROM = "X-CLEARTASKS-REPEAT-FROM"
+internal const val FROM_DONE = "DONE"
 internal const val TASK_DEPARTMENT = "X-CLEARTASKS-DEPARTMENT"
 
 /** The place of a subtask among those of its task. */
@@ -93,6 +97,7 @@ private fun MutableList<String>.addTask(task: Task, listUid: String, defaultTime
     if (task.note.isNotEmpty()) add("DESCRIPTION:${escapeText(task.note)}")
     task.due?.let { add(dueLine(it)) }
     task.recurrence?.let { add("RRULE:${it.toRRule(task.due?.time)}") }
+    if (task.recurrence?.fromDone == true) add("$REPEAT_FROM:$FROM_DONE")
     add("PRIORITY:${if (task.important) 1 else 0}")
     addState(task.completedAt)
     // A tag has no character that would need escaping.

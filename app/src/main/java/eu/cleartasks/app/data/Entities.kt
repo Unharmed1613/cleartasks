@@ -19,7 +19,7 @@ import eu.cleartasks.app.core.shopping.Department
 import eu.cleartasks.app.core.shopping.Good
 import eu.cleartasks.app.core.shopping.departmentNamed
 import eu.cleartasks.app.core.shopping.departmentsOf
-import eu.cleartasks.app.core.toRRule
+import eu.cleartasks.app.core.toStoredRule
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -146,7 +146,7 @@ fun Task.toEntity() = TaskEntity(
     title = title,
     dueDate = due?.date?.toString(),
     dueTime = due?.time?.toString(),
-    rrule = recurrence?.toRRule(),
+    rrule = recurrence?.toStoredRule(),
     remind = remind,
     reminded = reminded,
     shown = shown,

@@ -34,7 +34,12 @@ private fun byMonthDay(day: Int): String =
     if (day <= 28) ";BYMONTHDAY=$day"
     else ";BYMONTHDAY=${(28..day).joinToString(",")};BYSETPOS=-1"
 
-/** Reads what [toRRule] writes without a time, not RRULE in general. */
+private const val FROM_DONE = "X-FROM=DONE"
+
+/** For the database only: iCalendar knows no rule that counts from the check-off. */
+fun Recurrence.toStoredRule(): String = toRRule() + if (fromDone) ";$FROM_DONE" else ""
+
+/** Reads what [toStoredRule] writes, not RRULE in general. */
 fun parseRRule(text: String): Recurrence {
     val parts = text.split(";").associate { it.substringBefore("=") to it.substringAfter("=") }
     val weekdays = parts["BYDAY"]?.split(",").orEmpty()
@@ -47,5 +52,6 @@ fun parseRRule(text: String): Recurrence {
         month = parts["BYMONTH"]?.toInt(),
         end = parts["UNTIL"]?.let { RecurrenceEnd.OnDate(LocalDate.parse(it, UNTIL_DATE)) }
             ?: parts["COUNT"]?.let { RecurrenceEnd.AfterCount(it.toInt()) },
+        fromDone = text.endsWith(FROM_DONE),
     )
 }

@@ -19,7 +19,8 @@ class BackupsTest {
         var warnings = 0
         var warningShows = true
 
-        override fun schedule(wait: Duration, atLatest: Duration?) {
+        override fun schedule(wait: Duration, atLatest: Duration?, needsNetwork: Boolean) {
+            assertTrue(needsNetwork)
             waits += wait to atLatest
             isScheduled = true
         }
@@ -46,7 +47,7 @@ class BackupsTest {
     private var count = 1
     private val signIn = BrowserSignIn(FakeKoofr.KEYS, "test.app", koofr) { now.toInstant().toEpochMilli() }
     private val backups = Backups(
-        store, FakeKoofr.KEYS, signIn, FakeGoogle(), koofr, { "k3f9" }, { ExportedTasks("DTSTAMP:$now\r\nSUMMARY:$tasks\r\n", count) }, { now }, system,
+        store, FakeKoofr.KEYS, signIn, FakeGoogle(), FakeFolders(), koofr, { "k3f9" }, { ExportedTasks("DTSTAMP:$now\r\nSUMMARY:$tasks\r\n", count) }, { now }, system,
     )
     private val link get() = store.link.value!!
     private val names get() = koofr.files.orEmpty().keys.sorted()

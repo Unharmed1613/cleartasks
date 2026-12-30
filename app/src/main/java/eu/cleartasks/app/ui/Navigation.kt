@@ -13,6 +13,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.cleartasks.app.App
 import eu.cleartasks.app.R
+import eu.cleartasks.app.backup.GoogleBackup
 import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.info.InfoScreen
@@ -78,7 +79,7 @@ fun AppNavigation(request: OutsideRequest?, onRequestHandled: () -> Unit) {
     }
     val unnamed = stringResource(R.string.import_list)
     val data = viewModel { DataViewModel(app.repository, SystemDocuments(app), ZonedDateTime::now, unnamed) }
-    val backup = viewModel { BackupViewModel(app.backups) }
+    val backup = viewModel { BackupViewModel(app.backups, GoogleBackup(app)) }
     val search = viewModel { SearchViewModel(app.repository, createSavedStateHandle()) }
     // By name: saved state is read by later versions too, where R8 has named the classes anew.
     var screenName by rememberSaveable { mutableStateOf(Screen.HOME.name) }

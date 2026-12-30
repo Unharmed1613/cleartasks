@@ -267,6 +267,60 @@ class QuickAddTest {
         assertEquals(listOf(lastList, lastList), listOf("Eins $mark", "Zwei $mark").map { find(it)!!.listId })
     }
 
+    private fun share(text: String, subject: String? = null) = Intent(Intent.ACTION_SEND).setType("text/plain")
+        .setClass(context, QuickAddActivity::class.java)
+        .putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, subject)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    private fun shown(text: String) = compose.waitUntil(5_000) {
+        compose.onAllNodes(hasSetTextAction() and hasText(text)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test
+    fun otherAppsCanShareTextWithIt() {
+        val found = context.packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_SEND).setType("text/plain").setPackage(context.packageName), 0,
+        )
+        assertEquals(listOf(QuickAddActivity::class.java.name), found.map { it.activityInfo.name })
+    }
+
+    @Test
+    fun whatIsSharedBecomesATaskAsItIsWritten() {
+        ActivityScenario.launch<QuickAddActivity>(share("https://example.org/$mark", "Morgen #neu $mark")).use {
+            shown("Morgen #neu $mark")
+            shown("https://example.org/$mark")
+            assertNull(find("Morgen #neu $mark"))
+            save()
+            it.waitForEnd()
+        }
+        val task = find("Morgen #neu $mark")!!
+        assertEquals("https://example.org/$mark", task.note)
+        assertEquals(emptyList<String>(), task.tags)
+        assertNull(task.due)
+        assertEquals(lastList, task.listId)
+    }
+
+    @Test
+    fun withoutATextThereIsNothingToAdd() {
+        val file = share("").apply { removeExtra(Intent.EXTRA_TEXT) }
+        ActivityScenario.launch<QuickAddActivity>(file).use { it.waitForEnd() }
+    }
+
+    @Test
+    fun sharingOverADraftAsksFirst() = launch { scenario ->
+        type("Entwurf")
+        scenario.ask(share("Geteilt $mark"))
+        waitFor(text(R.string.discard_title))
+        compose.onNodeWithText(text(R.string.cancel)).performClick()
+        shown("Entwurf")
+        scenario.ask(share("Geteilt $mark"))
+        waitFor(text(R.string.discard_title))
+        compose.onNodeWithText(text(R.string.discard)).performClick()
+        shown("Geteilt $mark")
+        // The scenario knows its activity by the intent that it was launched with.
+        scenario.onActivity { it.intent = quickAddIntent(context) }
+    }
+
     private fun shop() = runBlocking { app.repository.addList("Markt $mark", ListKind.SHOPPING) }
 
     private fun choose(from: String, to: String) {

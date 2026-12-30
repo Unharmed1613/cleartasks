@@ -16,6 +16,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.R
+import eu.cleartasks.app.backup.GoogleBackup
 import eu.cleartasks.app.core.CleanUp
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.ics.IcsResult
@@ -84,7 +85,7 @@ class DataSectionTest {
     private lateinit var repository: TaskRepository
     private lateinit var settings: SettingsViewModel
     private lateinit var model: DataViewModel
-    private val backup by lazy { BackupViewModel(fakeBackups(repository)) }
+    private val backup by lazy { BackupViewModel(fakeBackups(repository), GoogleBackup(context)) }
     private var list = 0L
 
     @Before

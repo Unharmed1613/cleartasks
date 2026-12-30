@@ -13,7 +13,7 @@ import org.junit.Test
 /** What is different with Google Drive and Dropbox; [BackupsTest] has the rest. */
 class OtherServicesTest {
     private object NoSystem : BackupSystem {
-        override fun schedule(wait: Duration, atLatest: Duration?) = Unit
+        override fun schedule(wait: Duration, atLatest: Duration?, needsNetwork: Boolean) = Unit
         override val isScheduled = false
         override fun cancelScheduled() = Unit
         override fun warn() = true
@@ -30,7 +30,7 @@ class OtherServicesTest {
     private val transport = Transport { if ("dropbox" in it.url) dropbox.send(it) else drive.send(it) }
     private fun backups(registration: Registration = FakeKoofr.KEYS) = Backups(
         store, registration, BrowserSignIn(registration, "test.app", transport) { now.toInstant().toEpochMilli() },
-        google, transport, { "k3f9" }, { ExportedTasks("SUMMARY:$tasks ü\r\n", 1) }, { now }, NoSystem,
+        google, FakeFolders(), transport, { "k3f9" }, { ExportedTasks("SUMMARY:$tasks ü\r\n", 1) }, { now }, NoSystem,
     )
     private val backups = backups()
     private val link get() = store.link.value!!
@@ -57,10 +57,10 @@ class OtherServicesTest {
     @Test
     fun `only registered services are offered, and Google only with Play services`() {
         assertEquals(BackupService.entries, backups.services)
-        assertEquals(emptyList<BackupService>(), backups(Registration()).services)
-        assertEquals(listOf(BackupService.DROPBOX), backups(Registration(dropboxAppKey = "key")).services)
+        assertEquals(listOf(BackupService.FOLDER), backups(Registration()).services)
+        assertEquals(listOf(BackupService.FOLDER, BackupService.DROPBOX), backups(Registration(dropboxAppKey = "key")).services)
         google.available = false
-        assertEquals(listOf(BackupService.KOOFR, BackupService.DROPBOX), backups.services)
+        assertEquals(listOf(BackupService.FOLDER, BackupService.KOOFR, BackupService.DROPBOX), backups.services)
     }
 
     @Test

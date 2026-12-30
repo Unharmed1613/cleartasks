@@ -36,6 +36,7 @@ import eu.cleartasks.app.R
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.WidgetChoice
+import eu.cleartasks.app.leaveBackupMode
 import eu.cleartasks.app.ui.ColorDot
 import eu.cleartasks.app.ui.settings.Subscreen
 import eu.cleartasks.app.ui.theme.ClearTasksTheme
@@ -48,6 +49,7 @@ class WidgetConfigActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        leaveBackupMode()
         // Until something is chosen; the home screen then does not place the widget.
         setResult(RESULT_CANCELED)
         val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)

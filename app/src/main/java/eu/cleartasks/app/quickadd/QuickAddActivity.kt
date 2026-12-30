@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -20,7 +21,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.cleartasks.app.App
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.ListKind
+import eu.cleartasks.app.core.SharedText
 import eu.cleartasks.app.core.WidgetChoice
+import eu.cleartasks.app.core.sharedText
+import eu.cleartasks.app.leaveBackupMode
 import eu.cleartasks.app.reminders.SystemPermissions
 import eu.cleartasks.app.ui.edit.EditSheet
 import eu.cleartasks.app.ui.edit.EditViewModel
@@ -55,6 +59,7 @@ class QuickAddActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        leaveBackupMode()
         enableEdgeToEdge()
         if (savedInstanceState?.getBoolean(OPENED_KEY) != true) asked = intent
         setContent {
@@ -80,6 +85,13 @@ class QuickAddActivity : ComponentActivity() {
     }
 }
 
+/** Null unless another app shares something that can be a task. */
+private fun Intent.sharedText(): SharedText? =
+    if (action != Intent.ACTION_SEND) null
+    else sharedText(
+        getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString(), getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString(),
+    )
+
 @Composable
 private fun QuickAdd(asked: Intent?, onOpened: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
@@ -92,13 +104,24 @@ private fun QuickAdd(asked: Intent?, onOpened: () -> Unit, onDone: () -> Unit) {
     }
 
     val firstListName = stringResource(R.string.first_list)
+    val nothingShared = stringResource(R.string.read_failed)
     LaunchedEffect(asked) {
         if (asked == null) return@LaunchedEffect
-        // What has been typed already stays as it is.
+        val shared = asked.sharedText()
+        // A file rather than a text, for one.
+        if (shared == null && asked.action == Intent.ACTION_SEND) {
+            Toast.makeText(context, nothingShared, Toast.LENGTH_SHORT).show()
+            return@LaunchedEffect onOpened()
+        }
+        // What has been typed already stays as it is, but what was shared must not vanish without a word.
+        if (shared != null && edit.editor?.changed == true) {
+            edit.leave()
+            snapshotFlow { edit.editor }.first { it?.askingDiscard != true }
+        }
         if (edit.editor?.changed != true) {
             app.repository.ensureFirstList(firstListName)
             val preset = if (asked.getBooleanExtra(PRESET_KEY, false)) asked.choice else null
-            edit.addAnew(presetTab(app, preset))
+            if (shared == null) edit.addAnew(presetTab(app, preset)) else edit.addShared(shared)
         }
         onOpened()
     }

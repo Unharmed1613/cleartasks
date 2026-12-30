@@ -178,8 +178,10 @@ fun EditSheet(viewModel: EditViewModel, onDelete: (taskId: Long) -> Unit) {
             Picker.RECURRENCE -> RecurrenceDialog(
                 current = result.recurrence,
                 due = result.date ?: viewModel.today(),
-                onConfirm = { frequency, interval, weekdays, end ->
-                    viewModel.changeDue { it.withRecurrence(frequency, interval, weekdays, viewModel.today(), end) }
+                onConfirm = { frequency, interval, weekdays, end, fromDone ->
+                    viewModel.changeDue {
+                        it.withRecurrence(frequency, interval, weekdays, viewModel.today(), end, fromDone)
+                    }
                     close()
                 },
                 onCancel = close,

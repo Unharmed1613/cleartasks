@@ -20,7 +20,8 @@ class BackupJob : JobService() {
     private var work: Job? = null
 
     override fun onStartJob(params: JobParameters): Boolean {
-        val app = application as App
+        // Android is making its own backup in this process, where the app does not run.
+        val app = application as? App ?: return false.also { jobFinished(params, true) }
         work = app.scope.launch {
             var retry = true
             try {
@@ -43,9 +44,9 @@ class BackupJob : JobService() {
 class SystemBackups(private val context: Context, private val notifier: Notifier) : BackupSystem {
     private val jobs = context.getSystemService(JobScheduler::class.java)
 
-    override fun schedule(wait: Duration, atLatest: Duration?) {
+    override fun schedule(wait: Duration, atLatest: Duration?, needsNetwork: Boolean) {
         val job = JobInfo.Builder(JOB_ID, ComponentName(context, BackupJob::class.java))
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setRequiredNetworkType(if (needsNetwork) JobInfo.NETWORK_TYPE_ANY else JobInfo.NETWORK_TYPE_NONE)
             .setMinimumLatency(wait.toMillis())
             .setBackoffCriteria(RETRY_MILLIS, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
             .setPersisted(true)

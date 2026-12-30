@@ -1,6 +1,7 @@
 package eu.cleartasks.app.core.ics
 
 import eu.cleartasks.app.core.Due
+import eu.cleartasks.app.core.Frequency
 import eu.cleartasks.app.core.ListColor
 import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.MAX_TAGS
@@ -270,7 +271,8 @@ private class TodoReader(private val todo: Component, private val zone: ZoneId, 
         val rule = rules.singleOrNull()?.takeIf { dates.isEmpty() && due != null }
             ?.let { foreignRecurrence(it.value, due!!, zone) }
         if (rule == null) losses += Loss.RECURRENCE else if (todo.first("EXDATE") != null) losses += Loss.EXCEPTION
-        return rule
+        val fromDone = todo.first(REPEAT_FROM)?.value?.trim() == FROM_DONE
+        return if (fromDone && rule?.frequency != Frequency.WEEKLY) rule?.copy(fromDone = true) else rule
     }
 
     /** cleartasks reminds at the due date only. A done task has no reminder left to lose. */

@@ -114,6 +114,10 @@
     <string name="yearly">每年</string>
     <string name="interval">間隔</string>
     <string name="interval_range">1 到 99 之間的數字</string>
+    <string name="repeat_from">下次日期計算起點</string>
+    <string name="repeat_from_due">截止日期</string>
+    <string name="repeat_from_done">完成當天</string>
+    <string name="repeat_after_done">完成後算起</string>
     <plurals name="every_days">
         <item quantity="other">每 %1$d 天</item>
     </plurals>
@@ -160,12 +164,21 @@
     <string name="backup">備份</string>
     <string name="backup_automatic">自動備份</string>
     <string name="backup_off">關閉</string>
-    <string name="backup_hint">儲存到您自己的雲端儲存空間</string>
+    <string name="backup_hint">儲存到這支手機上的資料夾或您自己的雲端儲存空間</string>
     <string name="backup_connect_title">備份到 %1$s？</string>
     <string name="backup_connect_text">有變更後，cleartasks 會將所有清單和工作儲存到您 %1$s 中的 cleartasks 資料夾，並保留最近 7 份備份。cleartasks 不會加密這些檔案。</string>
     <string name="backup_koofr_access">Koofr 只能授予對您所有檔案的存取權；cleartasks 只使用這個資料夾。</string>
     <string name="backup_own_files">cleartasks 在那裡只能看到自己的檔案。</string>
     <string name="backup_where">備份到哪裡？</string>
+    <string name="backup_folder">這支手機上的資料夾</string>
+    <string name="backup_folder_title">備份到資料夾？</string>
+    <string name="backup_folder_text">有變更後，cleartasks 會將所有清單和工作以檔案形式儲存到您選擇的資料夾，並保留最近 7 份備份。只有這支手機仍在您手中時才有用。cleartasks 不會加密這些檔案。</string>
+    <string name="backup_folder_choose">選擇資料夾</string>
+    <string name="backup_folder_on">自動備份已開啟</string>
+    <string name="backup_folder_gone">無法存取該資料夾。</string>
+    <string name="backup_folder_full">這支手機的儲存空間已滿。</string>
+    <string name="backup_folder_none">該資料夾中還沒有備份</string>
+    <string name="backup_folder_kept">資料夾中的備份會保留。</string>
     <string name="backup_connect">連線</string>
     <string name="backup_saved_at">上次備份：%1$s</string>
     <string name="backup_never">尚無備份</string>
@@ -182,6 +195,7 @@
     <string name="backup_other_device">其他裝置或先前的安裝</string>
     <string name="backup_found_title">要還原備份嗎？</string>
     <string name="backup_found_text">您的 %1$s 中已有備份。還原會補上缺少的工作，包括您之後刪除的工作。這支手機上的內容不會被刪除。您做出選擇後，自動備份才會開始。</string>
+    <string name="backup_folder_found">此資料夾中已有備份。還原會補上缺少的工作，包括您之後刪除的工作。這支手機上的內容不會被刪除。您做出選擇後，自動備份才會開始。</string>
     <string name="backup_found_choose">選擇備份</string>
     <string name="backup_found_not_now">暫時不要</string>
     <string name="backup_disconnect_title">要關閉自動備份嗎？</string>
@@ -196,6 +210,9 @@
     <string name="backup_not_read">無法載入備份</string>
     <string name="backup_late_title">您的工作沒有備份</string>
     <string name="backup_late_text">已有 7 天未能成功備份。輕觸即可查看原因。</string>
+    <string name="google_backup">Google 備份</string>
+    <string name="google_backup_hint">Android 會將您的工作加密備份到您的 Google 帳戶。需要設定螢幕鎖定。</string>
+    <string name="google_backup_too_old">僅限 Android 9 以上版本：舊版本無法確保這項備份已加密。</string>
     <string name="clean_up">自動刪除已完成的工作</string>
     <string name="clean_up_off">關閉</string>
     <plurals name="clean_up_after">

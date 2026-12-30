@@ -1,17 +1,21 @@
 package eu.cleartasks.app
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Process
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import eu.cleartasks.app.backup.Backups
 import eu.cleartasks.app.backup.BrowserSignIn
+import eu.cleartasks.app.backup.GoogleBackup
 import eu.cleartasks.app.backup.KeystoreSealer
 import eu.cleartasks.app.backup.LinkStore
 import eu.cleartasks.app.backup.PlayGoogleAccess
 import eu.cleartasks.app.backup.Registration
 import eu.cleartasks.app.backup.ServiceTransport
 import eu.cleartasks.app.backup.SystemBackups
+import eu.cleartasks.app.backup.SystemFolders
 import eu.cleartasks.app.backup.installId
 import eu.cleartasks.app.backup.linkFile
 import eu.cleartasks.app.data.Settings
@@ -52,7 +56,8 @@ class App : Application() {
     val backups: Backups by lazy {
         val signIn = BrowserSignIn(Registration.OWN, packageName, ServiceTransport, System::currentTimeMillis)
         Backups(
-            LinkStore(linkFile(this), KeystoreSealer), Registration.OWN, signIn, PlayGoogleAccess(this), ServiceTransport,
+            LinkStore(linkFile(this), KeystoreSealer), Registration.OWN, signIn, PlayGoogleAccess(this),
+            SystemFolders(this), ServiceTransport,
             { installId(this) },
             repository::exportIcs, ::now, SystemBackups(this, notifier),
         )
@@ -78,7 +83,14 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        scope.launch { refresh() }
+        scope.launch {
+            val google = GoogleBackup(this@App)
+            if (google.restored) {
+                settings.forgetPhone()
+                google.restored = false
+            }
+            refresh()
+        }
     }
 
     private suspend fun changed() {
@@ -102,4 +114,15 @@ class App : Application() {
 
     // Read anew each time, so that a new time zone counts at once.
     private fun now(): ZonedDateTime = ZonedDateTime.now()
+}
+
+/**
+ * While Android makes its own backup, the process runs without [App], and nothing of the app works in it.
+ * An activity opened just then starts over in a new one; the backup is made another time.
+ */
+fun Activity.leaveBackupMode() {
+    if (application is App) return
+    startActivity(intent)
+    finish()
+    Process.killProcess(Process.myPid())
 }

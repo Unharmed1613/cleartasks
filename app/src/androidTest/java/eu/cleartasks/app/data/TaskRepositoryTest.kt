@@ -1057,7 +1057,7 @@ class TaskRepositoryTest {
         assertEquals(listOf("A", "B", "C"), titles(list))
 
         val (b, _, a) = repository.tasks(list).first()
-        assertTrue(repository.moveTask(a.id, b.id, below = true))
+        assertNull(repository.moveTask(a.id, b.id, below = true)!!.switched)
         repository.setSortOrder(list, SortOrder.NEWEST)
         add(list, "D")
         add(list, "E")
@@ -1074,10 +1074,10 @@ class TaskRepositoryTest {
         changes = 0
         now = now.plusHours(1)
 
-        assertTrue(repository.moveTask(ids[0], ids[1], below = titles(list).first() == "A"))
+        assertNotNull(repository.moveTask(ids[0], ids[1], below = titles(list).first() == "A"))
         assertEquals(1, changes)
         assertEquals(before.modifiedAt, repository.task(ids[0])!!.modifiedAt)
-        assertFalse(repository.moveTask(ids[0], 999, below = true))
+        assertNull(repository.moveTask(ids[0], 999, below = true))
         assertEquals(1, changes)
     }
 

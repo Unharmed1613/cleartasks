@@ -25,7 +25,10 @@ sealed interface RecurrenceEnd {
     }
 }
 
-/** monthDay: original day for MONTHLY and YEARLY; month: only YEARLY; weekdays: only WEEKLY, never empty there. */
+/**
+ * monthDay: original day for MONTHLY and YEARLY; month: only YEARLY; weekdays: only WEEKLY, never empty there.
+ * fromDone: the next date counts from the day of the check-off, not from the due date; never with weekdays.
+ */
 data class Recurrence(
     val frequency: Frequency,
     val interval: Int = 1,
@@ -33,10 +36,12 @@ data class Recurrence(
     val monthDay: Int? = null,
     val month: Int? = null,
     val end: RecurrenceEnd? = null,
+    val fromDone: Boolean = false,
 ) {
     init {
         require(interval in 1..99) { "interval must be in 1..99, was $interval" }
         require(frequency != Frequency.WEEKLY || weekdays.isNotEmpty()) { "WEEKLY needs weekdays" }
+        require(frequency != Frequency.WEEKLY || !fromDone) { "WEEKLY counts from its weekdays" }
         if (frequency == Frequency.MONTHLY || frequency == Frequency.YEARLY) {
             require(monthDay in 1..31) { "$frequency needs a monthDay in 1..31, was $monthDay" }
         }
@@ -61,7 +66,7 @@ fun recurrenceFrom(
 
 /** The rule after the user changed the due date by hand. */
 fun Recurrence.reanchored(date: LocalDate): Recurrence =
-    recurrenceFrom(frequency, interval, weekdays, date).copy(end = end)
+    recurrenceFrom(frequency, interval, weekdays, date).copy(end = end, fromDone = fromDone)
 
 /**
  * The first date of the rule that is after [due] and in the future: without a time that means
@@ -77,8 +82,21 @@ fun Recurrence.nextDue(due: Due, now: LocalDateTime): Due = generateSequence(0L)
  * The next due date and the rule from then on, or null when there is none left. Dates that were
  * skipped do not count.
  */
-fun Recurrence.advanced(due: Due, now: LocalDateTime): Pair<Due, Recurrence>? {
-    val next = nextDue(due, now)
+fun Recurrence.advanced(due: Due, now: LocalDateTime): Pair<Due, Recurrence>? = endedBy(nextDue(due, now))
+
+/** As [advanced], for a task that is checked off [now]: here it matters what the rule counts from. */
+fun Recurrence.checkedOff(due: Due, now: LocalDateTime): Pair<Due, Recurrence>? {
+    if (!fromDone) return advanced(due, now)
+    val today = now.toLocalDate()
+    val next = when (frequency) {
+        Frequency.DAILY, Frequency.WEEKLY -> today.plusDays(interval.toLong())
+        Frequency.MONTHLY -> today.plusMonths(interval.toLong())
+        Frequency.YEARLY -> today.plusYears(interval.toLong())
+    }
+    return endedBy(Due(next, due.time))?.let { (due, rule) -> due to rule.reanchored(next) }
+}
+
+private fun Recurrence.endedBy(next: Due): Pair<Due, Recurrence>? {
     return when (end) {
         null -> next to this
         is RecurrenceEnd.OnDate -> if (next.date > end.date) null else next to this

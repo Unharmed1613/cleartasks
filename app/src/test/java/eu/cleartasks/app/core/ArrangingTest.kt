@@ -111,6 +111,19 @@ class ArrangingTest {
     }
 
     @Test
+    fun `under headings the one dragged is with the task it has passed last`() {
+        val (a, b, c) = listOf(1L, 2L, 3L).map { task(it) }
+        val sections = listOf(SectionOfTasks(DueSection.TODAY, listOf(a, b)), SectionOfTasks(DueSection.NO_DATE, listOf(c)))
+        fun shown(order: List<Long>, beside: Long?) =
+            sections.arrangedAs(order, held = 1, moved = 1, beside = beside).map { it.tasks.map { task -> task.id } }
+
+        assertEquals(listOf(listOf(1L, 2L), listOf(3L)), shown(listOf(1, 2, 3), beside = null))
+        assertEquals(listOf(listOf(2L, 1L), listOf(3L)), shown(listOf(2, 1, 3), beside = 2))
+        assertEquals(listOf(listOf(2L), listOf(3L, 1L)), shown(listOf(2, 3, 1), beside = 3))
+        assertEquals(listOf(listOf(2L), listOf(1L, 3L)), shown(listOf(2, 1, 3), beside = 3))
+    }
+
+    @Test
     fun `the first switch keeps what is overdue on top`() {
         val day = LocalDate.parse("2026-12-22")
         val tasks = listOf(task(1).copy(due = Due(day)), task(2).copy(due = Due(day, LocalTime.of(9, 0))))

@@ -214,4 +214,42 @@ class RecurrenceTest {
         val end = RecurrenceEnd.AfterCount(4)
         assertEquals(end, monthly31.copy(end = end).reanchored(date("2027-03-15")).end)
     }
+
+    private fun afterDone(rule: Recurrence, due: String, now: String) =
+        rule.copy(fromDone = true).checkedOff(Due(date(due), LocalTime.of(18, 0)), date(now).atTime(12, 0))
+
+    @Test
+    fun `from the check-off it counts whole intervals, late or early`() {
+        val everyTen = Recurrence(Frequency.DAILY, interval = 10)
+        assertEquals(date("2027-01-01"), afterDone(everyTen, due = "2026-12-01", now = "2026-12-22")!!.first.date)
+        assertEquals(date("2027-01-01"), afterDone(everyTen, due = "2026-12-28", now = "2026-12-22")!!.first.date)
+        assertEquals(LocalTime.of(18, 0), afterDone(everyTen, due = "2026-12-01", now = "2026-12-22")!!.first.time)
+        // Only the check-off counts that way: until then it is due as planned.
+        assertEquals(everyTen.nextDue(Due(date("2026-12-01")), date("2026-12-22").atStartOfDay()),
+            everyTen.copy(fromDone = true).nextDue(Due(date("2026-12-01")), date("2026-12-22").atStartOfDay()))
+    }
+
+    @Test
+    fun `months and years from the check-off keep to its day`() {
+        val (due, rule) = afterDone(monthly31, due = "2026-12-31", now = "2027-01-31")!!
+        assertEquals(date("2027-02-28"), due.date)
+        assertEquals(28, rule.monthDay)
+        assertEquals(true, rule.fromDone)
+        val (leap, yearly) = afterDone(leapDay, due = "2027-02-28", now = "2027-03-05")!!
+        assertEquals(date("2028-03-05"), leap.date)
+        assertEquals(3 to 5, yearly.month to yearly.monthDay)
+    }
+
+    @Test
+    fun `from the check-off it ends as any other`() {
+        val twice = daily.copy(end = RecurrenceEnd.AfterCount(2))
+        assertEquals(RecurrenceEnd.AfterCount(1), afterDone(twice, "2026-12-22", "2026-12-22")!!.second.end)
+        assertNull(afterDone(daily.copy(end = RecurrenceEnd.AfterCount(1)), "2026-12-22", "2026-12-22"))
+        assertNull(afterDone(daily.copy(end = RecurrenceEnd.OnDate(date("2026-12-22"))), "2026-12-01", "2026-12-22"))
+    }
+
+    @Test
+    fun `weekdays never count from the check-off`() {
+        assertThrows(IllegalArgumentException::class.java) { weeklyMonday.copy(fromDone = true) }
+    }
 }

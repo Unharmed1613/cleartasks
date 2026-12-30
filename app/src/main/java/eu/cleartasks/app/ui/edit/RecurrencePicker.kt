@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -31,6 +32,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -65,11 +67,12 @@ private fun frequencyText(frequency: Frequency, interval: Int): String {
     return pluralStringResource(every, interval, interval)
 }
 
-/** A rule in a few words, with the weekdays of a weekly one and the end. */
+/** A rule in a few words, with the weekdays of a weekly one, what it counts from if not the due date, and the end. */
 @Composable
 fun recurrenceText(rule: Recurrence): String {
     val end = rule.end?.let { " · ${endText(it)}" }.orEmpty()
-    val text = frequencyText(rule.frequency, rule.interval)
+    val text = frequencyText(rule.frequency, rule.interval) +
+        if (rule.fromDone) " · ${stringResource(R.string.repeat_after_done)}" else ""
     if (rule.frequency != Frequency.WEEKLY) return text + end
     val days = inWeekOrder().filter { it in rule.weekdays }
     val locale = LocalConfiguration.current.locales[0]
@@ -93,7 +96,9 @@ private fun inWeekOrder(): List<DayOfWeek> {
 fun RecurrenceDialog(
     current: Recurrence?,
     due: LocalDate,
-    onConfirm: (frequency: Frequency?, interval: Int, weekdays: Set<DayOfWeek>, end: RecurrenceEnd?) -> Unit,
+    onConfirm: (
+        frequency: Frequency?, interval: Int, weekdays: Set<DayOfWeek>, end: RecurrenceEnd?, fromDone: Boolean,
+    ) -> Unit,
     onCancel: () -> Unit,
 ) {
     var frequencyName by rememberSaveable { mutableStateOf(current?.frequency?.name) }
@@ -104,6 +109,7 @@ fun RecurrenceDialog(
         mutableIntStateOf(current?.weekdays.orEmpty().ifEmpty { setOf(due.dayOfWeek) }.sumOf(::bitOf))
     }
     val count = interval.toIntOrNull()?.takeIf { it in 1..99 }
+    var fromDone by rememberSaveable { mutableStateOf(current?.fromDone == true) }
     val end = rememberEndChoice(current?.end, due)
 
     AlertDialog(
@@ -147,6 +153,8 @@ fun RecurrenceDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
+                // Weekdays are fixed, whenever the task is done.
+                if (chosen != Frequency.WEEKLY) CountsFrom(fromDone) { fromDone = it }
                 RecurrenceEndFields(end, due)
             }
         },
@@ -154,13 +162,26 @@ fun RecurrenceDialog(
             TextButton(
                 onClick = {
                     val weekdays = DayOfWeek.entries.filter { days and bitOf(it) != 0 }.toSet()
-                    onConfirm(frequency, count ?: 1, weekdays, end.value)
+                    onConfirm(frequency, count ?: 1, weekdays, end.value, fromDone)
                 },
                 enabled = frequency == null || count != null && end.valid,
             ) { Text(stringResource(R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@Composable
+private fun CountsFrom(done: Boolean, onChoose: (done: Boolean) -> Unit) {
+    Text(
+        text = stringResource(R.string.repeat_from),
+        modifier = Modifier.padding(top = 16.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleSmall,
+    )
+    Column(Modifier.selectableGroup()) {
+        RadioRow(stringResource(R.string.repeat_from_due), !done) { onChoose(false) }
+        RadioRow(stringResource(R.string.repeat_from_done), done) { onChoose(true) }
+    }
 }
 
 @Composable

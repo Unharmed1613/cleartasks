@@ -26,6 +26,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import eu.cleartasks.app.core.SectionOfTasks
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.core.arrangedAs
 import kotlinx.coroutines.CoroutineScope
@@ -44,7 +45,8 @@ private const val STORING_MILLIS = 1_000L
 
 /**
  * Puts the open tasks of a list into the user's own order: a long press lifts a row, which then
- * follows the finger among the tasks of its group, the important ones or the others.
+ * follows the finger among the tasks of its group, the important ones or the others. In a list
+ * that is sorted in another way, dropping it elsewhere makes the order the user's own.
  */
 @Stable
 internal class Dragging(
@@ -64,6 +66,16 @@ internal class Dragging(
     /** The open tasks as stored. */
     private var stored by mutableStateOf(emptyList<Task>())
 
+    /** The list is not in the user's own order yet. */
+    private var switches = false
+
+    /** The task that was lifted last, and the one it has passed last. */
+    private var lifted: Long? = null
+    private var beside: Long? = null
+
+    /** The task whose move is about to switch the order of the list. */
+    private var switching: Long? = null
+
     private var heldImportant = false
     private var finger by mutableFloatStateOf(0f)
 
@@ -77,9 +89,16 @@ internal class Dragging(
 
     fun arranged(open: List<Task>): List<Task> = order?.let { open.arrangedAs(it, held) } ?: open
 
-    /** Tells which tasks there are now. The drag ends if the task that is held is not what it was. */
-    fun update(open: List<Task>) {
+    fun arrangedSections(sections: List<SectionOfTasks>): List<SectionOfTasks> =
+        order?.let { sections.arrangedAs(it, held, lifted, beside) } ?: sections
+
+    /**
+     * Tells which tasks there are now, and whether the list [switches] to the user's own order with a
+     * move. The drag ends if the task that is held is not what it was.
+     */
+    fun update(open: List<Task>, switches: Boolean) {
         stored = open
+        this.switches = switches
         if (held != null && open.none { it.id == held && it.important == heldImportant }) cancel()
         // What has come has its place now, whatever the row that is held passes next.
         if (held != null) order = arranged(open).map { it.id }
@@ -101,11 +120,16 @@ internal class Dragging(
     fun step(task: Task, below: Boolean) {
         val neighbour = neighbour(task, below) ?: return
         stepped = task.id
+        if (switches) switching = task.id
         move(task.id, neighbour, below)
     }
 
     /** The task that has just made a step, told once. */
     fun takeStepped(): Long? = stepped.also { stepped = null }
+
+    /** The task that has just switched the order, and where its row is; told once. */
+    fun takeSwitching(): Pair<Long, Int>? =
+        switching.also { switching = null }?.let { id -> item(id)?.let { id to it.offset } }
 
     // Offsets are those of the list's items: 0 is where the first one starts.
 
@@ -122,6 +146,9 @@ internal class Dragging(
         finger = at
         fingerHasMoved = false
         dropped = null
+        lifted = task.id
+        beside = null
+        switching = null
         held = task.id
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         return true
@@ -168,6 +195,7 @@ internal class Dragging(
         val below = passed.index > rows[index].index
         val ids = (arranged(stored).map { it.id } - id).toMutableList()
         ids.add(ids.indexOf(passed.key as Long) + if (below) 1 else 0, id)
+        beside = passed.key as Long
         order = ids
     }
 
@@ -216,6 +244,9 @@ internal class Dragging(
             rest.animateTo(0f)
             if (dropped == id) dropped = null
         }
+        // Back where it was: a list that is sorted in another way must stay so.
+        if (order == stored.map { it.id }) return
+        if (switches) switching = id
         if (index > 0) move(id, group[index - 1], true) else group.getOrNull(1)?.let { move(id, it, false) }
     }
 
@@ -237,12 +268,13 @@ internal class Dragging(
 internal fun rememberDragging(
     list: LazyListState,
     open: List<Task>,
+    switches: Boolean,
     move: (id: Long, neighbour: Long, below: Boolean) -> Unit,
 ): Dragging {
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val dragging = remember(list) { Dragging(list, scope, haptic, move) }
-    SideEffect { dragging.update(open) }
+    SideEffect { dragging.update(open, switches) }
     val zone = with(LocalDensity.current) { SCROLL_ZONE.toPx() }
     val speed = with(LocalDensity.current) { SCROLL_SPEED.toPx() }
     LaunchedEffect(dragging, dragging.held != null) {

@@ -11,6 +11,7 @@ import eu.cleartasks.app.backup.BackupLink
 import eu.cleartasks.app.backup.BackupMessage
 import eu.cleartasks.app.backup.BackupService
 import eu.cleartasks.app.backup.Backups
+import eu.cleartasks.app.backup.GoogleBackup
 import eu.cleartasks.app.backup.GoogleGrant
 import eu.cleartasks.app.backup.SaveResult
 import eu.cleartasks.app.backup.SavedBackup
@@ -18,13 +19,25 @@ import eu.cleartasks.app.backup.Told
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** Where the user has to go to sign in. */
+/** Where the user has to go to sign in or to pick a folder. */
 sealed interface SignInStep {
     data class Page(val url: String) : SignInStep
     class Window(val window: PendingIntent) : SignInStep
+    data object Folder : SignInStep
 }
 
-class BackupViewModel(private val backups: Backups) : ViewModel() {
+class BackupViewModel(private val backups: Backups, private val google: GoogleBackup) : ViewModel() {
+    /** False where Android's own backup is not safe enough to be offered. */
+    val googleAvailable: Boolean get() = google.available
+
+    var googleOn by mutableStateOf(google.on)
+        private set
+
+    fun switchGoogle(on: Boolean) {
+        google.on = on
+        googleOn = google.on
+    }
+
     val link: StateFlow<BackupLink?> = backups.link
     val message: StateFlow<Told?> = backups.message
 
@@ -57,13 +70,18 @@ class BackupViewModel(private val backups: Backups) : ViewModel() {
 
     fun connect(service: BackupService) = work {
         wanted = service
-        if (service == BackupService.GOOGLE_DRIVE) {
-            take(backups.askGoogle())
-        } else {
-            step = backups.signInPage(service)?.let(SignInStep::Page)
-            if (step == null) backups.tell(BackupMessage.NOT_CONNECTED, service)
+        when (service) {
+            BackupService.FOLDER -> step = SignInStep.Folder
+            BackupService.GOOGLE_DRIVE -> take(backups.askGoogle())
+            BackupService.KOOFR, BackupService.DROPBOX -> {
+                step = backups.signInPage(service)?.let(SignInStep::Page)
+                if (step == null) backups.tell(BackupMessage.NOT_CONNECTED, service)
+            }
         }
     }
+
+    /** Null when the user has picked none, which needs no word. */
+    fun folderPicked(folder: String?) = work { if (folder != null) backups.chooseFolder(folder) }
 
     fun googleAnswered(answer: Intent?) = work { take(backups.googleGrantFrom(answer)) }
 

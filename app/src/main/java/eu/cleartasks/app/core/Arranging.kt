@@ -44,6 +44,18 @@ fun List<Task>.moved(id: Long, neighbour: Long, below: Boolean): List<Task>? {
 }
 
 /**
+ * The same under headings, which stay where they are: [moved] is under that of the task [beside]
+ * that it has passed last, or its own as long as there is none.
+ */
+fun List<SectionOfTasks>.arrangedAs(order: List<Long>, held: Long?, moved: Long?, beside: Long?): List<SectionOfTasks> {
+    val home = flatMap { (section, tasks) -> tasks.map { it.id to section } }.toMap()
+    val arranged = flatMap { it.tasks }.arrangedAs(order, held).groupBy {
+        if (it.id == moved) home[beside] ?: home[moved] else home[it.id]
+    }
+    return map { it.copy(tasks = arranged[it.section].orEmpty()) }
+}
+
+/**
  * The tasks as they are shown while [held] is dragged: in [order], which may be out of date. New
  * ones stand before the task they now come before, other than [held], whose place says nothing.
  * Important ones stay on top.

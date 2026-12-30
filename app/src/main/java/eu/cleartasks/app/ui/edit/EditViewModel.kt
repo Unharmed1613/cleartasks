@@ -13,6 +13,7 @@ import eu.cleartasks.app.core.MAX_LINES
 import eu.cleartasks.app.core.MAX_SUBTASKS
 import eu.cleartasks.app.core.MAX_TAGS
 import eu.cleartasks.app.core.ReadTitle
+import eu.cleartasks.app.core.SharedText
 import eu.cleartasks.app.core.SubtaskDraft
 import eu.cleartasks.app.core.TagCount
 import eu.cleartasks.app.core.Task
@@ -195,6 +196,24 @@ class EditViewModel(
 
     /** Like [add], but takes the place of an open sheet that nothing has been typed into. */
     suspend fun addAnew(tab: HomeTab) = showNew(tab) { editor?.changed != true }
+
+    /**
+     * The sheet for a task made of what another app has [shared]. Those words were not written for this
+     * app, so no date and no tag is recognized in them.
+     */
+    suspend fun addShared(shared: SharedText) {
+        val list = listForNewTask(
+            repository.lists.first(), settings.defaultListId.first(), settings.lastTaskListId.first(),
+        ) ?: return
+        now = clock()
+        val blank = newDraft(list.id, presetDays = null, today())
+        editor = Editor(
+            draft = blank.copy(title = shared.title, note = shared.note),
+            original = blank,
+            ignored = phraseTexts(shared.title, language(), now.toLocalDateTime()),
+            ignoredTags = findTags(shared.title).map { tagKey(it.name) }.toSet(),
+        )
+    }
 
     private suspend fun showNew(tab: HomeTab, free: () -> Boolean) {
         val lists = repository.lists.first()

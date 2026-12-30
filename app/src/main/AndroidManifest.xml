@@ -27,14 +27,23 @@
         android:permissionGroup="${applicationId}.permission-group.TASKS"
         android:protectionLevel="dangerous" />
 
+    <!-- Android gets nothing to back up before the user turns that on (TasksBackupAgent). -->
     <application
         android:name=".App"
-        android:allowBackup="false"
+        android:allowBackup="true"
+        android:backupAgent=".backup.TasksBackupAgent"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:fullBackupOnly="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.ClearTasks">
+        <!-- App must not open the database while Android copies it. From Android 16 on that has to be asked for. -->
+        <property
+            android:name="android.app.backup.PROPERTY_USE_RESTRICTED_BACKUP_MODE"
+            android:value="true" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -89,14 +98,21 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- In a task of its own, so that closing it leads back to the app it was opened over. -->
+        <!-- In a task of its own, so that closing it leads back to the app it was opened over. Exported for text
+             that another app shares; nothing is stored before the user says so. -->
         <activity
             android:name=".quickadd.QuickAddActivity"
             android:excludeFromRecents="true"
-            android:exported="false"
+            android:exported="true"
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.quickadd"
-            android:theme="@style/Theme.ClearTasks.Over" />
+            android:theme="@style/Theme.ClearTasks.Over">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
 
         <!-- Exported, as Android starts it; the permission is one that only Android has. -->
         <service

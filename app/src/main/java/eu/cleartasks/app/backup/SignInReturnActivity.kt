@@ -6,12 +6,14 @@ import android.os.Bundle
 import eu.cleartasks.app.ACTION_OPEN_DATA
 import eu.cleartasks.app.App
 import eu.cleartasks.app.MainActivity
+import eu.cleartasks.app.leaveBackupMode
 import kotlinx.coroutines.launch
 
 /** Where the browser goes after the sign-in. Hands the answer over and leads back to the data page. */
 class SignInReturnActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        leaveBackupMode()
         val answer = intent.data
         // Any app can start this with an address of any shape.
         if (answer != null && answer.isHierarchical) {

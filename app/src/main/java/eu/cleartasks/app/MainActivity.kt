@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        leaveBackupMode()
         enableEdgeToEdge()
         // Recreated, after a rotation for one, the intent has been dealt with already.
         if (savedInstanceState == null) takeRequest(intent)
