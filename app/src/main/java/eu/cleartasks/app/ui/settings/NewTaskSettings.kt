@@ -2,19 +2,25 @@ package eu.cleartasks.app.ui.settings
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.TaskList
+import eu.cleartasks.app.quickadd.TileAnswer
+import eu.cleartasks.app.quickadd.TileRequest
 import eu.cleartasks.app.ui.ChoiceDialog
 import eu.cleartasks.app.ui.ColorDot
+import kotlinx.coroutines.launch
 
 /** What the dialog for the default list offers. */
 private sealed interface ListChoice {
@@ -23,9 +29,9 @@ private sealed interface ListChoice {
     data object NewInbox : ListChoice
 }
 
-/** Where new tasks go. */
+/** Where new tasks go, and the tile to add them with; without [tile] that is not offered. */
 @Composable
-internal fun NewTaskSettings(viewModel: SettingsViewModel) {
+internal fun NewTaskSettings(viewModel: SettingsViewModel, tile: TileRequest?, snackbar: SnackbarHostState) {
     val state by viewModel.defaultList.collectAsStateWithLifecycle(null)
     var choosing by rememberSaveable { mutableStateOf(false) }
 
@@ -36,6 +42,7 @@ internal fun NewTaskSettings(viewModel: SettingsViewModel) {
         hint = stringResource(R.string.default_list_hint),
         onClick = { choosing = true },
     )
+    if (tile != null) AddTileRow(tile, snackbar)
 
     val current = state
     if (!choosing || current == null) return
@@ -67,6 +74,29 @@ internal fun NewTaskSettings(viewModel: SettingsViewModel) {
         leading = {
             val color = (it as? ListChoice.Existing)?.list?.color
             if (color != null) ColorDot(color, size = 16.dp) else Spacer(Modifier.size(16.dp))
+        },
+    )
+}
+
+@Composable
+private fun AddTileRow(tile: TileRequest, snackbar: SnackbarHostState) {
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+    SettingRow(
+        title = stringResource(R.string.add_tile),
+        hint = stringResource(R.string.add_tile_hint),
+        onClick = {
+            tile.ask { answer ->
+                val message = when (answer) {
+                    TileAnswer.ADDED -> R.string.tile_added
+                    TileAnswer.ALREADY_THERE -> R.string.tile_there
+                    TileAnswer.NOT_ADDED -> R.string.tile_not_added
+                }
+                scope.launch {
+                    snackbar.currentSnackbarData?.dismiss()
+                    snackbar.showSnackbar(resources.getString(message))
+                }
+            }
         },
     )
 }

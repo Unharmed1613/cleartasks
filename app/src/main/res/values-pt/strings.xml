@@ -132,6 +132,11 @@
     <string name="default_list_last">Última lista aberta</string>
     <string name="inbox">Entrada</string>
     <string name="default_list_new">Nova lista “%1$s”</string>
+    <string name="add_tile">Adicionar bloco</string>
+    <string name="add_tile_hint">“Nova tarefa” nas configurações rápidas</string>
+    <string name="tile_added">Bloco adicionado</string>
+    <string name="tile_there">O bloco já está lá</string>
+    <string name="tile_not_added">Não adicionado. Você também pode adicionar o bloco ao editar as configurações rápidas.</string>
     <string name="swiping">Deslizar</string>
     <string name="swipe_right">Para a direita</string>
     <string name="swipe_left">Para a esquerda</string>

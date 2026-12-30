@@ -126,6 +126,11 @@
     <string name="default_list_last">पिछली बार खोली गई सूची</string>
     <string name="inbox">इनबॉक्स</string>
     <string name="default_list_new">नई सूची “%1$s”</string>
+    <string name="add_tile">टाइल जोड़ें</string>
+    <string name="add_tile_hint">क्विक सेटिंग में “नया टास्क”</string>
+    <string name="tile_added">टाइल जोड़ी गई</string>
+    <string name="tile_there">टाइल पहले से मौजूद है</string>
+    <string name="tile_not_added">नहीं जोड़ी गई। आप क्विक सेटिंग में बदलाव करते समय भी टाइल जोड़ सकते हैं।</string>
     <string name="swiping">स्वाइप करना</string>
     <string name="swipe_right">दाईं ओर</string>
     <string name="swipe_left">बाईं ओर</string>

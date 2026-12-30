@@ -138,6 +138,11 @@
     <string name="default_list_last">Ostatnio otwarta lista</string>
     <string name="inbox">Skrzynka</string>
     <string name="default_list_new">Nowa lista „%1$s”</string>
+    <string name="add_tile">Dodaj kafelek</string>
+    <string name="add_tile_hint">„Nowe zadanie” w szybkich ustawieniach</string>
+    <string name="tile_added">Dodano kafelek</string>
+    <string name="tile_there">Kafelek już tam jest</string>
+    <string name="tile_not_added">Nie dodano. Kafelek możesz też dodać podczas edytowania szybkich ustawień.</string>
     <string name="swiping">Przesuwanie palcem</string>
     <string name="swipe_right">W prawo</string>
     <string name="swipe_left">W lewo</string>

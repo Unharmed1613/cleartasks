@@ -138,6 +138,11 @@
     <string name="default_list_last">Nazadnje odprti seznam</string>
     <string name="inbox">Prejeto</string>
     <string name="default_list_new">Nov seznam „%1$s“</string>
+    <string name="add_tile">Dodaj ploščico</string>
+    <string name="add_tile_hint">„Novo opravilo“ v hitrih nastavitvah</string>
+    <string name="tile_added">Ploščica je dodana</string>
+    <string name="tile_there">Ploščica je že tam</string>
+    <string name="tile_not_added">Ni dodano. Ploščico lahko dodate tudi pri urejanju hitrih nastavitev.</string>
     <string name="swiping">Vlečenje</string>
     <string name="swipe_right">V desno</string>
     <string name="swipe_left">V levo</string>

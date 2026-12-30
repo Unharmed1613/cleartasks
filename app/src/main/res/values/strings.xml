@@ -148,6 +148,11 @@
     <string name="default_list_last">Last opened list</string>
     <string name="inbox">Inbox</string>
     <string name="default_list_new">New list “%1$s”</string>
+    <string name="add_tile">Add tile</string>
+    <string name="add_tile_hint">“New task” in the quick settings</string>
+    <string name="tile_added">Tile added</string>
+    <string name="tile_there">The tile is there already</string>
+    <string name="tile_not_added">Not added. You can also add the tile when you edit the quick settings.</string>
     <string name="swiping">Swiping</string>
     <string name="swipe_right">To the right</string>
     <string name="swipe_left">To the left</string>

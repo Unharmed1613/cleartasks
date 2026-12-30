@@ -120,6 +120,11 @@
     <string name="default_list_last">Daftar yang terakhir dibuka</string>
     <string name="inbox">Kotak masuk</string>
     <string name="default_list_new">Daftar baru “%1$s”</string>
+    <string name="add_tile">Tambahkan kartu</string>
+    <string name="add_tile_hint">“Tugas baru” di setelan cepat</string>
+    <string name="tile_added">Kartu ditambahkan</string>
+    <string name="tile_there">Kartu sudah ada</string>
+    <string name="tile_not_added">Tidak ditambahkan. Anda juga dapat menambahkan kartu saat mengedit setelan cepat.</string>
     <string name="swiping">Geser</string>
     <string name="swipe_right">Ke kanan</string>
     <string name="swipe_left">Ke kiri</string>

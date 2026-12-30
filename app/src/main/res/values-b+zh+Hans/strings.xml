@@ -120,6 +120,11 @@
     <string name="default_list_last">上次打开的清单</string>
     <string name="inbox">收件箱</string>
     <string name="default_list_new">新建清单“%1$s”</string>
+    <string name="add_tile">添加图块</string>
+    <string name="add_tile_hint">快捷设置中的“新建任务”</string>
+    <string name="tile_added">已添加图块</string>
+    <string name="tile_there">图块已存在</string>
+    <string name="tile_not_added">未添加。您也可以在编辑快捷设置时添加图块。</string>
     <string name="swiping">滑动</string>
     <string name="swipe_right">向右</string>
     <string name="swipe_left">向左</string>

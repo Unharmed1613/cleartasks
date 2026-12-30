@@ -138,6 +138,11 @@
     <string name="default_list_last">Последний открытый список</string>
     <string name="inbox">Входящие</string>
     <string name="default_list_new">Новый список «%1$s»</string>
+    <string name="add_tile">Добавить плитку</string>
+    <string name="add_tile_hint">«Новая задача» в быстрых настройках</string>
+    <string name="tile_added">Плитка добавлена</string>
+    <string name="tile_there">Плитка уже есть</string>
+    <string name="tile_not_added">Не добавлено. Плитку можно добавить и при редактировании быстрых настроек.</string>
     <string name="swiping">Смахивание</string>
     <string name="swipe_right">Вправо</string>
     <string name="swipe_left">Влево</string>

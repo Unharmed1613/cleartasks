@@ -132,6 +132,11 @@
     <string name="default_list_last">Ultima lista aperta</string>
     <string name="inbox">In arrivo</string>
     <string name="default_list_new">Nuova lista “%1$s”</string>
+    <string name="add_tile">Aggiungi riquadro</string>
+    <string name="add_tile_hint">“Nuova attività” nelle impostazioni rapide</string>
+    <string name="tile_added">Riquadro aggiunto</string>
+    <string name="tile_there">Il riquadro c’è già</string>
+    <string name="tile_not_added">Non aggiunto. Puoi aggiungere il riquadro anche modificando le impostazioni rapide.</string>
     <string name="swiping">Scorrimento</string>
     <string name="swipe_right">Verso destra</string>
     <string name="swipe_left">Verso sinistra</string>

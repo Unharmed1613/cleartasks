@@ -46,6 +46,7 @@ import eu.cleartasks.app.data.TasksDb
 import eu.cleartasks.app.info.Apache2
 import eu.cleartasks.app.info.InfoScreen
 import eu.cleartasks.app.info.ThisApp
+import eu.cleartasks.app.quickadd.TileAnswer
 import eu.cleartasks.app.reminders.ACTION_OPEN_TODAY
 import eu.cleartasks.app.reminders.openExactAlarmSettings
 import eu.cleartasks.app.reminders.openNotificationSettings
@@ -278,6 +279,34 @@ class SettingsScreenTest {
         openDefaultList()
         inDialog("Privat").assertExists()
         inDialog("Markt").assertDoesNotExist()
+    }
+
+    @Test
+    fun theAnswerAboutTheTileIsSaid() {
+        var answer = TileAnswer.ADDED
+        compose.setContent {
+            ClearTasksTheme(darkTheme = false) {
+                SettingsScreen(model, onBack = {}, tile = { onAnswer -> onAnswer(answer) })
+            }
+        }
+        for ((given, message) in listOf(
+            TileAnswer.ADDED to R.string.tile_added,
+            TileAnswer.ALREADY_THERE to R.string.tile_there,
+            TileAnswer.NOT_ADDED to R.string.tile_not_added,
+        )) {
+            answer = given
+            compose.onNodeWithText(text(R.string.add_tile)).performScrollTo().performClick()
+            waitFor(text(message))
+        }
+    }
+
+    @Test
+    fun withoutAWayToAskThereIsNoTileToAdd() {
+        compose.setContent {
+            ClearTasksTheme(darkTheme = false) { SettingsScreen(model, onBack = {}, tile = null) }
+        }
+        waitFor(text(R.string.default_list))
+        compose.onNodeWithText(text(R.string.add_tile)).assertDoesNotExist()
     }
 
     @Test

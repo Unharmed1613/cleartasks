@@ -150,6 +150,11 @@
     <string name="default_list_last">آخر قائمة مفتوحة</string>
     <string name="inbox">الوارد</string>
     <string name="default_list_new">قائمة جديدة «%1$s»</string>
+    <string name="add_tile">إضافة مربّع</string>
+    <string name="add_tile_hint">«مهمة جديدة» في الإعدادات السريعة</string>
+    <string name="tile_added">تمت إضافة المربّع</string>
+    <string name="tile_there">المربّع موجود بالفعل</string>
+    <string name="tile_not_added">لم تتم الإضافة. يمكنك أيضًا إضافة المربّع عند تعديل الإعدادات السريعة.</string>
     <string name="swiping">التمرير السريع</string>
     <string name="swipe_right">إلى اليمين</string>
     <string name="swipe_left">إلى اليسار</string>

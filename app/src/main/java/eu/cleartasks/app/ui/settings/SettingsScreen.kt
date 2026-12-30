@@ -46,6 +46,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.cleartasks.app.R
 import eu.cleartasks.app.core.SwipeAction
+import eu.cleartasks.app.quickadd.TileRequest
+import eu.cleartasks.app.quickadd.systemTileRequest
 import eu.cleartasks.app.ui.ChoiceDialog
 import eu.cleartasks.app.ui.deviceDuePatterns
 import eu.cleartasks.app.ui.edit.ClockDialog
@@ -53,7 +55,12 @@ import eu.cleartasks.app.ui.theme.clearColors
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onBack: () -> Unit,
+    tile: TileRequest? = LocalContext.current.let { remember(it) { systemTileRequest(it) } },
+) {
+    val snackbar = remember { SnackbarHostState() }
     // Counts the returns, so that a changed 12 or 24 hour setting is picked up too.
     var returns by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
@@ -66,7 +73,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val pattern = remember(locale, returns) { deviceDuePatterns(context, locale).time }
     var picking by rememberSaveable { mutableStateOf(false) }
 
-    Subscreen(R.string.settings, onBack) { padding ->
+    Subscreen(R.string.settings, onBack, snackbar) { padding ->
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
             SettingRow(
                 title = stringResource(R.string.reminder_time),
@@ -74,7 +81,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 hint = stringResource(R.string.reminder_time_hint),
                 onClick = { if (time != null) picking = true },
             )
-            NewTaskSettings(viewModel)
+            NewTaskSettings(viewModel, tile, snackbar)
             SwipeSettings(viewModel)
         }
     }

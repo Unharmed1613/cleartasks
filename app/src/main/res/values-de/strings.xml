@@ -132,6 +132,11 @@
     <string name="default_list_last">Zuletzt geöffnete Liste</string>
     <string name="inbox">Eingang</string>
     <string name="default_list_new">Neue Liste „%1$s“</string>
+    <string name="add_tile">Kachel hinzufügen</string>
+    <string name="add_tile_hint">„Neue Aufgabe“ in den Schnelleinstellungen</string>
+    <string name="tile_added">Kachel hinzugefügt</string>
+    <string name="tile_there">Die Kachel ist schon da</string>
+    <string name="tile_not_added">Nicht hinzugefügt. Du kannst die Kachel auch beim Bearbeiten der Schnelleinstellungen hinzufügen.</string>
     <string name="swiping">Wischen</string>
     <string name="swipe_right">Nach rechts</string>
     <string name="swipe_left">Nach links</string>
