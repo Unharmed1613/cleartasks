@@ -2,8 +2,8 @@
 <!-- For the widget, which Compose does not draw: the same as in ui/theme/Theme.kt. -->
 <resources>
     <color name="raised">#FFFFFF</color>
-    <color name="heading">#0F304A</color>
-    <color name="body">#38566E</color>
+    <color name="heading">#16222C</color>
+    <color name="body">#47545E</color>
     <color name="mark">#2D628C</color>
     <color name="error">#A4161A</color>
 

@@ -18,7 +18,7 @@ import eu.cleartasks.app.core.ListColor
 data class ClearColors(
     /** Screen background. */
     val page: Color,
-    /** The cards the tasks lie on, darker than the page in light and dark. */
+    /** The cards the tasks lie on: darker than the page in light, lighter than it in dark. */
     val card: Color,
     /** Sheets, dialogs. */
     val raised: Color,
@@ -42,15 +42,15 @@ data class ClearColors(
 )
 
 private val LightColors = ClearColors(
-    page = Color(0xFFFFFFFF),
-    card = Color(0xFFEAF2F8),
+    page = Color(0xFFF7F9FB),
+    card = Color(0xFFEEF2F5),
     raised = Color(0xFFFFFFFF),
-    soft = Color(0xFFD5E6F5),
+    soft = Color(0xFFE0E7EC),
     tint = Color(0xFFC3D8E9),
     action = Color(0xFF0F304A),
     onAction = Color(0xFFFFFFFF),
-    heading = Color(0xFF0F304A),
-    body = Color(0xFF38566E),
+    heading = Color(0xFF16222C),
+    body = Color(0xFF47545E),
     mark = Color(0xFF2D628C),
     error = Color(0xFFA4161A),
     lists = mapOf(
@@ -66,15 +66,15 @@ private val LightColors = ClearColors(
 )
 
 private val DarkColors = ClearColors(
-    page = Color(0xFF132431),
-    card = Color(0xFF081521),
-    raised = Color(0xFF142C3E),
-    soft = Color(0xFF0B1F2E),
+    page = Color(0xFF0D1216),
+    card = Color(0xFF151B20),
+    raised = Color(0xFF1D252B),
+    soft = Color(0xFF283239),
     tint = Color(0xFF23445D),
     action = Color(0xFFB6CFE3),
     onAction = Color(0xFF00070D),
-    heading = Color(0xFFFFFFFF),
-    body = Color(0xFFFFFFFF),
+    heading = Color(0xFFEEF2F5),
+    body = Color(0xFFC5CDD3),
     mark = Color(0xFF8FB9DC),
     error = Color(0xFFFFB4AB),
     lists = mapOf(
@@ -103,61 +103,25 @@ fun ClearTasksTheme(
     content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) DarkColors else LightColors
-    val base = if (darkTheme) darkColorScheme() else lightColorScheme()
+    val base = if (darkTheme) ClearDark else ClearLight
     CompositionLocalProvider(LocalClearColors provides colors) {
         val scrim = if (darkTheme) colors.onAction else colors.heading
         MaterialTheme(colorScheme = base.with(colors, scrim), content = content)
     }
 }
 
-/** Fills the Material roles from the table, so that no Material default colour shows. */
+/**
+ * Where the app differs from the template [ClearLight] and [ClearDark]: main buttons keep the strong color, as there
+ * are no active cards; chosen chips are tinted; sheets, dialogs and menus are all [ClearColors.raised].
+ */
 private fun ColorScheme.with(c: ClearColors, scrim: Color) = copy(
-    primary = c.action,
-    onPrimary = c.onAction,
     primaryContainer = c.action,
     onPrimaryContainer = c.onAction,
-    inversePrimary = c.tint,
-    secondary = c.mark,
-    onSecondary = c.raised,
     secondaryContainer = c.tint,
     onSecondaryContainer = c.heading,
-    tertiary = c.mark,
-    onTertiary = c.raised,
-    tertiaryContainer = c.tint,
-    onTertiaryContainer = c.heading,
-    background = c.page,
-    onBackground = c.heading,
-    surface = c.page,
-    onSurface = c.heading,
-    surfaceVariant = c.soft,
-    onSurfaceVariant = c.body,
-    surfaceTint = c.action,
-    inverseSurface = c.heading,
-    inverseOnSurface = c.page,
-    surfaceBright = c.raised,
-    surfaceDim = c.soft,
     surfaceContainerLowest = c.raised,
     surfaceContainerLow = c.raised,
     surfaceContainer = c.raised,
     surfaceContainerHigh = c.raised,
-    surfaceContainerHighest = c.soft,
-    outline = c.mark,
-    outlineVariant = c.tint,
-    error = c.error,
-    onError = c.page,
-    errorContainer = c.soft,
-    onErrorContainer = c.error,
     scrim = scrim,
-    primaryFixed = c.tint,
-    primaryFixedDim = c.soft,
-    onPrimaryFixed = c.heading,
-    onPrimaryFixedVariant = c.body,
-    secondaryFixed = c.tint,
-    secondaryFixedDim = c.soft,
-    onSecondaryFixed = c.heading,
-    onSecondaryFixedVariant = c.body,
-    tertiaryFixed = c.tint,
-    tertiaryFixedDim = c.soft,
-    onTertiaryFixed = c.heading,
-    onTertiaryFixedVariant = c.body,
 )
