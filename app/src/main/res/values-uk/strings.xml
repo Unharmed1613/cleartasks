@@ -132,7 +132,7 @@
     <string name="back">Назад</string>
     <string name="reminder_time">Час нагадувань</string>
     <string name="reminder_time_hint">Для завдань із датою, але без часу</string>
-    <string name="remind_again">Нагадувати про важливе далі</string>
+    <string name="remind_again">Повторно нагадувати про важливе</string>
     <string name="remind_again_hint">Доки не буде зроблено, зокрема вночі</string>
     <string name="remind_again_off">Вимкнено</string>
     <string name="remind_again_10">Кожні 10 хвилин</string>

@@ -132,7 +132,7 @@
     <string name="back">Wstecz</string>
     <string name="reminder_time">Godzina przypomnień</string>
     <string name="reminder_time_hint">Dla zadań z datą, ale bez godziny</string>
-    <string name="remind_again">Przypominaj dalej o ważnych zadaniach</string>
+    <string name="remind_again">Ponawiaj przypomnienia o ważnych zadaniach</string>
     <string name="remind_again_hint">Aż zostaną wykonane, także w nocy</string>
     <string name="remind_again_off">Wyłączone</string>
     <string name="remind_again_10">Co 10 minut</string>
@@ -142,7 +142,7 @@
     <string name="default_list">Lista domyślna</string>
     <string name="default_list_hint">Dla nowych zadań z widoków „Dziś” i „Wkrótce” oraz z szybkiego dodawania</string>
     <string name="default_list_last">Ostatnio otwarta lista</string>
-    <string name="inbox">Skrzynka</string>
+    <string name="inbox">Skrzynka odbiorcza</string>
     <string name="default_list_new">Nowa lista „%1$s”</string>
     <string name="add_tile">Dodaj kafelek</string>
     <string name="add_tile_hint">„Nowe zadanie” w szybkich ustawieniach</string>

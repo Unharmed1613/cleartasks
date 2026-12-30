@@ -138,11 +138,11 @@
     <string name="default_list_last">Última lista abierta</string>
     <string name="inbox">Bandeja de entrada</string>
     <string name="default_list_new">Nueva lista «%1$s»</string>
-    <string name="add_tile">Añadir mosaico</string>
+    <string name="add_tile">Añadir recuadro</string>
     <string name="add_tile_hint">«Nueva tarea» en los ajustes rápidos</string>
-    <string name="tile_added">Mosaico añadido</string>
-    <string name="tile_there">El mosaico ya está ahí</string>
-    <string name="tile_not_added">No se ha añadido. También puedes añadir el mosaico al editar los ajustes rápidos.</string>
+    <string name="tile_added">Recuadro añadido</string>
+    <string name="tile_there">El recuadro ya está ahí</string>
+    <string name="tile_not_added">No se ha añadido. También puedes añadir el recuadro al editar los ajustes rápidos.</string>
     <string name="swiping">Deslizar</string>
     <string name="swipe_right">Hacia la derecha</string>
     <string name="swipe_left">Hacia la izquierda</string>

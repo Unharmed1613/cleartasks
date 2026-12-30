@@ -126,11 +126,11 @@
     <string name="default_list_last">上次開啟的清單</string>
     <string name="inbox">收件匣</string>
     <string name="default_list_new">新增清單「%1$s」</string>
-    <string name="add_tile">新增圖塊</string>
+    <string name="add_tile">新增設定方塊</string>
     <string name="add_tile_hint">快速設定中的「新增工作」</string>
-    <string name="tile_added">已新增圖塊</string>
-    <string name="tile_there">圖塊已存在</string>
-    <string name="tile_not_added">未新增。您也可以在編輯快速設定時新增圖塊。</string>
+    <string name="tile_added">已新增設定方塊</string>
+    <string name="tile_there">設定方塊已存在</string>
+    <string name="tile_not_added">未新增。您也可以在編輯快速設定時新增設定方塊。</string>
     <string name="swiping">滑動</string>
     <string name="swipe_right">向右</string>
     <string name="swipe_left">向左</string>
