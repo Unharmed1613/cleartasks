@@ -64,6 +64,7 @@ class QuickAddTest {
         list = app.repository.addList(name)
         lastList = app.repository.addList(last)
         app.settings.setLastListId(lastList)
+        app.settings.setDefaultListId(null)
         // Asked about by one test only.
         app.settings.setNotificationsAsked(true)
         app.settings.setExactAlarmsExplained(true)
@@ -71,6 +72,7 @@ class QuickAddTest {
 
     @After
     fun tearDown() = runBlocking {
+        app.settings.setDefaultListId(null)
         listOf(list, lastList).forEach { app.repository.deleteList(it) }
     }
 
@@ -154,6 +156,27 @@ class QuickAddTest {
 
     @Test
     fun forAListThatIsGoneItIsTheLastOne() = launch(WidgetChoice.OfList(Long.MAX_VALUE)) { assertChosen(last) }
+
+    private fun setDefault(id: Long) = runBlocking { app.settings.setDefaultListId(id) }
+
+    @Test
+    fun theDefaultListComesBeforeTheOneOpenLast() {
+        setDefault(list)
+        launch { assertChosen(name) }
+        launch(WidgetChoice.Today) { assertChosen(name) }
+    }
+
+    @Test
+    fun theListOfAWidgetComesBeforeTheDefaultList() {
+        setDefault(list)
+        launch(WidgetChoice.OfList(lastList)) { assertChosen(last) }
+    }
+
+    @Test
+    fun aDeletedDefaultListLeavesItToTheOneOpenLast() {
+        setDefault(Long.MAX_VALUE)
+        launch { assertChosen(last) }
+    }
 
     @Test
     fun backEndsItAndAsksFirstIfSomethingIsTyped() {

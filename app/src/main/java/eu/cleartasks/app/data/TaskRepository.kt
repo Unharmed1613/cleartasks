@@ -102,6 +102,17 @@ class TaskRepository(
         insertList(name, kind).also { onChanged() }
     }
 
+    /** The list for tasks of this name, which is added if there is none. */
+    suspend fun listNamed(name: String): Long = withContext(NonCancellable) {
+        var added = false
+        val id = db.withTransaction {
+            lists.first().firstOrNull { it.kind == ListKind.TASKS && it.name == name }?.id
+                ?: insertList(name).also { added = true }
+        }
+        if (added) onChanged()
+        id
+    }
+
     suspend fun renameList(id: Long, name: String): Unit = withContext(NonCancellable) {
         if (listDao.rename(id, name) > 0) onChanged()
     }

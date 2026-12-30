@@ -132,6 +132,12 @@
     <string name="back">Wstecz</string>
     <string name="reminder_time">Godzina przypomnień</string>
     <string name="reminder_time_hint">Dla zadań z datą, ale bez godziny</string>
+    <string name="new_tasks">Nowe zadania</string>
+    <string name="default_list">Lista domyślna</string>
+    <string name="default_list_hint">Dla nowych zadań z widoków „Dziś” i „Wkrótce” oraz z szybkiego dodawania</string>
+    <string name="default_list_last">Ostatnio otwarta lista</string>
+    <string name="inbox">Skrzynka</string>
+    <string name="default_list_new">Nowa lista „%1$s”</string>
     <string name="swiping">Przesuwanie palcem</string>
     <string name="swipe_right">W prawo</string>
     <string name="swipe_left">W lewo</string>

@@ -233,6 +233,23 @@ class EditSheetTest {
     }
 
     @Test
+    fun fromTodayTheTaskGoesToTheDefaultList() {
+        val inbox = runBlocking {
+            settings.setLastListId(list)
+            repository.addList("Eingang").also { settings.setDefaultListId(it) }
+        }
+        add(HomeTab.Today)
+        assertEquals(inbox to today, model.editor!!.draft.run { listId to date })
+    }
+
+    @Test
+    fun fromAListTheTaskGoesThereAndNotToTheDefaultList() {
+        runBlocking { settings.setDefaultListId(repository.addList("Eingang")) }
+        add(HomeTab.OfList(list))
+        assertEquals(list to null, model.editor!!.draft.run { listId to date })
+    }
+
+    @Test
     fun saveStoresAndCloses() {
         add()
         compose.onNodeWithText(text(R.string.save)).assertIsNotEnabled()

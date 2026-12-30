@@ -132,6 +132,12 @@
     <string name="back">Nazaj</string>
     <string name="reminder_time">Ura opomnikov</string>
     <string name="reminder_time_hint">Za opravila z datumom, a brez ure</string>
+    <string name="new_tasks">Nova opravila</string>
+    <string name="default_list">Privzeti seznam</string>
+    <string name="default_list_hint">Za nova opravila iz pogledov „Danes“ in „Prihodnje“ ter hitrega vnosa</string>
+    <string name="default_list_last">Nazadnje odprti seznam</string>
+    <string name="inbox">Prejeto</string>
+    <string name="default_list_new">Nov seznam „%1$s“</string>
     <string name="swiping">Vlečenje</string>
     <string name="swipe_right">V desno</string>
     <string name="swipe_left">V levo</string>

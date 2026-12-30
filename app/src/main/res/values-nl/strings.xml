@@ -120,6 +120,12 @@
     <string name="back">Terug</string>
     <string name="reminder_time">Tijd voor herinneringen</string>
     <string name="reminder_time_hint">Voor taken met een datum maar zonder tijd</string>
+    <string name="new_tasks">Nieuwe taken</string>
+    <string name="default_list">Standaardlijst</string>
+    <string name="default_list_hint">Voor nieuwe taken vanuit “Vandaag”, “Binnenkort” en snel toevoegen</string>
+    <string name="default_list_last">Laatst geopende lijst</string>
+    <string name="inbox">Inbox</string>
+    <string name="default_list_new">Nieuwe lijst “%1$s”</string>
     <string name="swiping">Swipen</string>
     <string name="swipe_right">Naar rechts</string>
     <string name="swipe_left">Naar links</string>

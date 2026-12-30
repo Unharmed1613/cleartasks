@@ -144,6 +144,12 @@
     <string name="back">رجوع</string>
     <string name="reminder_time">وقت التذكير</string>
     <string name="reminder_time_hint">للمهام التي لها تاريخ دون وقت</string>
+    <string name="new_tasks">المهام الجديدة</string>
+    <string name="default_list">القائمة الافتراضية</string>
+    <string name="default_list_hint">للمهام الجديدة من «اليوم» و«القادمة» والإضافة السريعة</string>
+    <string name="default_list_last">آخر قائمة مفتوحة</string>
+    <string name="inbox">الوارد</string>
+    <string name="default_list_new">قائمة جديدة «%1$s»</string>
     <string name="swiping">التمرير السريع</string>
     <string name="swipe_right">إلى اليمين</string>
     <string name="swipe_left">إلى اليسار</string>

@@ -114,6 +114,12 @@
     <string name="back">返回</string>
     <string name="reminder_time">提醒时间</string>
     <string name="reminder_time_hint">用于有日期但没有时间的任务</string>
+    <string name="new_tasks">新任务</string>
+    <string name="default_list">默认清单</string>
+    <string name="default_list_hint">用于从“今天”、“即将到期”和快速添加新建的任务</string>
+    <string name="default_list_last">上次打开的清单</string>
+    <string name="inbox">收件箱</string>
+    <string name="default_list_new">新建清单“%1$s”</string>
     <string name="swiping">滑动</string>
     <string name="swipe_right">向右</string>
     <string name="swipe_left">向左</string>

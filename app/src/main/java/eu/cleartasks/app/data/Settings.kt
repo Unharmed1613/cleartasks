@@ -27,6 +27,9 @@ class Settings(private val store: DataStore<Preferences>) {
 
     /** Up to version 1.3 there was no other kind of list. */
     val lastTaskListId: Flow<Long?> = read { it[LAST_TASK_LIST_ID] ?: it[LAST_LIST_ID] }
+
+    /** The list the user has chosen for new tasks; null for the one opened last. It may be gone by now. */
+    val defaultListId: Flow<Long?> = read { it[DEFAULT_LIST_ID] }
     val notificationsAsked: Flow<Boolean> = read { it[NOTIFICATIONS_ASKED] ?: false }
     val exactAlarmsExplained: Flow<Boolean> = read { it[EXACT_ALARMS_EXPLAINED] ?: false }
     val swipeRight: Flow<SwipeAction> = read { swipeAction(it[SWIPE_RIGHT]) ?: SwipeAction.DONE }
@@ -41,6 +44,10 @@ class Settings(private val store: DataStore<Preferences>) {
     suspend fun setLastListId(id: Long, kind: ListKind = ListKind.TASKS) {
         if (kind == ListKind.TASKS) write(LAST_TASK_LIST_ID, id)
         write(LAST_LIST_ID, id)
+    }
+
+    suspend fun setDefaultListId(id: Long?) {
+        store.edit { prefs -> if (id == null) prefs.remove(DEFAULT_LIST_ID) else prefs[DEFAULT_LIST_ID] = id }
     }
 
     suspend fun setNotificationsAsked(asked: Boolean) = write(NOTIFICATIONS_ASKED, asked)
@@ -86,6 +93,7 @@ class Settings(private val store: DataStore<Preferences>) {
         val DEFAULT_REMINDER_TIME = stringPreferencesKey("default_reminder_time")
         val LAST_LIST_ID = longPreferencesKey("last_list_id")
         val LAST_TASK_LIST_ID = longPreferencesKey("last_task_list_id")
+        val DEFAULT_LIST_ID = longPreferencesKey("default_list_id")
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val EXACT_ALARMS_EXPLAINED = booleanPreferencesKey("exact_alarms_explained")
         val SWIPE_RIGHT = stringPreferencesKey("swipe_right")

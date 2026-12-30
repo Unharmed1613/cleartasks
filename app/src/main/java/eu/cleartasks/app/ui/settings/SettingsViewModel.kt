@@ -6,16 +6,22 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import eu.cleartasks.app.core.CleanUp
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.SwipeAction
+import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.data.Settings
 import eu.cleartasks.app.data.TaskRepository
 import eu.cleartasks.app.reminders.PermissionStates
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 
 /** Whether each is allowed; [exactAlarms] is null where the device leaves no choice about them. */
 data class PermissionRows(val notifications: Boolean, val exactAlarms: Boolean?)
+
+/** The [lists] a new task can go to, and the one [chosen] for it; null for the one opened last. */
+data class DefaultList(val lists: List<TaskList>, val chosen: TaskList?)
 
 class SettingsViewModel(
     private val repository: TaskRepository,
@@ -27,6 +33,11 @@ class SettingsViewModel(
     val swipeRight: Flow<SwipeAction> = settings.swipeRight
     val swipeLeft: Flow<SwipeAction> = settings.swipeLeft
     val cleanUp: Flow<CleanUp> = settings.cleanUp
+
+    val defaultList: Flow<DefaultList> = combine(repository.lists, settings.defaultListId) { lists, id ->
+        val forTasks = lists.filter { it.kind == ListKind.TASKS }
+        DefaultList(forTasks, forTasks.firstOrNull { it.id == id })
+    }
 
     /** The choice that waits for a yes, and how many tasks it would delete at once. */
     var cleanUpQuestion by mutableStateOf<Pair<CleanUp, Int>?>(null)
@@ -51,6 +62,15 @@ class SettingsViewModel(
 
     fun setSwipeLeft(action: SwipeAction) {
         viewModelScope.launch { settings.setSwipeLeft(action) }
+    }
+
+    fun setDefaultList(id: Long?) {
+        viewModelScope.launch { settings.setDefaultListId(id) }
+    }
+
+    /** Makes the list for tasks of this name the default one, and adds it if there is none. */
+    fun useInbox(name: String) {
+        viewModelScope.launch { settings.setDefaultListId(repository.listNamed(name)) }
     }
 
     fun chooseCleanUp(choice: CleanUp) {

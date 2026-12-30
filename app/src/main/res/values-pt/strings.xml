@@ -126,6 +126,12 @@
     <string name="back">Voltar</string>
     <string name="reminder_time">Hora dos lembretes</string>
     <string name="reminder_time_hint">Para tarefas com data, mas sem hora</string>
+    <string name="new_tasks">Novas tarefas</string>
+    <string name="default_list">Lista padrão</string>
+    <string name="default_list_hint">Para novas tarefas de “Hoje”, “Próximas” e da adição rápida</string>
+    <string name="default_list_last">Última lista aberta</string>
+    <string name="inbox">Entrada</string>
+    <string name="default_list_new">Nova lista “%1$s”</string>
     <string name="swiping">Deslizar</string>
     <string name="swipe_right">Para a direita</string>
     <string name="swipe_left">Para a esquerda</string>

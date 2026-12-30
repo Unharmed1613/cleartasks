@@ -132,6 +132,12 @@
     <string name="back">Назад</string>
     <string name="reminder_time">Время напоминаний</string>
     <string name="reminder_time_hint">Для задач с датой, но без времени</string>
+    <string name="new_tasks">Новые задачи</string>
+    <string name="default_list">Список по умолчанию</string>
+    <string name="default_list_hint">Для новых задач из «Сегодня», «Скоро» и быстрого добавления</string>
+    <string name="default_list_last">Последний открытый список</string>
+    <string name="inbox">Входящие</string>
+    <string name="default_list_new">Новый список «%1$s»</string>
     <string name="swiping">Смахивание</string>
     <string name="swipe_right">Вправо</string>
     <string name="swipe_left">Влево</string>

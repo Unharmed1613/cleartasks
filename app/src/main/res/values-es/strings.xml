@@ -126,6 +126,12 @@
     <string name="back">Atrás</string>
     <string name="reminder_time">Hora de los recordatorios</string>
     <string name="reminder_time_hint">Para tareas con fecha pero sin hora</string>
+    <string name="new_tasks">Tareas nuevas</string>
+    <string name="default_list">Lista predeterminada</string>
+    <string name="default_list_hint">Para tareas nuevas desde «Hoy», «Próximas» y la entrada rápida</string>
+    <string name="default_list_last">Última lista abierta</string>
+    <string name="inbox">Bandeja de entrada</string>
+    <string name="default_list_new">Nueva lista «%1$s»</string>
     <string name="swiping">Deslizar</string>
     <string name="swipe_right">Hacia la derecha</string>
     <string name="swipe_left">Hacia la izquierda</string>

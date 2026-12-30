@@ -37,6 +37,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import eu.cleartasks.app.App
 import eu.cleartasks.app.MainActivity
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.SwipeAction
 import eu.cleartasks.app.core.Task
 import eu.cleartasks.app.data.Settings
@@ -85,13 +86,14 @@ class SettingsScreenTest {
 
     private lateinit var db: TasksDb
     private lateinit var settings: Settings
+    private lateinit var repository: TaskRepository
     private lateinit var model: SettingsViewModel
 
     @Before
     fun setUp() {
         db = Room.inMemoryDatabaseBuilder(context, TasksDb::class.java).build()
         settings = Settings(PreferenceDataStoreFactory.create(scope = scope) { file })
-        val repository = TaskRepository(db, settings, ZonedDateTime::now, onChanged = { changes++ })
+        repository = TaskRepository(db, settings, ZonedDateTime::now, onChanged = { changes++ })
         model = SettingsViewModel(repository, settings, states, refreshReminders = { refreshes++ })
     }
 
@@ -195,6 +197,87 @@ class SettingsScreenTest {
 
         assertEquals(SwipeAction.DONE, settings.swipeRight.first())
         assertEquals(SwipeAction.DELETE, settings.swipeLeft.first())
+    }
+
+    private fun defaultListRow(value: String) =
+        compose.onNode(hasText(text(R.string.default_list)) and hasText(value))
+
+    private fun inDialog(text: String) = compose.onNode(isSelectable() and hasText(text))
+
+    private fun defaultList() = runBlocking { settings.defaultListId.first() }
+
+    private fun openDefaultList() {
+        waitFor(text(R.string.default_list_hint))
+        compose.onNodeWithText(text(R.string.default_list)).performScrollTo().performClick()
+        waitFor(text(R.string.cancel))
+    }
+
+    @Test
+    fun theDefaultListIsShownAndCanBeChosen() {
+        val work = runBlocking { repository.addList("Arbeit").also { repository.addList("Privat") } }
+        show()
+        waitFor(text(R.string.default_list_last))
+        openDefaultList()
+        inDialog(text(R.string.default_list_last)).assertIsSelected()
+
+        inDialog("Arbeit").performClick()
+
+        compose.waitUntil(5_000) { defaultList() == work }
+        waitFor("Arbeit")
+        defaultListRow("Arbeit").assertExists()
+
+        openDefaultList()
+        inDialog("Arbeit").assertIsSelected()
+        inDialog(text(R.string.default_list_last)).performClick()
+        compose.waitUntil(5_000) { defaultList() == null }
+        waitFor(text(R.string.default_list_last))
+    }
+
+    @Test
+    fun aDeletedDefaultListShowsTheLastOpened() {
+        runBlocking {
+            repository.addList("Privat")
+            val work = repository.addList("Arbeit")
+            settings.setDefaultListId(work)
+            repository.deleteList(work)
+        }
+        show()
+        waitFor(text(R.string.default_list_last))
+        defaultListRow(text(R.string.default_list_last)).assertExists()
+    }
+
+    @Test
+    fun theInboxIsMadeOnceAndChosen() {
+        runBlocking { repository.addList("Privat") }
+        val inbox = text(R.string.inbox)
+        show()
+        openDefaultList()
+        inDialog(context.getString(R.string.default_list_new, inbox)).assertExists()
+
+        compose.runOnUiThread {
+            model.useInbox(inbox)
+            model.useInbox(inbox)
+        }
+
+        compose.waitUntil(5_000) { defaultList() != null }
+        compose.waitForIdle()
+        Thread.sleep(500)
+        val made = runBlocking { repository.lists.first() }.single { it.name == inbox }
+        assertEquals(made.id, defaultList())
+        inDialog(inbox).assertIsSelected()
+        inDialog(context.getString(R.string.default_list_new, inbox)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aShoppingListIsNotOffered() {
+        runBlocking {
+            repository.addList("Privat")
+            repository.addList("Markt", ListKind.SHOPPING)
+        }
+        show()
+        openDefaultList()
+        inDialog("Privat").assertExists()
+        inDialog("Markt").assertDoesNotExist()
     }
 
     @Test

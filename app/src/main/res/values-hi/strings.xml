@@ -120,6 +120,12 @@
     <string name="back">वापस जाएँ</string>
     <string name="reminder_time">रिमाइंडर का समय</string>
     <string name="reminder_time_hint">उन टास्क के लिए जिनमें तारीख है, पर समय नहीं</string>
+    <string name="new_tasks">नए टास्क</string>
+    <string name="default_list">डिफ़ॉल्ट सूची</string>
+    <string name="default_list_hint">“आज”, “आने वाले” और झटपट जोड़ने से बने नए टास्क के लिए</string>
+    <string name="default_list_last">पिछली बार खोली गई सूची</string>
+    <string name="inbox">इनबॉक्स</string>
+    <string name="default_list_new">नई सूची “%1$s”</string>
     <string name="swiping">स्वाइप करना</string>
     <string name="swipe_right">दाईं ओर</string>
     <string name="swipe_left">बाईं ओर</string>

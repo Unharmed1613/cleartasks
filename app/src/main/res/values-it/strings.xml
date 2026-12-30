@@ -126,6 +126,12 @@
     <string name="back">Indietro</string>
     <string name="reminder_time">Ora dei promemoria</string>
     <string name="reminder_time_hint">Per le attività con data ma senza ora</string>
+    <string name="new_tasks">Nuove attività</string>
+    <string name="default_list">Lista predefinita</string>
+    <string name="default_list_hint">Per le nuove attività da “Oggi”, “Prossime” e dall’aggiunta rapida</string>
+    <string name="default_list_last">Ultima lista aperta</string>
+    <string name="inbox">In arrivo</string>
+    <string name="default_list_new">Nuova lista “%1$s”</string>
     <string name="swiping">Scorrimento</string>
     <string name="swipe_right">Verso destra</string>
     <string name="swipe_left">Verso sinistra</string>

@@ -114,6 +114,12 @@
     <string name="back">Kembali</string>
     <string name="reminder_time">Waktu pengingat</string>
     <string name="reminder_time_hint">Untuk tugas dengan tanggal tetapi tanpa waktu</string>
+    <string name="new_tasks">Tugas baru</string>
+    <string name="default_list">Daftar default</string>
+    <string name="default_list_hint">Untuk tugas baru dari “Hari ini”, “Mendatang”, dan tambah cepat</string>
+    <string name="default_list_last">Daftar yang terakhir dibuka</string>
+    <string name="inbox">Kotak masuk</string>
+    <string name="default_list_new">Daftar baru “%1$s”</string>
     <string name="swiping">Geser</string>
     <string name="swipe_right">Ke kanan</string>
     <string name="swipe_left">Ke kiri</string>

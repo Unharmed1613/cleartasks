@@ -142,6 +142,12 @@
     <string name="back">Back</string>
     <string name="reminder_time">Reminder time</string>
     <string name="reminder_time_hint">For tasks with a date but no time</string>
+    <string name="new_tasks">New tasks</string>
+    <string name="default_list">Default list</string>
+    <string name="default_list_hint">For new tasks from Today, Upcoming and quick add</string>
+    <string name="default_list_last">Last opened list</string>
+    <string name="inbox">Inbox</string>
+    <string name="default_list_new">New list “%1$s”</string>
     <string name="swiping">Swiping</string>
     <string name="swipe_right">To the right</string>
     <string name="swipe_left">To the left</string>

@@ -20,6 +20,7 @@ import eu.cleartasks.app.core.TaskList
 import eu.cleartasks.app.core.cleanNote
 import eu.cleartasks.app.core.cleanTitle
 import eu.cleartasks.app.core.findTags
+import eu.cleartasks.app.core.listForNewTask
 import eu.cleartasks.app.core.phrases.DatePhrase
 import eu.cleartasks.app.core.phrases.phraseTexts
 import eu.cleartasks.app.core.phrases.texts
@@ -197,12 +198,10 @@ class EditViewModel(
 
     private suspend fun showNew(tab: HomeTab, free: () -> Boolean) {
         val lists = repository.lists.first()
-        val forTasks = lists.filter { it.kind == ListKind.TASKS }
-        val last = settings.lastTaskListId.first()
-        val lastListId = forTasks.firstOrNull { it.id == last }?.id ?: forTasks.firstOrNull()?.id
-        if (!free() || lastListId == null) return
+        val list = listForNewTask(lists, settings.defaultListId.first(), settings.lastTaskListId.first())
+        if (!free() || list == null) return
         now = clock()
-        val draft = newDraft(tab, lastListId, today())
+        val draft = newDraft(tab, list.id, today())
         editor = Editor(draft, presetDays = tab.presetDays, kind = lists.kindOf(draft.listId))
     }
 

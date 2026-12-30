@@ -19,6 +19,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.cleartasks.app.App
 import eu.cleartasks.app.R
+import eu.cleartasks.app.core.ListKind
 import eu.cleartasks.app.core.WidgetChoice
 import eu.cleartasks.app.reminders.SystemPermissions
 import eu.cleartasks.app.ui.edit.EditSheet
@@ -141,10 +142,16 @@ private fun QuickAdd(asked: Intent?, onOpened: () -> Unit, onDone: () -> Unit) {
     LaunchedEffect(done) { if (done) onDone() }
 }
 
-/** Without a [preset], or for a list that is gone, it is the list that was open last. */
+/**
+ * Without a [preset], or for a list that is gone, it is the default list, or else the list that was open last, which
+ * may be a shopping list.
+ */
 private suspend fun presetTab(app: App, preset: WidgetChoice?): HomeTab {
     if (preset == WidgetChoice.Today) return HomeTab.Today
-    val ids = app.repository.lists.first().map { it.id }
-    val wanted = listOf((preset as? WidgetChoice.OfList)?.listId, app.settings.lastListId.first())
+    val lists = app.repository.lists.first()
+    val ids = lists.map { it.id }
+    val default = app.settings.defaultListId.first()
+        ?.takeIf { id -> lists.any { it.id == id && it.kind == ListKind.TASKS } }
+    val wanted = listOf((preset as? WidgetChoice.OfList)?.listId, default, app.settings.lastListId.first())
     return HomeTab.OfList(wanted.firstOrNull { it in ids } ?: ids.first())
 }

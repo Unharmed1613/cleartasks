@@ -74,6 +74,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 hint = stringResource(R.string.reminder_time_hint),
                 onClick = { if (time != null) picking = true },
             )
+            NewTaskSettings(viewModel)
             SwipeSettings(viewModel)
         }
     }

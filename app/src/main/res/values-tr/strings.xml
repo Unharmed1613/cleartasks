@@ -120,6 +120,12 @@
     <string name="back">Geri</string>
     <string name="reminder_time">Hatırlatma saati</string>
     <string name="reminder_time_hint">Tarihi olan ama saati olmayan görevler için</string>
+    <string name="new_tasks">Yeni görevler</string>
+    <string name="default_list">Varsayılan liste</string>
+    <string name="default_list_hint">“Bugün”, “Yaklaşan” ve hızlı eklemeden gelen yeni görevler için</string>
+    <string name="default_list_last">Son açılan liste</string>
+    <string name="inbox">Gelen kutusu</string>
+    <string name="default_list_new">Yeni liste “%1$s”</string>
     <string name="swiping">Kaydırma</string>
     <string name="swipe_right">Sağa</string>
     <string name="swipe_left">Sola</string>
