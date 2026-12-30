@@ -106,6 +106,18 @@ class CheckOffTest {
     }
 
     @Test
+    fun `repeated reminders are counted anew`() {
+        val weekly = Recurrence(Frequency.WEEKLY, weekdays = setOf(MONDAY))
+        val reminded = task(due("2026-12-21"), weekly).copy(reminded = true, remindedAt = created)
+
+        val result = checkOff(reminded, now) { "new" }
+
+        assertNull(result.task.remindedAt)
+        assertNull(result.doneCopy!!.remindedAt)
+        assertNull(reopen(reminded.copy(completedAt = created), now, nine).remindedAt)
+    }
+
+    @Test
     fun `reopening with a past reminder does not remind again`() {
         assertEquals(true, reopened(due("2026-12-21")).reminded)
         assertEquals(true, reopened(due("2026-12-22")).reminded)

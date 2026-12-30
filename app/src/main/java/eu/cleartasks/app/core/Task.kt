@@ -22,6 +22,8 @@ data class Task(
     val note: String = "",
     /** When a snoozed reminder comes back; null while none is snoozed. */
     val snoozedUntil: Instant? = null,
+    /** When it was last reminded of; repeated reminders count from here. */
+    val remindedAt: Instant? = null,
     /** The place in the user's own order of the list, the smallest on top; null while it has none. */
     val position: Long? = null,
     val subtasks: List<Subtask> = emptyList(),

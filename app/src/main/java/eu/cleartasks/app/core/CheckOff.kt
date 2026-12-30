@@ -34,6 +34,7 @@ fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResu
             shown = false,
             modifiedAt = instant,
             snoozedUntil = null,
+            remindedAt = null,
             subtasks = task.subtasks.allOpen(instant),
         ),
         doneCopy = done.copy(
@@ -41,6 +42,7 @@ fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResu
             uid = newUid(),
             recurrence = null,
             createdAt = instant,
+            remindedAt = null,
             subtasks = done.subtasks.map { it.copy(uid = newUid()) },
         ),
     )
@@ -51,7 +53,7 @@ fun checkOff(task: Task, now: ZonedDateTime, newUid: () -> String): CheckOffResu
  * time has passed is not made up for.
  */
 fun reopen(done: Task, now: ZonedDateTime, defaultTime: LocalTime): Task {
-    val open = done.copy(completedAt = null, modifiedAt = now.toInstant())
+    val open = done.copy(completedAt = null, modifiedAt = now.toInstant(), remindedAt = null)
     val reminder = reminderAt(open, defaultTime)
     return open.copy(reminded = open.shown || reminder != null && reminder <= now.toLocalDateTime())
 }

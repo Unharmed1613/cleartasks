@@ -10,22 +10,34 @@ data class ReminderPlan(val showNow: List<Task>, val nextAt: Instant?)
 
 /**
  * A due date is local time and compared as such. A snoozed reminder comes at a fixed moment
- * instead, so that an hour stays an hour when the clocks change.
+ * instead, so that an hour stays an hour when the clocks change; so does one that comes again.
  */
-fun planReminders(tasks: List<Task>, defaultTime: LocalTime, now: ZonedDateTime): ReminderPlan {
+fun planReminders(
+    tasks: List<Task>,
+    defaultTime: LocalTime,
+    now: ZonedDateTime,
+    again: RemindAgain = RemindAgain.OFF,
+): ReminderPlan {
     val localNow = now.toLocalDateTime()
-    val pending = tasks.filterNot { it.reminded }
-        .mapNotNull { task -> reminderAt(task, defaultTime)?.let { task to it } }
-    val (passed, coming) = pending.partition { (task, at) ->
-        task.snoozedUntil?.let { it <= now.toInstant() } ?: (at <= localNow)
+    val instant = now.toInstant()
+    // Each with its fixed moment, if it has one, and its local time.
+    val pending = tasks.mapNotNull { task ->
+        val moment = if (task.reminded) remindAgainAt(task, defaultTime, again, now.zone) ?: return@mapNotNull null
+            else task.snoozedUntil
+        val due = reminderAt(task, defaultTime) ?: return@mapNotNull null
+        Pending(task, moment, moment?.atZone(now.zone)?.toLocalDateTime() ?: due)
     }
-    return ReminderPlan(
-        showNow = passed
-            .sortedBy { (task, at) -> task.snoozedUntil?.atZone(now.zone)?.toLocalDateTime() ?: at }
-            .map { (task, _) -> task },
-        nextAt = coming.minOfOrNull { (task, at) -> task.snoozedUntil ?: alarmInstant(at, now) },
-    )
+    val (passed, coming) = pending.partition { it.moment?.let { at -> at <= instant } ?: (it.at <= localNow) }
+    val showNow = passed.sortedBy { it.at }.map { it.task }
+    // Nobody else sets the alarm for the second reminder once the first is shown.
+    val after = showNow.mapNotNull {
+        val shown = it.copy(reminded = true, snoozedUntil = null, remindedAt = instant)
+        remindAgainAt(shown, defaultTime, again, now.zone)
+    }
+    return ReminderPlan(showNow, (coming.map { it.moment ?: alarmInstant(it.at, now) } + after).minOrNull())
 }
+
+private class Pending(val task: Task, val moment: Instant?, val at: LocalDateTime)
 
 /**
  * The moment to wake up for the local time [at], which lies after [now].
