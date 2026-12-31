@@ -5,10 +5,13 @@ import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.os.Build
 import android.view.KeyEvent
+import android.view.WindowInsets
+import android.view.inspector.WindowInspector
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -88,8 +91,26 @@ class QuickAddTest {
             test(it)
         }
 
-    private fun waitForSheet() = compose.waitUntil(5_000) {
-        compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+    private fun waitForSheet() {
+        compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        waitForKeyboard()
+    }
+
+    /**
+     * Compose does not wait for the keyboard: on its way it moves the sheet, and a tap lands on
+     * something else. Without one, as with keys attached, the test goes on after a while.
+     */
+    private fun waitForKeyboard() {
+        fun height() = compose.runOnIdle {
+            WindowInspector.getGlobalWindowViews().last().rootWindowInsets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0
+        }
+        runCatching { compose.waitUntil(2_000) { height() > 0 } }
+        fun top() = compose.onAllNodes(hasSetTextAction()).onFirst().fetchSemanticsNode().positionInWindow.y
+        compose.waitUntil(5_000) {
+            val before = top()
+            Thread.sleep(150)
+            top() == before
+        }
     }
 
     private fun ActivityScenario<QuickAddActivity>.ask(intent: Intent) {
@@ -355,14 +376,16 @@ class QuickAddTest {
 
     @Test
     fun whatIsChosenRestsWhileTheListIsAShoppingList() {
+        // Dates are recognized in the language of the app.
+        val tomorrow = text(R.string.tomorrow).lowercase()
         val shop = shop()
         try {
             launch(WidgetChoice.OfList(list)) { scenario ->
-                type("Kuchen $mark morgen")
+                type("Kuchen $mark $tomorrow")
                 compose.onNodeWithText(text(R.string.important)).performClick()
                 choose(name, "Markt $mark")
                 waitFor(text(R.string.goods_hint))
-                compose.onNode(hasSetTextAction() and hasText("Kuchen $mark morgen")).assertExists()
+                compose.onNode(hasSetTextAction() and hasText("Kuchen $mark $tomorrow")).assertExists()
                 compose.onAllNodes(hasText(text(R.string.important))).assertCountEquals(0)
                 scenario.recreate()
                 waitFor(text(R.string.goods_hint))

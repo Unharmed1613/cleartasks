@@ -97,10 +97,12 @@ class SubtasksTest {
         edit = EditViewModel(repository, settings, { now }, SavedStateHandle(), language = { "de" })
         val search = SearchViewModel(repository, SavedStateHandle(mapOf("query" to "pass")))
         compose.setContent {
-            ClearTasksTheme(darkTheme = false) {
-                if (searching) SearchScreen(search, home, edit::open, onBack = { searching = false })
-                else HomeScreen(home, onAddTask = {}, onOpenTask = edit::open)
-                EditSheet(edit, onDelete = {})
+            WithoutKeyboard {
+                ClearTasksTheme(darkTheme = false) {
+                    if (searching) SearchScreen(search, home, edit::open, onBack = { searching = false })
+                    else HomeScreen(home, onAddTask = {}, onOpenTask = edit::open)
+                    EditSheet(edit, onDelete = {})
+                }
             }
         }
     }

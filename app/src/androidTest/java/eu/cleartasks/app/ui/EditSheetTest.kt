@@ -107,7 +107,11 @@ class EditSheetTest {
         repository = TaskRepository(db, settings, { now }, onChanged = {})
         list = runBlocking { repository.addList("Privat") }
         model = EditViewModel(repository, settings, { now }, handle, language = { "de" })
-        compose.setContent { ClearTasksTheme(darkTheme = false) { EditSheet(model, onDelete = { deleted += it }) } }
+        compose.setContent {
+            WithoutKeyboard {
+                ClearTasksTheme(darkTheme = false) { EditSheet(model, onDelete = { deleted += it }) }
+            }
+        }
     }
 
     @After
@@ -333,7 +337,6 @@ class EditSheetTest {
         open(stored().id)
         titleField().performTextReplacement("Neu")
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        hideKeyboard()
 
         val question = hasText(text(R.string.discard_title))
         pressBackUntil { compose.onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
@@ -345,7 +348,6 @@ class EditSheetTest {
     fun withChangesASwipeDownAsksFirst() {
         open(stored().id)
         titleField().performTextReplacement("Neu")
-        hideKeyboard()
 
         compose.onNodeWithText(text(R.string.edit_task)).performTouchInput {
             swipeDown(endY = 2000f, durationMillis = 100)
@@ -358,7 +360,6 @@ class EditSheetTest {
     fun withChangesATapBesideTheSheetAsksFirst() {
         open(stored().id)
         titleField().performTextReplacement("Neu")
-        hideKeyboard()
 
         compose.onAllNodes(isRoot()).onLast().performTouchInput { click(Offset(20f, 150f)) }
 
@@ -887,8 +888,9 @@ class EditSheetTest {
         assertEquals(null, post.due)
         assertEquals(listOf("Haus"), post.tags)
         assertEquals(true, tasks().all { it.important })
+        // Known a moment after the tasks are stored.
+        compose.waitUntil(5_000) { model.reminderSaved }
         assertEquals(3, model.added!!.entered.count)
-        assertEquals(true, model.reminderSaved)
     }
 
     @Test
@@ -1002,20 +1004,6 @@ class EditSheetTest {
             if (runCatching { compose.waitUntil(1_500, done) }.isSuccess) return
         }
         throw AssertionError("Back did nothing")
-    }
-
-    /** With the keyboard open, back and gestures would only close that. */
-    private fun hideKeyboard() {
-        compose.waitForIdle()
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        compose.waitUntil(5_000) {
-            val shown = automation.executeShellCommand("dumpsys input_method")
-                .use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().readText() }
-                .contains("mInputShown=true")
-            if (shown) pressBack()
-            !shown
-        }
-        Thread.sleep(500)
     }
 }
 

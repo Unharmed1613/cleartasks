@@ -93,13 +93,15 @@ class ShoppingTest {
         home = HomeViewModel(repository, settings, { now }, "Aufgaben")
         edit = EditViewModel(repository, settings, { now }, handle, language = { "de" })
         compose.setContent {
-            ClearTasksTheme(darkTheme = false) {
-                HomeScreen(home, onAddTask = { edit.add(home.state.value.tab) }, onOpenTask = edit::open)
-                EditSheet(edit, onDelete = home::delete)
-                LaunchedEffect(edit.merged, edit.editor == null) {
-                    if (edit.editor != null) return@LaunchedEffect
-                    edit.merged?.let(home::announce)
-                    edit.mergedShown()
+            WithoutKeyboard {
+                ClearTasksTheme(darkTheme = false) {
+                    HomeScreen(home, onAddTask = { edit.add(home.state.value.tab) }, onOpenTask = edit::open)
+                    EditSheet(edit, onDelete = home::delete)
+                    LaunchedEffect(edit.merged, edit.editor == null) {
+                        if (edit.editor != null) return@LaunchedEffect
+                        edit.merged?.let(home::announce)
+                        edit.mergedShown()
+                    }
                 }
             }
         }
