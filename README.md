@@ -2,7 +2,7 @@
 
 A plain to-do app for Android: add tasks quickly, sort them into lists, check them off. No ads, no account, no tracking. Everything stays on the device; the app only goes online for what you turn on: the backup in your own Koofr, Google Drive or Dropbox, the encrypted backup that Android makes to your Google account and, planned for version 2.0, CalDAV sync with your own server. If you let an assistant use your tasks, its provider may process what it reads on its servers.
 
-Version 1.7 is in closed testing, version 1.8 is built and not yet released. It has:
+Version 1.8 is in closed testing, version 1.9 is under review by Google. It has:
 
 - Several lists, for example Work and Personal, each with its own sort order, by due date, age or title, or in the order you drag them into
 - A list of your choice for new tasks, such as an inbox
